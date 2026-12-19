@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeatherSequence" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/weather/weather_sequence.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/weather/weather_keyframe.gd" id="2"]
+
+[sub_resource type="Resource" id="FirstDrops"]
+script = ExtResource("2")
+time_seconds = 0.0
+rain = 0.10
+lens = 0.0
+
+[sub_resource type="Resource" id="RainArrives"]
+script = ExtResource("2")
+time_seconds = 4.0
+rain = 0.36
+lens = 0.04
+
+[sub_resource type="Resource" id="SteadyRain"]
+script = ExtResource("2")
+time_seconds = 12.0
+rain = 0.64
+lens = 0.16
+
+[sub_resource type="Resource" id="Hold"]
+script = ExtResource("2")
+time_seconds = 20.0
+rain = 0.68
+lens = 0.22
+
+[resource]
+script = ExtResource("1")
+frames = Array[ExtResource("2")]([SubResource("FirstDrops"), SubResource("RainArrives"), SubResource("SteadyRain"), SubResource("Hold")])

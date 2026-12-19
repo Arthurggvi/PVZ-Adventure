@@ -1,0 +1,146 @@
+## Actual native tree state/phase vs GPU proxy of fully spawned actors.
+extends Node
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _battle:=Battle.new()
+var _game: MainGameManager
+var _left: SubViewport
+var _right: SubViewport
+var _rows: Array[Dictionary]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _view() -> SubViewport:
+	var view:=SubViewport.new()
+	view.size=Vector2i(256,256)
+	view.transparent_bg=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	view.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(view)
+	return view
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-proxy-live"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261202)
+	_game=await _battle.begin(get_tree())
+	_left=_view();_right=_view()
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	for species: int in [1,8]:
+		var actor: Zombie000Base=_battle.spawn(_game,species,&"tier5")
+		await _battle.wait_frames(get_tree(),75)
+		assert(is_instance_valid(actor))
+		get_tree().paused=true
+		await _case(actor,args[0].get_base_dir())
+		get_tree().paused=false
+		actor.queue_free()
+		await _battle.wait_frames(get_tree(),10)
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	assert(not is_instance_valid(_game))
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify(_rows));f.close()
+	print("R5_PROXY_LIVE_COMPLETE cases=",_rows.size())
+	get_tree().quit(0)
+
+func _current(actor: Zombie000Base,tree: AnimationTree) -> Dictionary:
+	var state: AnimationNodeStateMachinePlayback=tree.get("parameters/StateMachine/playback")
+	var name: StringName=state.get_current_node()
+	var clip: StringName=name
+	var position: float=state.get_current_play_position()
+	if int(actor.zombie_type)==1 and name==&"Walk":
+		var sub: AnimationNodeStateMachinePlayback=tree.get("parameters/StateMachine/Walk/playback")
+		clip=sub.get_current_node()
+		position=sub.get_current_play_position()
+	return {"state":str(name),"clip":str(clip),"phase":position,"fading":str(state.get_fading_from_node())}
+
+func _case(actor: Zombie000Base,out: String) -> void:
+	var species: int=int(actor.zombie_type)
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var previous_mode: int=tree.callback_mode_process
+	tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	# Reference recipe from fully prepared and ready native actor, including visible armor/flag.
+	var ref: Node2D=_fixture.from_actor(actor)
+	_left.add_child(ref)
+	var current: Dictionary=_current(actor,tree)
+	var clip: StringName=StringName(current.clip)
+	assert(str(clip).contains("walk"),str(current))
+	var recipe: Dictionary=_compiler.compile(ref,clip)
+	var row: Dictionary={"species":species,"tier":str(actor.adventure_tier_id),"clip":str(clip),"admitted":not recipe.is_empty(),"tests":[]}
+	if species==8:
+		var flag: Sprite2D=actor.get_node("Body/BodyCorrect/Zombie_football_upperbody/AdventureTierFlag")
+		assert(flag.visible)
+		row["backflag_visible"]=flag.visible
+	if recipe.is_empty():
+		_rows.append(row);ref.free();tree.callback_mode_process=previous_mode
+		print("LIVE_REJECT ",species," ",clip)
+		return
+	row["parts"]=recipe.parts
+	row["bytes"]=recipe.bytes
+	var proxy: MeshInstance2D=_compiler.proxy(recipe)
+	_right.add_child(proxy)
+	ref.free()
+	# Both sides have the same exact body source. Native actor never uses the proxy for logic.
+	var top: Node2D=Node2D.new()
+	_left.add_child(top)
+	top.position=Vector2(128,180)
+	proxy.position=top.position
+	var previous: float=-1
+	var wraps: int=0
+	for step: int in 240:
+		# Variable step sizes mimic rate changes and fractional native animation positions.
+		var delta: float=[1.0/60.0,1.0/120.0,1.0/30.0,0.0][step%4]
+		tree.advance(delta)
+		current=_current(actor,tree)
+		assert(current.clip==str(clip) and str(current.fading).is_empty(),str(current))
+		var phase: float=float(current.phase)
+		if previous>=0 and phase+0.00001<previous:wraps+=1
+		previous=phase
+		if step%5!=0:
+			continue
+		# Snapshot actual evaluated native body, not a second player or a shader imitation.
+		var snapshot: Node2D=actor.get_node("Body").duplicate(0)
+		top.add_child(snapshot)
+		var tint: Color=Color.WHITE if step%10==0 else Color(0.62,0.8,1.0,0.85)
+		var scale_: Vector2=Vector2.ONE if step%20<10 else Vector2(-1,1)
+		top.modulate=tint;proxy.modulate=tint
+		top.scale=scale_;proxy.scale=scale_
+		_compiler.seek(proxy,phase)
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var a: Image=_left.get_texture().get_image()
+		var b: Image=_right.get_texture().get_image()
+		var data: Dictionary=_diff(a,b)
+		data["phase"]=phase
+		row.tests.append(data)
+		if step==25:
+			a.save_png(out.path_join("%d_live_native.png"%species))
+			b.save_png(out.path_join("%d_live_proxy.png"%species))
+		snapshot.free()
+	row["wraps"]=wraps
+	_rows.append(row)
+	print("LIVE_CASE ",species," ",clip," parts=",recipe.parts," wraps=",wraps," worst=",row.tests.map(func(x):return int(x.max_channel_error)).max()," over8=",row.tests.map(func(x):return int(x.over_8_pixels)).max())
+	# Native state transitions are deliberately not implemented by the proxy; no production switch.
+	proxy.free();top.free()
+	tree.callback_mode_process=previous_mode
+
+func _diff(a: Image,b: Image) -> Dictionary:
+	a.convert(Image.FORMAT_RGBA8);b.convert(Image.FORMAT_RGBA8)
+	var left: PackedByteArray=a.get_data();var right: PackedByteArray=b.get_data()
+	var maximum: int=0;var over8: int=0;var differing: int=0;var foreground: int=0
+	for i: int in range(0,left.size(),4):
+		if left[i+3]==0 and right[i+3]==0:continue
+		foreground+=1
+		var error: int=0
+		for j: int in 4:error=maxi(error,absi(int(left[i+j])-int(right[i+j])))
+		maximum=maxi(maximum,error);over8+=int(error>8);differing+=int(error>0)
+	return {"max_channel_error":maximum,"over_8_pixels":over8,"different_pixels":differing,"foreground_pixels":foreground}

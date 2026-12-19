@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://tests/adventure/test_badlands_gpu_visibility.gd" id="test"]
+[node name="TestBadlandsGPUVisibility" type="Node2D"]
+script = ExtResource("test")

@@ -220,7 +220,7 @@ func _crush_overlapping_targets() -> void:
 		var plant: Plant000Base = area.owner as Plant000Base
 		# 命中任意一层后处理其整个格子，行号再校验一次以防无效格子引用。
 		var cell: PlantCell = plant.plant_cell
-		if not is_instance_valid(cell) or cell.is_queued_for_deletion() or cell.row_col.x != lane \
+		if not is_instance_valid(cell) or cell.is_queued_for_deletion() or cell.combat_lane != lane \
 			or processed_cells.has(cell):
 			continue
 		processed_cells.append(cell)

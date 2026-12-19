@@ -1,10 +1,23 @@
-## 选择三个后场落点和一个前场落点，交给本局双圈散射演出。
+## 按等级选择后场落点与其他区域落点，交给本局双圈散射演出。
 extends CharacterSkillEffect
 
 ## 按棋盘逻辑列计数，最靠刷怪侧的四列构成后场。
 const REAR_COLUMNS: int = 4
-## 前三爆依次从后场无放回抽取。
-const REAR_BURSTS: int = 3
+## [param rank] 级的独立爆点数。
+static func burst_count(rank: int) -> int:
+	return roundi(CharacterSkillRoster.rank_value(4.0, 7.0, rank))
+
+## [param rank] 级单支穿透针的基础伤害。
+static func needle_damage(rank: int) -> int:
+	return roundi(CharacterSkillRoster.rank_value(40.0, 75.0, rank))
+
+## [param rank] 与结算共用读数，避免研究所仍展示旧数值。
+func rank_description(rank: int) -> String:
+	return "依次在 %d 个不同格子射出两圈贯穿尖刺，每支造成 %d 点伤害。开战时进入冷却。" % [burst_count(rank), needle_damage(rank)]
+
+## [param rank] 级的成长比较。
+func rank_metrics(rank: int) -> Dictionary[String, String]:
+	return {"爆点": str(burst_count(rank)), "单支伤害": str(needle_damage(rank))}
 ## 延时散射只在此时装成功绑定后加载。
 const Barrage = preload("res://scripts/adventure/skills/spring_cattail_barrage.gd")
 
@@ -28,14 +41,19 @@ func execute(context: CharacterSkillContext) -> bool:
 			rear.append(cell)
 		else:
 			front.append(cell)
-	if rear.size() < REAR_BURSTS or front.is_empty():
+	var count: int = burst_count(context.rank) # 1～7级在四至七格间成长。
+	if rear.size() + front.size() < count:
 		return false
 	var random := RandomNumberGenerator.new() # 独立抽样，演出不消耗自然刷怪的随机流。
-	var targets: Array[PlantCell] = [] # 末项是唯一的前场爆点。
-	for _index: int in range(REAR_BURSTS): # 每个实际格子只能入选一次。
+	var targets: Array[PlantCell] = [] # 保留原有后三加一的节奏，稀疏棋盘按实格补足。
+	var rear_count: int = mini(rear.size(), roundi(float(count) * 0.75)) # 维持原版后场偏重的抽样比例。
+	for _index: int in range(rear_count): # 每个实际格子只入选一次。
 		targets.append(rear.pop_at(random.randi_range(0, rear.size() - 1)))
-	targets.append(front[random.randi_range(0, front.size() - 1)])
+	while targets.size() < count and not front.is_empty():
+		targets.append(front.pop_at(random.randi_range(0, front.size() - 1)))
+	while targets.size() < count:
+		targets.append(rear.pop_at(random.randi_range(0, rear.size() - 1)))
 	var barrage := Barrage.new() # 整次施放共用一个命中节点和两批绘制。
-	barrage.configure(source, targets, random)
-	context.game.bullets.add_child(barrage)
+	barrage.configure(source, targets, random, needle_damage(context.rank))
+	ProjectileRuntime.attach(context.game.bullets, barrage)
 	return true

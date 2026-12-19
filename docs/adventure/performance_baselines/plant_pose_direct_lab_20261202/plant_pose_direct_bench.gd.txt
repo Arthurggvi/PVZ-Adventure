@@ -1,0 +1,79 @@
+## 原生动画混合器直接耗时对照，同一进程、同一物种数量、交错顺序。
+extends Node
+
+const Sun = preload("res://scenes/character/plant/plant_002_sun_flower.tscn")
+const Split = preload("res://scenes/character/plant/plant_029_split_pea.tscn")
+const Art = preload("res://scripts/adventure/plant_art/adventure_sunflower_promotion_art.gd")
+const SunPose = preload("res://animation/character/plant/002_sun_flower/SunFlower_idle_compiled_candidate.tres")
+const SplitPose = preload("res://animation/character/plant/029_split_pea/SplitPea_idle_compiled_candidate.tres")
+
+const Direct=preload("res://tools/performance/plant_pose_direct_binding.gd")
+var _logic_sun: Animation
+var _logic_split: Animation
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _group(mode: int) -> Array[AnimationTree]:
+	var trees: Array[AnimationTree]=[]
+	for species: int in [2,29]:
+		for i: int in (13 if species==2 else 12):
+			var plant: Plant000Base=(Sun if species==2 else Split).instantiate()
+			plant.character_init_type=Character000Base.E_CharacterInitType.IsShow
+			plant.is_show=true
+			plant.is_idle=true
+			var tree: AnimationTree=plant.get_node(^"AnimationTree")
+			tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			if mode!=0:
+				var player: AnimationPlayer=plant.get_node(^"AnimationPlayer")
+				var old: AnimationLibrary=player.get_animation_library(&"")
+				var library:=AnimationLibrary.new()
+				for name_: StringName in old.get_animation_list():
+					var clip: Animation=old.get_animation(name_)
+					if name_==&"SunFlower_idle": clip=SunPose if mode==1 else _logic_sun
+					elif name_==&"SplitPea_idle": clip=SplitPose if mode==1 else _logic_split
+					library.add_animation(name_,clip)
+				player.remove_animation_library(&"")
+				player.add_animation_library(&"",library)
+			add_child(plant)
+			if mode==2:
+				var binding:=Direct.new()
+				plant.add_child(binding)
+				binding.configure(plant,SunPose if species==2 else SplitPose)
+			plant.blink_component.disable_component(ComponentNormBase.E_IsEnableFactor.InitType)
+			if species==2: assert(Art.apply_to_body(plant.body.get_node(^"BodyCorrect"),3))
+			tree.advance(float(i)*0.011)
+			trees.append(tree)
+	return trees
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	_logic_sun=Direct.logic_clip(SunPose)
+	_logic_split=Direct.logic_clip(SplitPose)
+	var groups: Array=[_group(0),_group(1),_group(2)]
+	get_tree().paused=true
+	RenderingServer.render_loop_enabled=false
+	var results: Array[Dictionary]=[]
+	for round_: int in 6:
+		for mode: int in ([0,1,2] if round_%2==0 else [2,1,0]):
+			var trees: Array[AnimationTree]=groups[mode]
+			var rows: Array[float]=[]
+			for i: int in 270:
+				if i%19==1:
+					for j: int in range(13,25):
+						trees[j].set(&"parameters/OneShot/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				if i%27==2:
+					for j: int in range(13,25):
+						trees[j].set(&"parameters/OneShot 2/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				var start: int=Time.get_ticks_usec()
+				for tree: AnimationTree in trees: tree.advance(1.0/60.0)
+				if i>=30: rows.append(float(Time.get_ticks_usec()-start)/1000.0)
+			rows.sort()
+			results.append({"round":round_,"mode":["native","compiled","direct"][mode],"p50":rows[119],"p95":rows[227],"p99":rows[237]})
+	var output:=FileAccess.open("user://pose_bench.json",FileAccess.WRITE)
+	output.store_string(JSON.stringify(results))
+	output.close()
+	print("POSE_BENCH_RESULT ",JSON.stringify(results))
+	RenderingServer.render_loop_enabled=true
+	get_tree().paused=false
+	get_tree().quit()

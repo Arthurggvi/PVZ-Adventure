@@ -31,6 +31,10 @@ func _run() -> void:
 	assert(Global.adventure_inventory.list_cards().size() == 2)
 	# 地区进度的实验性胜利标记只改内存，持久化仍经唯一 SaveService。
 	assert(AdventureSession.progress.record_victory())
+	# 本套件验证跨档初始卡；家园剧情恢复由独立故事测试覆盖，避免补播干扰档案选择。
+	assert(HomeRepository.current_profile().grant_opening_gift())
+	var steps: Script = load("res://scripts/adventure/tutorial/tutorial_progress.gd")
+	assert(steps.complete_story(Global.global_game_state.adventure_state, Global.global_game_state, Global.save_service.save_now, steps.HOME_OPENING))
 	assert(Global.save_service.save_now())
 	_menu_return()
 	await _frames()
@@ -56,5 +60,6 @@ func _create_user(username: String) -> void:
 	user.panel_create_new_user.button_ok.pressed.emit()
 
 func _menu_return() -> void:
-	get_tree().current_scene._return_menu()
+	# 故意模拟强制切场中断（新档引导中 UI 的正常返回入口已禁用）。
+	get_tree().current_scene.get_node("SceneTransition").change_scene("res://scenes/main/01StartMenuCoastal.tscn")
 	# No await here: scene transition is asynchronous; caller waits on _frames().

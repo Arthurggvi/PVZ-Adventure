@@ -41,8 +41,10 @@ func _ready() -> void:
 	_alert = Art.label(_banner, "!", Vector2(26, 34), Vector2(60, 60), 34, Color("fff4d6"))
 	_alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading = Art.label(_banner, "", Vector2(106, 14), Vector2(506, 42), 30, Color("fff0cb"))
-	_detail = Art.label(_banner, "", Vector2(106, 59), Vector2(506, 53), 21, Color("fff0cb"))
+	_detail = Art.label(_banner, "", Vector2(106, 59), Vector2(506, 53), Global.mobile.font_size(21, 22, 23), Color("fff0cb"))
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if Global.mobile.enabled:
+		Global.mobile.layout_changed.connect(_fit)
 	resized.connect(_fit)
 	_fit()
 
@@ -81,3 +83,6 @@ func _fit() -> void:
 	var factor: float = minf(1.4, minf(size.x / 1600.0, size.y / 900.0)) # 小窗口缩小提示条，大窗口限制最大宽度。
 	_anchor.scale = Vector2.ONE * factor
 	_anchor.position = Vector2(size.x * 0.5, size.y * 0.24) - BANNER_SIZE * factor * 0.5
+	if Global.mobile.enabled:
+		var safe: Rect2 = Global.mobile.safe_rect(10) # 反馈只短暂覆盖顶部，留出操作区和左右返回入口。
+		_anchor.position = Vector2(safe.get_center().x - BANNER_SIZE.x * factor * 0.5, safe.position.y)

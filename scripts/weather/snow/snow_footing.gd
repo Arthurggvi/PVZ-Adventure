@@ -16,7 +16,7 @@ class Batch:
 	var item: RID
 	## 跨帧复用的世界像素缓冲，相邻半段共享中心边。
 	var points: PackedVector2Array = PackedVector2Array()
-	## 归一化松雪、压实、滚动权重和透明度。
+	## 归一化松雪、滚动权重、保留通道和透明度。
 	var styles: PackedColorArray = PackedColorArray()
 	## 从固定模板截取的归一化坐标；顶点数改变时才截取。
 	var uvs: PackedVector2Array = PackedVector2Array()
@@ -136,8 +136,8 @@ func add_contact(point: Vector2, lane: int, width: float, weight: float, pulse: 
 		rolling: bool = false, on_ground: bool = false) -> void:
 	if _remaining <= 0 or lane < 0 or lane >= _rims.size() or weight <= 0.01:
 		return
-	var snow: Vector2 = _surface.snow_at_contact(point, lane) # 从本行权威格位读取松雪和压实。
-	if snow.x < 0.0:
+	var snow_depth: float = _surface.snow_depth_at_contact(point, lane) # 从本行权威格位读取松雪厚度。
+	if snow_depth < 0.0:
 		return
 	var radius: float = minf(width * 0.5, _board_right - point.x) # 裁去备战区一侧，保留场内脚点。
 	if radius < 2.0:
@@ -148,12 +148,12 @@ func add_contact(point: Vector2, lane: int, width: float, weight: float, pulse: 
 	var right: Vector2 = _surface.ground_point(point.x + radius, lane) + offset # 右端真实坡点。
 	var slope: Vector2 = (right - left).normalized() # 世界向右的切线。
 	var down := Vector2(-slope.y, slope.x) # 朝画面前方的坡面法线。
-	var style := Color(snow.x, snow.y, float(rolling), weight) # 着色器中各分量表示不同的接触量。
+	var style := Color(snow_depth, float(rolling), 0.0, weight) # 按松雪与滚动状态绘制随角色移动的近地暗部。
 	var bottom: bool = lane == _rims.size() - 1 # 最下一行的前缘高度更小。
 	_remaining -= 1
 	_shadow.append(left, point, right, down * -3.5, down * (4.5 + pulse), style)
-	if snow.x > 0.025:
-		var rise: float = lerpf(1.6, 5.7, snow.x) * (1.0 - 0.49 * snow.y) # 松雪越薄或越压实，鞋边越低。
+	if snow_depth > 0.025:
+		var rise: float = lerpf(1.6, 5.7, snow_depth) # 松雪越薄，鞋边亮缘越低。
 		if bottom:
 			rise = minf(rise, 2.5)
 		style.a *= 0.80 if bottom else 1.0

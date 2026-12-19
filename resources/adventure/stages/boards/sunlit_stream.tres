@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BoardGridDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/board/board_grid_definition.gd" id="grid"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="terrain"]
+
+[sub_resource type="Resource" id="Pool"]
+script = ExtResource("terrain")
+terrain_id = &"pool"
+planting_flags = 9
+supported_flags = 17
+spawn_type = 1
+presentation_kind = 1
+tags = Array[StringName]([&"water"])
+
+[sub_resource type="Resource" id="Surface"]
+script = ExtResource("surface")
+water_regions = Array[Rect2]([Rect2(-245, 72, 1200, 536)])
+
+[resource]
+script = ExtResource("grid")
+board_id = &"sunlit_stream"
+surfaces = Array[ExtResource("surface")]([SubResource("Surface")])
+terrains = Array[ExtResource("terrain")]([SubResource("Pool")])
+dimensions = Vector2i(5, 13)
+grid_origin = Vector2(-235, 118)
+pitch = Vector2(92, 88)
+cell_size = Vector2(92, 88)
+default_terrain_id = &"pool"
+spawn_x = 966.0
+mower_x = -36.0
+default_lane_spawn_type = 1
+lane_baseline_inset = 12.0

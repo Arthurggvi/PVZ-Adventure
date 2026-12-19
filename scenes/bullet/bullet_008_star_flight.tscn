@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bnfv6m0ut4477" path="res://scenes/bullet/bullet_000_base.tscn" id="1_vyo5q"]
+[ext_resource type="Script" uid="uid://c7bv1alkdp20n" path="res://scripts/bullet/bullet_008_star.gd" id="2_cyj1w"]
+[ext_resource type="Texture2D" uid="uid://dreggrqvdh5x6" path="res://assets/image/projectile/Projectile_star.png" id="2_iiikx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hl11l"]
+
+[node name="Bullet008Star" instance=ExtResource("1_vyo5q")]
+script = ExtResource("2_cyj1w")
+bullet_type = 8
+is_rotate = true
+max_attack_num = 1
+attack_value = 20
+speed = 300.0
+direction = Vector2(1, 0)
+bullet_mode = 0
+max_distance = 2000.0
+default_is_activate_lane = true
+trigger_be_attack_sfx = true
+type_bullet_SFX = 1
+can_attack_plant_status = 1
+can_attack_zombie_status = 1
+is_can_up = false
+
+[node name="BulletBody" parent="Body" index="0"]
+texture = ExtResource("2_iiikx")
+
+[node name="Area2DAttack" type="Area2D" parent="." index="2"]
+collision_layer = 8
+collision_mask = 513
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DAttack"]
+shape = SubResource("CircleShape2D_hl11l")
+
+[connection signal="area_entered" from="Area2DAttack" to="." method="_dispatch_native_area_entered"]

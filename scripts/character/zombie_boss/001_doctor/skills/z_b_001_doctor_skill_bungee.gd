@@ -261,11 +261,11 @@ func _collect_ranges() -> Array[RangeCandidate]:
 			# 当前列各行的格子，按蹦极自身的偷取规则和水陆限制筛选。
 			for cell: PlantCell in column_cells:
 				if cell.get_bungi_target() != null \
-					and manager.main_game.zombie_manager.can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z021Bungi, cell.row_col.x):
+					and manager.main_game.zombie_manager.can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z021Bungi, cell.combat_lane):
 					cells.append(cell)
 			has_target = has_target or not cells.is_empty()
 			columns.append(ColumnCandidates.new(cells))
-		if complete and has_target:
+		if complete and has_target and is_instance_valid(grid[0][0]) and is_instance_valid(grid[0][start_column - 1]):
 			ranges.append(RangeCandidate.new(columns,
 				grid[0][0], grid[0][start_column - 1]))
 	return ranges

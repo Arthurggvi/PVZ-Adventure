@@ -40,6 +40,14 @@ static func validate_affordability(profile: WaveProfile, multiplier: int,
 			highest_budget = maxi(highest_budget, budget)
 			if lowest_cost == 0 or lowest_cost > budget:
 				errors.append("第%d波没有可负担敌人。" % wave_number)
+			if band.spawn_count_range != Vector2i.ZERO and lowest_cost > 0:
+				# Fixed groups need no random-pool budget; use their minimum count for a worst-case guarantee.
+				var guaranteed: int = 0
+				for group: WaveSpawnGroup in profile.scheduled_spawns:
+					if group != null and group.wave <= wave_number and wave_number <= group.end_wave():
+						guaranteed += group.count_range.x
+				if maxi(0, band.spawn_count_range.y - guaranteed) * lowest_cost > budget:
+					errors.append("Wave %d budget cannot guarantee its configured count." % wave_number)
 		for candidate: Dictionary in candidates: # 组合不能因为预算过低而永久失效。
 			if candidate.cost > highest_budget:
 				errors.append("波段%s的物种/等阶组合%d/%s永远不满足战力预算。" % [
@@ -95,6 +103,10 @@ static func build_unreduced_plan(profile: WaveProfile, wave_number: int, wave_po
 	var band: WaveBandDefinition = find_band(profile, wave_number) # 本波的随机池。
 	if band == null or rng == null or wave_power_limit < 1 or max_zombies < 1:
 		return plan
+	# Explicit band counts cap the whole plan, including scheduled formations.
+	if band.spawn_count_range != Vector2i.ZERO:
+		max_zombies = mini(max_zombies, rng.randi_range(band.spawn_count_range.x, band.spawn_count_range.y))
+		minimum_regular_count = maxi(minimum_regular_count, max_zombies)
 	for group: WaveSpawnGroup in profile.scheduled_spawns: # 预排组可以覆盖一个波段。
 		if group == null or wave_number < group.wave or wave_number > group.end_wave():
 			continue
@@ -104,8 +116,10 @@ static func build_unreduced_plan(profile: WaveProfile, wave_number: int, wave_po
 			return []
 		for _index: int in range(count): # 每个名额分别抽取物种与等阶。
 			var choice: Dictionary = _pick_candidate(scheduled_candidates, rng) # 预排组无需竞争随机池预算。
-			plan.append({"zombie_type": choice.zombie_type, "tier_id": choice.tier_id,
-				"threat_cost": choice.cost, "row": group.row})
+			var entry := {"zombie_type": choice.zombie_type, "tier_id": choice.tier_id,
+				"threat_cost": choice.cost, "row": group.row}
+			_apply_rocket_armor(entry, band, rng)
+			plan.append(entry)
 	var candidates: Array[Dictionary] = _build_candidates(band.zombie_weights, band.tier_weights, tier_threat,
 		band.species_tier_weights) # 随机池组合。
 	var cheapest_cost: int = 0 # 没有数量下限时，无需为后续名额保留战力。
@@ -115,7 +129,7 @@ static func build_unreduced_plan(profile: WaveProfile, wave_number: int, wave_po
 		for candidate: Dictionary in candidates: # 以仍可出场的最低战力为每个保留名额计费。
 			cheapest_cost = mini(cheapest_cost, candidate.cost)
 		var missing_count: int = maxi(0, minimum_regular_count - regular_spawn_count(plan)) # 常规预排占用本波下限。
-		var affordable_count: int = floori(float(wave_power_limit) / cheapest_cost) # 战力预算能确保的随机池名额。
+		var affordable_count: int = floori(float(wave_power_limit) / cheapest_cost) if cheapest_cost > 0 else 0 # 战力预算能确保的随机池名额。
 		minimum_total = mini(max_zombies, plan.size() + mini(missing_count, affordable_count))
 	var remaining: int = wave_power_limit # 预排组只占用数量容量。
 	while plan.size() < max_zombies:
@@ -123,9 +137,23 @@ static func build_unreduced_plan(profile: WaveProfile, wave_number: int, wave_po
 		var choice: Dictionary = _pick_candidate(candidates, rng, remaining - reserved_power) # 从本项可用的预算抽取。
 		if choice.is_empty():
 			break
-		plan.append({"zombie_type": choice.zombie_type, "tier_id": choice.tier_id, "threat_cost": choice.cost})
+		var entry := {"zombie_type": choice.zombie_type, "tier_id": choice.tier_id, "threat_cost": choice.cost}
+		_apply_rocket_armor(entry, band, rng)
+		plan.append(entry)
 		remaining -= int(choice.cost)
 	return plan
+
+
+## Sample only natural rocket-zombie armor, preserving the exact native armor IDs.
+static func _apply_rocket_armor(entry: Dictionary, band: WaveBandDefinition, rng: RandomNumberGenerator) -> void:
+	if entry.zombie_type != CharacterRegistry.ZombieType.Z042RocketZombie:
+		return
+	var weights: Vector3i = band.rocket_armor_weights
+	var total: int = weights.x + weights.y + weights.z
+	if total <= 0:
+		return
+	var draw: int = rng.randi_range(1, total)
+	entry["rocket_armor"] = 0 if draw <= weights.x else (1 if draw <= weights.x + weights.y else 2)
 
 
 ## 返回 [param plan] 中参与减量的常规出怪项数；固定行及旗帜僵尸不进入开场下限。

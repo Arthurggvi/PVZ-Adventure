@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossEncounterDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+encounter_id = &"rift.development.black"
+boss_type = 2
+timing = 1
+max_health_multiplier = 0.1
+initial_health_ratio = 1.0
+require_defeat = true
+skill_summon_tier = &"base"
+natural_waves = 1
+summon_rule = 1
+wait_for_death_presentation = true

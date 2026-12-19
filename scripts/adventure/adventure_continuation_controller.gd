@@ -5,10 +5,20 @@ class_name AdventureContinuationController
 
 ## 续战复用背包的素材确认框，战场暂停时仍接收输入。
 const InventoryDialog = preload("res://scripts/adventure/ui/inventory_dialog.gd")
+## 续战只在旧阶段退场、下一阶段接纳后撤销已结束的资源租约。
+const BattleResources = preload("res://scripts/ui/transitions/battle_resource_plan.gd")
+## 只有实际采用洋流地形交接的场景才显示清列后果。
+const WaterTransition = preload("res://scripts/adventure/psychedelic_current_transition.gd")
+## 使用已经保存的草坪普通通关记录和家园开放标记。
+const Progress := preload("res://scripts/adventure/tutorial/tutorial_progress.gd")
+## 草坪首胜的家园对白沿用冒险剧情覆盖层，战斗开始时无需加载演出资源。
+const HOME_DIALOGUE := "res://scripts/adventure/tutorial/journey_dave_dialogue.gd"
 ## 所属战斗场景，负责实际结算与阶段交接。
 var game: MainGameManager
 ## 当前唯一的续战提示，退出战斗时一并释放。
 var dialog: InventoryDialog
+## 续战前显示本阶段已经保存的种子；确认窗关闭时一并释放。
+var _seed_reward: Control
 
 func setup(battle: MainGameManager) -> void:
 	game = battle
@@ -28,10 +38,33 @@ func complete_checkpoint(glo_pos: Vector2) -> void:
 			await presentation.finished
 			if not is_instance_valid(game) or not game.is_inside_tree() or game.is_queued_for_deletion():
 				return
+		var home_opening := _show_home_opening() # 首次开放演出完成后才交还原胜利流程。
+		if home_opening != null:
+			await home_opening.closed
+			if not is_instance_valid(game) or not game.is_inside_tree() or game.is_queued_for_deletion():
+				return
 	if _can_offer_followup():
 		_show_offer(glo_pos)
 	else:
 		_finish_challenge(glo_pos)
+
+## 正式草坪的普通阶段已经写盘后才让戴夫登场。返回战场持有的演出，条件不符时返回空。
+func _show_home_opening() -> Control:
+	if AdventureSession.active_stage == null or AdventureSession.active_stage.stage_id != AdventureStageCatalog.LAWN_ID \
+			or AdventureSession.active_phase_kind != StagePhaseDefinition.Kind.NORMAL:
+		return null
+	var state: AdventureState = Global.global_game_state.adventure_state # 当前战斗所属的正式档案。
+	if not Global.save_service.is_current_profile_loaded() or not Progress.home_opening_pending(state):
+		return null
+	var layer := CanvasLayer.new() # 戴夫在结算暂停期间继续播放，覆盖战斗奖励和工具栏。
+	layer.layer = 75
+	add_child(layer)
+	var dialogue: Control = (load(HOME_DIALOGUE) as Script).new() # 复用地图补播的同一剧本与赠礼事务。
+	dialogue.state = state
+	dialogue.step = Progress.HOME_OPENING
+	dialogue.closed.connect(layer.queue_free)
+	layer.add_child(dialogue)
+	return dialogue
 
 ## 显示当前钥匙规则和最近一次失败原因；[param glo_pos] 用于结束挑战时生成奖杯。
 func _show_offer(glo_pos: Vector2) -> void:
@@ -45,6 +78,8 @@ func _show_offer(glo_pos: Vector2) -> void:
 	var prompt: String = "%s%s来开启%s阶段吗？" % [action, key_name, next_phase] # 明确提示钥匙与阶段。
 	if AdventureSession.is_stage_preview:
 		prompt = "进入%s阶段，继续本局战斗吗？" % ("Boss" if terminal else "噩梦")
+	if not terminal and stage.stage_id == &"wonderland.psychedelic_current" and game.phase_presentation is WaterTransition:
+		prompt += "\n水面将变为陆地，最右一列连同植物会移除，其余阵地保留。"
 	if not AdventureSession.error_message.is_empty():
 		prompt += "\n" + AdventureSession.error_message
 	dialog = InventoryDialog.new()
@@ -54,6 +89,9 @@ func _show_offer(glo_pos: Vector2) -> void:
 	dialog.confirmed.connect(_continue.bind(glo_pos))
 	dialog.canceled.connect(_finish_challenge.bind(glo_pos))
 	game.canvas_layer_ui.add_child(dialog)
+	_seed_reward = AdventureSession.show_boss_seed_reward(game, true)
+	if is_instance_valid(_seed_reward):
+		_seed_reward.z_index = dialog.z_index + 1 # 入库提示位于模态暗幕上方，不随战场一起压暗。
 
 ## [param glo_pos] 为奖杯位置；结束已保存的当前阶段。
 func _finish_challenge(glo_pos: Vector2) -> void:
@@ -83,6 +121,7 @@ func _continue(_quantity: int, glo_pos: Vector2) -> void:
 		AdventureSession.error_message = "阶段场景尚未就绪，当前战场已保留。"
 		_show_offer(glo_pos)
 		return
+	var completed: StagePhaseDefinition = AdventureSession.active_phase # 钥匙事务提交前冻结旧阶段身份。
 	var entered: bool = AdventureSession.begin_terminal() if terminal else AdventureSession.begin_nightmare() # 校验并提交钥匙事务。
 	if not entered:
 		_show_offer(glo_pos)
@@ -102,6 +141,7 @@ func _continue(_quantity: int, glo_pos: Vector2) -> void:
 	AdventureBattleEnvironmentAdapter.project_phase(game.game_para, AdventureSession.active_phase)
 	game.zombie_manager.zombie_refresh_types = game.game_para.zombie_refresh_types
 	game.zombie_manager.begin_adventure_phase(next_phase)
+	BattleResources.release_completed_enemy_roots(game, completed)
 	game.adventure_runtime = AdventureBattleRuntime.new()
 	game.adventure_runtime.setup(game.zombie_manager.zombie_wave_manager,
 		game.zombie_manager, AdventureSession.active_phase)
@@ -121,6 +161,10 @@ func _can_offer_followup() -> bool:
 	return AdventureSession.can_offer_nightmare() or AdventureSession.can_offer_terminal()
 
 func _dispose_dialog() -> void:
+	if is_instance_valid(_seed_reward):
+		_seed_reward.hide()
+		_seed_reward.queue_free()
+	_seed_reward = null
 	if is_instance_valid(dialog):
 		dialog.hide()
 		dialog.queue_free()

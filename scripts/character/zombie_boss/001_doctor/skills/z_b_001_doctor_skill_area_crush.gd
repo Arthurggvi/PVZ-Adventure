@@ -2,6 +2,9 @@
 extends ZB001DoctorSkillBase
 class_name ZB001DoctorSkillAreaCrush
 
+## 实际落地关键帧通知表现层。[param cells] 是仍属于当前动作的区域，监听方只读。
+signal area_impact(cells: Array[PlantCell])
+
 
 ## 本轮锁定的完整格子区域；只保存格子，落地时读取最新植物。
 var target_cells: Array[PlantCell] = []
@@ -19,6 +22,7 @@ func _release_action() -> void:
 	var manager: PlantCellManager = _get_active_plant_cell_manager()
 	if manager == null or target_cells.is_empty():
 		return
+	area_impact.emit(target_cells)
 	# 先收集所有目标植物，再执行可能同步释放其他植物的死亡逻辑。
 	var plants: Array = []
 	# 用实例 ID 去重，防止跨格植物或共享引用被同一次区域攻击重复处理。

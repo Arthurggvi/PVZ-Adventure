@@ -13,7 +13,7 @@ func _run() -> void:
 	await get_tree().create_timer(0.32).timeout
 	await _wait_for_content(ui)
 	assert(ui.mode == "craft")
-	assert(ui.ui.content.get_child_count() >= 4)
+	assert(ui.ui.content.has_node("ResearchCandidateGrid") and ui.ui.content.has_node("ResearchWork") and ui.ui.content.has_node("ResearchInfo"))
 	assert(get_tree().root.get_node("AdventureToolbar")._hooks.has("research"))
 	# Unowned recipes are intentionally absent from the real player-backed list.
 	print("RESEARCH_UI initial=", ui.mode, " canvas=", ui.ui.canvas.position,

@@ -59,4 +59,4 @@ func emit_projectile(position: Vector2, direction: Vector2, lane: int, prism: bo
 	bullet.is_prism = prism
 	arm_native(bullet)
 	bullet.init_bullet(params)
-	battle.game.bullets.add_child(bullet)
+	ProjectileRuntime.attach(battle.game.bullets, bullet)

@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/fx/fire_pea_impact.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd" id="2"]
+
+[node name="BulletEffect" instance=ExtResource("1")]
+visible = false
+script = ExtResource("2")

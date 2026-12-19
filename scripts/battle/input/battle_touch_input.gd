@@ -26,7 +26,7 @@ func setup(can_begin: Callable, activate: Callable) -> void:
 
 ## 只读返回原始触点和模拟鼠标是否全部结束，供教学等待，不额外维护第二份触点集合。
 func is_pointer_idle() -> bool:
-	return not _gesture.has_contacts() and not _mouse_pressed and not _drain_mouse
+	return not _gesture.has_contacts() and not _mouse_pressed
 
 ## 普通输入使用父路由；有触点期间逐帧检查暂停，避免单指跨界面后续接旧手势。
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _filter_pointer(event: InputEvent) -> bool:
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		_mouse_position = event.position
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed and not _gesture.has_contacts():
+			if event.pressed and not _mouse_pressed:
 				_drain_mouse = false # 后台丢失旧释放时，新的按下仍可开始新操作。
 			if not event.pressed and not event.canceled:
 				_try_activate() # 快速张开后立即松开也先确认，不能先让 GUI 提交旧点击。
@@ -113,5 +113,6 @@ func _notification(what: int) -> void:
 	if is_inside_tree() and (_gesture.has_contacts() or _mouse_pressed):
 		_cancel_pointer_press()
 	_gesture.reset()
-	_drain_mouse = _mouse_pressed
+	_drain_mouse = _drain_mouse or _mouse_pressed # 旧释放可能丢失，下一次按下即结束拦截。
+	_mouse_pressed = false # 系统已取消按压，技能教学无需等待一条可能永远不到达的释放。
 	set_process(false)

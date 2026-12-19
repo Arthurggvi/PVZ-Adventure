@@ -437,20 +437,20 @@ one_shot = true
 [node name="BlinkComponent" parent="." index="6"]
 is_enable_default = false
 
-[node name="HurtBoxComponent" parent="." index="8"]
+[node name="HurtBoxComponent" parent="." index="7"]
 visible = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="9" unique_id=1363257844]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8" unique_id=1363257844]
 libraries/ = SubResource("AnimationLibrary_0mrk0")
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="10" unique_id=941727585]
+[node name="AnimationTree" type="AnimationTree" parent="." index="9" unique_id=941727585]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_gvb6j")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 0.75
 
-[node name="DetectComponent" type="Node2D" parent="." index="11" unique_id=1832434347]
+[node name="DetectComponent" type="Node2D" parent="." index="10" unique_id=1832434347]
 visible = false
 script = ExtResource("11_kh2ri")
 is_detect_attack = true
@@ -465,7 +465,7 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectComponent/Area2D" index="0" unique_id=181732191]
 shape = SubResource("RectangleShape2D_xoecu")
 
-[node name="Area2DSquashAttack" type="Area2D" parent="." index="12" unique_id=1460817127]
+[node name="Area2DSquashAttack" type="Area2D" parent="." index="11" unique_id=1460817127]
 visible = false
 position = Vector2(0, -25)
 collision_layer = 0
@@ -475,10 +475,10 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DSquashAttack" index="0" unique_id=450753459]
 shape = SubResource("RectangleShape2D_kh2ri")
 
-[node name="IceFreezeTimer" type="Timer" parent="." index="13" unique_id=1380381947]
+[node name="IceFreezeTimer" type="Timer" parent="." index="12" unique_id=1380381947]
 one_shot = true
 
-[node name="Node2D" type="Node2D" parent="." index="14" unique_id=1252343342]
+[node name="Node2D" type="Node2D" parent="." index="13" unique_id=1252343342]
 position = Vector2(24.870956, -188.38235)
 scale = Vector2(0.982, 0.7224)
 

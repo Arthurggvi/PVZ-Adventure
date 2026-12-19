@@ -13,6 +13,8 @@ const VISUAL_LIMIT: int = 48
 const TARGET_BUDGET: int = 160
 ## 即使有等阶回调，下一批目标也不得继续占满整个物理步。
 const TARGET_BUDGET_USEC: int = 2300
+## 过火引爆的统一弹体权重规则。
+const TorchCharge = preload("res://scripts/adventure/research/torchwood_charge_ledger.gd")
 
 ## 从原生碰撞或弧线终点冻结一次特殊落点。
 class Impact:
@@ -26,6 +28,13 @@ class Impact:
 	var row: int
 	## 已应用三倍基础和卡面加成后的普通投弹伤害。
 	var base_damage: int
+	var torchwood_infusion: RefCounted
+	## 离手修正同时覆盖固定伤害载荷，不再次应用卡牌来源倍率。
+	var payload_damage_multiplier: float = 1.0
+	## 同颗投弹冻结的引爆账本；跨多物理步结算仍不重复授予。
+	var torchwood_charge_ledger: RefCounted
+	## 反弹身份保留到落点结算。
+	var torchwood_reflected: bool = false
 	## 此弹实际生效的特殊词条。
 	var flags: int
 	## 200%只为特殊弹增加范围伤害。
@@ -101,6 +110,9 @@ static func for_battle(game: MainGameManager) -> Node2D:
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
+	var game: MainGameManager=Global.main_game # 落点工作和胶片执行同一时钟。
+	if is_instance_valid(game) and is_instance_valid(game.battle_phase_policy):
+		game.battle_phase_policy.register_execution_participant(self)
 
 ## [param target] 必须仍属于可攻击阵营和状态 [param statuses]。
 static func can_hit(target: Character000Base, statuses: int) -> bool:
@@ -135,6 +147,10 @@ func submit(impact: Impact) -> void:
 
 ## 消费当前批次，后续重入提交会安排自己的批次。
 func _flush() -> void:
+	if not BattlePhasePolicy.execution_open(Global.main_game):
+		_scheduled=false
+		set_physics_process(true)
+		return
 	var batch: Array[Impact] = _pending # 结算往往同步触发场景和角色状态变化。
 	_pending = []
 	_scheduled = false
@@ -190,10 +206,14 @@ func _prepare(impact: Impact) -> void:
 
 ## [param _delta] 只提供下一步执行机会，目标在着地时已经捕获。
 func _physics_process(_delta: float) -> void:
+	if not _pending.is_empty():
+		_flush()
 	_drain()
 
 ## 正常落地当帧结算，极端同帧爆炸按受击次数和时间预算继续。
 func _drain() -> void:
+	if not BattlePhasePolicy.execution_open(Global.main_game):
+		return
 	var start: int = Time.get_ticks_usec() # 单个命中不被中断，有等阶回调时下一名顺延。
 	var processed: int = 0 # 同时计算被跳过的旧目标，防止大量无效项阻塞一帧。
 	while _work_head < _work.size() and processed < TARGET_BUDGET:
@@ -227,7 +247,7 @@ func _apply(item: Work, target: Character000Base) -> void:
 	var id: int = target.get_instance_id() # 直击实例在跨帧后仍可识别。
 	var direct: bool = id == item.direct_id # 炎弹附着于直击真实接收者。
 	var core: bool = direct or (gold and item.inner.has(id)) # 中心不重复收溅射。
-	var damage: int = BLACK_DAMAGE if black else (impact.base_damage * (2 if gold else 1) if core else item.spread_damage) # 同一发重叠伤害只结算一次。
+	var damage: int = roundi(BLACK_DAMAGE * impact.payload_damage_multiplier) if black else (impact.base_damage * (2 if gold else 1) if core else item.spread_damage) # 同一发重叠伤害只结算一次。
 	if damage > 0 or (direct and (impact.flags & Payload.HELL) != 0):
 		_hit(impact, target, damage, black or not core, direct, item.scope)
 	if (impact.flags & Payload.HOMERUN) != 0 and is_instance_valid(target) and target is Zombie000Base and not target.is_death:
@@ -313,7 +333,13 @@ func _hit(impact: Impact, target: Character000Base, damage: int, blast: bool, di
 	else:
 		target.be_attacked_bullet(amount, mode, true, false, 0, -1, receipt, scope)
 		shot.on_kill(receipt.get("casualty") as Character000Base)
-	var struck: Variant = receipt.get("recipient") # 保护者替被瞄准者承担直击时也接收红菜效果。
+	var struck: Variant = receipt.get("recipient")
+	if impact.torchwood_infusion != null and TorchCharge.valid_receipt(receipt):
+		var weight: float = TorchCharge.weight(not direct, impact.torchwood_reflected) # 落点直击和范围伤害区别。
+		if impact.torchwood_infusion.rules.has("torchwood_detonation") and impact.torchwood_charge_ledger == null:
+			impact.torchwood_charge_ledger = TorchCharge.new()
+		var delta: float = impact.torchwood_charge_ledger.consume(struck.get_instance_id(), weight) if impact.torchwood_charge_ledger != null else 0.0 # 其余词条无需账本。
+		impact.torchwood_infusion.after_hit(struck, delta)
 	if red and not receipt.get("duplicate_hit", false) and is_instance_valid(struck):
 		AdventurePlantNegativeEffects.apply(struck, AdventurePlantNegativeEffects.Kind.BURN, shot.source_id, 3.0, 0.0,
 			{"on_kill": func(casualty: Character000Base) -> void: shot.on_kill(casualty),
@@ -323,7 +349,10 @@ func _hit(impact: Impact, target: Character000Base, damage: int, blast: bool, di
 
 ## [param shot] 决定 [param zombie] 当地格距。眩晕免疫和抛飞免疫均由原生组件判断。
 func _launch_target(shot: RepeaterShotContext, zombie: Zombie000Base) -> void:
-	if AdventurePlantNegativeEffects.apply(zombie, AdventurePlantNegativeEffects.Kind.STUN, shot.source_id, 1.0):
+	if not is_instance_valid(zombie) or zombie.is_hypno:
+		return
+	AdventurePlantNegativeEffects.stun(zombie, 1.0)
+	if is_instance_valid(zombie) and is_instance_valid(zombie.move_component):
 		var pitch: Vector2 = shot.pitch_at(zombie.global_position, zombie.lane) # 按每名受击者的一格折算。
 		zombie.move_component.apply_forced_displacement(Vector2(pitch.x, 0.0), 0.36, maxf(18.0, pitch.y * 0.44))
 
@@ -332,7 +361,7 @@ func _burst_at(impact: Impact, cell: PlantCell, large: bool) -> void:
 	var heavy: bool = (impact.flags & Payload.BLACK) != 0 # 黑菜爆破声和暗紫冲击。
 	if heavy and Engine.get_physics_frames() >= _next_boom and impact.shot.is_same_battle():
 		_next_boom = Engine.get_physics_frames() + ceili(Engine.physics_ticks_per_second * 0.14)
-		SoundManager.play_character_SFX(&"CherryBomb", self, impact.foot, 2)
+		SoundManager.play_character_SFX(&"ChainCherry", self, impact.foot, 2)
 	if _bursts.size() >= VISUAL_LIMIT:
 		return
 	var burst := Burst.new() # 只在共享画布中保留视觉值。

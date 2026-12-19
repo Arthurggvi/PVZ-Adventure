@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "嘿！伙计！"
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "差点忘了告诉你，我把商店钥匙找到了！"
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "需要什么的话，随时来城镇找我。"
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "我的大门永远为你敞开！"
+is_crazy = true
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3")])

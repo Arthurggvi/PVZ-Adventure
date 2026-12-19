@@ -4,6 +4,8 @@ class_name CrazyDaveDialogDetailResource
 
 ## 当前语句的文本内容
 @export_multiline var text:String
+## 缺省继续原版戴夫口型与语音；外部演员复用同一原生气泡和推进协议。
+@export var speaker: StringName = &"dave"
 ## 戴夫当前语句是否为发疯动画
 @export var is_crazy:bool = false
 ## 戴夫当前语句是否展示手上物品

@@ -1,0 +1,298 @@
+{
+  "among_eject": {
+    "url": "https://www.myinstants.com/media/sounds/among-us-eject-sound-effect.mp3",
+    "sha256": "4b9c97a317f6ea9c50f1c08802db0a016e922bea0a0172b2c970995f6dc26663",
+    "source": "Among Us ejection clip (community-hosted clip; binary provenance unverified)"
+  },
+  "mc_throw": {
+    "url": "https://resources.download.minecraft.net/87/87edc11141fb5a045f2ed830b545aaa73f96ee99",
+    "sha256": "9492b523393851444789a0befcb1c0c5f382638b9b87e56dfa4da6dcb61dd3f3",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/random/bow.ogg"
+  },
+  "mc_shatter": {
+    "url": "https://resources.download.minecraft.net/72/7274a2231ed4544a37e599b7b014e589e5377094",
+    "sha256": "ac96668c1b15115e362b2d7d033c46df1575535da06cbcb8bed2fa3b740ab446",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/random/glass1.ogg"
+  },
+  "mc_hurt": {
+    "url": "https://resources.download.minecraft.net/87/8760ebb9d4b1fe9457ef272324ecd6b4329a593e",
+    "sha256": "5e190650c27cc38dce750ac7d5fb5044c3cf714bc116d0bdc3e9e93cdeffdc35",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/damage/hit1.ogg"
+  },
+  "among_text": {
+    "url": "https://www.myinstants.com/media/sounds/text-of-eject.mp3",
+    "sha256": "c07993455b3c5857f2e70390658945247fcdd931a8ce2a9a3bee33c63d5109f3",
+    "source": "Among Us eject text clip (community-hosted clip; binary provenance unverified)"
+  },
+  "mc_effect": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/effect_0.png",
+    "sha256": "a9bbd25db737ad4baef6975fca3649fc12303cb0368e9fe899af8d271834be97",
+    "source": "Minecraft 1.20.1 original particle texture"
+  },
+  "mc_smoke": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/generic_7.png",
+    "sha256": "13061b4f3ba4585d390ea6b37502e41a445ae6588d742d21f0afcd65e60d16b1",
+    "source": "Minecraft 1.20.1 original particle texture"
+  },
+  "mc_crit": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/critical_hit.png",
+    "sha256": "a7c036fd1b4c73856e3a7d638b56c1cbd047a2b18c504923ad7d5ae07046d908",
+    "source": "Minecraft 1.20.1 original particle texture"
+  },
+  "isaac_tower": {
+    "url": "https://isaacguru.com/core/assets/sfx/the%20tower%203.wav",
+    "sha256": "b99306be5c998f93dd9027740cdf439bf483a403dcdbac28fdb7cdf0c76f69c8",
+    "source": "IsaacGuru original announcer file"
+  },
+  "poke_native": {
+    "url": "https://raw.githubusercontent.com/pret/pokeemerald/master/graphics/balls/poke.png",
+    "sha256": "7e8e78babd958f24d282a647f0ea9dfe41b20b6cd49800c7a7b2cffa8bd01450",
+    "note": "Original GBA pixels; palette index 0 made transparent for OBJ rendering."
+  },
+  "ut_charge": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sound/audio/mus_sfx_segapower.ogg",
+    "sha256": "fc91d86f6c1800e3b2e24e8547d2fa756a48b858187a027653e8fd258987d264",
+    "source": "Undertale extracted named game asset mus_sfx_segapower.ogg"
+  },
+  "poke_open": {
+    "url": "https://raw.githubusercontent.com/pret/pokeemerald/master/graphics/balls/open.png",
+    "sha256": "b987127a398492a7a19bcda5b11dcd26c7cb89086cfce4fdadefd1f7cd511cd0",
+    "note": "Original GBA pixels; palette index 0 made transparent for OBJ rendering."
+  },
+  "ut_gigatalk": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sound/audio/mus_sfx_a_gigatalk.ogg",
+    "sha256": "2a46e05dba472b8fda3dbaa4712e68a9ef6f23ad5cdd262fa5816e12c9bee346",
+    "source": "Undertale extracted named game asset mus_sfx_a_gigatalk.ogg"
+  },
+  "ut_beam": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sound/audio/mus_sfx_rainbowbeam_1.ogg",
+    "sha256": "722b2968931131eddd8cb751692cf6da7ae99d7b470e7bb69aad8cf4f63af626",
+    "source": "Undertale extracted named game asset mus_sfx_rainbowbeam_1.ogg"
+  },
+  "ut_hit": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sound/audio/snd_hurt1.wav",
+    "sha256": "8f5f83a5acefc33a5377393380f0779d7e55fbac2c239d5eafe75979bfdf17ff",
+    "source": "Undertale extracted named game asset snd_hurt1.wav"
+  },
+  "poke_ball": {
+    "url": "https://www.myinstants.com/media/sounds/pokeball_sound_effects_mp3cut_3.mp3",
+    "sha256": "3478683933b7cd114d36f9d73cbfa8e7789780afe16bf78b6f190afab52299ab",
+    "source": "Community-hosted Pokemon ball capture clip; version unverified"
+  },
+  "ut_blaster_frame_0": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_0.png",
+    "sha256": "8df8961ae450d2a81e0b3ec7f51ddc24e5fbc38d4442b83e7b623b1e9b45c268",
+    "source": "Undertale spr_gasterblaster frame 0"
+  },
+  "ut_blaster_frame_1": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_1.png",
+    "sha256": "4bfa6cb311dda7d8adcfa4d9c65e3065481c47d921f422fd26ecaf4e8f220b5e",
+    "source": "Undertale spr_gasterblaster frame 1"
+  },
+  "ut_blaster_frame_2": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_2.png",
+    "sha256": "1385e942cef468534482a7f3abe333e0c749c1b9c971278a5b78ae63fd9b42d4",
+    "source": "Undertale spr_gasterblaster frame 2"
+  },
+  "ut_blaster_frame_3": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_3.png",
+    "sha256": "6dbd8b7b1f40e58d0b936c814da96db1e8bc8412763b775d8c31c75fcba88146",
+    "source": "Undertale spr_gasterblaster frame 3"
+  },
+  "ut_blaster_frame_4": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_4.png",
+    "sha256": "6571d40743ae7d86884ac471eb2686a59825df0d74f84f2b8947bdf6e79687cf",
+    "source": "Undertale spr_gasterblaster frame 4"
+  },
+  "ut_blaster_frame_5": {
+    "url": "https://raw.githubusercontent.com/fachinformatiker/undertale/master/sprites/images/spr_gasterblaster_5.png",
+    "sha256": "50796c10fc7a8945f00accdc57fb0a74d75dca76928d2d43f6bba7009a3c6c63",
+    "source": "Undertale spr_gasterblaster frame 5"
+  },
+  "vs_pentagram": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/items.png",
+    "frame": "Pentagram.png",
+    "sha256": "d2bd9da2a808ed0640aa448ab0e8db300f44d54752a3a8749212dad5b83eef56",
+    "kind": "original atlas frame"
+  },
+  "mario_pow": {
+    "url": "https://mfgg.net/index.php?act=resdb&param=03&c=5&id=41391#Super Mario Bros. NES Era - All SFX/Super Mario Bros. 2 (USA)/NSF_SMB2_SE_PowBlock.wav",
+    "sha256": "577dc879dcf3ee29b0a31a3db5543689aeebdc8b8b216d41f743e84eeb336450",
+    "source": "MFGG NES SMB2 original sound recording"
+  },
+  "vs_outer0": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "outer0.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "vs_inner2": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "inner2.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "vs_outer2": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "outer2.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "vs_outer1": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "outer1.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "vs_inner1": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "inner1.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "vs_center": {
+    "url": "https://html-classic.itch.zone/html/5185382/assets/img/vfx.png",
+    "frame": "center.png",
+    "sha256": "798d73a2a677bdb2ff048a72ae7cf785e24308cdc4e642385369060832efa302",
+    "kind": "original atlas frame"
+  },
+  "isaac_explosion": {
+    "source": "Steam local Isaac Rebirth official ResourceExtractor",
+    "resource": "gfx/effects/effect_029_explosion.png",
+    "sha256": "1356b365207f61086f5f4850aa14111ec183638e36520f9760e3768766577733"
+  },
+  "isaac_streak": {
+    "source": "Steam local Isaac Rebirth official ResourceExtractor",
+    "resource": "gfx/ui/effect_024_streak.png",
+    "sha256": "4d3eaf628f6f15cb7e7b33064da94f405ddd9dc781be2cd3589ee5f14df20c17"
+  },
+  "isaac_bombs": {
+    "source": "Steam local Isaac Rebirth official ResourceExtractor",
+    "resource": "gfx/items/pick ups/pickup_016_bomb.png",
+    "sha256": "173c9015e987a2c20c8214818d8f1ca41a3925f6e017f8748ecfb07c44afe2af"
+  },
+  "isaac_explode0": {
+    "source": "Steam local Isaac Rebirth official ResourceExtractor",
+    "resource": "sfx/boss explosions 0.wav",
+    "sha256": "455e0e440360dc9727db9cb4953d244c4cda108a2d327f155c261b81d4d1c738"
+  },
+  "isaac_explode1": {
+    "source": "Steam local Isaac Rebirth official ResourceExtractor",
+    "resource": "sfx/boss explosions 1.wav",
+    "sha256": "daddcb557a395715dd5bdd2b8e41d10e2c624baa3cb8771b761956812fce9dda"
+  },
+  "mc_tnt_side": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/tnt_side.png",
+    "sha256": "069933f626e38f7ec16a5140a0116388b3793b2416c242cb29a61df022cbe2ad",
+    "source": "Minecraft Java 1.20.1 original texture block/tnt_side.png"
+  },
+  "mc_tnt_top": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/block/tnt_top.png",
+    "sha256": "7ef127a08a88759666fcb31ecd8dd8f584380b82f9a3040c406661aca0b6a107",
+    "source": "Minecraft Java 1.20.1 original texture block/tnt_top.png"
+  },
+  "mc_tnt_fuse": {
+    "url": "https://resources.download.minecraft.net/a9/a92ba2b8f6abc41aa8d679ad808a81d0aafa04b2",
+    "sha1": "a92ba2b8f6abc41aa8d679ad808a81d0aafa04b2",
+    "sha256": "4cf9560e566bcf200f61e460e47cd18f6002304a28d376c6ba2139ec96628828",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/random/fuse.ogg"
+  },
+  "mc_explode0": {
+    "url": "https://resources.download.minecraft.net/cd/cd46e41023887558b134547e28327de6e7df189a",
+    "sha1": "cd46e41023887558b134547e28327de6e7df189a",
+    "sha256": "ec6fe52205a861046bc6a45d284fbe8233b05f87bda87a67a7d4c24b74acc997",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/random/explode1.ogg"
+  },
+  "mc_explode1": {
+    "url": "https://resources.download.minecraft.net/a1/a116e396d95a0ee245000dd4cdcc333d38ea9e3b",
+    "sha1": "a116e396d95a0ee245000dd4cdcc333d38ea9e3b",
+    "sha256": "c6438fb756b69367d9c4262def4d0c1836d6ecd4d0b6a831168c2e705253c688",
+    "source": "Mojang 1.20.1 asset minecraft/sounds/random/explode2.ogg"
+  },
+  "mc_explosion_frames": {
+    "source": "Unmodified 16 original Minecraft 1.20.1 explosion frames packed left-to-right (32x32 each)",
+    "sha256": "8ad91b4976567923a56441246e97c0529531d116c49ce6893ba0b92b3e3edf5e",
+    "frames": [
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_0.png",
+        "sha256": "14329e0d11d644f07d52698fe1116f5a26864a721f0d77e72d5b1f54a1c572b0",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_0.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_1.png",
+        "sha256": "2eb32dfc320b85621a91cb6261cf10cce4d5d755a5b041240f525929d5f703db",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_1.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_2.png",
+        "sha256": "d42e0e6a94af9411a401b31c9597e4c153e2946c46c97f30f9adec2718743e99",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_2.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_3.png",
+        "sha256": "ee43ab4b41bd6846dae98cdaa8d5a2d922c67ac21d73b3395ae170019abaa440",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_3.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_4.png",
+        "sha256": "2f2c74554f0b53f8a55af8503a58f74de671001799e6c06a20dd22f0f71c8bb5",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_4.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_5.png",
+        "sha256": "d1884c413fdde7805d179edaf9c597a89afeb7603c6ba4e225361e129be2dd80",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_5.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_6.png",
+        "sha256": "b6a40db64a88e925c10f3e36b38bbe40c06a1370ee3d09258455fa8c9af28b6c",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_6.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_7.png",
+        "sha256": "b49d29f5234cf45891aa06a3323f62ef2b1df789c7648a8555bd2f900eaf0b78",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_7.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_8.png",
+        "sha256": "88736321f6f3eb3a9bceb666d2bd41f764a276fec5ac16c38c480cf558b6989a",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_8.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_9.png",
+        "sha256": "02df87565418792b91a4e93539870d4fa6c2d8f3a2d15b0caf79c216501f21c2",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_9.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_10.png",
+        "sha256": "e166b8ab4d3821dae540daaa8cfb073b44966a87383e26c64a8ca9750301468d",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_10.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_11.png",
+        "sha256": "4be5b0241d6091fd8da22221173251811e9765813d55c39283ec65ffb5a512b4",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_11.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_12.png",
+        "sha256": "1d4e5b567603e98f6770353fda86e4dad6eaeda60d9e6076fe9ac6927653d7d0",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_12.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_13.png",
+        "sha256": "fa825b8fde64d40d5f64138f52468ce6369ee42870c1ea18f64bde74b5c3e273",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_13.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_14.png",
+        "sha256": "89ab701df00d106141803f9f839a463d0023bf3aa9998ab4f74eaebecef9b6c8",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_14.png"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/particle/explosion_15.png",
+        "sha256": "94d0bbc38b84298316831ea5da745747699036261a57d354cefd9fe755289a19",
+        "source": "Minecraft Java 1.20.1 original texture particle/explosion_15.png"
+      }
+    ]
+  }
+}

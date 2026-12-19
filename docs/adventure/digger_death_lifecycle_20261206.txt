@@ -1,0 +1,17 @@
+矿工出土死亡生命周期重构 2026-12-06
+
+复现：原生草坪战斗，磁力菇强制出土后，逻辑 Phase.WalkingFront 已建立而动画树仍停留在 Zombie_digger_landing。此时致死使 phase=Dead；旧落地动画 loop_mode=1，死亡边 switch_mode=2 且不打断循环，实际观察到 1x 与 3x 各一具尸体长时间残留。旧矩阵 20 个用例，2 个失败。仅从截图无法证明所有残留均源于此分支。
+
+架构修改：
+1. 落地动画恢复为一次性动作，删除落地与死亡片段末帧方法轨道。脚本按动画完成信号和当前阶段推进。
+2. 动画树所有存活状态（含 Start、idle）复用立即进入 Dead 的唯一死亡边，存活边不得与死亡竞争。无定时兜底，无重试回收，无按位置清除。
+3. BodyCharacter 持有出土补间及初始姿态，取消或完成统一释放遮罩并通知原等待者。矿工死亡先进入终态，再取消出土；已有阶段校验阻止恢复行动。正常墓碑/伴舞出土沿用同一公共函数。
+4. 死亡动画完成后仅一次交给原有 _fade_and_remove，保留原 HP 死亡、亡语、掉落和回收体系；不调整矿工强度、阳光或磁力菇属性。
+
+专项回归：
+tests/adventure/test_digger_death_lifecycle.tscn
+Godot 4.7.2，headless --fixed-fps 60，隔离 APPDATA/LOCALAPPDATA，使用实际战场 _toggle_battle_speed()。
+最终 1x/3x 各 11 个阶段死亡用例 + 各 1 个实际磁力菇吸镐、五阶矿工致死用例 + 各 1 个原生墓碑正常出土用例，共 26 个场景，DIGGER_DEATH_RESULT failures=0，进程退出 0。
+原生磁力菇回归 MAGNET_RESULT=PASS failures=0。
+额外外围旧测试：test_zombie_tier_wave4 多项等阶、风压断言失败；test_white_duke_battle 在 coastal_menu.gd 缺失 user 属性处失败。未做这两项的修复前独立对照，不将其认定为本改动导致或已解决。直接墓碑接口专项回归通过。
+git diff --check 通过。未在 Android 实机验证截图原阵容，未重新打包。未覆盖其他并行施工内容。

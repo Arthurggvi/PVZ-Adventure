@@ -39,10 +39,14 @@ func _run() -> void:
 		await _spores()
 		await _infection()
 		await _malice()
+		await _promotion_matrix(true)
 	if await _open_board(false):
 		await _night_illusion()
+		await _promotion_matrix(false)
 		if OS.get_cmdline_user_args().has("--profile-infection"):
 			await _infection_load()
+		if OS.get_cmdline_user_args().has("--profile-species"):
+			await _species_matrix()
 	print("HYPNO_RESULT=", "PASS" if _failures == 0 else "FAIL", " failures=", _failures)
 	get_tree().quit(0 if _failures == 0 else 1)
 
@@ -141,6 +145,126 @@ func _frames(count: int) -> void:
 	for _frame: int in range(count):
 		await get_tree().physics_frame
 
+## 逐阶穷举全部 31 条合法快照，复用正式卡片、预览、种植、唤醒和死亡入口。
+## [param day] 标记当前棋盘昼夜；每一条路线都保留真实战斗与原生姿态驱动。
+func _promotion_matrix(day: bool) -> void:
+	var count: int = 0 # 本场成功进入完整生命周期的路线数。
+	_game.card_manager.card_slot_battle.sun_value = 10000
+	for rank: int in range(5): # 从未转职到四转，包含所有合法中间阶。
+		for mask: int in range(1 << rank): # 每一位对应一阶的两种分支。
+			var choices: Array[String] = [] # 按实际转职先后构建卡片快照。
+			for tier: int in range(rank):
+				choices.append(BOOKS[tier][(mask >> tier) & 1])
+			var label: String = "%s %s" % ["day" if day else "night", str(choices)] # 失败可直接定位组合。
+			var cell: PlantCell = _at(0, 3) # 空地上的实际种植目标。
+			var hand: HandManager = _game.hand_manager # 正式手持事务。
+			var selection: HM_Character = hand.hm_character # 静态落点与整列预览的共同拥有者。
+			_card.plant_spawn_profile = PlantSpawnProfile.create(_record(choices).to_dict(), AdventureResearchBattleEffects.new())
+			_card.set_card_cool_end()
+			_card.judge_card_ready()
+			var column_before: bool = selection.is_mode_column # 额外覆盖整列预览，不改变后续种植模式。
+			selection.is_mode_column = true
+			hand._click_card(_card)
+			if _check(is_instance_valid(selection.characte_static) and is_instance_valid(selection.characte_static_shadow), "preview " + label):
+				selection.mouse_enter(cell)
+				_check(selection.characte_static.find_child("HypnoRoundGlassesPose", true, false) == null, "hand has no pose driver " + label)
+				_check(selection.characte_static_shadow.find_child("HypnoRoundGlassesPose", true, false) == null, "shadow has no pose driver " + label)
+				_check((selection.characte_static_shadow.find_child("HypnoRoundGlasses", true, false) != null) == (rank >= 2), "shadow accessories " + label)
+				for shadow: Node2D in selection.characte_static_shadow_colum: # 每行独立复制而非共享驱动。
+					_check(shadow.find_child("HypnoRoundGlassesPose", true, false) == null, "column shadow ownership " + label)
+					_check((shadow.find_child("HypnoRoundGlasses", true, false) != null) == (rank >= 2), "column shadow accessories " + label)
+			hand._cancel_selection()
+			selection.is_mode_column = column_before
+			await _frames(2)
+			var inside: Zombie000Base = _spawn(_at(1, 4)) # 幻觉范围内的普通僵尸。
+			var outside: Zombie000Base = _spawn(_at(0, 6), CONE) # 不在九宫格；测试后续啃食和孢子。
+			var mushroom: Plant013HypnoShroom = _plant(cell, choices) # 重新点击并实际提交。
+			if _check(is_instance_valid(mushroom), "placed " + label):
+				_check((mushroom.get_node_or_null(^"AnimationTree/HypnoRoundGlassesPose") != null) == (rank >= 2), "live pose owner " + label)
+				await _frames(3) # 原生动画实际写入姿态，非仅检查脚本存在。
+				if mushroom.is_sleeping:
+					mushroom.sleep_component.wake_permanently()
+				_check(inside.is_hypno == choices.has("illusion") and not outside.is_hypno, "illusion scope " + label)
+				mushroom.be_zombie_eat_once(outside)
+				if choices.has("splash"):
+					_check(not mushroom.is_death, "spore bite deferral " + label)
+					mushroom.be_zombie_eat(10000, outside)
+				_check(mushroom.is_death and outside.is_hypno, "consume and charm " + label)
+				count += 1
+			await _clear()
+	print("HYPNO_MATRIX day=", day, " routes=", count)
+	_check(count == 31, "all legal promotion routes reached")
+
+
+## 使用注册表、原生生成器、原生魅惑及真实击杀回执验证特殊物种。
+## 无合法地形或工厂拒绝的物种单独输出，不伪造出场，也不把拒绝魅惑算作通过复制。
+func _species_matrix() -> void:
+	var manager: ZombieManager = _game.zombie_manager # 当前真实棋盘的唯一生成入口。
+	var tested: int = 0 # 已由生成器接受的物种。
+	var charmed: int = 0 # 实际成功转换阵营的物种。
+	var copied: int = 0 # 实际产生感染克隆的物种。
+	var infection_seed: int = 0 # 命中原始 20% 随机条件的种子。
+	for candidate: int in range(100):
+		seed(candidate)
+		if randf() < 0.2:
+			infection_seed = candidate
+			break
+	_game.card_manager.card_slot_battle.sun_value = 10000
+	for kind: int in CharacterRegistry.ZombieInfo:
+		var plant_cell: PlantCell = _at(0, 3) # 始终使用合法陆地种植位。
+		var spawn_cell: PlantCell = null # 由正式生成资格选择陆地或水路。
+		for row: int in [0, 2]:
+			var cell: PlantCell = _at(row, 4)
+			if manager.can_place_zombie_at_cell(kind, cell):
+				spawn_cell = cell
+				break
+		if spawn_cell == null:
+			print("HYPNO_SPECIES kind=", kind, " no_legal_cell")
+			continue
+		var mushroom: Plant013HypnoShroom = _plant(plant_cell, ["release", "remodel", "madness", "infection"])
+		if not _check(is_instance_valid(mushroom), "species mushroom %d" % kind):
+			await _clear()
+			continue
+		var battle: RepeaterShotContext = RepeaterShotContext.from_plant(mushroom) # 正式战场来源。
+		var source: Zombie000Base = manager.create_norm_zombie(kind, manager.all_zombie_rows[spawn_cell.combat_lane], {
+			Zombie000Base.E_ZInitAttr.Lane: spawn_cell.combat_lane,
+			Zombie000Base.E_ZInitAttr.CurrZombieRowType: spawn_cell.get_spawn_terrain_type(),
+			Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
+		}, spawn_cell.get_spawn_global_position(), GlobalUtils.get_special_zombie_callable(kind, spawn_cell))
+		if not is_instance_valid(source):
+			print("HYPNO_SPECIES kind=", kind, " factory_refused")
+			await _clear()
+			continue
+		tested += 1
+		var accepted: bool = AdventureHypnoCast.charm(source, battle, mushroom._rules) # 原生阵营转换，保留免疫。
+		if accepted:
+			charmed += 1
+			_check(source.is_hypno and manager.all_zombies_be_hypno.has(source), "ally registration %d" % kind)
+			# 出生帧即测试魅惑；击杀前让原生延迟初始化完成。
+			await _frames(2)
+			if not _check(is_instance_valid(source) and not source.is_death, "converted source survives handoff %d" % kind):
+				await _clear()
+				continue
+			var speed: float = source.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.InitRandomSpeed]
+			var enemy: Zombie000Base = _spawn(_at(1, 7)) # 独立真实敌人用于受伤回执。
+			enemy.drop_item_component.disable_component(ComponentNormBase.E_IsEnableFactor.Death)
+			var before: int = manager.all_zombies_be_hypno.size()
+			seed(infection_seed)
+			enemy.be_zombie_eat(10000, source)
+			await _frames(4)
+			var cloned: bool = manager.all_zombies_be_hypno.size() > before
+			if _check(cloned, "infection spawns ally for species %d" % kind):
+				copied += 1
+				var replica: Zombie000Base = manager.all_zombies_be_hypno.back()
+				_check(replica.zombie_type == source.zombie_type and replica.is_hypno, "clone species and allegiance %d" % kind)
+				_check(is_equal_approx(replica.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.InitRandomSpeed], speed), "clone retains speed %d" % kind)
+			print("HYPNO_SPECIES kind=", kind, " charm=true clone=", cloned)
+		else:
+			print("HYPNO_SPECIES kind=", kind, " charm=false")
+		await _clear()
+	print("HYPNO_SPECIES_MATRIX spawned=", tested, " charmed=", charmed, " cloned=", copied)
+
+
 ## 白昼耐性立即发动九宫格的一次魅惑，并减去三秒卡片冷却。
 func _daylight_illusion() -> void:
 	var inside: Zombie000Base = _spawn(_at(1, 4))
@@ -167,7 +291,7 @@ func _wake_illusion() -> void:
 		_check(not inside.hp_component.is_damage_immune(), "release invulnerability expires")
 	await _clear()
 
-## 孢子取清醒时真实死亡的最近四名。铲除和日眠死亡不发动。
+## 孢子取清醒时真实死亡的最近四名，主动铲除同样发动；日眠死亡不发动。
 func _spores() -> void:
 	var targets: Array[Zombie000Base] = []
 	for index: int in range(5):
@@ -191,7 +315,7 @@ func _spores() -> void:
 	mushroom = _plant(_at(0, 3), ["day_awake", "splash"])
 	if mushroom != null:
 		mushroom.be_shovel_kill()
-		_check(not enemy.is_hypno, "shoveling does not trigger a death effect")
+		_check(mushroom.is_death and enemy.is_hypno, "awake shovel death triggers spores")
 	await _clear()
 
 ## 原生低伤和实际击杀走同一啃食入口，复制按实际死亡时间快照健康和状态。

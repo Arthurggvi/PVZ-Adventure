@@ -1,6 +1,7 @@
 // 原版弹体轮廓保持不变，只重映射明暗和流动的材质细节。
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/adventure/torchwood_heat.gdshaderinc"
 
 // 同一弹种的暗部、中间色和高光；每枚弹体使用独立材质。
 uniform vec4 shadow_color : source_color = vec4(0.04, 0.04, 0.08, 1.0);
@@ -56,4 +57,5 @@ void fragment() {
 		mapped *= ember;
 	}
 	COLOR = vec4(mapped, source.a) * tint;
+	COLOR = torchwood_surface_heat(COLOR, FRAGCOORD.xy, TIME);
 }

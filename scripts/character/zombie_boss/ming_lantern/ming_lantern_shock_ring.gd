@@ -32,6 +32,8 @@ var extent := Vector2(300.0, 220.0)
 var aftershock := false
 ## 多个浪交汇时可软化水纹，只影响可见强度。
 var brightness := 1.0
+## 单次施放可在入树前替换折射面，扩散半径和触发时刻仍由本节点唯一计算。
+var surface_shader: Shader = SURFACE
 ## 五格影响区中实际存在的地块，使用世界坐标。
 var cell_rects: Array[Rect2] = []
 ## 入树后经过的战斗秒数。折射、水纹与投光同帧推进。
@@ -88,7 +90,7 @@ func _ready() -> void:
 			_light_cells.append(local)
 			_arrivals.append(_duration * pow(radius, 1.0 / WAVE_EXPONENT))
 	_surface_material = ShaderMaterial.new()
-	_surface_material.shader = SURFACE
+	_surface_material.shader = surface_shader
 	_surface_material.set_shader_parameter(&"half_extent", extent)
 	_surface_material.set_shader_parameter(&"surface_margin", SURFACE_MARGIN)
 	_surface_material.set_shader_parameter(&"phase", global_position.dot(Vector2(0.023, 0.041)) + (2.3 if aftershock else 0.0))

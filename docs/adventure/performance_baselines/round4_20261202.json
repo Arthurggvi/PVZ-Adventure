@@ -1,0 +1,1829 @@
+{
+  "round": "R4",
+  "date": "2026-12-02",
+  "snapshot_head": "8e964273c083a5cd369e908f7b2b0adf4d8b2fe9",
+  "scope": "nine native zombie types, five tiers; selective prewarm only",
+  "engine": "Godot 4.7.2 stable, Windows, RTX 5060 Laptop GPU, OpenGL Compatibility 3.3, actual GUI, max_fps 60",
+  "bake": {
+    "variants": 45,
+    "source_hashes": 990,
+    "resource_bytes": 19234793,
+    "manifest_bytes": 643984,
+    "equivalence_fields": 15393390,
+    "animation_keys": 2032795,
+    "texture_comparisons": 21836,
+    "cases": [
+      {
+        "animations": 20,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 54398,
+        "candidate_sha256": "a38a8f0d975a0fd9b797f94acf5f2f25150965855f7a8e94b6ba56d8279fac83",
+        "errors": [],
+        "fields": 499945,
+        "keys": 67517,
+        "mismatch_count": 0,
+        "original_prepare_us": 21919,
+        "original_sha256": "a38a8f0d975a0fd9b797f94acf5f2f25150965855f7a8e94b6ba56d8279fac83",
+        "passed": true,
+        "species": 1,
+        "textures": 445,
+        "tier": "base",
+        "tracks": 2312
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 37860,
+        "candidate_sha256": "cbe2c19f1d3d0de1b496ed436761b3e12b523e7c5e2a7a7e9409d9c5b96e0f18",
+        "errors": [],
+        "fields": 499945,
+        "keys": 67517,
+        "mismatch_count": 0,
+        "original_prepare_us": 27083,
+        "original_sha256": "cbe2c19f1d3d0de1b496ed436761b3e12b523e7c5e2a7a7e9409d9c5b96e0f18",
+        "passed": true,
+        "species": 1,
+        "textures": 445,
+        "tier": "veteran",
+        "tracks": 2312
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 32694,
+        "candidate_sha256": "e11e693c51a1c7a4c57e5147186492ffd25f7b27cf0fb9d518534d86fb19b10a",
+        "errors": [],
+        "fields": 499945,
+        "keys": 67517,
+        "mismatch_count": 0,
+        "original_prepare_us": 27666,
+        "original_sha256": "e11e693c51a1c7a4c57e5147186492ffd25f7b27cf0fb9d518534d86fb19b10a",
+        "passed": true,
+        "species": 1,
+        "textures": 445,
+        "tier": "elite",
+        "tracks": 2312
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 36649,
+        "candidate_sha256": "614898e715f50fec256c9f0d1e4980c901412a17d3f382360c4811c91c419acb",
+        "errors": [],
+        "fields": 499945,
+        "keys": 67517,
+        "mismatch_count": 0,
+        "original_prepare_us": 28222,
+        "original_sha256": "614898e715f50fec256c9f0d1e4980c901412a17d3f382360c4811c91c419acb",
+        "passed": true,
+        "species": 1,
+        "textures": 445,
+        "tier": "tier4",
+        "tracks": 2312
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 38579,
+        "candidate_sha256": "b8c436f8d3942fc5613a43d93b6b3b8d6ff6f446d8d376949d2d815bb00f77ca",
+        "errors": [],
+        "fields": 499945,
+        "keys": 67517,
+        "mismatch_count": 0,
+        "original_prepare_us": 26920,
+        "original_sha256": "b8c436f8d3942fc5613a43d93b6b3b8d6ff6f446d8d376949d2d815bb00f77ca",
+        "passed": true,
+        "species": 1,
+        "textures": 445,
+        "tier": "tier5",
+        "tracks": 2312
+      },
+      {
+        "animations": 18,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 33066,
+        "candidate_sha256": "e70339bcf6218b75c7e3eb4b4211d8d5789e8d8d8f2cee4de6bc9e93fe26c6ac",
+        "errors": [],
+        "fields": 480162,
+        "keys": 64949,
+        "mismatch_count": 0,
+        "original_prepare_us": 19167,
+        "original_sha256": "e70339bcf6218b75c7e3eb4b4211d8d5789e8d8d8f2cee4de6bc9e93fe26c6ac",
+        "passed": true,
+        "species": 2,
+        "textures": 438,
+        "tier": "base",
+        "tracks": 2198
+      },
+      {
+        "animations": 18,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 34084,
+        "candidate_sha256": "ebad6d5cda852284ea14c89eb97396275e681705a2b27020f3cb6d5037ae9d7e",
+        "errors": [],
+        "fields": 480162,
+        "keys": 64949,
+        "mismatch_count": 0,
+        "original_prepare_us": 25724,
+        "original_sha256": "ebad6d5cda852284ea14c89eb97396275e681705a2b27020f3cb6d5037ae9d7e",
+        "passed": true,
+        "species": 2,
+        "textures": 438,
+        "tier": "veteran",
+        "tracks": 2198
+      },
+      {
+        "animations": 18,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 36960,
+        "candidate_sha256": "e92c94db61b2c0412d00cbd404969929cdefe2b9c67459d26714721166f05d56",
+        "errors": [],
+        "fields": 480162,
+        "keys": 64949,
+        "mismatch_count": 0,
+        "original_prepare_us": 26197,
+        "original_sha256": "e92c94db61b2c0412d00cbd404969929cdefe2b9c67459d26714721166f05d56",
+        "passed": true,
+        "species": 2,
+        "textures": 438,
+        "tier": "elite",
+        "tracks": 2198
+      },
+      {
+        "animations": 18,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 35666,
+        "candidate_sha256": "17532caa3c94b0e86a58df988b30aa4c0a8a8572aef91c82370ce7a2a27ef5c6",
+        "errors": [],
+        "fields": 480162,
+        "keys": 64949,
+        "mismatch_count": 0,
+        "original_prepare_us": 26854,
+        "original_sha256": "17532caa3c94b0e86a58df988b30aa4c0a8a8572aef91c82370ce7a2a27ef5c6",
+        "passed": true,
+        "species": 2,
+        "textures": 438,
+        "tier": "tier4",
+        "tracks": 2198
+      },
+      {
+        "animations": 18,
+        "atlas_bytes": 536796,
+        "baked_load_apply_us": 35967,
+        "candidate_sha256": "cad1e2ff5734201f8f083247554ca4bb8961f10cb21ca0a5c4405b7c326e15ee",
+        "errors": [],
+        "fields": 480162,
+        "keys": 64949,
+        "mismatch_count": 0,
+        "original_prepare_us": 28347,
+        "original_sha256": "cad1e2ff5734201f8f083247554ca4bb8961f10cb21ca0a5c4405b7c326e15ee",
+        "passed": true,
+        "species": 2,
+        "textures": 438,
+        "tier": "tier5",
+        "tracks": 2198
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 624416,
+        "baked_load_apply_us": 36920,
+        "candidate_sha256": "1faf895cd882857fe9f42cec7df5edf43eb2c993329fe36b13284a34b86ab323",
+        "errors": [],
+        "fields": 507612,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 21826,
+        "original_sha256": "1faf895cd882857fe9f42cec7df5edf43eb2c993329fe36b13284a34b86ab323",
+        "passed": true,
+        "species": 3,
+        "textures": 449,
+        "tier": "base",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 624416,
+        "baked_load_apply_us": 36804,
+        "candidate_sha256": "1d8e3299dcdc75c659a5d510ec3a2915ff2e525feb5668a378f12839152d4436",
+        "errors": [],
+        "fields": 507612,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 25446,
+        "original_sha256": "1d8e3299dcdc75c659a5d510ec3a2915ff2e525feb5668a378f12839152d4436",
+        "passed": true,
+        "species": 3,
+        "textures": 449,
+        "tier": "veteran",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 624416,
+        "baked_load_apply_us": 36668,
+        "candidate_sha256": "b1647b8d153b2fa56007c3100879126665f36d3de35c5a57a2544eb92720d9f6",
+        "errors": [],
+        "fields": 507612,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 27560,
+        "original_sha256": "b1647b8d153b2fa56007c3100879126665f36d3de35c5a57a2544eb92720d9f6",
+        "passed": true,
+        "species": 3,
+        "textures": 449,
+        "tier": "elite",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 624416,
+        "baked_load_apply_us": 35830,
+        "candidate_sha256": "f78519627d3c834693ff3b207359e5eb1257f3080b5f999a581c136bb7316827",
+        "errors": [],
+        "fields": 507612,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 28091,
+        "original_sha256": "f78519627d3c834693ff3b207359e5eb1257f3080b5f999a581c136bb7316827",
+        "passed": true,
+        "species": 3,
+        "textures": 449,
+        "tier": "tier4",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 624416,
+        "baked_load_apply_us": 37808,
+        "candidate_sha256": "ce7806d67e74344ed267c9e5cc35f68d2d375c96f0c656d344c6efc057e1d5fa",
+        "errors": [],
+        "fields": 507612,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 28104,
+        "original_sha256": "ce7806d67e74344ed267c9e5cc35f68d2d375c96f0c656d344c6efc057e1d5fa",
+        "passed": true,
+        "species": 3,
+        "textures": 449,
+        "tier": "tier5",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 628208,
+        "baked_load_apply_us": 35932,
+        "candidate_sha256": "1741bdd5754fbcdd85bb578a60c1324a06cf7d9c0899f14fa9743d2047091950",
+        "errors": [],
+        "fields": 507673,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 20111,
+        "original_sha256": "1741bdd5754fbcdd85bb578a60c1324a06cf7d9c0899f14fa9743d2047091950",
+        "passed": true,
+        "species": 5,
+        "textures": 451,
+        "tier": "base",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 628208,
+        "baked_load_apply_us": 36588,
+        "candidate_sha256": "c38033b9f0bfe455ff04a21a0e51854f46a141ae1e532a01ea1bb53bbf72ad81",
+        "errors": [],
+        "fields": 507673,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 25043,
+        "original_sha256": "c38033b9f0bfe455ff04a21a0e51854f46a141ae1e532a01ea1bb53bbf72ad81",
+        "passed": true,
+        "species": 5,
+        "textures": 451,
+        "tier": "veteran",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 628208,
+        "baked_load_apply_us": 35341,
+        "candidate_sha256": "d51ec5b0cff32463c9ce87cadb0fd900cd4d413598b5cb0983079be4675bc2a5",
+        "errors": [],
+        "fields": 507673,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 29630,
+        "original_sha256": "d51ec5b0cff32463c9ce87cadb0fd900cd4d413598b5cb0983079be4675bc2a5",
+        "passed": true,
+        "species": 5,
+        "textures": 451,
+        "tier": "elite",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 628208,
+        "baked_load_apply_us": 37330,
+        "candidate_sha256": "add4419d885332b40f1dac88f2ac7e47ddf486ac09d45f0e8845e04000d0b16a",
+        "errors": [],
+        "fields": 507673,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 28175,
+        "original_sha256": "add4419d885332b40f1dac88f2ac7e47ddf486ac09d45f0e8845e04000d0b16a",
+        "passed": true,
+        "species": 5,
+        "textures": 451,
+        "tier": "tier4",
+        "tracks": 2340
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 628208,
+        "baked_load_apply_us": 38267,
+        "candidate_sha256": "2e892d7fb786580568bd685047cbe2567ccbf7b5fe36f91826c5db1ef6f74087",
+        "errors": [],
+        "fields": 507673,
+        "keys": 68597,
+        "mismatch_count": 0,
+        "original_prepare_us": 29111,
+        "original_sha256": "2e892d7fb786580568bd685047cbe2567ccbf7b5fe36f91826c5db1ef6f74087",
+        "passed": true,
+        "species": 5,
+        "textures": 451,
+        "tier": "tier5",
+        "tracks": 2340
+      },
+      {
+        "animations": 8,
+        "atlas_bytes": 314732,
+        "baked_load_apply_us": 26502,
+        "candidate_sha256": "e07accaf804389687b52e90c8ebc9e4d40210cbd2d00501bd9779e8160d93dc4",
+        "errors": [],
+        "fields": 205432,
+        "keys": 25609,
+        "mismatch_count": 0,
+        "original_prepare_us": 10160,
+        "original_sha256": "e07accaf804389687b52e90c8ebc9e4d40210cbd2d00501bd9779e8160d93dc4",
+        "passed": true,
+        "species": 6,
+        "textures": 568,
+        "tier": "base",
+        "tracks": 1063
+      },
+      {
+        "animations": 8,
+        "atlas_bytes": 314732,
+        "baked_load_apply_us": 22437,
+        "candidate_sha256": "31105425789a156695ea3d3dbb3ebf67262ea2759a94a894cee871ffe0594ad6",
+        "errors": [],
+        "fields": 205432,
+        "keys": 25609,
+        "mismatch_count": 0,
+        "original_prepare_us": 23730,
+        "original_sha256": "31105425789a156695ea3d3dbb3ebf67262ea2759a94a894cee871ffe0594ad6",
+        "passed": true,
+        "species": 6,
+        "textures": 568,
+        "tier": "veteran",
+        "tracks": 1063
+      },
+      {
+        "animations": 8,
+        "atlas_bytes": 314732,
+        "baked_load_apply_us": 21632,
+        "candidate_sha256": "9d78859e7bd139acd60649763fe67d60db6d5f7026c7fb37ada4a083dc6d6069",
+        "errors": [],
+        "fields": 205432,
+        "keys": 25609,
+        "mismatch_count": 0,
+        "original_prepare_us": 23858,
+        "original_sha256": "9d78859e7bd139acd60649763fe67d60db6d5f7026c7fb37ada4a083dc6d6069",
+        "passed": true,
+        "species": 6,
+        "textures": 568,
+        "tier": "elite",
+        "tracks": 1063
+      },
+      {
+        "animations": 8,
+        "atlas_bytes": 314732,
+        "baked_load_apply_us": 21729,
+        "candidate_sha256": "e05a7b9a2a1dcd21d2b4ccd5cd742edec3ca415d2af51e65008573f7400d4ea7",
+        "errors": [],
+        "fields": 205432,
+        "keys": 25609,
+        "mismatch_count": 0,
+        "original_prepare_us": 25972,
+        "original_sha256": "e05a7b9a2a1dcd21d2b4ccd5cd742edec3ca415d2af51e65008573f7400d4ea7",
+        "passed": true,
+        "species": 6,
+        "textures": 568,
+        "tier": "tier4",
+        "tracks": 1063
+      },
+      {
+        "animations": 8,
+        "atlas_bytes": 314732,
+        "baked_load_apply_us": 23648,
+        "candidate_sha256": "0be8f4dc3a3f4e82cfb74c2295f3a954361d38881927ee6f37e21fa9f126182d",
+        "errors": [],
+        "fields": 205505,
+        "keys": 25609,
+        "mismatch_count": 0,
+        "original_prepare_us": 27970,
+        "original_sha256": "0be8f4dc3a3f4e82cfb74c2295f3a954361d38881927ee6f37e21fa9f126182d",
+        "passed": true,
+        "species": 6,
+        "textures": 569,
+        "tier": "tier5",
+        "tracks": 1063
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 745488,
+        "baked_load_apply_us": 38070,
+        "candidate_sha256": "f9fe24786b6985479fa15e211bc82cd18da65ff96be0d7f0b96d1c840970b03b",
+        "errors": [],
+        "fields": 519105,
+        "keys": 70213,
+        "mismatch_count": 0,
+        "original_prepare_us": 20044,
+        "original_sha256": "f9fe24786b6985479fa15e211bc82cd18da65ff96be0d7f0b96d1c840970b03b",
+        "passed": true,
+        "species": 7,
+        "textures": 451,
+        "tier": "base",
+        "tracks": 2388
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 745488,
+        "baked_load_apply_us": 39485,
+        "candidate_sha256": "ae969c5d86eebca1990b3fae9577cfc44e30f148470e24090c6b08c4c094e0da",
+        "errors": [],
+        "fields": 519105,
+        "keys": 70213,
+        "mismatch_count": 0,
+        "original_prepare_us": 26564,
+        "original_sha256": "ae969c5d86eebca1990b3fae9577cfc44e30f148470e24090c6b08c4c094e0da",
+        "passed": true,
+        "species": 7,
+        "textures": 451,
+        "tier": "veteran",
+        "tracks": 2388
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 745488,
+        "baked_load_apply_us": 38955,
+        "candidate_sha256": "cf1ace58797e640633bd6becf507c0ac519a3d15ccbad0b6e56f59c70b8005d7",
+        "errors": [],
+        "fields": 519105,
+        "keys": 70213,
+        "mismatch_count": 0,
+        "original_prepare_us": 30906,
+        "original_sha256": "cf1ace58797e640633bd6becf507c0ac519a3d15ccbad0b6e56f59c70b8005d7",
+        "passed": true,
+        "species": 7,
+        "textures": 451,
+        "tier": "elite",
+        "tracks": 2388
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 745488,
+        "baked_load_apply_us": 39264,
+        "candidate_sha256": "a65771d994a702449899e2839550c38562baff67e4315b890ffcee6179fbcf81",
+        "errors": [],
+        "fields": 519105,
+        "keys": 70213,
+        "mismatch_count": 0,
+        "original_prepare_us": 30748,
+        "original_sha256": "a65771d994a702449899e2839550c38562baff67e4315b890ffcee6179fbcf81",
+        "passed": true,
+        "species": 7,
+        "textures": 451,
+        "tier": "tier4",
+        "tracks": 2388
+      },
+      {
+        "animations": 20,
+        "atlas_bytes": 745488,
+        "baked_load_apply_us": 38110,
+        "candidate_sha256": "ae5cbd94d8b2e074027d5ed00010a441efde44aea612188a6e4063b69d97d0dd",
+        "errors": [],
+        "fields": 519105,
+        "keys": 70213,
+        "mismatch_count": 0,
+        "original_prepare_us": 28974,
+        "original_sha256": "ae5cbd94d8b2e074027d5ed00010a441efde44aea612188a6e4063b69d97d0dd",
+        "passed": true,
+        "species": 7,
+        "textures": 451,
+        "tier": "tier5",
+        "tracks": 2388
+      },
+      {
+        "animations": 4,
+        "atlas_bytes": 353320,
+        "baked_load_apply_us": 17120,
+        "candidate_sha256": "46bfb6bc22a965da06b64f5d4465a9133ed9ecc185fe7a470f782a1c1c5837f6",
+        "errors": [],
+        "fields": 75468,
+        "keys": 8678,
+        "mismatch_count": 0,
+        "original_prepare_us": 5101,
+        "original_sha256": "46bfb6bc22a965da06b64f5d4465a9133ed9ecc185fe7a470f782a1c1c5837f6",
+        "passed": true,
+        "species": 8,
+        "textures": 364,
+        "tier": "base",
+        "tracks": 404
+      },
+      {
+        "animations": 4,
+        "atlas_bytes": 353320,
+        "baked_load_apply_us": 13060,
+        "candidate_sha256": "33990122e17d6be679d044470b302666f6733094aeed03f6f8a644954d7471e9",
+        "errors": [],
+        "fields": 75468,
+        "keys": 8678,
+        "mismatch_count": 0,
+        "original_prepare_us": 8795,
+        "original_sha256": "33990122e17d6be679d044470b302666f6733094aeed03f6f8a644954d7471e9",
+        "passed": true,
+        "species": 8,
+        "textures": 364,
+        "tier": "veteran",
+        "tracks": 404
+      },
+      {
+        "animations": 4,
+        "atlas_bytes": 353320,
+        "baked_load_apply_us": 19470,
+        "candidate_sha256": "9737dfd56f223e9508bf9dcbb1a367ad9ffe407c5ce2beebfb8d7cfcbaa1972e",
+        "errors": [],
+        "fields": 75468,
+        "keys": 8678,
+        "mismatch_count": 0,
+        "original_prepare_us": 18028,
+        "original_sha256": "9737dfd56f223e9508bf9dcbb1a367ad9ffe407c5ce2beebfb8d7cfcbaa1972e",
+        "passed": true,
+        "species": 8,
+        "textures": 364,
+        "tier": "elite",
+        "tracks": 404
+      },
+      {
+        "animations": 4,
+        "atlas_bytes": 353320,
+        "baked_load_apply_us": 13454,
+        "candidate_sha256": "55a64fd686fb5ddfbfd3cea7ab1191230d54e173de4e00f8f5f1e7d3ed84e8d1",
+        "errors": [],
+        "fields": 75468,
+        "keys": 8678,
+        "mismatch_count": 0,
+        "original_prepare_us": 17479,
+        "original_sha256": "55a64fd686fb5ddfbfd3cea7ab1191230d54e173de4e00f8f5f1e7d3ed84e8d1",
+        "passed": true,
+        "species": 8,
+        "textures": 364,
+        "tier": "tier4",
+        "tracks": 404
+      },
+      {
+        "animations": 4,
+        "atlas_bytes": 353320,
+        "baked_load_apply_us": 15268,
+        "candidate_sha256": "9dea63cfd1cf1376efabf39e66182dced32ea80d614daec2b345fd8ae0add5c3",
+        "errors": [],
+        "fields": 75468,
+        "keys": 8678,
+        "mismatch_count": 0,
+        "original_prepare_us": 17191,
+        "original_sha256": "9dea63cfd1cf1376efabf39e66182dced32ea80d614daec2b345fd8ae0add5c3",
+        "passed": true,
+        "species": 8,
+        "textures": 364,
+        "tier": "tier5",
+        "tracks": 404
+      },
+      {
+        "animations": 5,
+        "atlas_bytes": 1971648,
+        "baked_load_apply_us": 31900,
+        "candidate_sha256": "2180bef0769003b373fe8eb4d48639612ab01cb776fef020cb4a23e886146d17",
+        "errors": [],
+        "fields": 171113,
+        "keys": 18633,
+        "mismatch_count": 0,
+        "original_prepare_us": 11973,
+        "original_sha256": "2180bef0769003b373fe8eb4d48639612ab01cb776fef020cb4a23e886146d17",
+        "passed": true,
+        "species": 23,
+        "textures": 790,
+        "tier": "base",
+        "tracks": 1127
+      },
+      {
+        "animations": 5,
+        "atlas_bytes": 1971648,
+        "baked_load_apply_us": 26449,
+        "candidate_sha256": "c78fcc04146e2567603f710fde229e7bfdfa7aeda4e7de33117838a67a57cf7e",
+        "errors": [],
+        "fields": 171234,
+        "keys": 18633,
+        "mismatch_count": 0,
+        "original_prepare_us": 31549,
+        "original_sha256": "c78fcc04146e2567603f710fde229e7bfdfa7aeda4e7de33117838a67a57cf7e",
+        "passed": true,
+        "species": 23,
+        "textures": 793,
+        "tier": "veteran",
+        "tracks": 1127
+      },
+      {
+        "animations": 5,
+        "atlas_bytes": 1971648,
+        "baked_load_apply_us": 25207,
+        "candidate_sha256": "815bb19f216815eb24130d81b913958a06bd142bc3e2415baba48f633c5ad2ad",
+        "errors": [],
+        "fields": 171234,
+        "keys": 18633,
+        "mismatch_count": 0,
+        "original_prepare_us": 33938,
+        "original_sha256": "815bb19f216815eb24130d81b913958a06bd142bc3e2415baba48f633c5ad2ad",
+        "passed": true,
+        "species": 23,
+        "textures": 793,
+        "tier": "elite",
+        "tracks": 1127
+      },
+      {
+        "animations": 5,
+        "atlas_bytes": 1971648,
+        "baked_load_apply_us": 22617,
+        "candidate_sha256": "3f3c79b0a4aea5c822257153dbb584d074b0f6e2ae0fdefee291c8b3421e864d",
+        "errors": [],
+        "fields": 171234,
+        "keys": 18633,
+        "mismatch_count": 0,
+        "original_prepare_us": 33861,
+        "original_sha256": "3f3c79b0a4aea5c822257153dbb584d074b0f6e2ae0fdefee291c8b3421e864d",
+        "passed": true,
+        "species": 23,
+        "textures": 793,
+        "tier": "tier4",
+        "tracks": 1127
+      },
+      {
+        "animations": 5,
+        "atlas_bytes": 1971648,
+        "baked_load_apply_us": 29196,
+        "candidate_sha256": "dc71f138577ba3f693c6e456ba438fa3bdc01142fb0b66d8bee01f309555fb8e",
+        "errors": [],
+        "fields": 171234,
+        "keys": 18633,
+        "mismatch_count": 0,
+        "original_prepare_us": 34479,
+        "original_sha256": "dc71f138577ba3f693c6e456ba438fa3bdc01142fb0b66d8bee01f309555fb8e",
+        "passed": true,
+        "species": 23,
+        "textures": 793,
+        "tier": "tier5",
+        "tracks": 1127
+      },
+      {
+        "animations": 6,
+        "atlas_bytes": 712416,
+        "baked_load_apply_us": 19181,
+        "candidate_sha256": "170ff4aa8c011db4b5975129134a9ce539f21cbf26045e9a7065bae730262953",
+        "errors": [],
+        "fields": 112014,
+        "keys": 13766,
+        "mismatch_count": 0,
+        "original_prepare_us": 6427,
+        "original_sha256": "170ff4aa8c011db4b5975129134a9ce539f21cbf26045e9a7065bae730262953",
+        "passed": true,
+        "species": 1001,
+        "textures": 408,
+        "tier": "base",
+        "tracks": 544
+      },
+      {
+        "animations": 6,
+        "atlas_bytes": 712416,
+        "baked_load_apply_us": 16454,
+        "candidate_sha256": "4e82d6229956deb718aadaab72e606d6d01bdc1ab25ad81db98f85e5d7207dd8",
+        "errors": [],
+        "fields": 112014,
+        "keys": 13766,
+        "mismatch_count": 0,
+        "original_prepare_us": 16147,
+        "original_sha256": "4e82d6229956deb718aadaab72e606d6d01bdc1ab25ad81db98f85e5d7207dd8",
+        "passed": true,
+        "species": 1001,
+        "textures": 408,
+        "tier": "veteran",
+        "tracks": 544
+      },
+      {
+        "animations": 6,
+        "atlas_bytes": 712416,
+        "baked_load_apply_us": 20987,
+        "candidate_sha256": "9941b296aefbfd25fd2d227cf69713ef42fd2d08cd71043fc7e8e44dbb857062",
+        "errors": [],
+        "fields": 112085,
+        "keys": 13766,
+        "mismatch_count": 0,
+        "original_prepare_us": 24003,
+        "original_sha256": "9941b296aefbfd25fd2d227cf69713ef42fd2d08cd71043fc7e8e44dbb857062",
+        "passed": true,
+        "species": 1001,
+        "textures": 409,
+        "tier": "elite",
+        "tracks": 544
+      },
+      {
+        "animations": 6,
+        "atlas_bytes": 712416,
+        "baked_load_apply_us": 14946,
+        "candidate_sha256": "f0a115966a73824fd5160baa27cbf47e01e7439d5f3d00a27e8c1b395c3e7dda",
+        "errors": [],
+        "fields": 112085,
+        "keys": 13766,
+        "mismatch_count": 0,
+        "original_prepare_us": 22653,
+        "original_sha256": "f0a115966a73824fd5160baa27cbf47e01e7439d5f3d00a27e8c1b395c3e7dda",
+        "passed": true,
+        "species": 1001,
+        "textures": 409,
+        "tier": "tier4",
+        "tracks": 544
+      },
+      {
+        "animations": 6,
+        "atlas_bytes": 712416,
+        "baked_load_apply_us": 21682,
+        "candidate_sha256": "5699d9cb0ebc7bfe9a219dac83c5bb9fa2534ce6480546adef3097c216155c3d",
+        "errors": [],
+        "fields": 112085,
+        "keys": 13766,
+        "mismatch_count": 0,
+        "original_prepare_us": 26057,
+        "original_sha256": "5699d9cb0ebc7bfe9a219dac83c5bb9fa2534ce6480546adef3097c216155c3d",
+        "passed": true,
+        "species": 1001,
+        "textures": 409,
+        "tier": "tier5",
+        "tracks": 544
+      }
+    ]
+  },
+  "benchmarks": {
+    "runs": {
+      "before": [
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 97749693,
+          "atlas_drain_frames": 5,
+          "atlas_drain_ms": 66.766,
+          "entry_ms": 813.825,
+          "prepared": [],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 0,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 0
+          },
+          "revealed_video_bytes": 83962643,
+          "spawns": [
+            {
+              "charged_bytes": 0,
+              "pending": 1,
+              "spawn_ms": 23.572,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 2,
+              "spawn_ms": 29.426,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 2,
+              "spawn_ms": 18.229,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 2,
+              "spawn_ms": 39.984,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 2,
+              "spawn_ms": 24.112,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 98142909,
+          "atlas_drain_frames": 7,
+          "atlas_drain_ms": 100.03,
+          "entry_ms": 832.745,
+          "prepared": [],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 0,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 0
+          },
+          "revealed_video_bytes": 84355859,
+          "spawns": [
+            {
+              "charged_bytes": 0,
+              "pending": 1,
+              "spawn_ms": 24.173,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 2,
+              "spawn_ms": 28.387,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 3,
+              "spawn_ms": 18.845,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 4,
+              "spawn_ms": 42.1,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 4,
+              "spawn_ms": 25.469,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 125442189,
+          "atlas_drain_frames": 8,
+          "atlas_drain_ms": 116.743,
+          "entry_ms": 796.505,
+          "prepared": [],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 0,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 0
+          },
+          "revealed_video_bytes": 86092835,
+          "spawns": [
+            {
+              "charged_bytes": 0,
+              "pending": 1,
+              "spawn_ms": 22.803,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 2,
+              "spawn_ms": 27.846,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 0,
+              "pending": 3,
+              "spawn_ms": 18.936,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 3,
+              "spawn_ms": 41.899,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 4,
+              "spawn_ms": 24.311,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 117314637,
+          "atlas_drain_frames": 0,
+          "atlas_drain_ms": 0.013,
+          "entry_ms": 895.627,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 85070035,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 2.334,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 0,
+              "spawn_ms": 32.191,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 0,
+              "spawn_ms": 24.229,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3176496,
+              "pending": 0,
+              "spawn_ms": 45.116,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3888912,
+              "pending": 0,
+              "spawn_ms": 25.478,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 99879885,
+          "atlas_drain_frames": 0,
+          "atlas_drain_ms": 0.013,
+          "entry_ms": 879.744,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 86807011,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 2.163,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 0,
+              "spawn_ms": 33.387,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 0,
+              "spawn_ms": 26.704,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3176496,
+              "pending": 0,
+              "spawn_ms": 47.298,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3888912,
+              "pending": 0,
+              "spawn_ms": 26.147,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 98142909,
+          "atlas_drain_frames": 0,
+          "atlas_drain_ms": 0.014,
+          "entry_ms": 890.452,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 85070035,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 1.836,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 0,
+              "spawn_ms": 33.162,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 0,
+              "spawn_ms": 25.267,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3176496,
+              "pending": 0,
+              "spawn_ms": 46.949,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 3888912,
+              "pending": 0,
+              "spawn_ms": 26.009,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        }
+      ],
+      "final": [
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 98142909,
+          "atlas_drain_frames": 7,
+          "atlas_drain_ms": 100.023,
+          "entry_ms": 881.364,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 85070035,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 2.109,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 1,
+              "spawn_ms": 29.385,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 2,
+              "spawn_ms": 18.865,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 2,
+              "spawn_ms": 42.046,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 2,
+              "spawn_ms": 24.761,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 100273101,
+          "atlas_drain_frames": 3,
+          "atlas_drain_ms": 33.362,
+          "entry_ms": 888.834,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 87200227,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 2.047,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 1,
+              "spawn_ms": 28.327,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 2,
+              "spawn_ms": 18.154,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 2,
+              "spawn_ms": 41.944,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 2,
+              "spawn_ms": 25.688,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        },
+        {
+          "after_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 3888912,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 3888912
+          },
+          "after_video_bytes": 98142909,
+          "atlas_drain_frames": 4,
+          "atlas_drain_ms": 50.021,
+          "entry_ms": 1056.174,
+          "prepared": [
+            "res://resources/adventure/baked_zombie_appearance/1_base.res"
+          ],
+          "reveal_atlas": {
+            "budget_bytes": 33554432,
+            "charged_bytes": 536796,
+            "pending": 0,
+            "reserved_bytes": 0,
+            "resident_bytes": 536796
+          },
+          "revealed_video_bytes": 82939843,
+          "spawns": [
+            {
+              "charged_bytes": 536796,
+              "pending": 0,
+              "spawn_ms": 1.92,
+              "species": 1,
+              "tier": "base"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 1,
+              "spawn_ms": 30.319,
+              "species": 6,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 536796,
+              "pending": 2,
+              "spawn_ms": 18.587,
+              "species": 8,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 851528,
+              "pending": 2,
+              "spawn_ms": 41.852,
+              "species": 23,
+              "tier": "elite"
+            },
+            {
+              "charged_bytes": 1204848,
+              "pending": 2,
+              "spawn_ms": 24.534,
+              "species": 1001,
+              "tier": "elite"
+            }
+          ]
+        }
+      ]
+    },
+    "medians": {
+      "before": {
+        "entry_ms": 813.825,
+        "spawn_ms": [
+          23.572,
+          28.387,
+          18.845,
+          41.899,
+          24.311
+        ],
+        "drain_frames": 7,
+        "reveal_mib": 80.44801616668701,
+        "after_mib": 93.5963716506958,
+        "atlas_bytes": 3888912
+      },
+      "after": {
+        "entry_ms": 890.452,
+        "spawn_ms": [
+          2.163,
+          33.162,
+          25.267,
+          46.949,
+          26.009
+        ],
+        "drain_frames": 0,
+        "reveal_mib": 81.12910747528076,
+        "after_mib": 95.25288105010986,
+        "atlas_bytes": 3888912
+      },
+      "final": {
+        "entry_ms": 888.834,
+        "spawn_ms": [
+          2.047,
+          29.385,
+          18.587,
+          41.944,
+          24.761
+        ],
+        "drain_frames": 4,
+        "reveal_mib": 81.12910747528076,
+        "after_mib": 93.5963716506958,
+        "atlas_bytes": 3888912
+      }
+    },
+    "rejected_variant": "uncached synchronous baked resource reads on high-cost species",
+    "order": "baseline and initial candidate alternating; final policy measured in three later independent processes; no OS cache or thermal lock"
+  },
+  "core": {
+    "r4-boundary-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-boundary-headless": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-spawn-probe-final-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-spawn-probe-final-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-spawn-probe-final-3": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-baked-test-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "regressions": {
+    "r4-lazy-startup": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-lazy-audio": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-dependency-closure": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-tier-advanced": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-startup-battle-test-headless": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-rift-event-audit": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-r3b-native-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-startup-boot-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-startup-toolbar-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-r2b-atlas-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-r2b-handoff": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-r2b-bobsled": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-furnace-config-test-user": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-furnace-equivalence": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-startup-battle-test-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-hypno-audit": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r4-r3c-battle-probe": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "editor_import": {
+    "ok": true,
+    "exit": 0,
+    "errors": []
+  },
+  "scoped_file_hashes": {
+    "scripts/manager/zombie_manager/zombie_atlas_work.gd": {
+      "before": "073d23a4c8763865f92da1050f7de2522a7e9101ed8a82150d5893c8d5487088",
+      "after": "241deb6b588fc966cc617db320a92a6f44b4e54138a51ac81d274d5292e0c1f6"
+    },
+    "scripts/manager/zombie_manager/zombie_update_scheduler.gd": {
+      "before": "ed78c4dcf8183dd84d13d55d13ef4be6b24254a2ebfad38823f7981455db9e23",
+      "after": "023def5a830164137d725eaa91302eae4b98bdf1ac7de4625764b6557838acd8"
+    },
+    "scripts/manager/zombie_manager/zombie_manager.gd": {
+      "before": "00bef09141aa2a76bc6617c56eb2fc9c02ee29cfd6a3dded40faccaf31040ba2",
+      "after": "0d23d80d4e68a3cc13ee3f49138bb68eb8f4b082378c8f3d1a7ac69d986d3c02"
+    },
+    "scripts/manager/zombie_manager/bobsled_crew_warmup.gd": {
+      "before": "fee27d502df1ce4ce870efeff12319e7bc4886bf8be8e4dfb0bf438414c308a3",
+      "after": "3a1b97d7e64bb963bcd06fffb59b602e795b2e8c2ba9edc3edc3c76734aa93d4"
+    },
+    "scripts/character/zombie_boss/shared/furnace_appearance_warmup.gd": {
+      "before": "66846a287acbf272ac9c6ff58fc633fd1fffac48f25b3964ed9fe6706320535a",
+      "after": "6cba8b7a796bc6f617149f6e9c2d7ab12287d92d73aedc5669c06867eb9478cf"
+    },
+    "tests/adventure/compare_furnace_appearance.gd": {
+      "before": "40abeba6d9d8c508f526231f8a7bebecee7b305b3ee9166e90b3747a07c1918d",
+      "after": "f162014999a56a37eb149b53b1a8213d2c316174c29c407a4f9c7912deea7e15"
+    },
+    "project.godot": {
+      "before": "376defa868b060d50ed44a036c1369295f3ef2d5f414032f4a6c4162da4f0c76",
+      "after": "eb95ea0284d3042a77153ecbe9cf2ef69e17e7ce95c4598be7742a4ae9648a8e"
+    },
+    "export_presets.cfg": {
+      "before": "adfdeabd18681aa9e6e910d5aafde960e2c2672fd7cf787cb53dc2663b360854",
+      "after": "fbcc150064964360e270dd311cd10ccbd8f591f7845c8b8c9fca270e92a9b5b6"
+    },
+    "scripts/ui/transitions/battle_resource_plan.gd": {
+      "before": "7a5d2cb0fb66b3415b5e8d91aea897fa035d2a3cdbbffce9346b47061a7fe3b3",
+      "after": "2c327e45a3dc6b6cb64868f41a51b2cf600b406d37fee6c315c7f818c7f65157"
+    },
+    "scripts/autoload/global/character_registry.gd": {
+      "before": "d197b3aeb199e664343a4dfb85bfe5f73cb48defe743d63f2e25bdfa9864882f",
+      "after": "98badc875b906dacd4f140d9328fe0d7244e5463a003d3c197224dfc9f9f25e5"
+    },
+    "scripts/ui/transitions/scene_transition.gd": {
+      "before": "6a465f4b2a4c17d8106e53f7fdf80c905f692a87f9cad5152e3425a0cef66356",
+      "after": "149a9cfe091fafe4519fbf9d0792a3f7c2cd51c75f53afdd8eabf31629e2a772"
+    },
+    "tests/adventure/test_r2b_appearance_handoff.gd": {
+      "before": "8bb46850106c04fbbf1675f5571310a6356091e9c9f36aa2298731a1c2b55194",
+      "after": "074cd1ccba77966a1ce8e764e44594e0bce0d0993b99852e235094ef48e2099c"
+    },
+    "scripts/adventure/zombie_baked_catalog.gd": {
+      "before": null,
+      "after": "950699808602f1481dae98ca5b3afb353c87706b3ef152b0eb3222999784902d"
+    },
+    "scripts/adventure/zombie_baked_appearance.gd": {
+      "before": null,
+      "after": "145bd05afc7261a736d881987f9ad762dbece0ed68d1d3c083c178f1d308378d"
+    },
+    "tools/art_bake/bake_zombie_appearance.gd": {
+      "before": null,
+      "after": "1797708e063bfb252eb012d4b14fccbefd0a9051b42c64f06b545f30ac46c650"
+    },
+    "tools/art_bake/bake_zombie_appearance.tscn": {
+      "before": null,
+      "after": "196d1485e897b5346828f9ee7a9a2109278b12378d7f064f59ec063a37f123ec"
+    },
+    "addons/zombie_appearance_bake_guard/plugin.cfg": {
+      "before": null,
+      "after": "94d4e1b08cc6788ef6fd20a28fc4ac531071608756681d322c150db2088bff7a"
+    },
+    "addons/zombie_appearance_bake_guard/plugin.gd": {
+      "before": null,
+      "after": "122286f94fe4bba17a5316fb273b03095a2e7545874a6d622b05412f4ca4d300"
+    },
+    "addons/zombie_appearance_bake_guard/export_guard.gd": {
+      "before": null,
+      "after": "85c1628eefce8b8ce8317bbc190480512a95475898ab3fe11d36ffe70b876504"
+    },
+    "resources/adventure/baked_zombie_appearance/1001_base.res": {
+      "before": null,
+      "after": "8a7d71992fffeb4a2d64b8bcd5c9a25746d1aab7c0c8c3336b5ff7e217343022"
+    },
+    "resources/adventure/baked_zombie_appearance/1001_elite.res": {
+      "before": null,
+      "after": "6f8773ec65e1668b23559337791711bbb1c3d1ab7392abfe2f69ae3ef29bd1fe"
+    },
+    "resources/adventure/baked_zombie_appearance/1001_tier4.res": {
+      "before": null,
+      "after": "f675bb25e64db8840e2031774c2739fa48d91dd2b42d3e143122b78222065132"
+    },
+    "resources/adventure/baked_zombie_appearance/1001_tier5.res": {
+      "before": null,
+      "after": "681fcab3b072ca4f038f002e3dd77c0316e0b84ab5fa51e66392dd896753cccf"
+    },
+    "resources/adventure/baked_zombie_appearance/1001_veteran.res": {
+      "before": null,
+      "after": "6ad0615a638867be36afa4fbb78012752b63eda21941db746bc701f0eae92f2b"
+    },
+    "resources/adventure/baked_zombie_appearance/1_base.res": {
+      "before": null,
+      "after": "3a5b227be3b8efa3036a5b830373aa41000c53a65899e2e34ce958ee302a9ae4"
+    },
+    "resources/adventure/baked_zombie_appearance/1_elite.res": {
+      "before": null,
+      "after": "a4f027dbd9e1980f9bfde1d208fceb4d87031e35eb16731133ff795209dac481"
+    },
+    "resources/adventure/baked_zombie_appearance/1_tier4.res": {
+      "before": null,
+      "after": "971160342bb82815a39d63de05ce17c8ad1d409fd2a747589c92fabdde824d1d"
+    },
+    "resources/adventure/baked_zombie_appearance/1_tier5.res": {
+      "before": null,
+      "after": "d0dd9097b2ba8eac878af1d9ddaab5deac1c823a57153a6061fa39a08c7d516c"
+    },
+    "resources/adventure/baked_zombie_appearance/1_veteran.res": {
+      "before": null,
+      "after": "6fc53933bff33af4d8d7b14a717525359c70e3b12241eb8b604120a9cd5150a6"
+    },
+    "resources/adventure/baked_zombie_appearance/23_base.res": {
+      "before": null,
+      "after": "21ecda30e6cb2ff415d3c431b353cf7421b44958bd00853f5d0b6b00e834e901"
+    },
+    "resources/adventure/baked_zombie_appearance/23_elite.res": {
+      "before": null,
+      "after": "524c02769192040415dbf30dd9039c670411ea72c54d3d2d05995ffd5250438b"
+    },
+    "resources/adventure/baked_zombie_appearance/23_tier4.res": {
+      "before": null,
+      "after": "25acc6eeb531cc7d7ad181198b83a973cb1c5f96b23368bd0c6c33be15b4e08a"
+    },
+    "resources/adventure/baked_zombie_appearance/23_tier5.res": {
+      "before": null,
+      "after": "1c3048d089f86e705eb39173c9c7081bbb7252c5e35838abd7bbe93811248359"
+    },
+    "resources/adventure/baked_zombie_appearance/23_veteran.res": {
+      "before": null,
+      "after": "72b5db7eceb0dc82e5d15a7875cbb5caa0817d2047f1b5c53700593c898104b5"
+    },
+    "resources/adventure/baked_zombie_appearance/2_base.res": {
+      "before": null,
+      "after": "ef0391efa433d9901efa99538c7fd7402abcf0a39f726f2bef8f265617fd2482"
+    },
+    "resources/adventure/baked_zombie_appearance/2_elite.res": {
+      "before": null,
+      "after": "3fac70bc826d7098bd62b03df772d954774bfb6bb068a1e6c5744eded3e94c20"
+    },
+    "resources/adventure/baked_zombie_appearance/2_tier4.res": {
+      "before": null,
+      "after": "d22e8738e76b492eb18eaae3f225e1455e20700e0b70340bab5ac1a4d5daf121"
+    },
+    "resources/adventure/baked_zombie_appearance/2_tier5.res": {
+      "before": null,
+      "after": "76cd3e2ff6156329b868f032f5876a766d59984996736c561eae23e37abf1fcb"
+    },
+    "resources/adventure/baked_zombie_appearance/2_veteran.res": {
+      "before": null,
+      "after": "596222cf71f77bf612b1455a8df635750aee844a914ceff5d30d9b4c038d7217"
+    },
+    "resources/adventure/baked_zombie_appearance/3_base.res": {
+      "before": null,
+      "after": "4ba12fb2668bf9fd8a80454661248faba58acf0aeb1a70ea153208e76906eb82"
+    },
+    "resources/adventure/baked_zombie_appearance/3_elite.res": {
+      "before": null,
+      "after": "f8310ed669fdaa290a7578ccbddd79b931c8b97cd1b7b62acb75bf4c1d83626f"
+    },
+    "resources/adventure/baked_zombie_appearance/3_tier4.res": {
+      "before": null,
+      "after": "ba3673c8fc3ec32decaaf84b093ca3bc314eb2569f6a175ebab7896c4740f37b"
+    },
+    "resources/adventure/baked_zombie_appearance/3_tier5.res": {
+      "before": null,
+      "after": "fb23563ee20703af137df60fbfc105eb7a8b59094ab5fb2d35e2953097176ee8"
+    },
+    "resources/adventure/baked_zombie_appearance/3_veteran.res": {
+      "before": null,
+      "after": "0d8bbe2c16df89d5965167f0a3a1371ca9caca0fc44d27239a8e3297dc3598db"
+    },
+    "resources/adventure/baked_zombie_appearance/5_base.res": {
+      "before": null,
+      "after": "2f41a7732e43e942438ab86372d0428bcaa45a9099dc630af18e58b69878b433"
+    },
+    "resources/adventure/baked_zombie_appearance/5_elite.res": {
+      "before": null,
+      "after": "f88187701cb030e44f08dad3d7c17116fec5029e0f50cc2430959baea23e66ff"
+    },
+    "resources/adventure/baked_zombie_appearance/5_tier4.res": {
+      "before": null,
+      "after": "5ea3a65596a622178d20d0978221810a187efdb49fc72e517581f873f6b624d8"
+    },
+    "resources/adventure/baked_zombie_appearance/5_tier5.res": {
+      "before": null,
+      "after": "a452c838e6bf35b74d122a92de355f988b28a93fe58f31bde2b2b002ba8a7dfd"
+    },
+    "resources/adventure/baked_zombie_appearance/5_veteran.res": {
+      "before": null,
+      "after": "e1014475d891cdc09d646922dd8f077f5c81af670cb1996956f3081b4e195eb1"
+    },
+    "resources/adventure/baked_zombie_appearance/6_base.res": {
+      "before": null,
+      "after": "668509c54800043b4235e9e2f385d739745f530f164e565cb4172ede7580b4aa"
+    },
+    "resources/adventure/baked_zombie_appearance/6_elite.res": {
+      "before": null,
+      "after": "e18910a6b584a4b4c8e19280ced8f9b75a6723ec18dcbc733d9e82d06a92e35a"
+    },
+    "resources/adventure/baked_zombie_appearance/6_tier4.res": {
+      "before": null,
+      "after": "3f2cf1b1d819f30326c941d290f79be557cd4aa61b3db2f70b6cfcc4c1caa769"
+    },
+    "resources/adventure/baked_zombie_appearance/6_tier5.res": {
+      "before": null,
+      "after": "f62b691f5e834e95c4d035c8c51b66c2dd6f4a04d4daa2dceec67a2fe36a5f59"
+    },
+    "resources/adventure/baked_zombie_appearance/6_veteran.res": {
+      "before": null,
+      "after": "546a81098068006641dcb52f8a3a277e4c1dfdf5f01328d3806cb4c70564f744"
+    },
+    "resources/adventure/baked_zombie_appearance/7_base.res": {
+      "before": null,
+      "after": "c969b3e80fecc772de66320de4e8abfdb06008a012ed836205fca24f2310d173"
+    },
+    "resources/adventure/baked_zombie_appearance/7_elite.res": {
+      "before": null,
+      "after": "4d0db43b367e269255a4d31b8aa8adcbc28ef7e2a068f50381af39ea4e7c9799"
+    },
+    "resources/adventure/baked_zombie_appearance/7_tier4.res": {
+      "before": null,
+      "after": "2a8e4d87d1fd231b28425c65f59222ef46c45420e58a86ae6fd9351490e5e26b"
+    },
+    "resources/adventure/baked_zombie_appearance/7_tier5.res": {
+      "before": null,
+      "after": "51e67525375e6a18f6f97386a58672856edf1ed42f2ed2e65c3f076765c51d72"
+    },
+    "resources/adventure/baked_zombie_appearance/7_veteran.res": {
+      "before": null,
+      "after": "48468039236074d84d18c492196dce38ca2e8cc2b9776369363de70bade4d6fd"
+    },
+    "resources/adventure/baked_zombie_appearance/8_base.res": {
+      "before": null,
+      "after": "43f0c48c9ca480364ecf0a57facf11916c867e8952591b3079095fc00c588158"
+    },
+    "resources/adventure/baked_zombie_appearance/8_elite.res": {
+      "before": null,
+      "after": "ef17d2caf52bf2862681228fb9133e66c2350556a128fa0b550ceab2b391b5d3"
+    },
+    "resources/adventure/baked_zombie_appearance/8_tier4.res": {
+      "before": null,
+      "after": "e27b91522618395783e83a86fca1ea700280b81da3224aa5d5efe831f9710e87"
+    },
+    "resources/adventure/baked_zombie_appearance/8_tier5.res": {
+      "before": null,
+      "after": "9a3da3150f1889999a6bfa1204b4689444eebb99d5d037d14b4ced3c2a31f93c"
+    },
+    "resources/adventure/baked_zombie_appearance/8_veteran.res": {
+      "before": null,
+      "after": "01b476ec5826179a87a38337d0c482b0dda2acbdbe0bae5909e93ef0d405e006"
+    },
+    "resources/adventure/baked_zombie_appearance/manifest.json": {
+      "before": null,
+      "after": "8559c3184cfff2b56bc9ef1bc0ee5d98d804b3cbbbd6a019ec7c0d2534ebafe0"
+    },
+    "scripts/ui/transitions/baked_zombie_resource_plan.gd": {
+      "before": null,
+      "after": "429c5b30c24e1fa45728bff6896d11687f2bac233a3dab029e3c25a62d8874d9"
+    },
+    "tests/adventure/r4_baked_appearance_compare.gd": {
+      "before": null,
+      "after": "109c09f723527636408ed8e39b310227ab202c9c874f68d8ccf49ccc687ec0a1"
+    },
+    "tests/adventure/test_r4_baked_appearance.gd": {
+      "before": null,
+      "after": "4d78e0d96091c703a59cbb8dca6bf7f430e0cc2003e603053c0051ec50f0d7c7"
+    },
+    "tests/adventure/test_r4_baked_appearance.tscn": {
+      "before": null,
+      "after": "f374ccad98bb029c1614855c33115e5a06931dd63047dffb0f727efe24c99861"
+    },
+    "tests/adventure/test_r4_baked_boundaries.gd": {
+      "before": null,
+      "after": "5abd092130b81de3164c2bf7a5b2935ecf7146d09d6adcfa089f7699f3376f93"
+    },
+    "tests/adventure/test_r4_baked_boundaries.tscn": {
+      "before": null,
+      "after": "9b4873ca954589fcba19ff9d70af7ea30f42f24c44cca69b464b1b3eedbf550a"
+    },
+    "tools/performance/r4_spawn_probe.gd": {
+      "before": null,
+      "after": "6a31e1bc00cfbb3c8b76af50579f568d0b37ff43f1c883df5697846bdd8ccd94"
+    },
+    "tools/performance/r4_spawn_probe.tscn": {
+      "before": null,
+      "after": "4a068cbe06d80ee8050112309e5709674c5716444ea6aa58008dc65ce16f7243"
+    }
+  },
+  "limitations": [
+    "No Android device or actual export/package performed.",
+    "Source checks cover original scene/resource dependency closure, import settings, explicit compiler and registry inputs; no full transitive GDScript graph or actual imported cache bytes hash.",
+    "No complete all-species or full-game FPS test. First band selection at most four bundles and 4 MiB RGBA8; uncovered actors and cold paths fall back.",
+    "R3C mixed battle probe passed functionally, not presented as matched speedup."
+  ]
+}

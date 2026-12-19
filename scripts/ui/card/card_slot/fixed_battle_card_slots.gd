@@ -8,6 +8,8 @@ class_name FixedBattleCardSlots
 @onready var _slot_row: HBoxContainer = $CardUiList
 ## 本场普通卡预算，不等于包含免槽卡后的真实卡片数量。
 var _capacity: int = 0
+## 本局实际卡片数上限，包含免槽卡；0 表示仅使用普通槽预算。
+var selected_card_limit: int = 0
 ## 稳定的显示位；取消卡时不销毁动画仍引用的节点。
 var _placeholders: Array[Control] = []
 ## 出战顺序；快捷键与卡槽根节点共享此数组引用，不能替换数组。
@@ -16,6 +18,8 @@ var curr_cards: Array[Card] = []
 var _slot_size: Vector2
 ## 选卡面板展开时显示空位，战斗中只显示实际出战卡。
 var _selection_open: bool = false
+## 收起选卡面板后，可在原有宽度之外显示随关借出的卡；默认不加列，不改变出战预算。
+var _loan_columns: int = 0
 ## 当前窗口的起始显示位，翻动不会改变真实出战顺序。
 var _first_visible_slot: int = 0
 ## 溢出时才出现的翻动按钮，不增加卡栏高度或覆盖候选区。
@@ -49,7 +53,13 @@ func used_slot_count() -> int:
 ## 判断是否能追加 [param card]；省略参数保持普通卡消耗一个槽的兼容行为。
 func has_free_slot(card: Card = null) -> bool:
 	var cost: int = card.selection_slot_cost() if is_instance_valid(card) else 1 # 非冒险卡默认不免槽。
-	return CardSlotRules.is_valid_capacity(_capacity) and used_slot_count() + cost <= _capacity
+	return _fits_slot_budget(curr_cards.size(), used_slot_count(), cost)
+
+## 手选和重选共用预算。已有 [param count] 张卡占用 [param used] 个槽，判断能否再加入占 [param cost] 个槽的卡。
+func _fits_slot_budget(count: int, used: int, cost: int) -> bool:
+	return CardSlotRules.is_valid_capacity(_capacity) \
+		and (selected_card_limit == 0 or count < selected_card_limit) \
+		and used + cost <= _capacity
 
 ## 将 [param card] 登记到真实出战末尾，成功后返回可挂载的显示位。
 func append_card(card: Card) -> Control:
@@ -73,15 +83,25 @@ func remove_card(card: Card) -> int:
 func slot_at(index: int) -> Control:
 	return _placeholders[index]
 
+## 为本场附带的借卡预留 [param count] 个额外显示位。只扩展战斗中的窗口，免槽卡超出时仍可翻页。
+func set_loan_columns(count: int) -> void:
+	_loan_columns = clampi(count, 0, CardSlotRules.MAX_CAPACITY - _capacity)
+	_refresh_display()
+
+## 返回当前可见列数上限，选卡时始终展示原预算。
+func _column_limit() -> int:
+	return _capacity if _selection_open else _capacity + _loan_columns
+
 ## 把 [param slot] 所在的连续卡片窗口显示出来；节点身份和出战顺序均不变。
 func reveal_slot(slot: Control) -> void:
 	var index: int = _placeholders.find(slot) # 只能翻动本卡栏拥有的显示位。
 	if index < 0:
 		return
+	var columns := _column_limit() # 选卡与对战的窗口宽度可能不同。
 	if index < _first_visible_slot:
 		_first_visible_slot = index
-	elif index >= _first_visible_slot + _capacity:
-		_first_visible_slot = index - _capacity + 1
+	elif index >= _first_visible_slot + columns:
+		_first_visible_slot = index - columns + 1
 	_refresh_display()
 
 ## 根据 [param is_open] 展示选卡容量或收起空位，保留卡槽预算和出战顺序。
@@ -102,7 +122,7 @@ func _refresh_display() -> void:
 	if not is_instance_valid(_navigation):
 		return
 	var total: int = maxi(_capacity, curr_cards.size()) if _selection_open else curr_cards.size() # 选卡时计入容量，战斗时按实际卡数收窄。
-	var columns: int = mini(_capacity, total) # 原定卡栏尺寸不随免槽卡数量无限增长。
+	var columns: int = mini(_column_limit(), total) # 原定卡栏尺寸不随免槽卡数量无限增长。
 	var last_start: int = maxi(0, total - columns) # 删除卡后窗口不能停在不存在的尾部。
 	_first_visible_slot = clampi(_first_visible_slot, 0, last_start)
 	for index: int in range(_placeholders.size()): # 隐藏整个位，不裁剪卡片、星徽或按钮。
@@ -135,7 +155,7 @@ func _initialize_navigation() -> void:
 	for direction: int in [-1, 1]: # 上下两枚按钮分别翻向卡组前端与后端。
 		var button := Button.new() # 独立点击区，不改变卡片按钮或快捷键顺序。
 		button.text = "<" if direction < 0 else ">"
-		button.tooltip_text = "查看前面的卡片" if direction < 0 else "查看后面的卡片"
+		button.tooltip_text = Global.localization.revision_text("ui.ui.card.card_slot.fixed_battle_card_slots._initialize_navigation", "查看前面的卡片") if direction < 0 else Global.localization.revision_text("ui.ui.card.card_slot.fixed_battle_card_slots._initialize_navigation", "查看后面的卡片")
 		button.custom_minimum_size = Vector2(NAVIGATION_WIDTH, _slot_size.y * 0.5)
 		button.add_theme_font_size_override("font_size", 16)
 		button.focus_mode = Control.FOCUS_NONE

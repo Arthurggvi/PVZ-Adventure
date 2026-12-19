@@ -14,6 +14,10 @@ class_name BoardDefinition
 @export var cells: Array[BoardCellDefinition] = []
 ## 本布局可使用及切换到的地形目录。
 @export var terrains: Array[BoardTerrainDefinition] = []
+## 贴合环境实体轮廓的平射阻挡区，使用战场局部像素坐标。空数组表示没有固定阻挡区。
+@export var linear_projectile_obstacles: Array[PackedVector2Array] = []
+## 逐轮廓阻挡属性：实体弹=1、非穿透=2、地形=4、平射实体弹=8，可组合。空数组默认拦截全部实体弹。
+@export var linear_obstacle_blocking := PackedInt32Array()
 ## 入场加速启用时，以最后一列左界为终点，只加快敌人的移动。
 @export var accelerate_entry_from_last_column: bool = false
 ## 开启时平台上植株按当前脚点就近匹配固定进攻线；格子身份、占用与拓扑地址仍然稳定。

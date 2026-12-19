@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="672" viewBox="0 0 68 224">
+ <defs>
+  <linearGradient id="gold">
+   <stop stop-color="#7a3021"/><stop offset=".2" stop-color="#f2a73c"/><stop offset=".42" stop-color="#fff2b1"/><stop offset=".52" stop-color="#db7830"/><stop offset=".79" stop-color="#97331e"/><stop offset="1" stop-color="#f4bb52"/>
+  </linearGradient>
+  <linearGradient id="e">
+   <stop stop-color="#4b101c"/><stop offset=".32" stop-color="#dd1d38"/><stop offset=".63" stop-color="#941328"/><stop offset="1" stop-color="#490c18"/>
+  </linearGradient>
+  <linearGradient id="dial" x2="0" y2="1">
+   <stop stop-color="#192e3a"/><stop offset="1" stop-color="#210e24"/>
+  </linearGradient>
+ </defs>
+ <g stroke="#3e1021" stroke-width="2" stroke-linejoin="round">
+  <path fill="url(#gold)" d="M19 214L22 35L17 31L17 25H51L51 31L46 35L49 214Z"/>
+  <path fill="url(#e)" d="M23 208L25 32H43L45 208Z"/>
+  <path fill="url(#dial)" stroke="#f5bd59" d="M27 209L28 38H40L41 209Z" stroke-width="1.3"/>
+  <path fill="url(#e)" d="M14 203L21 197H47L54 203L51 210L62 218H6L17 210Z"/>
+  <path fill="url(#gold)" d="M15 209H53V213H15Z M8 215H60V220H8Z"/>
+  <path fill="url(#gold)" d="M21 31L10 21L3 12L16 16L8 6L26 15L42 15L60 6L52 16L65 12L58 21L47 31Z"/>
+  <circle cx="34" cy="20" r="17.5" fill="url(#gold)"/>
+  <circle cx="34" cy="20" r="12.5" fill="#751124"/>
+  <path fill="#ffce64" stroke="#ff9d26" stroke-width=".8" d="M34 8L37 16L44 17L39 22L41 30L34 25L27 30L29 22L24 17L31 16Z"/>
+  <path fill="#fff7ca" stroke="none" d="M34 11L35 18L41 20L35 21L34 26L33 21L27 20L33 18Z"/>
+ </g>
+ <g fill="none" stroke="#fdcf76" stroke-width="1">
+  <path d="M16 43h10 M16 48h5 M16 53h5 M16 58h5 M16 63h5 M16 68h10 M16 73h5 M16 78h5 M16 83h5 M16 88h5 M16 93h10 M16 98h5 M16 103h5 M16 108h5 M16 113h5 M16 118h10 M16 123h5 M16 128h5 M16 133h5 M16 138h5 M16 143h10 M16 148h5 M16 153h5 M16 158h5 M16 163h5 M16 168h10 M16 173h5 M16 178h5 M16 183h5 M16 188h5"/>
+ </g>
+ <g fill="#fff4cf" stroke="#bf541e">
+  <circle cx="20" cy="204" r="2.2"/><circle cx="34" cy="204" r="2.2"/><circle cx="48" cy="204" r="2.2"/>
+ </g>
+</svg>

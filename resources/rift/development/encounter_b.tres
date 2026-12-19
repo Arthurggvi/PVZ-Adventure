@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RiftEncounterDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/rift/battle/rift_encounter_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+encounter_id = &"development.p3.b"
+enemies = Array[Dictionary]([{"species":1,"lane":0,"offset":0,"time":0.0,"tier":"base", "affixes": ["barrier"]},{"species":1,"lane":1,"offset":0,"time":0.0,"tier":"base", "affixes": ["blast_resist","purge"]},{"species":3,"lane":2,"offset":0,"time":0.0,"tier":"base", "affixes": ["legion"]},{"species":1,"lane":3,"offset":0,"time":0.0,"tier":"base", "affixes": ["commander"]},{"species":1,"lane":4,"offset":0,"time":0.0,"tier":"base", "affixes": ["suppression"]}])

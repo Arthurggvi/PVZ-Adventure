@@ -2,6 +2,9 @@
 extends RefCounted
 class_name SnowPeaImpact
 
+## 延迟溅射仍属于原逻辑弹，不另建引爆预算。
+const TorchCharge = preload("res://scripts/adventure/research/torchwood_charge_ledger.gd")
+
 ## [param target] 是直接承受命中且存活的僵尸；格挡归零不等于状态免疫。[param shot] 提供出战词条。
 ## [param was_slowed] 为扣血前快照；[param prism] 添加棱锥冻结值；[param contact] 标识当前接触。
 static func apply_direct_status(target: Zombie000Base, shot: SnowPeaShot, was_slowed: bool,
@@ -47,16 +50,17 @@ static func _apply_chill(target: Zombie000Base, shot: SnowPeaShot, allow_damage:
 		return
 	var duration: float = shot.loadout.number(&"deep_cold", &"seconds") if freeze else 0.0 # 溅射只施加抗火减速。
 	var was_frozen: bool = target.is_cold_frozen() # 深寒只在真正进入冻结时补伤和播放结晶，续时不重复。
-	if allow_damage and duration > 0.0 and target.can_cold_freeze() and not was_frozen:
-		var hp := target.hp_component as HpComponentZombie # 附伤使用和原生冰冻相同的真实伤害路由。
-		var scope: CombatHitScope = SnowPeaStatueHit.new(shot, contact) if contact > 0 and shot.loadout.has(&"skadi") else null # 根弹附伤可以登记，冰锥不新传播冰雕来源。
+	var applied := AdventureDeepCold.resolve(target, shot.battle, shot.slow_seconds, duration,
+		shot.zombie_statuses()) # 附伤与表现只消费本次真实进入冻结的回执。
+	if was_frozen or applied.freeze <= 0.0:
+		return
+	if allow_damage and _can_chill(target, shot):
+		var hp := target.hp_component as HpComponentZombie # 附伤仍走原生防具及代伤路由。
+		var scope: CombatHitScope = SnowPeaStatueHit.new(shot, contact) if contact > 0 and shot.loadout.has(&"skadi") else null # 只有根弹登记来源。
 		hp.apply_hit(int(shot.loadout.number(&"deep_cold", &"damage")), BulletRegistry.AttackMode.Real,
 			true, false, true, 1.0, 0, -1, null, scope)
-	if _can_chill(target, shot):
-		AdventurePlantNegativeEffects.apply(target, AdventurePlantNegativeEffects.Kind.DEEP_COLD,
-			shot.battle.source_id, shot.slow_seconds, duration, {"battle": shot.battle, "statuses": shot.zombie_statuses()})
-		if not was_frozen and target.is_cold_frozen():
-			SnowPeaStatueBurst.crystallize(shot.battle, target)
+	if _can_chill(target, shot) and target.is_cold_frozen():
+		SnowPeaStatueBurst.crystallize(shot.battle, target)
 
 ## [param target] 当前仍处于 [param shot] 允许的寒冷受击状态时返回真。
 static func _can_chill(target: Zombie000Base, shot: SnowPeaShot) -> bool:
@@ -74,13 +78,14 @@ static func _unshielded(target: Zombie000Base) -> bool:
 ## [param target] 为根接触实体；[param position]、[param lane] 定位爆心。
 ## [param damage] 含主伤修正；[param shot] 提供几何与倍率；[param contact] 排除同击生成的冰雕。
 static func queue_splash(target: Character000Base, position: Vector2, lane: int, damage: int,
-		shot: SnowPeaShot, contact: int) -> void:
+		shot: SnowPeaShot, contact: int, infusion: RefCounted = null, ledger: RefCounted = null, reflected: bool = false) -> void:
 	if damage > 0 and shot.battle.is_active() and shot.loadout.has(&"cold_extract"):
-		_splash.call_deferred(target.get_instance_id(), position, lane, damage, shot, contact)
+		_splash.call_deferred(target.get_instance_id(), position, lane, damage, shot, contact, infusion, ledger, reflected)
 
 ## [param direct_id] 排除直击者；[param position]、[param lane]、[param damage]、[param shot] 和 [param contact] 为直击快照。
 ## 在物理冲刷之外按真实受击几何去重，溅射只传播伤害及减速。
-static func _splash(direct_id: int, position: Vector2, lane: int, damage: int, shot: SnowPeaShot, contact: int) -> void:
+static func _splash(direct_id: int, position: Vector2, lane: int, damage: int, shot: SnowPeaShot, contact: int,
+		infusion: RefCounted, ledger: RefCounted, reflected: bool) -> void:
 	if not shot.battle.is_active():
 		return
 	var amount: int = roundi(damage * shot.loadout.number(&"cold_extract", &"damage_factor")) # 按主伤比例只计算一次。
@@ -90,6 +95,7 @@ static func _splash(direct_id: int, position: Vector2, lane: int, damage: int, s
 	SnowPeaSplashVisual.spawn(shot.battle, position, lane, width)
 	var areas := RepeaterFieldQueries.area(shot.battle, position, lane, width) # 复用实际受击层的矩形宽相查询。
 	var scope: CombatHitScope = SnowPeaStatueHit.new(shot, contact) if contact > 0 and shot.loadout.has(&"skadi") else CombatHitScope.new() # 根弹冷萃属于本株攻击；同一保护者仍只结算一次，冰锥派生不登记。
+	var contacts: Dictionary[int, TorchCharge.Contact] = {} # 本次冷萃的实际承伤集合，包含护卫代伤。
 	for target: Character000Base in CombatExplosion.plant_blast_targets(areas, lane, 1, shot.zombie_statuses()): # 按角色去重后的候选。
 		if not shot.battle.is_active():
 			break
@@ -99,7 +105,10 @@ static func _splash(direct_id: int, position: Vector2, lane: int, damage: int, s
 			continue
 		var receipt: Dictionary = {} # 减速跟随直接溅射命中；伤害被格挡不应成为额外的寒冷免疫。
 		target.be_attacked_bullet(amount, BulletRegistry.AttackMode.Norm, true, false, 0, -1, receipt, scope)
+		if infusion != null:
+			TorchCharge.collect(receipt, contacts, TorchCharge.weight(true, reflected))
 		var recipient: Variant = receipt.get("recipient") # 代伤后减速跟随实际承伤者，不额外要求其与弹体同行。
 		if is_instance_valid(recipient) and recipient is Zombie000Base \
 				and not bool(receipt.get("duplicate_hit", false)) and _can_chill(recipient, shot) and _unshielded(recipient):
 			_apply_chill(recipient, shot, false, false)
+	TorchCharge.settle(infusion, ledger, contacts)

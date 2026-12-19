@@ -1,0 +1,36 @@
+import os, sys, subprocess, time, pathlib, re
+root=pathlib.Path(r"D:\Dev\PvZ\_review\dense_actor_root_20261202")
+out=root.parent/("dense_actor_runs_20261202")
+exe=pathlib.Path(r"C:\Users\Arthu\Desktop\Godot_v4.7.2-stable_win64.exe")
+label=sys.argv[1]
+scene=sys.argv[2] if len(sys.argv)>2 else "tools/performance/dense_barrage_probe.tscn"
+work=out/label
+work.mkdir(parents=True,exist_ok=False)
+app=work/("furnace-review-umbrella-audit-torchwood-audit-split-audit-appdata")
+local=work/"local"
+app.mkdir(); local.mkdir()
+env=dict(os.environ,APPDATA=str(app),LOCALAPPDATA=str(local),XDG_DATA_HOME=str(app),XDG_CONFIG_HOME=str(local))
+log=work/"console.log"; engine=work/"engine.log"
+headless="--headless" in sys.argv[3:]
+cmd=[str(exe),"--path",str(root),"--audio-driver","Dummy","--log-file",str(engine)]
+cmd+=["--headless","--fixed-fps","60"] if headless else ["--resolution","1066x600","--fixed-fps","60"]
+cmd+=["res://"+scene]
+if len(sys.argv)>3: cmd += ["--","--actor-mode="+sys.argv[3]]
+if "native-fire-pose" in sys.argv[3:]: cmd += ["--","--native-fire-pose"]
+with log.open("wb") as f:
+    p=subprocess.Popen(cmd,env=env,stdout=f,stderr=subprocess.STDOUT)
+    t=time.monotonic()
+    while p.poll() is None:
+        if time.monotonic()-t>150 or any(q.exists() and q.stat().st_size>8*1024*1024 for q in (log,engine)):
+            p.kill(); print("STOPPED timeout/log limit",flush=True); break
+        time.sleep(.15)
+    rc=p.wait()
+for q in (log,engine):
+    if q.exists() and q.stat().st_size>8*1024*1024:
+        with q.open("r+b") as f:f.truncate(8*1024*1024)
+s=engine.read_text(encoding="utf-8",errors="replace") if engine.exists() else log.read_text(encoding="utf-8",errors="replace")
+print("RUN",label,"exit",rc,"seconds",round(time.monotonic()-t,2),flush=True)
+for l in s.splitlines():
+    if any(m in l for m in ("DENSE_","ACTOR_","POSE_","GEOMETRY_","KERNEL_","_RESULT=","SCRIPT ERROR","Parse Error","ERROR:","WARNING:","FAIL")):
+        print(l[:5000],flush=True)
+sys.exit(rc)

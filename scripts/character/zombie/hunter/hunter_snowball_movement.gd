@@ -14,6 +14,8 @@ var _projectile: BulletLinear000Base
 var _arrival_steps: int = -1
 ## 只复用现成贝塞尔构建和推进，不启用其抛物线根类的保护伞或同格优先规则。
 @onready var _arc: BulletMovementParabola = $Parabola
+## 真实雪球碰撞半径固定于场景形状，不在飞行热路径逐帧查找节点。
+@onready var _probe: CircleShape2D = owner.get_node(^"Area2DAttack/CollisionShape2D").shape
 
 ## [param displacement] 叠加到绝对坐标弧线，保留其飞行进度。
 func translate_world_path(displacement: Vector2) -> void:
@@ -34,6 +36,8 @@ func start_flight(target_world: Vector2) -> void:
 
 ## [param delta] 为有效战斗秒；返回是否仍在飞行，终点碰撞等待不创建额外计时器。
 func physics_process_bullet_move(delta: float) -> bool:
+	if _projectile.umbrella_reflected:
+		return super(delta)
 	if _arrival_steps >= 0:
 		_arrival_steps += 1
 		if _arrival_steps >= ARRIVAL_PHYSICS_STEPS:
@@ -43,6 +47,11 @@ func physics_process_bullet_move(delta: float) -> bool:
 	if not _arc.physics_process_bullet_move(delta):
 		_projectile.global_position = _arc.end_global_pos # 原组件在终点前返回 false，必须先走完剩余路径。
 		_arrival_steps = 0
+	if not _projectile.is_queued_for_deletion() and _projectile.combat_side() == Bullet000NormBase.FactionRules.Side.HOSTILE:
+		var hit: Dictionary = Umbrella.contact(Global.main_game, previous, _projectile.global_position,
+			_projectile.lane, _probe.radius)
+		if not hit.is_empty() and Umbrella.reflect(_projectile,hit.guard,hit.point):
+			return true
 	var displacement: Vector2 = _projectile.global_position - previous # 不以固定左向替代短弧实际切线。
 	if not displacement.is_zero_approx():
 		_projectile.direction = displacement.normalized()

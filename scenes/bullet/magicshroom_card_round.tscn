@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="Base"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/magicshroom_card_hit.gd" id="Impact"]
+
+[ext_resource type="Script" path="res://scripts/bullet/magicshroom_card_projectile.gd" id="MagicPayload"]
+
+[sub_resource type="RectangleShape2D" id="Contact"]
+size = Vector2(30, 20)
+
+[node name="MagicCardRound" instance=ExtResource("Base")]
+script = ExtResource("MagicPayload")
+bullet_type = 18
+attack_value = 35
+speed = 400.0
+type_bullet_SFX = 0
+
+[node name="BulletShadow" parent="." index="0"]
+visible = false
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+is_bullet_effect = true
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("Contact")

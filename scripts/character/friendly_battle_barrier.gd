@@ -11,7 +11,7 @@ func is_intercepting() -> bool:
 
 ## [param zombie] 必须是由外向内接近这道障碍的地面敌人。
 func can_intercept(zombie: Zombie000Base) -> bool:
-	return is_intercepting() and not zombie.is_hypno and not zombie.is_death \
+	return is_intercepting() and Relations.can_target(zombie, self) and not zombie.is_death \
 		and zombie.curr_be_attack_status == Zombie000Base.E_BeAttackStatusZombie.IsNorm \
 		and not zombie.move_component.is_forced_airborne() \
 		and zombie.global_position.x >= global_position.x - 8.0
@@ -21,10 +21,11 @@ func note_contact(_world_y: float) -> void:
 	pass
 
 ## 将 [param attack_value] 点啃食或撞击交给共享生命池；[param attacker] 提供接触位置。
-func be_zombie_eat(attack_value: int, attacker: Zombie000Base):
+func be_zombie_eat(attack_value: int, attacker: Zombie000Base, receipt: Variant = null):
+	HpComponent.reset_hit_receipt(receipt,self)
 	if can_intercept(attacker):
 		note_contact(attacker.hurt_box_component.global_position.y - 30.0)
-		hp_component.Hp_loss(attack_value, BulletRegistry.AttackMode.Penetration, false, false)
+		hp_component.Hp_loss(attack_value,BulletRegistry.AttackMode.Penetration,false,false,true,0,-1,receipt,CombatHitScope.for_plant_attack(attacker))
 
 ## 将 [param attack_value] 与可选的 [param bonus_damage] 点 [param bullet_mode] 伤害交给共享生命池。
 ## [param bonus_cap] 为附伤上限。[param receipt] 返回真实损失，[param hit_scope] 携带攻击范围和死因。

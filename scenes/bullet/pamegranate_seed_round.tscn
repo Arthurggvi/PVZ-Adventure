@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="Base"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/pamegranate_seed_visual.tscn" id="Art"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/pamegranate_seed_hit.gd" id="Impact"]
+
+[ext_resource type="Script" path="res://scripts/bullet/pamegranate_seed_round.gd" id="SeedScript"]
+
+[sub_resource type="CircleShape2D" id="Contact"]
+radius = 7.5
+
+[node name="PamegranateSeedRound" instance=ExtResource("Base")]
+script = ExtResource("SeedScript")
+bullet_type = 19
+attack_value = 60
+speed = 760.0
+default_is_activate_lane = false
+type_bullet_SFX = 1
+
+[node name="BulletShadow" parent="." index="0"]
+visible = false
+
+[node name="PamegranateSeedVisual" parent="Body" index="1" instance=ExtResource("Art")]
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+is_bullet_effect = true
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("Contact")

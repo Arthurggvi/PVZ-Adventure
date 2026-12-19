@@ -1,0 +1,2780 @@
+{
+  "period": 1800.0,
+  "base_focal": 755.0,
+  "base_tilt": 6.5,
+  "corridors": [
+    -820,
+    -530,
+    -260,
+    60,
+    350,
+    640
+  ],
+  "crossings": [
+    -820,
+    -260,
+    350
+  ],
+  "ramps": [
+    -530,
+    60,
+    640
+  ],
+  "streets": [
+    -213,
+    -462,
+    -598
+  ],
+  "avenues": [
+    {
+      "x": -820,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    },
+    {
+      "x": -675.0,
+      "half_width": 12.0,
+      "junction_half_width": 10.0
+    },
+    {
+      "x": -530,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    },
+    {
+      "x": -380.0,
+      "half_width": 12.0,
+      "junction_half_width": 10.0
+    },
+    {
+      "x": -260,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    },
+    {
+      "x": -100.0,
+      "half_width": 12.0,
+      "junction_half_width": 10.0
+    },
+    {
+      "x": 60,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    },
+    {
+      "x": 220.0,
+      "half_width": 12.0,
+      "junction_half_width": 10.0
+    },
+    {
+      "x": 350,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    },
+    {
+      "x": 495.0,
+      "half_width": 12.0,
+      "junction_half_width": 10.0
+    },
+    {
+      "x": 640,
+      "half_width": 8.0,
+      "junction_half_width": 6.7
+    }
+  ],
+  "vistas": [
+    -675.0,
+    -380.0,
+    -100.0,
+    220.0,
+    495.0
+  ],
+  "rail_spans": [
+    -882,
+    -846,
+    -810,
+    -774,
+    -738,
+    -702,
+    -666,
+    -630,
+    -594,
+    -558,
+    -522,
+    -486,
+    -450,
+    -414,
+    -378,
+    -342,
+    -306,
+    -270,
+    -234,
+    -198,
+    -162,
+    -126,
+    -90,
+    -54,
+    -18,
+    18,
+    54,
+    90,
+    126,
+    162,
+    198,
+    234,
+    270,
+    306,
+    342,
+    378,
+    414,
+    450,
+    486,
+    522,
+    558,
+    594,
+    630,
+    666,
+    702,
+    738,
+    774,
+    810,
+    846,
+    882
+  ],
+  "rail_supports": [
+    -882,
+    -846,
+    -801,
+    -774,
+    -738,
+    -702,
+    -657,
+    -630,
+    -594,
+    -558,
+    -513,
+    -486,
+    -450,
+    -414,
+    -360,
+    -342,
+    -306,
+    -279,
+    -234,
+    -198,
+    -162,
+    -126,
+    -81,
+    -54,
+    -18,
+    18,
+    45,
+    90,
+    126,
+    162,
+    198,
+    243,
+    270,
+    306,
+    333,
+    378,
+    414,
+    450,
+    477,
+    522,
+    558,
+    594,
+    621,
+    666,
+    702,
+    738,
+    774,
+    810,
+    846,
+    882
+  ],
+  "blocks": [
+    {
+      "id": "hotel_0_front_0",
+      "district": "hotel",
+      "rect": [
+        -898.0,
+        -202,
+        -834,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "hotel_0_inner_0",
+      "district": "hotel",
+      "rect": [
+        -898.0,
+        -302,
+        -834,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "hotel_0_rail_0",
+      "district": "hotel",
+      "rect": [
+        -898.0,
+        -450,
+        -834,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "hotel_0_core_0",
+      "district": "hotel",
+      "rect": [
+        -898.0,
+        -586,
+        -834,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "hotel_0_deep_0",
+      "district": "hotel",
+      "rect": [
+        -898.0,
+        -733,
+        -834,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_front_0",
+      "district": "finance",
+      "rect": [
+        -806,
+        -202,
+        -721.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_front_1",
+      "district": "finance",
+      "rect": [
+        -629.0,
+        -202,
+        -544,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_inner_0",
+      "district": "finance",
+      "rect": [
+        -806,
+        -302,
+        -740.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_inner_1",
+      "district": "finance",
+      "rect": [
+        -610.0,
+        -302,
+        -544,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_rail_0",
+      "district": "finance",
+      "rect": [
+        -806,
+        -450,
+        -757.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_rail_1",
+      "district": "finance",
+      "rect": [
+        -593.0,
+        -450,
+        -544,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_core_0",
+      "district": "finance",
+      "rect": [
+        -806,
+        -586,
+        -767.0,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_core_1",
+      "district": "finance",
+      "rect": [
+        -583.0,
+        -586,
+        -544,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_deep_0",
+      "district": "finance",
+      "rect": [
+        -806,
+        -733,
+        -755.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "finance_1_deep_1",
+      "district": "finance",
+      "rect": [
+        -755.0,
+        -733,
+        -595.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": true
+    },
+    {
+      "id": "finance_1_deep_2",
+      "district": "finance",
+      "rect": [
+        -595.0,
+        -733,
+        -544,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_front_0",
+      "district": "hotel",
+      "rect": [
+        -486,
+        -202,
+        -426.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_front_1",
+      "district": "hotel",
+      "rect": [
+        -334.0,
+        -202,
+        -274,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_inner_0",
+      "district": "hotel",
+      "rect": [
+        -486,
+        -302,
+        -445.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_inner_1",
+      "district": "hotel",
+      "rect": [
+        -315.0,
+        -302,
+        -274,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_rail_0",
+      "district": "hotel",
+      "rect": [
+        -486,
+        -450,
+        -462.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_rail_1",
+      "district": "hotel",
+      "rect": [
+        -298.0,
+        -450,
+        -274,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_deep_0",
+      "district": "hotel",
+      "rect": [
+        -486,
+        -733,
+        -460.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "hotel_2_deep_1",
+      "district": "hotel",
+      "rect": [
+        -460.0,
+        -733,
+        -300.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": true
+    },
+    {
+      "id": "hotel_2_deep_2",
+      "district": "hotel",
+      "rect": [
+        -300.0,
+        -733,
+        -274,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "media_3_front_0",
+      "district": "media",
+      "rect": [
+        -246,
+        -202,
+        -124.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "media_3_front_1",
+      "district": "media",
+      "rect": [
+        -76.0,
+        -202,
+        46,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "media_3_inner_0",
+      "district": "media",
+      "rect": [
+        -246,
+        -302,
+        -148.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "media_3_inner_1",
+      "district": "media",
+      "rect": [
+        -52.0,
+        -302,
+        46,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "media_3_rail_0",
+      "district": "media",
+      "rect": [
+        -246,
+        -450,
+        -165.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "media_3_rail_1",
+      "district": "media",
+      "rect": [
+        -35.0,
+        -450,
+        46,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "media_3_core_0",
+      "district": "media",
+      "rect": [
+        -246,
+        -586,
+        -176.0,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "media_3_core_1",
+      "district": "media",
+      "rect": [
+        -24.0,
+        -586,
+        46,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "media_3_deep_0",
+      "district": "media",
+      "rect": [
+        -246,
+        -733,
+        -180.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "media_3_deep_1",
+      "district": "media",
+      "rect": [
+        -180.0,
+        -733,
+        -20.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": true
+    },
+    {
+      "id": "media_3_deep_2",
+      "district": "media",
+      "rect": [
+        -20.0,
+        -733,
+        46,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_front_0",
+      "district": "technology",
+      "rect": [
+        104,
+        -202,
+        196.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_front_1",
+      "district": "technology",
+      "rect": [
+        244.0,
+        -202,
+        336,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_inner_0",
+      "district": "technology",
+      "rect": [
+        104,
+        -302,
+        172.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_inner_1",
+      "district": "technology",
+      "rect": [
+        268.0,
+        -302,
+        336,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_rail_0",
+      "district": "technology",
+      "rect": [
+        104,
+        -450,
+        155.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_rail_1",
+      "district": "technology",
+      "rect": [
+        285.0,
+        -450,
+        336,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_core_0",
+      "district": "technology",
+      "rect": [
+        104,
+        -586,
+        144.0,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_core_1",
+      "district": "technology",
+      "rect": [
+        296.0,
+        -586,
+        336,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_deep_0",
+      "district": "technology",
+      "rect": [
+        104,
+        -733,
+        140.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "technology_4_deep_1",
+      "district": "technology",
+      "rect": [
+        140.0,
+        -733,
+        300.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": true
+    },
+    {
+      "id": "technology_4_deep_2",
+      "district": "technology",
+      "rect": [
+        300.0,
+        -733,
+        336,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_front_0",
+      "district": "civic",
+      "rect": [
+        364,
+        -202,
+        449.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_front_1",
+      "district": "civic",
+      "rect": [
+        541.0,
+        -202,
+        626,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_inner_0",
+      "district": "civic",
+      "rect": [
+        364,
+        -302,
+        430.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_inner_1",
+      "district": "civic",
+      "rect": [
+        560.0,
+        -302,
+        626,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_rail_0",
+      "district": "civic",
+      "rect": [
+        364,
+        -450,
+        413.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_rail_1",
+      "district": "civic",
+      "rect": [
+        577.0,
+        -450,
+        626,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_core_0",
+      "district": "civic",
+      "rect": [
+        364,
+        -586,
+        403.0,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_core_1",
+      "district": "civic",
+      "rect": [
+        587.0,
+        -586,
+        626,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_deep_0",
+      "district": "civic",
+      "rect": [
+        364,
+        -733,
+        415.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "civic_5_deep_1",
+      "district": "civic",
+      "rect": [
+        415.0,
+        -733,
+        575.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": true
+    },
+    {
+      "id": "civic_5_deep_2",
+      "district": "civic",
+      "rect": [
+        575.0,
+        -733,
+        626,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "hotel_6_front_0",
+      "district": "hotel",
+      "rect": [
+        684,
+        -202,
+        898.0,
+        -88
+      ],
+      "row": "front",
+      "landmark": false
+    },
+    {
+      "id": "hotel_6_inner_0",
+      "district": "hotel",
+      "rect": [
+        684,
+        -302,
+        898.0,
+        -224
+      ],
+      "row": "inner",
+      "landmark": false
+    },
+    {
+      "id": "hotel_6_rail_0",
+      "district": "hotel",
+      "rect": [
+        684,
+        -450,
+        898.0,
+        -336
+      ],
+      "row": "rail",
+      "landmark": false
+    },
+    {
+      "id": "hotel_6_core_0",
+      "district": "hotel",
+      "rect": [
+        684,
+        -586,
+        898.0,
+        -474
+      ],
+      "row": "core",
+      "landmark": false
+    },
+    {
+      "id": "hotel_6_deep_0",
+      "district": "hotel",
+      "rect": [
+        684,
+        -733,
+        898.0,
+        -610
+      ],
+      "row": "deep",
+      "landmark": false
+    },
+    {
+      "id": "skyline_0_0",
+      "district": "finance",
+      "rect": [
+        -898.0,
+        -975,
+        -782.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_1",
+      "district": "finance",
+      "rect": [
+        -778.0,
+        -975,
+        -662.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_2",
+      "district": "finance",
+      "rect": [
+        -658.0,
+        -975,
+        -542.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_3",
+      "district": "hotel",
+      "rect": [
+        -538.0,
+        -975,
+        -422.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_4",
+      "district": "hotel",
+      "rect": [
+        -418.0,
+        -975,
+        -302.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_5",
+      "district": "hotel",
+      "rect": [
+        -298.0,
+        -975,
+        -182.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_6",
+      "district": "media",
+      "rect": [
+        -178.0,
+        -975,
+        -62.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_7",
+      "district": "media",
+      "rect": [
+        -58.0,
+        -975,
+        58.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_8",
+      "district": "media",
+      "rect": [
+        62.0,
+        -975,
+        178.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_9",
+      "district": "technology",
+      "rect": [
+        182.0,
+        -975,
+        298.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_10",
+      "district": "technology",
+      "rect": [
+        302.0,
+        -975,
+        418.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_11",
+      "district": "technology",
+      "rect": [
+        422.0,
+        -975,
+        538.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_12",
+      "district": "civic",
+      "rect": [
+        542.0,
+        -975,
+        658.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_13",
+      "district": "civic",
+      "rect": [
+        662.0,
+        -975,
+        778.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_0_14",
+      "district": "civic",
+      "rect": [
+        782.0,
+        -975,
+        898.0,
+        -784
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_0",
+      "district": "finance",
+      "rect": [
+        -898.0,
+        -1225,
+        -782.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_1",
+      "district": "finance",
+      "rect": [
+        -778.0,
+        -1225,
+        -662.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_2",
+      "district": "finance",
+      "rect": [
+        -658.0,
+        -1225,
+        -542.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_3",
+      "district": "hotel",
+      "rect": [
+        -538.0,
+        -1225,
+        -422.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_4",
+      "district": "hotel",
+      "rect": [
+        -418.0,
+        -1225,
+        -302.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_5",
+      "district": "hotel",
+      "rect": [
+        -298.0,
+        -1225,
+        -182.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_6",
+      "district": "media",
+      "rect": [
+        -178.0,
+        -1225,
+        -62.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_7",
+      "district": "media",
+      "rect": [
+        -58.0,
+        -1225,
+        58.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_8",
+      "district": "media",
+      "rect": [
+        62.0,
+        -1225,
+        178.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_9",
+      "district": "technology",
+      "rect": [
+        182.0,
+        -1225,
+        298.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_10",
+      "district": "technology",
+      "rect": [
+        302.0,
+        -1225,
+        418.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_11",
+      "district": "technology",
+      "rect": [
+        422.0,
+        -1225,
+        538.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_12",
+      "district": "civic",
+      "rect": [
+        542.0,
+        -1225,
+        658.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_13",
+      "district": "civic",
+      "rect": [
+        662.0,
+        -1225,
+        778.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_1_14",
+      "district": "civic",
+      "rect": [
+        782.0,
+        -1225,
+        898.0,
+        -1000
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_0",
+      "district": "finance",
+      "rect": [
+        -898.0,
+        -1475,
+        -782.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_1",
+      "district": "finance",
+      "rect": [
+        -778.0,
+        -1475,
+        -662.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_2",
+      "district": "finance",
+      "rect": [
+        -658.0,
+        -1475,
+        -542.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_3",
+      "district": "hotel",
+      "rect": [
+        -538.0,
+        -1475,
+        -422.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_4",
+      "district": "hotel",
+      "rect": [
+        -418.0,
+        -1475,
+        -302.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_5",
+      "district": "hotel",
+      "rect": [
+        -298.0,
+        -1475,
+        -182.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_6",
+      "district": "media",
+      "rect": [
+        -178.0,
+        -1475,
+        -62.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_7",
+      "district": "media",
+      "rect": [
+        -58.0,
+        -1475,
+        58.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_8",
+      "district": "media",
+      "rect": [
+        62.0,
+        -1475,
+        178.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_9",
+      "district": "technology",
+      "rect": [
+        182.0,
+        -1475,
+        298.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_10",
+      "district": "technology",
+      "rect": [
+        302.0,
+        -1475,
+        418.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_11",
+      "district": "technology",
+      "rect": [
+        422.0,
+        -1475,
+        538.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_12",
+      "district": "civic",
+      "rect": [
+        542.0,
+        -1475,
+        658.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_13",
+      "district": "civic",
+      "rect": [
+        662.0,
+        -1475,
+        778.0,
+        -1250
+      ],
+      "row": "skyline"
+    },
+    {
+      "id": "skyline_2_14",
+      "district": "civic",
+      "rect": [
+        782.0,
+        -1475,
+        898.0,
+        -1250
+      ],
+      "row": "skyline"
+    }
+  ],
+  "parcels": [
+    {
+      "block": "hotel_0_front_0",
+      "rect": [
+        -898.0,
+        -202,
+        -834.0,
+        -88
+      ],
+      "building": 0,
+      "setback": 8.0
+    },
+    {
+      "block": "hotel_0_inner_0",
+      "rect": [
+        -898.0,
+        -302,
+        -834.0,
+        -224
+      ],
+      "building": 1,
+      "setback": 23.0
+    },
+    {
+      "block": "hotel_0_rail_0",
+      "rect": [
+        -898.0,
+        -450,
+        -834.0,
+        -336
+      ],
+      "building": 2,
+      "setback": 9
+    },
+    {
+      "block": "hotel_0_core_0",
+      "rect": [
+        -898.0,
+        -586,
+        -834.0,
+        -474
+      ],
+      "building": 3,
+      "setback": 5
+    },
+    {
+      "block": "hotel_0_deep_0",
+      "rect": [
+        -898.0,
+        -733,
+        -834.0,
+        -610
+      ],
+      "building": 4,
+      "setback": 13
+    },
+    {
+      "block": "finance_1_front_0",
+      "rect": [
+        -806.0,
+        -202,
+        -721.0,
+        -88
+      ],
+      "building": 5,
+      "setback": 16
+    },
+    {
+      "block": "finance_1_front_1",
+      "rect": [
+        -629.0,
+        -202,
+        -544.0,
+        -88
+      ],
+      "building": 6,
+      "setback": 9.0
+    },
+    {
+      "block": "finance_1_inner_0",
+      "rect": [
+        -806.0,
+        -302,
+        -740.0,
+        -224
+      ],
+      "building": 7,
+      "setback": 9.0
+    },
+    {
+      "block": "finance_1_inner_1",
+      "rect": [
+        -610.0,
+        -302,
+        -544.0,
+        -224
+      ],
+      "building": 8,
+      "setback": 21.0
+    },
+    {
+      "block": "finance_1_rail_0",
+      "rect": [
+        -806.0,
+        -450,
+        -757.0,
+        -336
+      ],
+      "building": 9,
+      "setback": 9
+    },
+    {
+      "block": "finance_1_rail_1",
+      "rect": [
+        -593.0,
+        -450,
+        -544.0,
+        -336
+      ],
+      "building": 10,
+      "setback": 3.0
+    },
+    {
+      "block": "finance_1_core_0",
+      "rect": [
+        -806.0,
+        -586,
+        -767.0,
+        -474
+      ],
+      "building": 11,
+      "setback": 5
+    },
+    {
+      "block": "finance_1_core_1",
+      "rect": [
+        -583.0,
+        -586,
+        -544.0,
+        -474
+      ],
+      "building": 12,
+      "setback": 3.0
+    },
+    {
+      "block": "finance_1_deep_0",
+      "rect": [
+        -806.0,
+        -733,
+        -755.0,
+        -610
+      ],
+      "building": 13,
+      "setback": 13
+    },
+    {
+      "block": "finance_1_deep_1",
+      "rect": [
+        -755.0,
+        -733,
+        -595.0,
+        -610
+      ],
+      "building": 14,
+      "setback": 2.5
+    },
+    {
+      "block": "finance_1_deep_2",
+      "rect": [
+        -595.0,
+        -733,
+        -544.0,
+        -610
+      ],
+      "building": 15,
+      "setback": 5
+    },
+    {
+      "block": "hotel_2_front_0",
+      "rect": [
+        -486.0,
+        -202,
+        -426.0,
+        -88
+      ],
+      "building": 16,
+      "setback": 16
+    },
+    {
+      "block": "hotel_2_front_1",
+      "rect": [
+        -334.0,
+        -202,
+        -274.0,
+        -88
+      ],
+      "building": 17,
+      "setback": 9.0
+    },
+    {
+      "block": "hotel_2_inner_0",
+      "rect": [
+        -486.0,
+        -302,
+        -445.0,
+        -224
+      ],
+      "building": 18,
+      "setback": 9.0
+    },
+    {
+      "block": "hotel_2_inner_1",
+      "rect": [
+        -315.0,
+        -302,
+        -274.0,
+        -224
+      ],
+      "building": 19,
+      "setback": 21.0
+    },
+    {
+      "block": "hotel_2_rail_0",
+      "rect": [
+        -486.0,
+        -450,
+        -462.0,
+        -336
+      ],
+      "building": 20,
+      "setback": 3.0
+    },
+    {
+      "block": "hotel_2_rail_1",
+      "rect": [
+        -298.0,
+        -450,
+        -274.0,
+        -336
+      ],
+      "building": 21,
+      "setback": 5
+    },
+    {
+      "block": "hotel_2_deep_0",
+      "rect": [
+        -486.0,
+        -733,
+        -460.0,
+        -610
+      ],
+      "building": 22,
+      "setback": 13
+    },
+    {
+      "block": "hotel_2_deep_1",
+      "rect": [
+        -460.0,
+        -733,
+        -300.0,
+        -610
+      ],
+      "building": 23,
+      "setback": 2.5
+    },
+    {
+      "block": "hotel_2_deep_2",
+      "rect": [
+        -300.0,
+        -733,
+        -274.0,
+        -610
+      ],
+      "building": 24,
+      "setback": 5
+    },
+    {
+      "block": "media_3_front_0",
+      "rect": [
+        -246.0,
+        -202,
+        -185.0,
+        -88
+      ],
+      "building": 25,
+      "setback": 24
+    },
+    {
+      "block": "media_3_front_0",
+      "rect": [
+        -185.0,
+        -202,
+        -124.0,
+        -88
+      ],
+      "building": 26,
+      "setback": 30
+    },
+    {
+      "block": "media_3_front_1",
+      "rect": [
+        -76.0,
+        -202,
+        -15.0,
+        -88
+      ],
+      "building": 27,
+      "setback": 13.0
+    },
+    {
+      "block": "media_3_front_1",
+      "rect": [
+        -15.0,
+        -202,
+        46.0,
+        -88
+      ],
+      "building": 28,
+      "setback": 13.0
+    },
+    {
+      "block": "media_3_inner_0",
+      "rect": [
+        -246.0,
+        -302,
+        -148.0,
+        -224
+      ],
+      "building": 29,
+      "setback": 23.0
+    },
+    {
+      "block": "media_3_inner_1",
+      "rect": [
+        -52.0,
+        -302,
+        46.0,
+        -224
+      ],
+      "building": 30,
+      "setback": 23.0
+    },
+    {
+      "block": "media_3_rail_0",
+      "rect": [
+        -246.0,
+        -450,
+        -165.0,
+        -336
+      ],
+      "building": 31,
+      "setback": 9
+    },
+    {
+      "block": "media_3_rail_1",
+      "rect": [
+        -35.0,
+        -450,
+        46.0,
+        -336
+      ],
+      "building": 32,
+      "setback": 5
+    },
+    {
+      "block": "media_3_core_0",
+      "rect": [
+        -246.0,
+        -586,
+        -176.0,
+        -474
+      ],
+      "building": 33,
+      "setback": 5
+    },
+    {
+      "block": "media_3_core_1",
+      "rect": [
+        -24.0,
+        -586,
+        46.0,
+        -474
+      ],
+      "building": 34,
+      "setback": 13
+    },
+    {
+      "block": "media_3_deep_0",
+      "rect": [
+        -246.0,
+        -733,
+        -180.0,
+        -610
+      ],
+      "building": 35,
+      "setback": 13
+    },
+    {
+      "block": "media_3_deep_1",
+      "rect": [
+        -180.0,
+        -733,
+        -20.0,
+        -610
+      ],
+      "building": 36,
+      "setback": 2.5
+    },
+    {
+      "block": "media_3_deep_2",
+      "rect": [
+        -20.0,
+        -733,
+        46.0,
+        -610
+      ],
+      "building": 37,
+      "setback": 5
+    },
+    {
+      "block": "technology_4_front_0",
+      "rect": [
+        104.0,
+        -202,
+        150.0,
+        -88
+      ],
+      "building": 38,
+      "setback": 25
+    },
+    {
+      "block": "technology_4_front_0",
+      "rect": [
+        150.0,
+        -202,
+        196.0,
+        -88
+      ],
+      "building": 39,
+      "setback": 30
+    },
+    {
+      "block": "technology_4_front_1",
+      "rect": [
+        244.0,
+        -202,
+        290.0,
+        -88
+      ],
+      "building": 40,
+      "setback": 16.0
+    },
+    {
+      "block": "technology_4_front_1",
+      "rect": [
+        290.0,
+        -202,
+        336.0,
+        -88
+      ],
+      "building": 41,
+      "setback": 59.0
+    },
+    {
+      "block": "technology_4_inner_0",
+      "rect": [
+        104.0,
+        -302,
+        172.0,
+        -224
+      ],
+      "building": 42,
+      "setback": 18.0
+    },
+    {
+      "block": "technology_4_inner_1",
+      "rect": [
+        268.0,
+        -302,
+        336.0,
+        -224
+      ],
+      "building": 43,
+      "setback": 18.0
+    },
+    {
+      "block": "technology_4_rail_0",
+      "rect": [
+        104.0,
+        -450,
+        155.0,
+        -336
+      ],
+      "building": 44,
+      "setback": 9
+    },
+    {
+      "block": "technology_4_rail_1",
+      "rect": [
+        285.0,
+        -450,
+        336.0,
+        -336
+      ],
+      "building": 45,
+      "setback": 5
+    },
+    {
+      "block": "technology_4_core_0",
+      "rect": [
+        104.0,
+        -586,
+        144.0,
+        -474
+      ],
+      "building": 46,
+      "setback": 5
+    },
+    {
+      "block": "technology_4_core_1",
+      "rect": [
+        296.0,
+        -586,
+        336.0,
+        -474
+      ],
+      "building": 47,
+      "setback": 13
+    },
+    {
+      "block": "technology_4_deep_0",
+      "rect": [
+        104.0,
+        -733,
+        140.0,
+        -610
+      ],
+      "building": 48,
+      "setback": 13
+    },
+    {
+      "block": "technology_4_deep_1",
+      "rect": [
+        140.0,
+        -733,
+        300.0,
+        -610
+      ],
+      "building": 49,
+      "setback": 2.5
+    },
+    {
+      "block": "technology_4_deep_2",
+      "rect": [
+        300.0,
+        -733,
+        336.0,
+        -610
+      ],
+      "building": 50,
+      "setback": 5
+    },
+    {
+      "block": "civic_5_front_0",
+      "rect": [
+        364.0,
+        -202,
+        449.0,
+        -88
+      ],
+      "building": 51,
+      "setback": 16
+    },
+    {
+      "block": "civic_5_front_1",
+      "rect": [
+        541.0,
+        -202,
+        626.0,
+        -88
+      ],
+      "building": 52,
+      "setback": 48
+    },
+    {
+      "block": "civic_5_inner_0",
+      "rect": [
+        364.0,
+        -302,
+        430.0,
+        -224
+      ],
+      "building": 53,
+      "setback": 9.0
+    },
+    {
+      "block": "civic_5_inner_1",
+      "rect": [
+        560.0,
+        -302,
+        626.0,
+        -224
+      ],
+      "building": 54,
+      "setback": 21.0
+    },
+    {
+      "block": "civic_5_rail_0",
+      "rect": [
+        364.0,
+        -450,
+        413.0,
+        -336
+      ],
+      "building": 55,
+      "setback": 9
+    },
+    {
+      "block": "civic_5_rail_1",
+      "rect": [
+        577.0,
+        -450,
+        626.0,
+        -336
+      ],
+      "building": 56,
+      "setback": 5
+    },
+    {
+      "block": "civic_5_core_0",
+      "rect": [
+        364.0,
+        -586,
+        403.0,
+        -474
+      ],
+      "building": 57,
+      "setback": 5
+    },
+    {
+      "block": "civic_5_core_1",
+      "rect": [
+        587.0,
+        -586,
+        626.0,
+        -474
+      ],
+      "building": 58,
+      "setback": 13
+    },
+    {
+      "block": "civic_5_deep_0",
+      "rect": [
+        364.0,
+        -733,
+        415.0,
+        -610
+      ],
+      "building": 59,
+      "setback": 13
+    },
+    {
+      "block": "civic_5_deep_1",
+      "rect": [
+        415.0,
+        -733,
+        575.0,
+        -610
+      ],
+      "building": 60,
+      "setback": 2.5
+    },
+    {
+      "block": "civic_5_deep_2",
+      "rect": [
+        575.0,
+        -733,
+        626.0,
+        -610
+      ],
+      "building": 61,
+      "setback": 5
+    },
+    {
+      "block": "hotel_6_front_0",
+      "rect": [
+        684.0,
+        -202,
+        737.5,
+        -88
+      ],
+      "building": 62,
+      "setback": 25
+    },
+    {
+      "block": "hotel_6_front_0",
+      "rect": [
+        737.5,
+        -202,
+        791.0,
+        -88
+      ],
+      "building": 63,
+      "setback": 30
+    },
+    {
+      "block": "hotel_6_front_0",
+      "rect": [
+        791.0,
+        -202,
+        844.5,
+        -88
+      ],
+      "building": 64,
+      "setback": 11.0
+    },
+    {
+      "block": "hotel_6_front_0",
+      "rect": [
+        844.5,
+        -202,
+        898.0,
+        -88
+      ],
+      "building": 65,
+      "setback": 19.0
+    },
+    {
+      "block": "hotel_6_inner_0",
+      "rect": [
+        684.0,
+        -302,
+        755.3333333333334,
+        -224
+      ],
+      "building": 66,
+      "setback": 23.0
+    },
+    {
+      "block": "hotel_6_inner_0",
+      "rect": [
+        755.3333333333334,
+        -302,
+        826.6666666666666,
+        -224
+      ],
+      "building": 67,
+      "setback": 23.0
+    },
+    {
+      "block": "hotel_6_inner_0",
+      "rect": [
+        826.6666666666666,
+        -302,
+        898.0,
+        -224
+      ],
+      "building": 68,
+      "setback": 23.0
+    },
+    {
+      "block": "hotel_6_rail_0",
+      "rect": [
+        684.0,
+        -450,
+        791.0,
+        -336
+      ],
+      "building": 69,
+      "setback": 9
+    },
+    {
+      "block": "hotel_6_rail_0",
+      "rect": [
+        791.0,
+        -450,
+        898.0,
+        -336
+      ],
+      "building": 70,
+      "setback": 13
+    },
+    {
+      "block": "hotel_6_core_0",
+      "rect": [
+        684.0,
+        -586,
+        791.0,
+        -474
+      ],
+      "building": 71,
+      "setback": 5
+    },
+    {
+      "block": "hotel_6_core_0",
+      "rect": [
+        791.0,
+        -586,
+        898.0,
+        -474
+      ],
+      "building": 72,
+      "setback": 9
+    },
+    {
+      "block": "hotel_6_deep_0",
+      "rect": [
+        684.0,
+        -733,
+        791.0,
+        -610
+      ],
+      "building": 73,
+      "setback": 13
+    },
+    {
+      "block": "hotel_6_deep_0",
+      "rect": [
+        791.0,
+        -733,
+        898.0,
+        -610
+      ],
+      "building": 74,
+      "setback": 5
+    },
+    {
+      "block": "skyline_0_0",
+      "rect": [
+        -898.0,
+        -975,
+        -782.0,
+        -784
+      ],
+      "building": 75,
+      "setback": 8
+    },
+    {
+      "block": "skyline_0_1",
+      "rect": [
+        -778.0,
+        -975,
+        -662.0,
+        -784
+      ],
+      "building": 76,
+      "setback": 16
+    },
+    {
+      "block": "skyline_0_2",
+      "rect": [
+        -658.0,
+        -975,
+        -542.0,
+        -784
+      ],
+      "building": 77,
+      "setback": 24
+    },
+    {
+      "block": "skyline_0_3",
+      "rect": [
+        -538.0,
+        -975,
+        -422.0,
+        -784
+      ],
+      "building": 78,
+      "setback": 8
+    },
+    {
+      "block": "skyline_0_4",
+      "rect": [
+        -418.0,
+        -975,
+        -302.0,
+        -784
+      ],
+      "building": 79,
+      "setback": 16
+    },
+    {
+      "block": "skyline_0_5",
+      "rect": [
+        -298.0,
+        -975,
+        -182.0,
+        -784
+      ],
+      "building": 80,
+      "setback": 24
+    },
+    {
+      "block": "skyline_0_6",
+      "rect": [
+        -178.0,
+        -975,
+        -62.0,
+        -784
+      ],
+      "building": 81,
+      "setback": 8
+    },
+    {
+      "block": "skyline_0_7",
+      "rect": [
+        -58.0,
+        -975,
+        58.0,
+        -784
+      ],
+      "building": 82,
+      "setback": 16
+    },
+    {
+      "block": "skyline_0_8",
+      "rect": [
+        62.0,
+        -975,
+        178.0,
+        -784
+      ],
+      "building": 83,
+      "setback": 24
+    },
+    {
+      "block": "skyline_0_9",
+      "rect": [
+        182.0,
+        -975,
+        298.0,
+        -784
+      ],
+      "building": 84,
+      "setback": 8
+    },
+    {
+      "block": "skyline_0_10",
+      "rect": [
+        302.0,
+        -975,
+        418.0,
+        -784
+      ],
+      "building": 85,
+      "setback": 16
+    },
+    {
+      "block": "skyline_0_11",
+      "rect": [
+        422.0,
+        -975,
+        538.0,
+        -784
+      ],
+      "building": 86,
+      "setback": 24
+    },
+    {
+      "block": "skyline_0_12",
+      "rect": [
+        542.0,
+        -975,
+        658.0,
+        -784
+      ],
+      "building": 87,
+      "setback": 8
+    },
+    {
+      "block": "skyline_0_13",
+      "rect": [
+        662.0,
+        -975,
+        778.0,
+        -784
+      ],
+      "building": 88,
+      "setback": 16
+    },
+    {
+      "block": "skyline_0_14",
+      "rect": [
+        782.0,
+        -975,
+        898.0,
+        -784
+      ],
+      "building": 89,
+      "setback": 24
+    },
+    {
+      "block": "skyline_1_0",
+      "rect": [
+        -898.0,
+        -1225,
+        -782.0,
+        -1000
+      ],
+      "building": 90,
+      "setback": 8
+    },
+    {
+      "block": "skyline_1_1",
+      "rect": [
+        -778.0,
+        -1225,
+        -662.0,
+        -1000
+      ],
+      "building": 91,
+      "setback": 16
+    },
+    {
+      "block": "skyline_1_2",
+      "rect": [
+        -658.0,
+        -1225,
+        -542.0,
+        -1000
+      ],
+      "building": 92,
+      "setback": 24
+    },
+    {
+      "block": "skyline_1_3",
+      "rect": [
+        -538.0,
+        -1225,
+        -422.0,
+        -1000
+      ],
+      "building": 93,
+      "setback": 8
+    },
+    {
+      "block": "skyline_1_4",
+      "rect": [
+        -418.0,
+        -1225,
+        -302.0,
+        -1000
+      ],
+      "building": 94,
+      "setback": 16
+    },
+    {
+      "block": "skyline_1_5",
+      "rect": [
+        -298.0,
+        -1225,
+        -182.0,
+        -1000
+      ],
+      "building": 95,
+      "setback": 24
+    },
+    {
+      "block": "skyline_1_6",
+      "rect": [
+        -178.0,
+        -1225,
+        -62.0,
+        -1000
+      ],
+      "building": 96,
+      "setback": 8
+    },
+    {
+      "block": "skyline_1_7",
+      "rect": [
+        -58.0,
+        -1225,
+        58.0,
+        -1000
+      ],
+      "building": 97,
+      "setback": 16
+    },
+    {
+      "block": "skyline_1_8",
+      "rect": [
+        62.0,
+        -1225,
+        178.0,
+        -1000
+      ],
+      "building": 98,
+      "setback": 24
+    },
+    {
+      "block": "skyline_1_9",
+      "rect": [
+        182.0,
+        -1225,
+        298.0,
+        -1000
+      ],
+      "building": 99,
+      "setback": 8
+    },
+    {
+      "block": "skyline_1_10",
+      "rect": [
+        302.0,
+        -1225,
+        418.0,
+        -1000
+      ],
+      "building": 100,
+      "setback": 16
+    },
+    {
+      "block": "skyline_1_11",
+      "rect": [
+        422.0,
+        -1225,
+        538.0,
+        -1000
+      ],
+      "building": 101,
+      "setback": 24
+    },
+    {
+      "block": "skyline_1_12",
+      "rect": [
+        542.0,
+        -1225,
+        658.0,
+        -1000
+      ],
+      "building": 102,
+      "setback": 8
+    },
+    {
+      "block": "skyline_1_13",
+      "rect": [
+        662.0,
+        -1225,
+        778.0,
+        -1000
+      ],
+      "building": 103,
+      "setback": 16
+    },
+    {
+      "block": "skyline_1_14",
+      "rect": [
+        782.0,
+        -1225,
+        898.0,
+        -1000
+      ],
+      "building": 104,
+      "setback": 24
+    },
+    {
+      "block": "skyline_2_0",
+      "rect": [
+        -898.0,
+        -1475,
+        -782.0,
+        -1250
+      ],
+      "building": 105,
+      "setback": 8
+    },
+    {
+      "block": "skyline_2_1",
+      "rect": [
+        -778.0,
+        -1475,
+        -662.0,
+        -1250
+      ],
+      "building": 106,
+      "setback": 16
+    },
+    {
+      "block": "skyline_2_2",
+      "rect": [
+        -658.0,
+        -1475,
+        -542.0,
+        -1250
+      ],
+      "building": 107,
+      "setback": 24
+    },
+    {
+      "block": "skyline_2_3",
+      "rect": [
+        -538.0,
+        -1475,
+        -422.0,
+        -1250
+      ],
+      "building": 108,
+      "setback": 8
+    },
+    {
+      "block": "skyline_2_4",
+      "rect": [
+        -418.0,
+        -1475,
+        -302.0,
+        -1250
+      ],
+      "building": 109,
+      "setback": 16
+    },
+    {
+      "block": "skyline_2_5",
+      "rect": [
+        -298.0,
+        -1475,
+        -182.0,
+        -1250
+      ],
+      "building": 110,
+      "setback": 24
+    },
+    {
+      "block": "skyline_2_6",
+      "rect": [
+        -178.0,
+        -1475,
+        -62.0,
+        -1250
+      ],
+      "building": 111,
+      "setback": 8
+    },
+    {
+      "block": "skyline_2_7",
+      "rect": [
+        -58.0,
+        -1475,
+        58.0,
+        -1250
+      ],
+      "building": 112,
+      "setback": 16
+    },
+    {
+      "block": "skyline_2_8",
+      "rect": [
+        62.0,
+        -1475,
+        178.0,
+        -1250
+      ],
+      "building": 113,
+      "setback": 24
+    },
+    {
+      "block": "skyline_2_9",
+      "rect": [
+        182.0,
+        -1475,
+        298.0,
+        -1250
+      ],
+      "building": 114,
+      "setback": 8
+    },
+    {
+      "block": "skyline_2_10",
+      "rect": [
+        302.0,
+        -1475,
+        418.0,
+        -1250
+      ],
+      "building": 115,
+      "setback": 16
+    },
+    {
+      "block": "skyline_2_11",
+      "rect": [
+        422.0,
+        -1475,
+        538.0,
+        -1250
+      ],
+      "building": 116,
+      "setback": 24
+    },
+    {
+      "block": "skyline_2_12",
+      "rect": [
+        542.0,
+        -1475,
+        658.0,
+        -1250
+      ],
+      "building": 117,
+      "setback": 8
+    },
+    {
+      "block": "skyline_2_13",
+      "rect": [
+        662.0,
+        -1475,
+        778.0,
+        -1250
+      ],
+      "building": 118,
+      "setback": 16
+    },
+    {
+      "block": "skyline_2_14",
+      "rect": [
+        782.0,
+        -1475,
+        898.0,
+        -1250
+      ],
+      "building": 119,
+      "setback": 24
+    }
+  ],
+  "visual_regions": [
+    {
+      "name": "neon",
+      "interval": [
+        640.0,
+        900.0
+      ]
+    }
+  ]
+}

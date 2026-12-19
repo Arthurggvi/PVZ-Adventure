@@ -1,13 +1,10 @@
-[gd_resource type="Resource" script_class="AdventureStageOverride" load_steps=59 format=3]
+[gd_resource type="Resource" script_class="AdventureStageOverride" load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="1_override"]
 [ext_resource type="Texture2D" path="res://assets/adventure/environments/battle_backgrounds/04_graveyard_downstream_night.jpg" id="battlebg"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/gravestone_wave_rules.gd" id="2_graves"]
 [ext_resource type="Resource" path="res://resources/weather/grave_downstream_nightmare_weather.tres" id="weather_storm"]
 [ext_resource type="Resource" path="res://resources/weather/rainstorm_wet_lens.tres" id="lens_profile"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/grave_downstream_normal.mp3" id="3_music_normal"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/grave_downstream_nightmare.mp3" id="4_music_nightmare"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/grave_downstream_boss.mp3" id="5_music_boss"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/wave_band_definition.gd" id="3_band"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="4_profile"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/wave_spawn_group.gd" id="5_spawn"]
@@ -22,6 +19,13 @@ script = ExtResource("2_graves")
 regular_interval = 3
 regular_count = Vector2i(1, 2)
 flag_summons_one_per_grave = true
+
+[sub_resource type="Resource" id="NightmareGravestones"]
+script = ExtResource("2_graves")
+regular_interval = 3
+regular_count = Vector2i(1, 2)
+flag_summons_one_per_grave = true
+flag_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="NormalOpening"]
 script = ExtResource("3_band")
@@ -75,8 +79,7 @@ minimum_regular_power = 6
 zombie_weights = Dictionary[int, int]({
 1: 6,
 3: 3,
-6: 2,
-20: 1
+6: 2
 })
 tier_weights = Dictionary[StringName, int]({
 &"base": 1
@@ -93,10 +96,6 @@ species_tier_weights = {
 6: {
 &"base": 2,
 &"veteran": 1
-},
-20: {
-&"base": 1,
-&"veteran": 1
 }
 }
 
@@ -110,7 +109,6 @@ zombie_weights = Dictionary[int, int]({
 1: 6,
 3: 3,
 6: 2,
-20: 1,
 9: 1
 })
 tier_weights = Dictionary[StringName, int]({
@@ -127,10 +125,6 @@ species_tier_weights = {
 },
 6: {
 &"base": 2,
-&"veteran": 1
-},
-20: {
-&"base": 1,
 &"veteran": 1
 },
 9: {
@@ -155,16 +149,6 @@ wave = 10
 count_range = Vector2i(2, 2)
 zombie_weights = Dictionary[int, int]({
 6: 1
-})
-tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
-})
-
-[sub_resource type="Resource" id="NormalFirstFlagYeti"]
-script = ExtResource("5_spawn")
-wave = 10
-zombie_weights = Dictionary[int, int]({
-20: 1
 })
 tier_weights = Dictionary[StringName, int]({
 &"veteran": 1
@@ -215,7 +199,7 @@ script = ExtResource("4_profile")
 profile_id = &"zombie_island.grave_downstream.normal.waves"
 wave_count = 30
 flag_waves = Array[int]([10, 20])
-scheduled_spawns = Array[ExtResource("5_spawn")]([SubResource("NormalWave3Cones"), SubResource("NormalFirstFlagPapers"), SubResource("NormalFirstFlagYeti"), SubResource("NormalSecondFlagDancer"), SubResource("NormalFlag10"), SubResource("NormalFlag20"), SubResource("NormalFlag30")])
+scheduled_spawns = Array[ExtResource("5_spawn")]([SubResource("NormalWave3Cones"), SubResource("NormalFirstFlagPapers"), SubResource("NormalSecondFlagDancer"), SubResource("NormalFlag10"), SubResource("NormalFlag20"), SubResource("NormalFlag30")])
 bands = Array[ExtResource("3_band")]([SubResource("NormalOpening"), SubResource("NormalCones"), SubResource("NormalPapers"), SubResource("NormalDancers")])
 
 [sub_resource type="Resource" id="NightmareOpening"]
@@ -230,8 +214,7 @@ zombie_weights = Dictionary[int, int]({
 6: 2
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 4,
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBuckets"]
@@ -244,12 +227,10 @@ zombie_weights = Dictionary[int, int]({
 1: 6,
 3: 3,
 6: 2,
-5: 2,
-20: 1
+5: 2
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 4,
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoors"]
@@ -264,12 +245,10 @@ zombie_weights = Dictionary[int, int]({
 6: 2,
 9: 1,
 5: 2,
-7: 2,
-20: 1
+7: 2
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 4,
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareElite"]
@@ -284,12 +263,10 @@ zombie_weights = Dictionary[int, int]({
 6: 2,
 9: 1,
 5: 2,
-7: 2,
-20: 1
+7: 2
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 4,
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFinal"]
@@ -304,12 +281,10 @@ zombie_weights = Dictionary[int, int]({
 6: 2,
 9: 1,
 5: 2,
-7: 2,
-20: 1
+7: 2
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 4,
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow1"]
@@ -320,8 +295,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow2"]
@@ -332,8 +306,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow3"]
@@ -345,8 +318,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow4"]
@@ -357,8 +329,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow5"]
@@ -370,8 +341,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow1"]
@@ -382,8 +352,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow2"]
@@ -394,8 +363,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow3"]
@@ -407,8 +375,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow4"]
@@ -419,8 +386,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow5"]
@@ -432,8 +398,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareWave30Dancers"]
@@ -444,8 +409,7 @@ zombie_weights = Dictionary[int, int]({
 9: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareWave40Dancers"]
@@ -456,20 +420,7 @@ zombie_weights = Dictionary[int, int]({
 9: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
-})
-
-[sub_resource type="Resource" id="NightmareWave50Yetis"]
-script = ExtResource("5_spawn")
-wave = 50
-count_range = Vector2i(4, 4)
-zombie_weights = Dictionary[int, int]({
-20: 1
-})
-tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFlag10"]
@@ -479,8 +430,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFlag20"]
@@ -490,8 +440,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFlag30"]
@@ -501,8 +450,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFlag40"]
@@ -512,8 +460,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFlag50"]
@@ -523,8 +470,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareProfile"]
@@ -532,7 +478,7 @@ script = ExtResource("4_profile")
 profile_id = &"zombie_island.grave_downstream.nightmare.waves"
 wave_count = 50
 flag_waves = Array[int]([10, 20, 30, 40])
-scheduled_spawns = Array[ExtResource("5_spawn")]([SubResource("NightmareBucketRow1"), SubResource("NightmareBucketRow2"), SubResource("NightmareBucketRow3"), SubResource("NightmareBucketRow4"), SubResource("NightmareBucketRow5"), SubResource("NightmareScreenDoorRow1"), SubResource("NightmareScreenDoorRow2"), SubResource("NightmareScreenDoorRow3"), SubResource("NightmareScreenDoorRow4"), SubResource("NightmareScreenDoorRow5"), SubResource("NightmareWave30Dancers"), SubResource("NightmareWave40Dancers"), SubResource("NightmareWave50Yetis"), SubResource("NightmareFlag10"), SubResource("NightmareFlag20"), SubResource("NightmareFlag30"), SubResource("NightmareFlag40"), SubResource("NightmareFlag50")])
+scheduled_spawns = Array[ExtResource("5_spawn")]([SubResource("NightmareBucketRow1"), SubResource("NightmareBucketRow2"), SubResource("NightmareBucketRow3"), SubResource("NightmareBucketRow4"), SubResource("NightmareBucketRow5"), SubResource("NightmareScreenDoorRow1"), SubResource("NightmareScreenDoorRow2"), SubResource("NightmareScreenDoorRow3"), SubResource("NightmareScreenDoorRow4"), SubResource("NightmareScreenDoorRow5"), SubResource("NightmareWave30Dancers"), SubResource("NightmareWave40Dancers"), SubResource("NightmareFlag10"), SubResource("NightmareFlag20"), SubResource("NightmareFlag30"), SubResource("NightmareFlag40"), SubResource("NightmareFlag50")])
 bands = Array[ExtResource("3_band")]([SubResource("NightmareOpening"), SubResource("NightmareBuckets"), SubResource("NightmareScreenDoors"), SubResource("NightmareElite"), SubResource("NightmareFinal")])
 
 [sub_resource type="Resource" id="NormalStartGraves"]
@@ -582,6 +528,7 @@ wave = 50
 natural_waves = 2
 summon_rule = 1
 wait_for_death_presentation = true
+skill_summon_tier = &"veteran"
 
 [resource]
 script = ExtResource("1_override")
@@ -589,7 +536,7 @@ battle_background_texture = ExtResource("battlebg")
 daytime_override = 0
 daytime_sun_override = 0
 normal_gravestone_rules = SubResource("NaturalGravestones")
-nightmare_gravestone_rules = SubResource("NaturalGravestones")
+nightmare_gravestone_rules = SubResource("NightmareGravestones")
 normal_wave_profile = SubResource("NormalProfile")
 nightmare_wave_profile = SubResource("NightmareProfile")
 normal_drop_table = ExtResource("NormalDrops")
@@ -598,8 +545,8 @@ additional_normal_events = Array[ExtResource("6_event")]([SubResource("NormalSta
 additional_nightmare_events = Array[ExtResource("6_event")]([SubResource("NightmareStartGraves"), SubResource("NightmareWave30Graves"), SubResource("NightmareWave40Graves"), ExtResource("BossDrops")])
 replace_nightmare_bosses = true
 nightmare_bosses = Array[ExtResource("7_boss")]([SubResource("NightmareWhiteDuke")])
-normal_battle_music = ExtResource("3_music_normal")
-nightmare_battle_music = ExtResource("4_music_nightmare")
-nightmare_boss_music = ExtResource("5_music_boss")
+normal_battle_music_path = "res://resources/adventure/audio/grave_downstream_normal.mp3"
+nightmare_battle_music_path = "res://resources/adventure/audio/grave_downstream_nightmare.mp3"
+nightmare_boss_music_path = "res://resources/adventure/audio/grave_downstream_boss.mp3"
 weather_lens_profile = ExtResource("lens_profile")
 nightmare_weather_sequence = ExtResource("weather_storm")

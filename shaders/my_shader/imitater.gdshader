@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/adventure/wonderland/phase_mist.gdshaderinc"
 
 varying vec4 v_modulate;
 
@@ -8,6 +9,7 @@ uniform float brightness : hint_range(-1.0, 1.0) = 0.0;     // 亮度调节（�
 uniform float contrast : hint_range(0.0, 3.0) = 1.0;        // 对比度调节
 
 void vertex() {
+	phase_world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
     v_modulate = COLOR;  // 保存 node 本身的 modulate (包括 self_modulate)
 }
 
@@ -38,4 +40,5 @@ void fragment() {
     float final_alpha = tex.a * v_modulate.a;
 
     COLOR = vec4(final_color, final_alpha);
+	COLOR = phase_surface(COLOR, UV);
 }

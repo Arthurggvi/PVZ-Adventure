@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="128" viewBox="-8 -15 40 32">
+  <defs>
+    <linearGradient id="ink" x1="0" x2=".24" y1="0" y2="1">
+      <stop stop-color="#586077"/><stop offset=".34" stop-color="#252335"/>
+      <stop offset=".78" stop-color="#141321"/><stop offset="1" stop-color="#090c15"/>
+    </linearGradient>
+    <linearGradient id="silk" x1=".1" y1=".1" x2=".65" y2="1">
+      <stop stop-color="#d2dafa"/><stop offset=".45" stop-color="#878da6"/>
+      <stop offset="1" stop-color="#47495f"/>
+    </linearGradient>
+  </defs>
+  <path fill="#101520" opacity=".42" d="M1 6Q12 1 20 7L23 15 26 9 25-1 6-4Z"/>
+  <g stroke="#080c17" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#ink)" d="M13.6-6C20-14 29-8 28 .6Q28 5 31 6Q29 7.8 27 7L28 10Q26 12 23.4 10Q24.3 13.3 25.5 14C19 14 20 7.6 16.9 4.2Q14.6 1.4 12.9.7Z"/>
+    <path fill="url(#ink)" d="M13.3 1Q9.4 1.6 7.5 6.8Q5.6 11.3.2 11.5Q1.6 10.3 1.4 8.4Q-1.8 10-5.2 7.1Q-2.3 6-2.6 1C-3.6-7 3.1-14 10.1-9Q11.6-8.4 13.6-6.1Z"/>
+  </g>
+  <path fill="#080b15" d="M13.6-6Q13.7-1 15.5 2L12.7.7 11.4 1.3Q13-2.7 13.6-6"/>
+  <g fill="url(#silk)">
+    <path d="M.5 1C-.5-6.5 6-11 10.8-6.2Q5.3-7 3.8-2L3-3Q2-1 .5 1"/>
+    <path d="M16.3-6Q23.7-12 26 0L23.3-3 23-1.7Q21-6 16.3-6"/>
+    <path d="M3.2 5Q5.3-3 10.6-3.7Q6.6-1.3 5.6 2.8L5.1 1.5Z"/>
+    <path d="M15.4-3Q22.7-1.3 22 6Q19 .2 15.4-3"/>
+  </g>
+  <path d="M-1 4Q1.8 3 2.8-1M25 6Q25.4 4 23.4 1M16-7Q19-9 21.6-8" fill="none" stroke="#72788d" stroke-width=".95" stroke-linecap="round"/>
+</svg>

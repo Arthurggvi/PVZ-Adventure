@@ -7,6 +7,8 @@ const ItemArt = preload("res://scripts/adventure/ui/inventory_item_art.gd")
 
 ## 图标在战场上的显示边长（像素）。
 const ICON_PIXELS := 48.0
+## 专属晶石稍大一档，轮廓仍落在拾取热区内。
+const CRYSTAL_ICON_PIXELS := 54.0
 ## 星芒光晕在战场上的基准直径（像素）。
 const SPARKLE_PIXELS := 150.0
 ## 星芒自转一圈所需时间（秒）。
@@ -14,8 +16,10 @@ const SPARKLE_SPIN_SECONDS := 9.0
 
 @onready var icon: Sprite2D = $Body/Icon
 @onready var sparkle: Sprite2D = $Body/Sparkle
+## 持续照亮地面掉落的底光，可随晶石转为角色色。
+@onready var _glow: Sprite2D = $Body/Glow
 @onready var burst: GPUParticles2D = $Burst
-## 结算时同种道具合并成一堆，数量显示在图标右下角。
+## 多份战场掉落和结算堆叠数量显示在图标右下角。
 @onready var quantity_label: Label = $Body/Quantity
 
 ## 本次掉落的物品 id 与数量。
@@ -34,7 +38,7 @@ func _ready() -> void:
 	super._ready()
 	_start_idle_motion()
 
-## 设置 [param id] 与 [param amount] 并缩放图标；配方附植物头像，结算掉落还显示堆叠。
+## 设置 [param id] 与 [param amount] 并缩放图标；配方附植物头像，多份掉落显示实际堆叠。
 func setup_item(id: StringName, amount := 1) -> void:
 	item_id = id
 	quantity = maxi(1, amount)
@@ -45,12 +49,17 @@ func setup_item(id: StringName, amount := 1) -> void:
 	if texture == null:
 		return
 	icon.texture = texture
+	icon.self_modulate = ItemArt.tint(str(id))
+	var definition: Dictionary = ItemRegistry.get_item_definition(str(id)) # 提示与晶石亮色均来自物品定义。
+	var is_crystal: bool = definition.has("character_crystal_tint") # 晶石使用专属大小和灯光。
 	var longest: float = float(maxi(texture.get_width(), texture.get_height())) # 最长边决定等比缩放系数。
 	if longest > 0.0:
-		icon.scale = Vector2.ONE * (ICON_PIXELS / longest)
-	var definition: Dictionary = ItemRegistry.get_item_definition(str(id)) # 提示和配方分类来自背包定义。
+		var icon_pixels: float = CRYSTAL_ICON_PIXELS if is_crystal else ICON_PIXELS # 图标外接方形的显示边长。
+		icon.scale = Vector2.ONE * (icon_pixels / longest)
+	if is_crystal:
+		_style_crystal(definition["character_crystal_tint"])
 	var is_recipe: bool = str(definition.get("category", "")) == "recipe" # 卷轴需要显示对应植物。
-	if settled_reward or is_recipe:
+	if settled_reward or is_recipe or quantity > 1:
 		quantity_label.text = "×%d" % quantity
 		quantity_label.visible = quantity > 1
 		if button != null:
@@ -59,6 +68,17 @@ func setup_item(id: StringName, amount := 1) -> void:
 		var recipe: Dictionary = AdventureRecipeCatalog.definition(str(id)) # 卷轴纸面共享贴图，用植物头像区分配方。
 		ItemArt.add_recipe_portrait(icon.get_parent(), int(recipe.get("plant_type", 0)),
 			icon.position, 0.42 * ICON_PIXELS / 58.0)
+
+## 让晶石的待机光晕和拾取碎光沿用 [param tint]。沿用现有星芒补间与粒子的清理时机。
+func _style_crystal(tint: Color) -> void:
+	_glow.self_modulate = Color(tint, 0.88)
+	sparkle.self_modulate = Color(tint.lightened(0.22), 0.76)
+	burst.self_modulate = tint.lightened(0.38)
+	burst.amount = 16
+	var material := burst.process_material.duplicate() as ParticleProcessMaterial # 每颗晶石修改自己的粒子材质。
+	material.hue_variation_min = 0.0
+	material.hue_variation_max = 0.0
+	burst.process_material = material
 
 ## 抛出瞬间做一次弹出缩放，让掉落更容易被注意到。
 func launch(relative_target: Vector2) -> void:

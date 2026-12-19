@@ -1,0 +1,503 @@
+[gd_resource type="Resource" script_class="WaveProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_band_definition.gd" id="band"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_spawn_group.gd" id="spawn"]
+
+[sub_resource type="Resource" id="G4_4_1"]
+script = ExtResource("spawn")
+wave = 4
+last_wave = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G7_4_2"]
+script = ExtResource("spawn")
+wave = 7
+last_wave = 9
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G7_8_3"]
+script = ExtResource("spawn")
+wave = 7
+last_wave = 9
+count_range = Vector2i(0, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G11_8_4"]
+script = ExtResource("spawn")
+wave = 11
+last_wave = 15
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G12_26_5"]
+script = ExtResource("spawn")
+wave = 12
+last_wave = 15
+count_range = Vector2i(0, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G16_8_6"]
+script = ExtResource("spawn")
+wave = 16
+last_wave = 19
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G16_26_7"]
+script = ExtResource("spawn")
+wave = 16
+last_wave = 19
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G16_23_8"]
+script = ExtResource("spawn")
+wave = 16
+last_wave = 19
+count_range = Vector2i(0, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G21_8_9"]
+script = ExtResource("spawn")
+wave = 21
+last_wave = 25
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G21_26_10"]
+script = ExtResource("spawn")
+wave = 21
+last_wave = 25
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G21_23_11"]
+script = ExtResource("spawn")
+wave = 21
+last_wave = 25
+count_range = Vector2i(0, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G26_8_12"]
+script = ExtResource("spawn")
+wave = 26
+last_wave = 29
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G26_26_13"]
+script = ExtResource("spawn")
+wave = 26
+last_wave = 29
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G26_23_14"]
+script = ExtResource("spawn")
+wave = 26
+last_wave = 29
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G26_4_15"]
+script = ExtResource("spawn")
+wave = 26
+last_wave = 29
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 70, &"elite": 30})
+
+[sub_resource type="Resource" id="G10_2_16"]
+script = ExtResource("spawn")
+wave = 10
+row = 3
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({2: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_1_17"]
+script = ExtResource("spawn")
+wave = 10
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_3_18"]
+script = ExtResource("spawn")
+wave = 10
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_4_19"]
+script = ExtResource("spawn")
+wave = 10
+row = 1
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_4_20"]
+script = ExtResource("spawn")
+wave = 10
+row = 2
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_4_21"]
+script = ExtResource("spawn")
+wave = 10
+row = 5
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_4_22"]
+script = ExtResource("spawn")
+wave = 10
+row = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G10_8_23"]
+script = ExtResource("spawn")
+wave = 10
+row = 4
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_2_24"]
+script = ExtResource("spawn")
+wave = 20
+row = 3
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({2: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_1_25"]
+script = ExtResource("spawn")
+wave = 20
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_3_26"]
+script = ExtResource("spawn")
+wave = 20
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_4_27"]
+script = ExtResource("spawn")
+wave = 20
+row = 1
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_4_28"]
+script = ExtResource("spawn")
+wave = 20
+row = 3
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_4_29"]
+script = ExtResource("spawn")
+wave = 20
+row = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_8_30"]
+script = ExtResource("spawn")
+wave = 20
+row = 2
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_8_31"]
+script = ExtResource("spawn")
+wave = 20
+row = 5
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_26_32"]
+script = ExtResource("spawn")
+wave = 20
+row = 1
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_26_33"]
+script = ExtResource("spawn")
+wave = 20
+row = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G20_23_34"]
+script = ExtResource("spawn")
+wave = 20
+row = 4
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_2_35"]
+script = ExtResource("spawn")
+wave = 30
+row = 4
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({2: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_1_36"]
+script = ExtResource("spawn")
+wave = 30
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_3_37"]
+script = ExtResource("spawn")
+wave = 30
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_4_38"]
+script = ExtResource("spawn")
+wave = 30
+row = 1
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_4_39"]
+script = ExtResource("spawn")
+wave = 30
+row = 2
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_4_40"]
+script = ExtResource("spawn")
+wave = 30
+row = 3
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"elite": 100})
+
+[sub_resource type="Resource" id="G30_4_41"]
+script = ExtResource("spawn")
+wave = 30
+row = 5
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_4_42"]
+script = ExtResource("spawn")
+wave = 30
+row = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({4: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_8_43"]
+script = ExtResource("spawn")
+wave = 30
+row = 2
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_8_44"]
+script = ExtResource("spawn")
+wave = 30
+row = 4
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"elite": 100})
+
+[sub_resource type="Resource" id="G30_8_45"]
+script = ExtResource("spawn")
+wave = 30
+row = 5
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({8: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_26_46"]
+script = ExtResource("spawn")
+wave = 30
+row = 1
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_26_47"]
+script = ExtResource("spawn")
+wave = 30
+row = 6
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({26: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_23_48"]
+script = ExtResource("spawn")
+wave = 30
+row = 3
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="G30_23_49"]
+script = ExtResource("spawn")
+wave = 30
+row = 4
+count_range = Vector2i(1, 1)
+zombie_weights = Dictionary[int, int]({23: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B1"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_1"
+first_wave = 1
+last_wave = 3
+minimum_regular_power = 4
+spawn_count_range = Vector2i(1, 2)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B4"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_4"
+first_wave = 4
+last_wave = 6
+minimum_regular_power = 12
+spawn_count_range = Vector2i(3, 4)
+zombie_weights = Dictionary[int, int]({1: 65, 3: 25, 4: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B7"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_7"
+first_wave = 7
+last_wave = 9
+minimum_regular_power = 16
+spawn_count_range = Vector2i(4, 5)
+zombie_weights = Dictionary[int, int]({1: 55, 3: 25, 4: 20})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B10"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_10"
+first_wave = 10
+last_wave = 10
+minimum_regular_power = 2
+spawn_count_range = Vector2i(9, 9)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B11"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_11"
+first_wave = 11
+last_wave = 15
+minimum_regular_power = 24
+spawn_count_range = Vector2i(5, 7)
+zombie_weights = Dictionary[int, int]({1: 48, 3: 27, 4: 25})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B16"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_16"
+first_wave = 16
+last_wave = 19
+minimum_regular_power = 28
+spawn_count_range = Vector2i(7, 9)
+zombie_weights = Dictionary[int, int]({1: 45, 3: 25, 4: 30})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B20"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_20"
+first_wave = 20
+last_wave = 20
+minimum_regular_power = 2
+spawn_count_range = Vector2i(14, 14)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B21"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_21"
+first_wave = 21
+last_wave = 25
+minimum_regular_power = 32
+spawn_count_range = Vector2i(8, 10)
+zombie_weights = Dictionary[int, int]({1: 40, 3: 30, 4: 30})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[sub_resource type="Resource" id="B26"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_26"
+first_wave = 26
+last_wave = 29
+minimum_regular_power = 56
+spawn_count_range = Vector2i(10, 12)
+zombie_weights = Dictionary[int, int]({1: 40, 3: 25, 4: 35})
+tier_weights = Dictionary[StringName, int]({&"veteran": 90, &"elite": 10})
+
+[sub_resource type="Resource" id="B30"]
+script = ExtResource("band")
+band_id = &"wonderland.abandoned_school.normal.wave_30"
+first_wave = 30
+last_wave = 30
+minimum_regular_power = 2
+spawn_count_range = Vector2i(18, 18)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"veteran": 100})
+
+[resource]
+script = ExtResource("profile")
+profile_id = &"wonderland.abandoned_school.normal.waves"
+wave_count = 30
+max_zombies_per_wave = 18
+use_classic_spawn_timing = true
+classic_opening_seconds = 40.0
+wave_interval_multiplier = 1.65
+flag_waves = Array[int]([10, 20])
+scheduled_spawns = Array[ExtResource("spawn")]([SubResource("G4_4_1"), SubResource("G7_4_2"), SubResource("G7_8_3"), SubResource("G11_8_4"), SubResource("G12_26_5"), SubResource("G16_8_6"), SubResource("G16_26_7"), SubResource("G16_23_8"), SubResource("G21_8_9"), SubResource("G21_26_10"), SubResource("G21_23_11"), SubResource("G26_8_12"), SubResource("G26_26_13"), SubResource("G26_23_14"), SubResource("G26_4_15"), SubResource("G10_2_16"), SubResource("G10_1_17"), SubResource("G10_3_18"), SubResource("G10_4_19"), SubResource("G10_4_20"), SubResource("G10_4_21"), SubResource("G10_4_22"), SubResource("G10_8_23"), SubResource("G20_2_24"), SubResource("G20_1_25"), SubResource("G20_3_26"), SubResource("G20_4_27"), SubResource("G20_4_28"), SubResource("G20_4_29"), SubResource("G20_8_30"), SubResource("G20_8_31"), SubResource("G20_26_32"), SubResource("G20_26_33"), SubResource("G20_23_34"), SubResource("G30_2_35"), SubResource("G30_1_36"), SubResource("G30_3_37"), SubResource("G30_4_38"), SubResource("G30_4_39"), SubResource("G30_4_40"), SubResource("G30_4_41"), SubResource("G30_4_42"), SubResource("G30_8_43"), SubResource("G30_8_44"), SubResource("G30_8_45"), SubResource("G30_26_46"), SubResource("G30_26_47"), SubResource("G30_23_48"), SubResource("G30_23_49")])
+bands = Array[ExtResource("band")]([SubResource("B1"), SubResource("B4"), SubResource("B7"), SubResource("B10"), SubResource("B11"), SubResource("B16"), SubResource("B20"), SubResource("B21"), SubResource("B26"), SubResource("B30")])

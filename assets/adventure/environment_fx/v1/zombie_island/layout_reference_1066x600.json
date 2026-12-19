@@ -1,0 +1,681 @@
+{
+  "reference_size": [
+    1066,
+    600
+  ],
+  "overlay_nodes": {
+    "cloud_01": {
+      "file": "clouds/cool_cloud_01.png",
+      "anchor_px_1066x600": [
+        690,
+        42
+      ],
+      "size_px": [
+        279,
+        89
+      ],
+      "layer": "sky_far",
+      "note": "Gently drift; use ONLY after replacing baked-in static clouds with clean source background"
+    },
+    "cloud_02": {
+      "file": "clouds/cool_cloud_02.png",
+      "anchor_px_1066x600": [
+        805,
+        55
+      ],
+      "size_px": [
+        235,
+        85
+      ],
+      "layer": "sky_far",
+      "note": "Gently drift; use ONLY after replacing baked-in static clouds with clean source background"
+    },
+    "cloud_03": {
+      "file": "clouds/cool_cloud_03.png",
+      "anchor_px_1066x600": [
+        920,
+        68
+      ],
+      "size_px": [
+        183,
+        52
+      ],
+      "layer": "sky_far",
+      "note": "Gently drift; use ONLY after replacing baked-in static clouds with clean source background"
+    },
+    "cloud_04": {
+      "file": "clouds/cool_cloud_04.png",
+      "anchor_px_1066x600": [
+        310,
+        42
+      ],
+      "size_px": [
+        155,
+        40
+      ],
+      "layer": "sky_far",
+      "note": "Gently drift; use ONLY after replacing baked-in static clouds with clean source background"
+    },
+    "cloud_05": {
+      "file": "clouds/cool_cloud_05.png",
+      "anchor_px_1066x600": [
+        485,
+        55
+      ],
+      "size_px": [
+        126,
+        43
+      ],
+      "layer": "sky_far",
+      "note": "Gently drift; use ONLY after replacing baked-in static clouds with clean source background"
+    },
+    "fog_01": {
+      "file": "fog/fog_01.png",
+      "anchor_px_1066x600": [
+        315,
+        173
+      ],
+      "size_px": [
+        300,
+        105
+      ],
+      "layer": "terrain_low",
+      "note": "Half-transparent drifting fog; clip against terrain and under lock icons"
+    },
+    "fog_02": {
+      "file": "fog/fog_02.png",
+      "anchor_px_1066x600": [
+        504,
+        257
+      ],
+      "size_px": [
+        295,
+        113
+      ],
+      "layer": "terrain_low",
+      "note": "Half-transparent drifting fog; clip against terrain and under lock icons"
+    },
+    "fog_03": {
+      "file": "fog/fog_03.png",
+      "anchor_px_1066x600": [
+        646,
+        323
+      ],
+      "size_px": [
+        250,
+        83
+      ],
+      "layer": "terrain_low",
+      "note": "Half-transparent drifting fog; clip against terrain and under lock icons"
+    },
+    "upper_shimmer_00": {
+      "file": "waterfalls/upper/shimmer_00.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_shimmer_01": {
+      "file": "waterfalls/upper/shimmer_01.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_shimmer_02": {
+      "file": "waterfalls/upper/shimmer_02.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_shimmer_03": {
+      "file": "waterfalls/upper/shimmer_03.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_shimmer_04": {
+      "file": "waterfalls/upper/shimmer_04.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_shimmer_05": {
+      "file": "waterfalls/upper/shimmer_05.png",
+      "anchor_px_1066x600": [
+        493,
+        211
+      ],
+      "size_px": [
+        55,
+        67
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "upper_spray_00": {
+      "file": "waterfalls/spray/upper_spray_00.png",
+      "anchor_px_1066x600": [
+        486,
+        258
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "upper_spray_01": {
+      "file": "waterfalls/spray/upper_spray_01.png",
+      "anchor_px_1066x600": [
+        486,
+        258
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "upper_spray_02": {
+      "file": "waterfalls/spray/upper_spray_02.png",
+      "anchor_px_1066x600": [
+        486,
+        258
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "upper_spray_03": {
+      "file": "waterfalls/spray/upper_spray_03.png",
+      "anchor_px_1066x600": [
+        486,
+        258
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "lower_shimmer_00": {
+      "file": "waterfalls/lower/shimmer_00.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_shimmer_01": {
+      "file": "waterfalls/lower/shimmer_01.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_shimmer_02": {
+      "file": "waterfalls/lower/shimmer_02.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_shimmer_03": {
+      "file": "waterfalls/lower/shimmer_03.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_shimmer_04": {
+      "file": "waterfalls/lower/shimmer_04.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_shimmer_05": {
+      "file": "waterfalls/lower/shimmer_05.png",
+      "anchor_px_1066x600": [
+        497,
+        390
+      ],
+      "size_px": [
+        60,
+        70
+      ],
+      "layer": "water_surface",
+      "note": "Cycle 6 frames at 6–9 fps; use unmodified map pixels behind. Do not animate source_cutout_reference_only.png"
+    },
+    "lower_spray_00": {
+      "file": "waterfalls/spray/lower_spray_00.png",
+      "anchor_px_1066x600": [
+        492,
+        440
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "lower_spray_01": {
+      "file": "waterfalls/spray/lower_spray_01.png",
+      "anchor_px_1066x600": [
+        492,
+        440
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "lower_spray_02": {
+      "file": "waterfalls/spray/lower_spray_02.png",
+      "anchor_px_1066x600": [
+        492,
+        440
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "lower_spray_03": {
+      "file": "waterfalls/spray/lower_spray_03.png",
+      "anchor_px_1066x600": [
+        492,
+        440
+      ],
+      "size_px": [
+        80,
+        30
+      ],
+      "layer": "water_spray",
+      "note": "Loop 4 frames at 4–6 fps"
+    },
+    "toxic_glints_00": {
+      "file": "toxic/ripples/toxic_glints_00.png",
+      "anchor_px_1066x600": [
+        628,
+        475
+      ],
+      "size_px": [
+        180,
+        60
+      ],
+      "layer": "toxic_surface",
+      "note": "Clip to sewer-water mask, alpha<=.65; 4-frame loop"
+    },
+    "toxic_glints_01": {
+      "file": "toxic/ripples/toxic_glints_01.png",
+      "anchor_px_1066x600": [
+        628,
+        475
+      ],
+      "size_px": [
+        180,
+        60
+      ],
+      "layer": "toxic_surface",
+      "note": "Clip to sewer-water mask, alpha<=.65; 4-frame loop"
+    },
+    "toxic_glints_02": {
+      "file": "toxic/ripples/toxic_glints_02.png",
+      "anchor_px_1066x600": [
+        628,
+        475
+      ],
+      "size_px": [
+        180,
+        60
+      ],
+      "layer": "toxic_surface",
+      "note": "Clip to sewer-water mask, alpha<=.65; 4-frame loop"
+    },
+    "toxic_glints_03": {
+      "file": "toxic/ripples/toxic_glints_03.png",
+      "anchor_px_1066x600": [
+        628,
+        475
+      ],
+      "size_px": [
+        180,
+        60
+      ],
+      "layer": "toxic_surface",
+      "note": "Clip to sewer-water mask, alpha<=.65; 4-frame loop"
+    },
+    "bubble_00": {
+      "file": "toxic/bubbles/bubble_00.png",
+      "anchor_px_1066x600": [
+        673,
+        478
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "bubble_01": {
+      "file": "toxic/bubbles/bubble_01.png",
+      "anchor_px_1066x600": [
+        690,
+        478
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "bubble_02": {
+      "file": "toxic/bubbles/bubble_02.png",
+      "anchor_px_1066x600": [
+        707,
+        478
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "bubble_03": {
+      "file": "toxic/bubbles/bubble_03.png",
+      "anchor_px_1066x600": [
+        673,
+        492
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "bubble_04": {
+      "file": "toxic/bubbles/bubble_04.png",
+      "anchor_px_1066x600": [
+        690,
+        492
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "bubble_05": {
+      "file": "toxic/bubbles/bubble_05.png",
+      "anchor_px_1066x600": [
+        707,
+        492
+      ],
+      "size_px": [
+        36,
+        33
+      ],
+      "layer": "toxic_bubble",
+      "note": "Single sprite, random particle use; do not play as one fixed-position frame strip"
+    },
+    "temple_aura_00": {
+      "file": "temple/temple_aura_00.png",
+      "anchor_px_1066x600": [
+        805,
+        0
+      ],
+      "size_px": [
+        165,
+        82
+      ],
+      "layer": "temple_highlight",
+      "note": "Cycle very slowly, once per 5–8 seconds; no architecture baked in"
+    },
+    "temple_aura_01": {
+      "file": "temple/temple_aura_01.png",
+      "anchor_px_1066x600": [
+        805,
+        0
+      ],
+      "size_px": [
+        165,
+        82
+      ],
+      "layer": "temple_highlight",
+      "note": "Cycle very slowly, once per 5–8 seconds; no architecture baked in"
+    },
+    "temple_aura_02": {
+      "file": "temple/temple_aura_02.png",
+      "anchor_px_1066x600": [
+        805,
+        0
+      ],
+      "size_px": [
+        165,
+        82
+      ],
+      "layer": "temple_highlight",
+      "note": "Cycle very slowly, once per 5–8 seconds; no architecture baked in"
+    },
+    "temple_aura_03": {
+      "file": "temple/temple_aura_03.png",
+      "anchor_px_1066x600": [
+        805,
+        0
+      ],
+      "size_px": [
+        165,
+        82
+      ],
+      "layer": "temple_highlight",
+      "note": "Cycle very slowly, once per 5–8 seconds; no architecture baked in"
+    }
+  },
+  "scale_mode": "scale positions and size by viewport/reference size, but attach to map content not UI viewport when pan/zoom is used",
+  "waterfall_regions": {
+    "upper": [
+      [
+        499,
+        225
+      ],
+      [
+        503,
+        217
+      ],
+      [
+        513,
+        217
+      ],
+      [
+        520,
+        220
+      ],
+      [
+        531,
+        219
+      ],
+      [
+        539,
+        222
+      ],
+      [
+        541,
+        236
+      ],
+      [
+        538,
+        248
+      ],
+      [
+        538,
+        260
+      ],
+      [
+        534,
+        267
+      ],
+      [
+        523,
+        269
+      ],
+      [
+        509,
+        268
+      ],
+      [
+        501,
+        260
+      ],
+      [
+        498,
+        246
+      ]
+    ],
+    "lower": [
+      [
+        503,
+        403
+      ],
+      [
+        509,
+        396
+      ],
+      [
+        518,
+        397
+      ],
+      [
+        529,
+        399
+      ],
+      [
+        540,
+        394
+      ],
+      [
+        547,
+        400
+      ],
+      [
+        549,
+        414
+      ],
+      [
+        552,
+        432
+      ],
+      [
+        552,
+        444
+      ],
+      [
+        543,
+        449
+      ],
+      [
+        527,
+        450
+      ],
+      [
+        515,
+        446
+      ],
+      [
+        509,
+        434
+      ],
+      [
+        506,
+        418
+      ]
+    ]
+  },
+  "important_warning": "Screenshot positions are only a guide; locate actual map background coordinates and preserve UI/locks layering.",
+  "clouds_require_clean_source_sky": true,
+  "reference_only_files": [
+    "qa/upper_SOURCE_SCREENSHOT_CROP_DO_NOT_IMPORT.png",
+    "qa/lower_SOURCE_SCREENSHOT_CROP_DO_NOT_IMPORT.png",
+    "previews/reference_screenshot_UNMODIFIED.jpg",
+    "previews/zombie_map_fx_diagnostic_1066x600.jpg"
+  ]
+}

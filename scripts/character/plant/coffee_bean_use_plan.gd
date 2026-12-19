@@ -51,7 +51,7 @@ static func prepare(center: PlantCell, rules: Dictionary, context: PlantPlacemen
 			if record != null and not plan._context.has_target(REVIVE_FAMILY, cell) \
 					and PlantRevivalArchive.can_revive(cell, record):
 				plan._revivals.append({"cell": weakref(cell), "record": record})
-		for target: Plant000Base in cell.living_plants(): # 每层和非占位伴生均按真实实体判断。
+		for target: Plant000Base in cell.living_plants(true): # 每层和非占位伴生均按真实实体判断。
 			if seen.has(target.get_instance_id()) or plan._context.has_target(TARGET_FAMILY, target):
 				continue
 			seen[target.get_instance_id()] = true

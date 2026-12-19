@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--ffmpeg', default='ffmpeg', help='支持 EXR half 编码的 FFmpeg 可执行文件')
+    parser.add_argument('--godot', default='godot', help='Godot 4.7.2 executable')
     args = parser.parse_args()
     root = args.root / 'assets/adventure/wonderland'
     out = root / 'masks/water/runtime'
@@ -150,6 +151,9 @@ def main():
                     '-frames:v', '1', '-c:v', 'exr', '-format', 'half',
                     '-compression', 'zip16', '-gamma', '1', '-update', '1', '-y', str(atlas_path)],
                    input=planes.tobytes(), timeout=45, check=True)
+    subprocess.run([str(args.godot), '--headless', '--path', str(args.root.resolve()),
+                    '--script', 'res://tools/art/pack_wonderland_water_atlas.gd'],
+                   timeout=90, check=True)
     print(json.dumps({'grid':[width,height],'frames':frames,'period_seconds':period,'dt':dt,
                       'courant_2d':float(np.sqrt(c2.max())*dt/cell*np.sqrt(2)),
                       'wet_cells':int(wet.sum()),'peak_height':peak_height,'peak_slope':peak_slope,

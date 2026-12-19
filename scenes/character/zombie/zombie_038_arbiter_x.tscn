@@ -123,7 +123,7 @@ shape = SubResource("ArbiterCrush")
 
 [node name="MoveComponent" parent="." index="7"]
 move_mode = 1
-ori_speed = 16.0
+ori_speed = 36.0
 
 [node name="SwimBoxComponent" parent="." index="8"]
 is_enable_default = false

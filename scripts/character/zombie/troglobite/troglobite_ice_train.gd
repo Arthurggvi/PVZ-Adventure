@@ -89,6 +89,7 @@ func _spawn() -> void:
 		Zombie000Base.E_ZInitAttr.IsMiniZombie: _source.is_mini_zombie,
 		Zombie000Base.E_ZInitAttr.IsZombieMode: _source.is_zombie_mode,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
+		Zombie000Base.E_ZInitAttr.AllowsLootDrops: _source.allows_loot_drops,
 	}
 	for index: int in range(_count): # 先创建贴近手部的冰块，名额临时减少时仍能推行短队列。
 		if not _is_current_battle() or manager.available_zombie_slots(1) == 0:
@@ -108,7 +109,8 @@ func _spawn() -> void:
 
 ## [param zombie] 尚未入树且已完成等阶数值绑定；冰壳由小鬼自己维护。
 func _seal_before_ready(zombie: Zombie000Base) -> void:
-	(zombie as Zombie031YetiImp).configure_frozen_spawn(_ice_entry_end_x)
+	var ice_hp: int = preload("res://scripts/adventure/snow_mountain_balance.gd").durability_for(_game, 0)
+	(zombie as Zombie031YetiImp).configure_frozen_spawn(_ice_entry_end_x, ice_hp)
 
 ## 断臂、死亡、魅惑或离开原攻击行结束护送；露出画面的冰块继续独立驻留。
 func end_escort() -> void:

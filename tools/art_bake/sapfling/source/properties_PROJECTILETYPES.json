@@ -1,0 +1,152 @@
+[
+  {
+    "objclass": "SapflingProjectileProps",
+    "aliases": [
+      "SapflingDefault"
+    ],
+    "objdata": {
+      "ClassName": "SapflingProjectile",
+      "SapItemName": "sap",
+      "BaseDamage": 0,
+      "SplashDamage": 0,
+      "SplashRadius": 1.0,
+      "CollisionFlags": [
+        "ground"
+      ],
+      "DamageFlags": [
+        "lobbed",
+        "catapult"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 290.0,
+          "Max": 310.0
+        },
+        {
+          "Min": -10.0,
+          "Max": 10.0
+        },
+        {
+          "Min": 500.0,
+          "Max": 700.0
+        }
+      ],
+      "InitialAcceleration": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -10.0,
+          "Max": -10.0
+        }
+      ],
+      "InitialRotation": {
+        "Min": 0.0,
+        "Max": 6.28318
+      },
+      "InitialAngularVelocity": {
+        "Min": 10.0,
+        "Max": 20.0
+      },
+      "InitialScale": {
+        "Min": 1.0,
+        "Max": 1.0
+      },
+      "AttachedPAM": "POPANIM_EFFECTS_SAPFLING_PROJECTILE",
+      "AttachedPAMOffset": {
+        "x": -98,
+        "y": -93
+      },
+      "AttachedPAMAnimationToPlay": [
+        "animation"
+      ],
+      "CollisionRect": {
+        "mX": -15.0,
+        "mY": -15.0,
+        "mWidth": 30.0,
+        "mHeight": 30.0
+      },
+      "ImpactSoundEvent": "Play_Plant_Sapfling_Impact"
+    }
+  },
+  {
+    "objclass": "SapflingProjectileProps",
+    "aliases": [
+      "SapflingPlantFood"
+    ],
+    "objdata": {
+      "ClassName": "SapflingProjectile",
+      "SapItemName": "plantfoodsap",
+      "BaseDamage": 0,
+      "SplashDamage": 0,
+      "SplashRadius": 1.0,
+      "CollisionFlags": [
+        "ground"
+      ],
+      "DamageFlags": [
+        "lobbed",
+        "catapult"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 290.0,
+          "Max": 310.0
+        },
+        {
+          "Min": -10.0,
+          "Max": 10.0
+        },
+        {
+          "Min": 500.0,
+          "Max": 700.0
+        }
+      ],
+      "InitialAcceleration": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -10.0,
+          "Max": -10.0
+        }
+      ],
+      "InitialRotation": {
+        "Min": 0.0,
+        "Max": 6.28318
+      },
+      "InitialAngularVelocity": {
+        "Min": 10.0,
+        "Max": 20.0
+      },
+      "InitialScale": {
+        "Min": 1.0,
+        "Max": 1.0
+      },
+      "AttachedPAM": "POPANIM_EFFECTS_SAPFLING_PROJECTILE",
+      "AttachedPAMOffset": {
+        "x": -98,
+        "y": -93
+      },
+      "AttachedPAMAnimationToPlay": [
+        "animation"
+      ],
+      "CollisionRect": {
+        "mX": -15.0,
+        "mY": -15.0,
+        "mWidth": 30.0,
+        "mHeight": 30.0
+      },
+      "ImpactSoundEvent": "Play_Plant_Sapfling_Impact_PlantFood"
+    }
+  }
+]

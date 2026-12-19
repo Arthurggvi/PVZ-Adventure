@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p007"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.recipe_p007"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p007"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p037"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.recipe_p037"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p037"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="plant_fiber"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.plant_fiber"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_fiber"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="nut_fragments"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.nut_fragments"
+rule = 1
+asset_kind = 1
+asset_id = &"nut_fragments"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_starch"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.plant_starch"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_starch"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.fertilizer_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.25
+
+[sub_resource type="Resource" id="growth_agent_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.abandoned_school.normal.drops.growth_agent_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.15
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.abandoned_school.normal.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p007"),
+SubResource("recipe_p037"),
+SubResource("plant_fiber"),
+SubResource("nut_fragments"),
+SubResource("plant_starch"),
+SubResource("fertilizer_lv2"),
+SubResource("growth_agent_lv2")
+])
+min_material_count = 8
+min_recipe_count = 1
+min_distinct_materials = 3
+weighted_draw_count = 1
+weighted_selection = 1

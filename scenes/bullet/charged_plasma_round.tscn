@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="Base"]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/citron_plasma_visual.tscn" id="Art"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/citron_plasma_hit.gd" id="Impact"]
+
+[ext_resource type="Script" path="res://scripts/bullet/citron_plasma_projectile.gd" id="Behavior"]
+
+[sub_resource type="RectangleShape2D" id="Contact"]
+size = Vector2(56.25, 56.25)
+
+[node name="ChargedPlasmaRound" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+attack_value = 800
+speed = 220.0
+type_bullet_SFX = 0
+
+[node name="BulletShadow" parent="." index="0"]
+visible = false
+
+[node name="CitronPlasmaVisual" parent="Body" index="1" instance=ExtResource("Art")]
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+is_bullet_effect = true
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+position = Vector2(-0.625, 0.625)
+shape = SubResource("Contact")

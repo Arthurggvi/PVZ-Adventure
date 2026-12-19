@@ -1,4 +1,4 @@
-## 图鉴窗口私有准备队列；批次资源仅持有至当前同步画面装配完成。
+## 图鉴窗口私有准备队列；详情可持有当前条目的演示依赖，缩略图同步交付。
 extends RefCounted
 
 ## 路径解析只展开当前角色或当前预览所需资源。
@@ -11,17 +11,16 @@ const BossData = preload("res://scripts/adventure/ui/boss_almanac_data.gd")
 const BuffData = preload("res://scripts/adventure/ui/buff_almanac_data.gd")
 ## Buff 演示只声明自身路径，不预加载全部目录。
 const BuffPreview = preload("res://scripts/adventure/ui/buff_almanac_preview.gd")
+## 图鉴字库只在打开本模态窗口时加入准备批次。
+const Style = preload("res://scripts/adventure/ui/almanac_style.gd")
 ## 当前唯一准备批次；取消时移交工具栏异步回收。
 var _batch: ResourceBatch
 ## 完成时原样交回宿主校验的分类、编号、阶级与修订身份。
 var _job: Dictionary = {}
 
-## 只声明图鉴首屏公共皮肤；按钮状态包含阶级和演示控制，角色资源仍按需准备。
+## 首屏只预备字库、控件图记和首阅金币贴图，角色与演示按当前条目准备。
 static func initial_resource_paths() -> PackedStringArray:
-	var paths: PackedStringArray = Paths.frame() # 公共面板与关闭按钮。
-	paths.append_array(Paths.skin(PackedStringArray(["controls/search_field.png", "icons/search_magnifier.png",
-		"res://assets/adventure/ui/bottom_bar/icons/icon_deck.png"]), PackedStringArray(["tabs/tab", "slots/plant_slot", "buttons/button"])))
-	return paths
+	return Paths.skin(PackedStringArray([Style.FONT_PATH, "icons/search_magnifier.png", Style.COIN_ICON]), PackedStringArray(["controls/close"]))
 
 ## 返回是否仍需轮询当前批次；不会同步等待资源。
 func is_busy() -> bool:
@@ -47,7 +46,7 @@ func poll() -> Dictionary:
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		return {}
 	if status == ResourceLoader.THREAD_LOAD_LOADED:
-		_job["resources"] = _batch.resources.duplicate() # 交付字典只在同步构造期间持有资源。
+		_job["resources"] = _batch.resources.duplicate() # 当前详情接管演示资源，目录同步装配后即释放其批次。
 	_batch = null
 	return _finish(status == ResourceLoader.THREAD_LOAD_LOADED)
 
@@ -79,10 +78,18 @@ func _required_paths(kind: String, type_id: int, tier: int, detail: bool) -> Pac
 	Paths.append(paths, str(BossData.PORTRAITS.get(type_id, "")))
 	if not detail:
 		return paths
-	Paths.append(paths, str(CharacterRegistry.ZombieBossInfo.get(type_id, {}).get(CharacterRegistry.ZombieBossInfoAttribute.BossScenes, "")))
+	if type_id == BossData.CITY_HEART:
+		Paths.append(paths, BossData.HEART_POSE)
+		Paths.append(paths, BossData.HEART_SKYLINE)
+	elif not BossData.Furnace.includes(type_id):
+		Paths.append(paths, str(CharacterRegistry.ZombieBossInfo.get(type_id, {}).get(CharacterRegistry.ZombieBossInfoAttribute.BossScenes, "")))
 	Paths.append(paths, str(BossData.VISUALS.get(type_id, "")))
 	if detail:
 		match type_id:
 			BossData.LANTERN: Paths.append(paths, BossData.LANTERN_STAGE)
 			BossData.SAVIOR: Paths.append(paths, BossData.SAVIOR_STAGE)
+			BossData.SKY_DUKE:
+				Paths.append(paths, BossData.SKY_DUKE_SKY)
+				Paths.append(paths, BossData.SKY_DUKE_FRAME)
+			BossData.JOHN, BossData.JOE: Paths.append(paths, BossData.Furnace.STAGE)
 	return paths

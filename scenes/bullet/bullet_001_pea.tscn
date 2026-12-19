@@ -1,52 +1,38 @@
-[gd_scene load_steps=10 format=3 uid="uid://gncshyivuwtb"]
+[gd_scene load_steps=6 format=3 uid="uid://gncshyivuwtb"]
 
-[ext_resource type="PackedScene" uid="uid://cit8bsc5op7f0" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="1_hs85o"]
-[ext_resource type="Texture2D" uid="uid://c4rbih2yuv0vx" path="res://assets/image/projectile/ProjectilePea.png" id="2_0kdi0"]
-[ext_resource type="Script" uid="uid://b8deeas2k62vb" path="res://scripts/fx/bullet_effect/bullet_effect_001_norm.gd" id="3_womrk"]
-[ext_resource type="Texture2D" uid="uid://dexaplwj5wryv" path="res://assets/image/particles/bullet/pea_splats.png" id="4_og4bd"]
-[ext_resource type="Texture2D" uid="uid://b127q3vhqs7n8" path="res://assets/image/particles/bullet/Pea_particles.png" id="5_jvdm4"]
+[ext_resource type="PackedScene" uid="uid://bnfv6m0ut4477" path="res://scenes/bullet/bullet_000_base.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://cyun8j164vix7" path="res://scripts/bullet/bullet_000_linear_base.gd" id="2_linear"]
+[ext_resource type="Texture2D" uid="uid://c4rbih2yuv0vx" path="res://assets/image/projectile/ProjectilePea.png" id="3_pea"]
+[ext_resource type="PackedScene" path="res://scenes/fx/pea_impact_effect.tscn" id="4_impact"]
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_jt8vs"]
-particles_animation = true
-particles_anim_h_frames = 3
-particles_anim_v_frames = 1
-particles_anim_loop = true
+[sub_resource type="CircleShape2D" id="CircleShape2D_hl11l"]
 
-[sub_resource type="Curve" id="Curve_ndetx"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_hs85o"]
-curve = SubResource("Curve_ndetx")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_m5utd"]
-direction = Vector3(0, 1, 0)
-spread = 180.0
-initial_velocity_min = 50.0
-initial_velocity_max = 80.0
-gravity = Vector3(0, 100, 0)
-scale_curve = SubResource("CurveTexture_hs85o")
-anim_offset_max = 1.0
-
-[node name="Bullet001Pea" instance=ExtResource("1_hs85o")]
-is_can_up = true
+[node name="Bullet001Pea" instance=ExtResource("1_base")]
+script = ExtResource("2_linear")
 bullet_type = 1
+is_rotate = false
+max_attack_num = 1
+attack_value = 20
+speed = 300.0
+direction = Vector2(1, 0)
+bullet_mode = 0
+max_distance = 2000.0
+default_is_activate_lane = true
+trigger_be_attack_sfx = true
+type_bullet_SFX = 1
+can_attack_plant_status = 1
+can_attack_zombie_status = 1
+is_can_up = true
+deferred_pea_impact_scene = ExtResource("4_impact")
 
 [node name="BulletBody" parent="Body" index="0"]
-texture = ExtResource("2_0kdi0")
+texture = ExtResource("3_pea")
 
-[node name="BulletEffect" parent="." index="2"]
-script = ExtResource("3_womrk")
+[node name="Area2DAttack" type="Area2D" parent="." index="2"]
+collision_layer = 8
+collision_mask = 513
 
-[node name="Splats" type="Sprite2D" parent="BulletEffect" index="0"]
-texture = ExtResource("4_og4bd")
-hframes = 4
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DAttack"]
+shape = SubResource("CircleShape2D_hl11l")
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="BulletEffect/AllParticles2D" index="0"]
-material = SubResource("CanvasItemMaterial_jt8vs")
-emitting = false
-amount = 10
-texture = ExtResource("5_jvdm4")
-one_shot = true
-explosiveness = 1.0
-process_material = SubResource("ParticleProcessMaterial_m5utd")
+[connection signal="area_entered" from="Area2DAttack" to="." method="_dispatch_native_area_entered"]

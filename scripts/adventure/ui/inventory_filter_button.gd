@@ -14,21 +14,25 @@ func _ready() -> void:
 	flat = false
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	add_theme_font_size_override("font_size", 22)
+	add_theme_font_size_override("font_size", 29 if Global.mobile.enabled else 22)
+	style_selector(self, get_popup())
+	get_popup().id_pressed.connect(_choose)
+	get_popup().about_to_popup.connect(_fit_popup)
+
+## 给背包与装备回执的 [param button] 和 [param popup] 应用相同纸面。选项和按下信号归原控件管理。
+static func style_selector(button: Button, popup: PopupMenu) -> void:
 	for state: String in ["normal", "hover", "pressed", "focus"]: # 覆盖默认系统深色按钮。
-		add_theme_stylebox_override(state, Art.texture_style("controls/filter_field.png", 12))
+		button.add_theme_stylebox_override(state, Art.texture_style("controls/filter_field.png", 12))
 	for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: # 浅底深字。
-		add_theme_color_override(color, Color("382719"))
+		button.add_theme_color_override(color, Color("382719"))
 	var popup_theme := Theme.new() # 弹出菜单独立设皮肤，不影响其他窗口的原生主题。
 	popup_theme.set_stylebox("panel", "PopupMenu", Art.texture_style("panels/parchment_ninepatch.png", 20))
 	popup_theme.set_stylebox("hover", "PopupMenu", Art.texture_style("controls/filter_field.png", 10))
 	popup_theme.set_color("font_color", "PopupMenu", Color("382719"))
 	popup_theme.set_color("font_hover_color", "PopupMenu", Color("382719"))
-	popup_theme.set_font_size("font_size", "PopupMenu", 22)
-	popup_theme.set_constant("v_separation", "PopupMenu", 12)
-	get_popup().theme = popup_theme
-	get_popup().id_pressed.connect(_choose)
-	get_popup().about_to_popup.connect(_fit_popup)
+	popup_theme.set_font_size("font_size", "PopupMenu", roundi(20 * Global.mobile.text_scale) if Global.mobile.enabled else 22)
+	popup_theme.set_constant("v_separation", "PopupMenu", 27 if Global.mobile.enabled else 12)
+	popup.theme = popup_theme
 
 ## 弹出列表至少与筛选框同宽，按实际缩放后的显示尺寸计算。
 func _fit_popup() -> void:

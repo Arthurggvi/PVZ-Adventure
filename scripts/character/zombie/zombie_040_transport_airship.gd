@@ -2,6 +2,11 @@
 extends Zombie000Base
 class_name Zombie040TransportAirship
 
+## 指定空中停靠点的出生参数，存放当地横向格距。
+const STATION_PITCH_KEY := &"transport_station_pitch"
+## 同列不同高度的舰艇可错开垂直进场，单位为战斗秒。
+const STATION_DELAY_KEY := &"transport_station_delay"
+
 ## 从屏幕上方降至停稳的动作秒数。
 const ENTRY_SECONDS: float = 2.6
 ## 入场动作中响起制动受力声的进度，略早于机体的最大回弹。
@@ -71,6 +76,21 @@ var _cargo_period: float = CARGO_SECONDS
 var _fighters_launched: int = 0
 ## 每次真实死亡只转交一次爆炸演出。
 var _death_processed: bool = false
+## 技能运输舰在约定行列悬停，脚点不随种植平台移动。
+var _station := false
+## 指定停靠点的世界脚点高度。
+var _station_y := 0.0
+
+
+## 从 [param parameters] 读取可选的技能停靠点比例及错峰时间，普通出怪仍由甲板分配。
+func init_zombie(parameters: Dictionary) -> void:
+	super.init_zombie(parameters)
+	if not parameters.has(STATION_PITCH_KEY):
+		return
+	var pitch: float = parameters[STATION_PITCH_KEY] # 按所指定列的格距维持原四格机体比例。
+	_station = true
+	_entry_elapsed = -float(parameters.get(STATION_DELAY_KEY, 0.0))
+	scale = Vector2.ONE * pitch * HULL_WIDTH_CELLS / HULL_ART_WIDTH
 
 
 ## 入树前绑定 [param cell] 和获准的世界通道 [param approach]，同时按该处格距定标。
@@ -121,14 +141,20 @@ func _ready() -> void:
 	head1_path_candidate.assign([NodePath("Body/HeadAnchor")])
 	super()
 	_hull.play(&"hover")
-	if character_init_type != E_CharacterInitType.IsNorm or not is_instance_valid(_landing_cell):
+	if character_init_type != E_CharacterInitType.IsNorm or (not _station and not is_instance_valid(_landing_cell)):
 		set_physics_process(false)
 		return
-	if is_mini_zombie:
+	if is_mini_zombie and not _station:
 		scale *= _hull_scale_at(_landing_cell) # 小僵尸模式把根缩放设为半身，仍沿用本舰的格距定标。
-	_slope_offset = global_position.y - _landing_cell.get_spawn_global_position().y
+	if _station:
+		_station_y = global_position.y
+	else:
+		_slope_offset = global_position.y - _landing_cell.get_spawn_global_position().y
 	var view_top: Vector2 = get_canvas_transform().affine_inverse() * get_viewport_rect().position # 屏幕上边界换算到战场坐标。
 	_entry_start_y = _entry_y(view_top.y, global_position.y, global_transform.x.length())
+	if _station:
+		var hull: Rect2 = get_global_transform() * HULL_BOUNDS # 保护本舰的实际下降通道。
+		_descent_reservation = hull.merge(Rect2(hull.position + Vector2(0.0, _entry_start_y - _station_y), hull.size))
 	global_position.y = _entry_start_y
 	shadow.hide()
 
@@ -140,13 +166,17 @@ func is_vehicle() -> bool:
 
 ## 垂直入场占用原生飞行状态，停稳随后按低空载具参与地面交互。
 func is_native_airborne() -> bool:
-	return is_instance_valid(_landing_cell) and not is_death
+	return (is_instance_valid(_landing_cell) or (_station and _entry_elapsed < ENTRY_SECONDS)) and not is_death
 
 
 ## [param _cells] 为共有风推的格数，[param _flying] 为风力分类。
 ## 消费三叶草的请求，保持运输舰的脚点、生命和放飞周期。
-func handle_blover_wind(_cells: int, _flying: bool) -> bool:
+func handle_blover_wind(_cells: int, _flying: bool, _on_exit: Callable = Callable()) -> bool:
 	return true
+
+
+func accepts_blover_pressure() -> bool:
+	return false
 
 
 ## 本舰使用自己的垂直入场，不启用横向场外行走加速。
@@ -188,13 +218,16 @@ func _physics_process(delta: float) -> void:
 
 ## 以 [param delta] 秒推进垂直入场。在移动甲板上，使用 [param manager] 同步最终攻防行。
 func _advance_entry(delta: float, manager: ZombieManager) -> void:
-	if not is_instance_valid(_landing_cell) or _landing_cell.is_queued_for_deletion():
+	if not _station and (not is_instance_valid(_landing_cell) or _landing_cell.is_queued_for_deletion()):
 		retire_from_battle()
+		return
+	if _entry_elapsed < 0.0:
+		_entry_elapsed = minf(0.0, _entry_elapsed + delta)
 		return
 	var previous_progress: float = _entry_elapsed / ENTRY_SECONDS # 跨过制动动作时只发声一次。
 	_entry_elapsed = minf(_entry_elapsed + delta, ENTRY_SECONDS)
 	var progress: float = _entry_elapsed / ENTRY_SECONDS # 供布局关卡共用同一套回弹曲线。
-	var foot_y: float = _landing_cell.get_spawn_global_position().y + _slope_offset # 对齐落地瞬间的甲板高度。
+	var foot_y: float = _station_y if _station else _landing_cell.get_spawn_global_position().y + _slope_offset # 停靠固定空位或跟随实际甲板。
 	global_position.y = lerpf(_entry_start_y, foot_y, entry_travel.sample(progress))
 	_hull.rotation_degrees = entry_pitch.sample(progress)
 	# 桨声随下降逼近而渐强，回弹后降低油门，并保留同一循环的播放位置。
@@ -205,6 +238,8 @@ func _advance_entry(delta: float, manager: ZombieManager) -> void:
 		_play_cue(_settle_audio)
 	if _entry_elapsed < ENTRY_SECONDS:
 		return
+	if _station:
+		return # 指定停靠点可能悬空，维持无投影的本地放飞平台。
 	var landing_lane: int = _landing_cell.combat_lane # 移动甲板可能在下降期间已经跨过进攻线。
 	if not manager.is_lane_open(landing_lane):
 		retire_from_battle()
@@ -274,7 +309,10 @@ func _launch_fighter(manager: ZombieManager) -> bool:
 	var ramp_lip: Vector2 = _cargo_ramp_lip.global_position # 同时保留舱门下沿提供的初始滑行方向。
 	var initialize := func(zombie: Zombie000Base) -> void: # 通过原生成接口在入树前带上本次出舱姿态。
 		(zombie as Zombie034Fighter).configure_cargo_launch(mouth, ramp_lip, source_z)
-	return is_instance_valid(manager.create_skill_zombie(FIGHTER_KIND, launch_lane, exit_x, &"", null, initialize))
+	var policy: BattleModePolicy = manager.game_para.battle_policy # 独立模式可以为出舱战斗机投影等阶。
+	var tier: StringName = policy.transport_fighter_tier(adventure_tier_id) if policy != null else &"" # 原生关卡沿用基础机型。
+	return is_instance_valid(manager.create_skill_zombie(FIGHTER_KIND, launch_lane, exit_x, tier, null, initialize,
+		{E_ZInitAttr.AllowsLootDrops: allows_loot_drops}))
 
 
 ## 即使被灰烬伤害击毁，也交由机体碎片动画完成演出。
@@ -291,7 +329,7 @@ func character_death() -> void:
 	var spatial: Node = SoundManager.world_audio_for(self) # 在原动力终止时交还声源。
 	if spatial != null:
 		spatial.end_loop(get_instance_id())
-	if not retiring_from_battle:
+	if not retiring_from_battle and hp_component.death_effects_allowed():
 		_play_breakup()
 	super()
 	queue_free()

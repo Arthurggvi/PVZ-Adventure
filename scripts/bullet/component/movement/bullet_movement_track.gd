@@ -79,7 +79,11 @@ func physics_process_bullet_move(delta: float) -> bool:
 	## 如果敌人死亡或敌人不存在
 	set_next_point(delta)
 	body.look_at(next_point)
-	bullet.global_position = bullet.global_position.move_toward(next_point, bullet.speed * delta * curr_bullet_speed_r)
+	var destination: Vector2 = bullet.global_position.move_toward(next_point, bullet.speed * delta * curr_bullet_speed_r) # 原追踪计算的本步终点。
+	var projectile: Bullet000NormBase = bullet as Bullet000NormBase # 共用普通弹体的屏障退场。
+	if projectile != null and projectile.stop_at_projectile_source(bullet.global_position, destination):
+		return false
+	bullet.global_position = destination
 	return true
 
 func set_next_point(delta):

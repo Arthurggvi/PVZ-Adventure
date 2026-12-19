@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HomeAssetDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/world/home_asset_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/home/models/starter/ceramic_flower_pot.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+asset_id = &"ceramic_flower_pot"
+model = ExtResource("2")
+hit_center = Vector3(0, 0.20, 0)
+hit_size = Vector3(0.58, 0.40, 0.58)
+pick_boxes = Array[AABB]([AABB(-0.29, 0, -0.29, 0.58, 0.066, 0.58), AABB(-0.248, 0.060, -0.248, 0.496, 0.257, 0.496), AABB(-0.28, 0.313, -0.28, 0.56, 0.087, 0.56)])
+focus_offset = Vector3(0, 0.22, 0)

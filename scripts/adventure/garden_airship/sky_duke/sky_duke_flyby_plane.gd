@@ -1,6 +1,8 @@
 ## 一架纯视觉战斗机的可重用航迹、机身锚点和脱离尾流。
 extends RefCounted
 
+## 开场与战斗召唤共用的航迹横向时序。
+const OpeningPass := preload("res://scripts/character/zombie_boss/sky_duke/sky_duke_opening_pass.gd")
 ## Zombie034Fighter 的独立飞行原画，未生成实际敌机时也只驻留一帧。
 const BODY_PATH := "res://assets/adventure/zombies/fighter/idle.png"
 ## 与战斗机场景中 Rotor 使用同一原图。
@@ -19,6 +21,8 @@ const EXHAUST := Vector2(136.0, 16.0)
 const LANE_Y: Array[float] = [0.20, 0.88, 0.45, 0.99, 0.08]
 ## 每架仅记录固定数量的世界烟迹点，兼容档进一步降低采样。
 const MAX_TRAIL_POINTS: int = 12
+## 非开场领机使用近一秒的画外到画外飞行，供喷气声经过完整声场。
+const PRIMARY_PASS_SECONDS := 0.98
 
 ## 当前槽已排期或仍有尾流在衰减时为真。
 var active: bool = false
@@ -40,6 +44,8 @@ var leased: bool
 var voice_pitch: float
 ## 不同外围飞机的转声素材起点，单位秒。
 var voice_offset: float
+## 只有一架领机使用响度更高的喷气实录，避免整队重复叠加。
+var jet_pass: bool
 
 ## 固定航线编号，决定绘制顺序和常用纵向位置。
 var _lane: int
@@ -69,6 +75,8 @@ var _wake_world := PackedVector2Array()
 var _wake_points := PackedVector2Array()
 ## 对应采样点的凝结透明度，近中段比散开的旧尾迹更亮。
 var _wake_colors := PackedColorArray()
+## 喷气尾部柔和的外层水汽，与细长风线共用世界轨迹。
+var _wake_outer_colors := PackedColorArray()
 
 
 ## 创建 [param lane] 对应的固定航线，并保留独立的尾流采样空间。
@@ -78,10 +86,13 @@ func _init(lane: int) -> void:
 	_wake_world.resize(MAX_TRAIL_POINTS)
 
 
-## 以 [param entry] 和单次 [param voice] 租用该槽。[param rng] 只服务当次演出，[param reduced] 降低遮挡和采样量。
-func begin(entry: float, voice: int, rng: RandomNumberGenerator, reduced: bool) -> void:
+## 以 [param entry] 和单次 [param voice] 租用该槽。[param rng] 只服务当次演出。
+## [param reduced] 降低尾流采样量，[param opening] 使用战斗共用的开场锚点，[param primary] 是最近的主掠声。
+func begin(entry: float, voice: int, rng: RandomNumberGenerator, reduced: bool,
+		opening: bool = false, primary: bool = false) -> void:
 	_entry = entry
 	voice_key = voice
+	jet_pass = primary
 	voice_pitch = rng.randf_range(0.968, 1.035)
 	voice_offset = rng.randf_range(0.20, 3.60)
 	_track_y = LANE_Y[_lane] + rng.randf_range(-0.032, 0.032)
@@ -89,8 +100,15 @@ func begin(entry: float, voice: int, rng: RandomNumberGenerator, reduced: bool) 
 	_slope = side * rng.randf_range(0.10, 0.18)
 	_bank = -side * rng.randf_range(0.11, 0.23)
 	_height_ratio = lerpf(0.49, 0.96, depth) * rng.randf_range(0.93, 1.07) * (0.86 if reduced else 1.0)
-	duration = lerpf(0.35, 0.252, depth) * rng.randf_range(0.94, 1.06)
+	duration = lerpf(0.78, 0.59, depth) * rng.randf_range(0.94, 1.06)
+	if primary:
+		duration = PRIMARY_PASS_SECONDS
+	if opening:
+		_height_ratio = OpeningPass.HEIGHT_RATIO
+		duration = OpeningPass.CROSS_SECONDS
 	_opacity = lerpf(0.93, 0.79, depth) * (0.88 if reduced else 1.0)
+	if opening:
+		_opacity = 1.0 # 开场领机是实色遮挡，剪影边缘由原画透明度决定。
 	_life = lerpf(0.42, 0.62, depth)
 	_point_limit = 8 if reduced else MAX_TRAIL_POINTS
 	_written = 0
@@ -121,11 +139,10 @@ func sample_frame(seconds: float, view: Rect2, world_from_view: Transform2D, tra
 ## 返回 [param t] 对应的逻辑视口姿态。[param view] 的比例同时决定整个轨道的进出场余量。
 func screen_pose(t: float, view: Rect2) -> Transform2D:
 	var height: float = _height_ratio * minf(view.size.x, view.size.y) # 以画幅短边确定真正机体高度。
-	var margin: float = height * 0.75 # 最大滚转和旋翼仍完全在边缘之外起落。
-	var distance: float = view.size.x + 2.0 * margin # 包含画面两端余量的总距离。
-	var travel: float = t - 0.13 * sin(TAU * t) / TAU # 镜前中心比两端更快。
+	var travel: float = OpeningPass.travel_at(t) # 和开场入场触发共用同一段位移曲线。
 	var rise: float = _track_y + _slope * (travel - 0.5) + 0.022 * sin(PI * travel) # 各机按各自的俯仰弧轨擦过视野。
-	var center: Vector2 = view.position + Vector2(view.size.x + margin - travel * distance, rise * view.size.y) # 右进左出。
+	var center := Vector2(OpeningPass.center_x(view, height, travel), view.position.y + rise * view.size.y) # 右进左出。
+	var distance: float = OpeningPass.center_x(view, height, 0.0) - OpeningPass.center_x(view, height, 1.0) # 计算当前航迹的总水平长度。
 	var scale_factor: float = height / BODY_RECT.size.y * (0.82 + 0.20 * sin(PI * t)) # 最近处的轻微透视放大。
 	var bank: float = -atan2(_slope * view.size.y, distance) + _bank * sin(PI * t) # 机头朝左，倾斜随航迹和滚转一起变化。
 	return Transform2D(bank, Vector2.ONE * scale_factor, 0.0, center)
@@ -148,7 +165,7 @@ func pass_strength() -> float:
 
 ## 将单帧机体 [param body] 与原旋翼 [param rotor] 按 [param from_view] 提交给前景 [param item]。
 func draw_plane(item: CanvasItem, from_view: Transform2D, body: Texture2D, rotor: Texture2D) -> void:
-	var cover: float = _opacity * smoothstep(0.0, 0.12, progress) * (1.0 - smoothstep(0.88, 1.0, progress)) # 两端柔和衰减。
+	var cover: float = _opacity # 由视口边缘裁出机身，整段保持连续可见。
 	var ink := Color(0.91 - 0.28 * depth, 0.95 - 0.21 * depth, 0.98 - 0.13 * depth, cover) # 最近层保有原机身标记和逆光轮廓。
 	var body_to_item: Transform2D = from_view * pose # 机身和两片旋翼使用同一飞行姿态。
 	item.draw_set_transform_matrix(body_to_item)
@@ -184,13 +201,22 @@ func draw_trail(item: CanvasItem, from_view: Transform2D, view_from_world: Trans
 		return
 	_wake_points.resize(count)
 	_wake_colors.resize(count)
+	if jet_pass:
+		_wake_outer_colors.resize(count)
 	for index: int in range(first, _written): # 旧烟在风中继续脱离、摆动和冷却。
 		var age_ratio: float = clampf((_age - index * step) / _life, 0.0, 1.0) # 0 在喷口，1 已消散。
 		var scatter: Vector2 = Vector2(33.0, 21.0 * sin(voice_offset + index * 1.4 + 2.0 * age_ratio)) * age_ratio * age_ratio # 少量程序化扩散。
 		_wake_points[index - first] = view_from_world * (_wake_world[index] + travel + scatter)
-		_wake_colors[index - first] = Color(0.82, 0.92, 1.0, 0.56 * pow(1.0 - age_ratio, 1.7) * _opacity)
+		var brightness: float = pow(1.0 - age_ratio, 1.7) * _opacity # 从喷口高光过渡到旧烟。
+		_wake_colors[index - first] = Color(0.82, 0.92, 1.0, (0.44 if jet_pass else 0.56) * brightness)
+		if jet_pass:
+			_wake_outer_colors[index - first] = Color(0.75, 0.87, 0.91, 0.088 * brightness)
 	if tip:
 		_wake_points[count - 1] = pose * EXHAUST
 		_wake_colors[count - 1] = Color(0.90, 0.96, 1.0, 0.46 * _opacity)
+		if jet_pass:
+			_wake_outer_colors[count - 1] = Color(0.76, 0.88, 0.93, 0.082 * _opacity)
 	item.draw_set_transform_matrix(from_view)
+	if jet_pass:
+		item.draw_polyline_colors(_wake_points, _wake_outer_colors, 12.0 + 9.0 * depth, true)
 	item.draw_polyline_colors(_wake_points, _wake_colors, 2.4 + 2.1 * depth, true)

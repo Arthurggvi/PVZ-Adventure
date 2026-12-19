@@ -1,0 +1,92 @@
+## 仅隔离验证：共用既有战场账本，分帧准备演员；无新线程或独立调度器。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_e.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+var _battle:=Battle.new()
+var _phase:=Phase.new()
+var _game:MainGameManager
+var _lease:Node
+var _actors:Array[Zombie000Base]=[]
+var _rows:Array[Dictionary]=[]
+var _path:String
+
+func _ready()->void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run()->void:
+	assert(OS.get_user_data_dir().contains("r5f-budget"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args:PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==2)
+	_path=args[0]
+	var budgeted:bool=args[1]=="budget"
+	seed(20261202)
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	assert(_lease.open_catalog())
+	for i:int in 150:
+		var actor:Zombie000Base=_battle.spawn(_game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	var state:Array=_state()
+	var start:int=Time.get_ticks_usec()
+	if budgeted:
+		await _budgeted()
+	else:
+		var began:int=Time.get_ticks_usec()
+		for actor:Zombie000Base in _actors:_lease.prepare(actor)
+		_rows.append({"count":150,"granted_usec":0,"elapsed_usec":Time.get_ticks_usec()-began})
+	var wall:float=float(Time.get_ticks_usec()-start)/1000.0
+	_lease.seal()
+	assert(_state()==state and _lease.invalid==0 and _lease.compile_count==0)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	assert(get_viewport().get_texture().get_image().save_png(_path.get_base_dir().path_join("prepared.png"))==OK)
+	var report:Dictionary={"mode":args[1],"wall_ms":wall,"slices":_rows,"catalog":_lease.catalog_report(),"admitted":_lease.admissions,"state":state}
+	get_tree().current_scene=null
+	_actors.clear();_game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	var file:FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(report));file.close()
+	print("R5F_BUDGET_COMPLETE slices=",_rows.size()," wall=",wall," admitted=",report.admitted)
+	get_tree().quit(0)
+
+## 只在真实现有账本批准后开始下一项；单次接纳不抢占。
+func _budgeted()->void:
+	var work=_game.zombie_manager.periodic_updates.frame_work
+	var index:int=0
+	var frames:int=0
+	while index<_actors.size():
+		var frame:int=Engine.get_process_frames()
+		var granted:int=work.preparation_allowance(&"pose_admission_lab",2000,frame)
+		if granted>0:
+			var start:int=Time.get_ticks_usec()
+			var count:int=0
+			while index<_actors.size():
+				_lease.prepare(_actors[index])
+				index+=1
+				count+=1
+				if Time.get_ticks_usec()-start>=granted:break
+			var elapsed:int=Time.get_ticks_usec()-start
+			work.charge(elapsed,true,frame)
+			_rows.append({"count":count,"granted_usec":granted,"elapsed_usec":elapsed,"frame":frame})
+		frames+=1
+		assert(frames<300)
+		if index<_actors.size():await get_tree().process_frame
+
+func _state()->Array:
+	var out:Array=[]
+	for actor:Zombie000Base in _actors:
+		var p:Dictionary=_phase.current(actor)
+		out.append([actor.global_position.x,actor.global_position.y,actor.hp_component.get_all_hp(),str(p.clip),p.phase,str(actor.get_node("Body/BodyCorrect/_ground").position)])
+	return out

@@ -1,0 +1,57 @@
+家园裁切渲染重构 / 2026-12-04
+
+问题：真实墙体的墙芯、内外饰面、门窗、收边同时进入 Alpha
+Blend 队列，旋转时排序不稳定；从 opaque 切到 blend 也会突变。
+原始隔离实验：切换内部构件排序最大通道差 150/255；
+接近完全不透明时改变渲染管线最大差 162/255。
+
+架构：
+HomeWall 保留原透视遮挡检测、滞回、门洞和碰撞代理。
+HomeWallCutawayRenderer 独立拥有实体墙和单层立面代理。
+遮挡时实体用8x8稳定屏幕抖动与不透明深度测试，真实玻璃除外；
+代理使用互补掩码，仅在远景保留立面。在稳定状态下代理仅两三角形，
+真实墙的渲染层及阴影关闭，近景全部隐藏。
+房间转场通过独立 stage 乘数；HomeSurfaceFade 只接管未被独立控制
+的网格，楼梯、墙体各自只有一个过渡所有者。没有叠加材质替换。
+HomeCutoutMaterials 缓存原材质对应变体，复用纹理，并在端点恢复
+原材质；不修改导入共享材质、碰撞几何和存档。
+静止状态没有额外逐帧控制器；只在覆盖率、视图或拓扑变化时更新。
+没有改变 Compatibility 后端、抗锯齿、全局光照或游戏存档。
+
+离线资源：
+tools/home/build_cutaway_atlas.py 及 cutaway_raster.py
+直接读取正式GLB，用正投影Z-buffer保留最外层表面。
+墙体正反面、窗玻璃、门洞封墙/开通/闭合门扇分别烘焙；
+开通状态仅存门洞局部贴片，共享完整立面，不复制整张墙。
+装修编号及灰泥权重打包在无损R8数据纹理，现有墙纸颜色实时传递。
+图集基于64px/m；远景单层代理不是原始实体的高精度近景模型。
+色图 PortableCompressedTexture2D Basis 跨平台转码，遮罩无损。
+按房间资源批次装载，未解锁房间不加载。初始客厅随切场资源预取。
+全部六个房间的 .res 文件约1.72 MB。
+模型或墙面图集修改后必须重新生成代理：
+  python tools/home/build_cutaway_atlas.py
+  Godot.exe --headless --path . --script res://tools/home/pack_cutaway_atlas.gd
+生成资源在 resources/home/cutaway/，纳入全资源导出，离线生产工具
+与中间PNG不进入发行包。
+
+验证：
+Godot 4.7.2 OpenGL Compatibility，RTX 5060 Laptop GPU，1280x720。
+tools/home/benchmark_home_cutaway.gd：
+- 不透明状态与0.999覆盖率的实际帧缓冲平均差0.014981/255；
+  最大46，超过10/255的颜色通道比例0.044378%。
+- 连续360度遮挡判定每面墙恰好两次切换。
+- 24份墙代理全部成功装配；远景不再提交墙体实体及阴影。
+- 近景遮挡全隐、独立门扇状态、跨房装修颜色及恢复通过；
+  房间级过渡和快速反向补间通过。
+- 最终起始远景32 draw calls，完整一楼总览84，阁楼22。
+  此数值为新方案独立场景数据，不与不同机位的历史计数硬比较。
+- 完整扩建的纹理统计从未压缩代理版本102.562 MiB降到72.647 MiB；
+  是引擎总纹理统计而非仅家园自身的显存。
+- Android 真机、真实触控长期游玩及不同GPU的压缩格式转码仍需验收。
+  透明墙代理之间仍可能出现低强度Alpha混合排序差异，已消除同一
+  面实体墙内部多层透明排序机制，不承诺数学上完全顺序无关。
+- 离线代理内外侧细节为平面投影，短暂抖动过渡可见颗粒。
+正式验证日志 .godot/tools/home_cutaway_regression.log；
+图形截图 .godot/tools/home_cutaway_starter_far.png、
+home_cutaway_expanded_far.png、home_cutaway_transition_half.png。
+未打包、未写玩家存档、未提交其他并行开发工作。

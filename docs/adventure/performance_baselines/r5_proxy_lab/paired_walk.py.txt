@@ -1,0 +1,10 @@
+from run_walk import *
+out={}
+for i in range(1,4):
+ for mode in ("native","proxy"):
+  name=f"r5-proxy-walk-{mode}-{i}"
+  rec=run(name,"tools/performance/r5_proxy_lab/battle_walk_probe.tscn",True,"R5_PROXY_WALK_COMPLETE",110,[str(w/name/"result.json"),mode])
+  out[name]=rec
+  (w/"walk-paired-status.json").write_text(json.dumps(out,indent=2))
+  if not rec["ok"]:raise RuntimeError(name)
+print("PAIRED_WALK_COMPLETE",flush=True)

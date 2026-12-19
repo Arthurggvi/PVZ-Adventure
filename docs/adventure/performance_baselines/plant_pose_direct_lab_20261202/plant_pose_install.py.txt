@@ -1,0 +1,80 @@
+from pathlib import Path
+import re,json,hashlib
+w=Path(r"D:\Dev\PvZ\_review")
+root=w/"plant_pose_compile_20261202"
+originals={}
+def save(rel,s):
+ p=root/rel
+ if rel not in originals:originals[rel]=p.read_bytes().hex() if p.exists() else None
+ p.write_text(s,"utf-8",newline="\n")
+def read(rel):return (root/rel).read_text("utf-8")
+specs=[("scenes/character/plant/plant_002_sun_flower.tscn","animation/character/plant/002_sun_flower/SunFlower_idle"),("scenes/character/plant/plant_029_split_pea.tscn","animation/character/plant/029_split_pea/SplitPea_idle")]
+p="scripts/character/components/anim_component/component_anim_norm.gd"
+s=read(p)
+s=s.replace('func _ready() -> void:', '''## 可选离线编译的姿态曲线与逻辑库；只在明确配置的真实出战角色使用。
+@export var visual_pose_curves: Animation
+@export var visual_logic_library: AnimationLibrary
+## 原生混合树中唯一负责此不重叠视觉分支的播放相位。
+@export var visual_pose_phase: StringName = &"parameters/Animation/current_position"
+## 本实例绑定的真实分件和对应的只读编译轨道。无共享可变状态或额外时钟。
+var _visual_pose_nodes: Array[Node2D] = []
+var _visual_pose_tracks := PackedInt32Array()
+
+## 入树前接纳共享库，不复制资源；展示和离树模板保持完整原动画。
+func _enter_tree() -> void:
+	if visual_pose_curves == null or visual_logic_library == null or not owner is Character000Base:
+		return
+	if owner.character_init_type != Character000Base.E_CharacterInitType.IsNorm:
+		return
+	var player: AnimationPlayer = get_node_or_null(^"../AnimationPlayer") as AnimationPlayer # 原角色的唯一播放器。
+	var tree: AnimationTree = get_node_or_null(^"../AnimationTree") as AnimationTree # 仍由原树决定实际相位。
+	if player == null or tree == null or not player.has_animation_library(&""):
+		return
+	if player.get_animation_library(&"") == visual_logic_library:
+		return # 搬运重挂不会重新安装库或重置播放时钟。
+	# 完整接纳前核验全部目标，失败保持原资源，不部分替换。
+	var nodes: Array[Node2D] = []
+	var tracks := PackedInt32Array()
+	for index: int in visual_pose_curves.get_track_count():
+		var path: NodePath = visual_pose_curves.track_get_path(index) # 已由离线编译器验证的单一视觉矩阵通道。
+		if visual_pose_curves.track_get_type(index) != Animation.TYPE_VALUE or path.get_subname_count() != 1 or path.get_subname(0) != &"transform":
+			return
+		var target := owner.get_node_or_null(NodePath(path.get_concatenated_names())) as Node2D # 原节点身份保持。
+		if not is_instance_valid(target): return
+		nodes.append(target)
+		tracks.append(index)
+	if nodes.is_empty(): return
+	_visual_pose_nodes = nodes
+	_visual_pose_tracks = tracks
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"", visual_logic_library)
+	tree.mixer_applied.connect(_apply_visual_pose)
+
+## 在原混合器已经应用真实相位后，直接提交纯视觉变换。枪口、方法、根运动仍在原混合器中。
+func _apply_visual_pose() -> void:
+	var phase: float = animation_tree.get(visual_pose_phase) # 使用实际独立播放相位，冻结和倍速不另行计算。
+	for index: int in _visual_pose_nodes.size():
+		_visual_pose_nodes[index].transform = visual_pose_curves.value_track_interpolate(_visual_pose_tracks[index],phase)
+
+func _ready() -> void:''')
+# _enter_tree signal cannot fire before onready? get sibling tree property lazily? onready gets assigned before any actual update.
+save(p,s)
+for scene,stem in specs:
+ s=read(scene)
+ s=re.sub(r'load_steps=(\d+)',lambda m:f"load_steps={int(m[1])+2}",s,count=1)
+ pos=s.index("\n[sub_resource ")
+ s=s[:pos]+f'\n[ext_resource type="Animation" path="res://{stem}_visual_pose.tres" id="pose_curve"]\n[ext_resource type="AnimationLibrary" path="res://{stem}_logic_library.tres" id="pose_logic"]\n'+s[pos:]
+ # inherited component index2: no existing override on standard scene.
+ assert not re.search(r'(?m)^\[node name="AnimComponent"',s)
+ # Insert before Hp/SleepComponent override or before first existing component after Body.
+ m=re.search(r'(?m)^\[node name="(?:SleepComponent|AnimationPlayer)"',s)
+ assert m,scene
+ s=s[:m.start()]+'[node name="AnimComponent" parent="." index="2"]\nvisual_pose_curves = ExtResource("pose_curve")\nvisual_logic_library = ExtResource("pose_logic")\n\n'+s[m.start():]
+ save(scene,s)
+ for suffix in ("_visual_pose.tres","_logic_clip.tres","_logic_library.tres"):
+  rel=stem+suffix
+  assert (root/rel).is_file()
+  originals[rel]=None
+(w/"plant_pose_install_originals.json").write_text(json.dumps(originals),"utf-8")
+(w/"plant_pose_install_candidate.json").write_text(json.dumps({p:(root/p).read_bytes().hex() for p in originals}),"utf-8")
+print("POSE_PRODUCTION_CANDIDATE",len(originals),"files")

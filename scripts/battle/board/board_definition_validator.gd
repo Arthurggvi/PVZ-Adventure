@@ -29,6 +29,15 @@ static func validate(definition: BoardDefinition) -> PackedStringArray:
 			overrides[override.address] = true
 		if not errors.is_empty():
 			return errors
+	if not definition.linear_obstacle_blocking.is_empty() and definition.linear_obstacle_blocking.size() != definition.linear_projectile_obstacles.size():
+		errors.append("Attack obstacle masks must match the number of outlines.")
+	for mask: int in definition.linear_obstacle_blocking:
+		if mask <= 0 or (mask & ~AttackInteraction.ALL) != 0:
+			errors.append("Invalid attack obstacle blocking mask.")
+	for outline: PackedVector2Array in definition.linear_projectile_obstacles: # 固定环境实体的战场局部轮廓。
+		if outline.size() < 3 or Array(outline).any(func(point: Vector2) -> bool: return not point.is_finite()) \
+				or Geometry2D.triangulate_polygon(outline).is_empty():
+			errors.append("平射阻挡区的多边形无效。")
 	var terrain_ids: Dictionary = {} # 已验证的地形引用。
 	for terrain: BoardTerrainDefinition in definition.terrains: # 注册能力目录。
 		if terrain == null:
@@ -88,6 +97,9 @@ static func validate(definition: BoardDefinition) -> PackedStringArray:
 		if not is_finite(cell.ground_anchor_y) or (cell.ground_anchor_y != -1.0 \
 				and (cell.ground_anchor_y < 0.0 or cell.ground_anchor_y > cell.size.y)):
 			errors.append("种植点脚点越出格子边界：%s" % cell.cell_id)
+		if not is_finite(cell.ground_anchor_x) or (cell.ground_anchor_x != -1.0 \
+				and (cell.ground_anchor_x < 0.0 or cell.ground_anchor_x > cell.size.x)):
+			errors.append("种植点显式水平脚点无效：" + str(cell.cell_id))
 		if not cell.hit_polygon.is_empty():
 			if cell.hit_polygon.size() < 3 or Geometry2D.triangulate_polygon(cell.hit_polygon).is_empty():
 				errors.append("种植点交互多边形无效：%s" % cell.cell_id)
@@ -95,6 +107,9 @@ static func validate(definition: BoardDefinition) -> PackedStringArray:
 				if not point.is_finite() or point.x < 0.0 or point.y < 0.0 \
 						or point.x > cell.size.x or point.y > cell.size.y:
 					errors.append("交互多边形越出格子边界：%s" % cell.cell_id)
+		if cell.ground_anchor_x >= 0.0 and cell.ground_anchor_y >= 0.0 and not cell.hit_polygon.is_empty() \
+				and not Geometry2D.is_point_in_polygon(Vector2(cell.ground_anchor_x, cell.ground_anchor_y), cell.hit_polygon):
+			errors.append("显式脚点越出种植点交互多边形：" + str(cell.cell_id))
 		by_id[cell.cell_id] = cell
 		addresses[cell.address] = true
 	for cell: BoardCellDefinition in cells: # 验证跨点关系，不允许跨运动平台拉伸多格植物。

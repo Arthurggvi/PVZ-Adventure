@@ -5,7 +5,7 @@ class_name BoardQueries
 ## 查询 [param origin] 的 [param radius] 步邻接；规则地址与显式关系统一返回地块。
 static func neighbors(board: BoardRuntime, origin: PlantCell, radius: int) -> Array[PlantCell]:
 	var result: Array[PlantCell] = [] # 稳定去重的结果。
-	if origin == null or origin.board != board or radius < 0:
+	if not board.contains_cell(origin) or radius < 0:
 		return result
 	result.append(origin)
 	if origin.board_definition.explicit_neighbors:
@@ -20,7 +20,8 @@ static func neighbors(board: BoardRuntime, origin: PlantCell, radius: int) -> Ar
 			frontier = next
 		return result
 	for cell: PlantCell in board.cells(): # 规则拓扑按逻辑坐标，不按稀疏数组下标。
-		if cell != origin and cell.board_definition.surface_id == origin.board_definition.surface_id \
+		if cell != origin and is_instance_valid(cell) and not cell.is_queued_for_deletion() \
+				and cell.board_definition.surface_id == origin.board_definition.surface_id \
 				and absi(cell.row_col.x - origin.row_col.x) <= radius \
 				and absi(cell.row_col.y - origin.row_col.y) <= radius:
 			result.append(cell)
@@ -33,6 +34,8 @@ static func nearest(board: BoardRuntime, point: Vector2, lane: int = -1) -> Plan
 	var candidates: Array[PlantCell] = board.row_cells(lane) if lane >= 0 else board.cells() # 爆炸及光环提供行时复用分行索引。
 	var registered: Array[PlantCell] = [] # 等距时才需要原登记顺序。
 	for cell: PlantCell in candidates: # 独立几何，不假定每行首格代表全行。
+		if not is_instance_valid(cell) or cell.is_queued_for_deletion():
+			continue
 		var candidate: float = cell.get_global_rect().get_center().distance_squared_to(point) # 当前距离。
 		if candidate < distance:
 			distance = candidate
@@ -67,8 +70,7 @@ static func ground_cell_from(board: BoardRuntime, point: Vector2, lane: int, can
 	if lane < 0 or not point.is_finite():
 		return null
 	for cell: PlantCell in candidates: # 读取地块的当前行与变换，不依赖候选的先后顺序。
-		if not is_instance_valid(cell) or cell.is_queued_for_deletion() \
-				or cell.combat_lane != lane or not cell.is_visible_in_tree() or board.cell_by_id(cell.cell_id) != cell:
+		if not board.contains_cell(cell) or cell.combat_lane != lane or not cell.is_visible_in_tree():
 			continue
 		var local_point: Vector2 = cell.get_global_transform().affine_inverse() * point # 当前地块局部脚点。
 		if local_point.x < 0.0 or local_point.x >= cell.size.x \
@@ -86,7 +88,7 @@ static func bounds(cells: Array[PlantCell]) -> Rect2:
 	var result := Rect2() # 当前合并包围盒。
 	var first: bool = true # 第一个有效格子不与原点合并。
 	for cell: PlantCell in cells: # 每格可有独立尺寸与位置。
-		if not is_instance_valid(cell):
+		if not is_instance_valid(cell) or cell.is_queued_for_deletion():
 			continue
 		result = cell.get_global_rect() if first else result.merge(cell.get_global_rect())
 		first = false
@@ -109,19 +111,23 @@ static func _direct_neighbors(board: BoardRuntime, cell: PlantCell) -> Array[Pla
 
 ## 读取 [param origin] 的同平台邻点几何；没有相邻点时退回该点自身尺寸。
 static func local_pitch(board: BoardRuntime, origin: PlantCell) -> Vector2:
-	if origin == null:
+	if not board.contains_cell(origin):
 		return Vector2.ZERO
 	var pitch: Vector2 = origin.size # 单个种植点仍有有意义的几何尺寸。
 	var column_distance: float = INF # 最近同路地块横向距离。
 	var row_distance: float = INF # 最近相邻攻击行的纵向距离。
 	var point: Vector2 = origin.get_global_rect().get_center() # 当前世界中心。
 	for cell: PlantCell in board.cells(): # 使用当前位姿，平台移动不会留下缓存。
-		if cell == origin or cell.board_definition.surface_id != origin.board_definition.surface_id:
+		if cell == origin or not is_instance_valid(cell) or cell.is_queued_for_deletion() \
+				or cell.board_definition.surface_id != origin.board_definition.surface_id:
+			continue
+		var row_gap: int = absi(cell.row_col.x - origin.row_col.x) # 仅同路及相邻攻击行可贡献原格距。
+		if row_gap > 1:
 			continue
 		var delta: Vector2 = (cell.get_global_rect().get_center() - point).abs() # 当前几何间距。
-		if cell.row_col.x == origin.row_col.x and delta.x > 0.0:
+		if row_gap == 0 and delta.x > 0.0:
 			column_distance = minf(column_distance, delta.x)
-		elif absi(cell.row_col.x - origin.row_col.x) == 1 and delta.y > 0.0:
+		elif row_gap == 1 and delta.y > 0.0:
 			row_distance = minf(row_distance, delta.y)
 	if is_finite(column_distance):
 		pitch.x = column_distance

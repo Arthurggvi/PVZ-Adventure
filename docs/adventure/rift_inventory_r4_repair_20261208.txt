@@ -1,0 +1,46 @@
+时空乱流局内背包第四轮收敛重构 2026-12-08
+
+本轮直接修改当前工程工作区，不改奖励/掉落、资产账本、仓库事务及存档协议。
+工作区并发提交推进至 9039cd6c；未提交本轮 Git。
+
+根因与结构：
+1. 将 Run 快照接纳与视觉交接权限分离。rift_view_revision.gd 区分可接纳、语义相等和严格递增。
+   rift_presentation_epoch.gd 独占一次交接的完成回调；中间步骤和最终完成均单次消费。
+   RiftRunView 统一 render 的接纳与发布，RiftProgressView 只实现已发布快照的投影。
+   重复同修订刷新不取消正常正在播放的回执；真正替换时撤销旧权限、跨桌镜头、资源准备和输入节点。
+   恢复后发出 handoff_interrupted，控制器释放旧选择/启动锁，不调用旧成功回调。
+2. 事件房间身份不再代表已呈现快照一致。相同语义快照才保留原页；
+   新修订恢复已存回执，重建正文、候选和真实物件，不触发领取或重播领取声音。
+   事件阅读完成信号只消费一次，停止旧阅读/动作时间轴并断开旧信号。
+   旧/隐藏/禁用按钮不得提交事件动作。
+3. 商店和铁匠独立核验同房间权威快照、严格递增成功回执、相同修订重读。
+   房间初始化完成前不接受交易回执或打开背包；同步反馈改为在初始化完成后展示。
+   遭遇、等级、试炼、主题及起手页按同一版本规则接纳，关闭背包时同步底层路线状态。
+4. 移除上轮交接函数多余的完成 Callable 传递，只有一次性权限对象持有回调。
+   保留原测试断言；旧私有函数调用仅适配新签名。
+
+最终测试：
+test_inventory_snapshot 213/213
+test_inventory_gesture_commit 19/19
+test_inventory_r3_audit 普通 17/17、正常关闭 4/4、提前释放 3/3
+test_inventory_r3_handoff 28/28
+test_inventory_r4_audit 37/37（原两条红线均转绿）
+test_inventory_adversarial 197/197（594件真实主档批量购买、回滚和完整分页）
+test_event_rework 132/132
+test_event_edges 44/44
+test_checkpoint_recovery 56/56
+test_inventory_r4_lifecycle 53/53：事件中断与恢复、相同快照重复通知、正常事件退出、
+两轮真实起手授予、守关后双试炼、换章回路线和背包。
+test_inventory_r4_commerce 36/36：实际 GPU OpenGL 3.3 Compatibility，NVIDIA RTX 5060 Laptop GPU，
+商店/铁匠跨桌进出、真实交易函数后的通用恢复投影、陈旧/重复回执拒绝和背包对账。
+教程检查30页，0失败。
+总计839项断言0失败，另30页教程检查；最终各Godot进程退出0。
+图形测试使用实际渲染环境，不是截图审美验收或安卓真机触摸。
+测试状态为隔离用户目录，不触碰正式玩家档案。
+
+证据日志：
+D:/Dev/PvZ/_review/pvz-rift-inventory-r4-final-a36fd54826f64feda7505ec6efaf99a5/
+D:/Dev/PvZ/_review/pvz-rift-inventory-r4-audit-lifecycle-9eaffee58f3b4e2ba11e709be4833c54/engine.log
+D:/Dev/PvZ/_review/pvz-rift-inventory-r4-audit-commerce-1d0f12abebb149fb8534783cd0591632/engine.log
+
+未执行安卓真机、完整导出安装包或人工全局视觉验收。

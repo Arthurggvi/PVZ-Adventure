@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RiftLootProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/build/rift_loot_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rarity_weights = Array[int]([60, 27, 10, 3])
+kind_weights = Array[int]([1, 1])
+slot_weights = Array[int]([1, 1, 1, 1, 1, 1])
+affix_weights = Array[int]([1, 1, 1, 1, 1, 1])
+strategy_weights = Array[int]([1, 1, 1])

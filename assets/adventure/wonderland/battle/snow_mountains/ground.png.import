@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/ground.png-6600466f1d3f011fa18dc56508f92339.c
 
 [params]
 
-compress/mode=0
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

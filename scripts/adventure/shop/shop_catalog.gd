@@ -66,18 +66,16 @@ static func product(id: String) -> Dictionary:
 			return entry.duplicate(true)
 	return {}
 
+## 每日货架按同一日期种子抽取。
+const DailyDraw := preload("res://scripts/adventure/shop/daily_offer_draw.gd")
+
 ## 返回 [param category] 的商品 ID；每日时装按已校验的自然日 [param day] 无放回抽取。
 static func ids(category: String, day: String = "") -> Array[String]:
 	var result: Array[String] = [] # 不向表现层暴露可变静态目录。
 	if category == OUTFIT_CATEGORY:
 		if day.is_empty():
 			return result
-		var pool: Array[String] = OUTFIT_POOL.duplicate() # 只抽 ID，不预加载未上架时装的贴图。
-		var rng := RandomNumberGenerator.new() # 日期散列保证同日重开结果一致，不影响游戏的全局随机状态。
-		rng.seed = day.sha256_text().left(15).hex_to_int()
-		for _slot: int in mini(OUTFIT_COUNT, pool.size()): # 每次划掉已选项，最多填满三个展示位。
-			result.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
-		return result
+		return DailyDraw.sample(OUTFIT_POOL, OUTFIT_COUNT, day)
 	for entry: Dictionary in PRODUCTS: # 新增同类商品自动出现在货架。
 		if entry.category == category:
 			result.append(str(entry.id))

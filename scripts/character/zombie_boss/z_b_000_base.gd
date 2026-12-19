@@ -35,10 +35,24 @@ var _phase_restore_silent: bool = false
 var retreat_after_phase_two: bool = false
 ## 角色技能生成援军使用的等阶覆盖；空值使用技能本身指定的等阶。
 var skill_summon_tier: StringName = &""
+## 击败奖励的钻石数量。正式遭遇可在成员入树前覆盖默认的一颗。
+var defeat_diamond_count: int = 1
+## 可选独立技能参数与召唤许可；原生默认关闭。
+var encounter_tuning: BossSkillTuning
+var encounter_summon_admission: Callable
 
 ## [param fallback] 为角色技能默认等阶，返回本遭遇实际使用的援军等阶。
 func encounter_summon_tier(fallback: StringName) -> StringName:
 	return fallback if skill_summon_tier.is_empty() else skill_summon_tier
+
+## 本体召出的普通援军是否享有死亡掉落。技能、周期及复生入口均读取来源本体的权限。
+## 默认保留其他 Boss 的既有掉落行为；具体禁止刷取的物种覆盖此策略。
+func summon_allows_loot_drops() -> bool:
+	return true
+
+## 原生出生接口统一读取这一份来源参数，调用者不能在出生后再修改权限。
+func summon_spawn_parameters() -> Dictionary:
+	return {Zombie000Base.E_ZInitAttr.AllowsLootDrops: summon_allows_loot_drops()}
 
 ## 本体相邻两行之间的相对层级差，给各自的部件和演出留出空间。
 const BOSS_ROW_Z_STEP := 50.0
@@ -68,6 +82,11 @@ func get_boss_display_name(phase: int = 0) -> String:
 ## 本体允许启动 Boss 曲时返回 true。默认在登记为存活僵王后立即播放。
 func is_boss_music_ready() -> bool:
 	return true
+
+## 正式战场的新实例定位、入树并配置完成后播放可选入场。
+func play_spawn_entrance() -> void:
+	pass
+
 
 ## 有独立退场构图的角色可以将通用钻石交给死亡演出完成帧。
 func drop_diamond_after_presentation() -> bool:
@@ -241,10 +260,11 @@ func be_attacked_bullet(attack_value: int, bullet_mode: BulletRegistry.AttackMod
 
 
 ## [param attack_value] 为啃咬伤害。[param attack_zombie] 已转为友军时拒绝本次命中。
-func be_zombie_eat(attack_value: int, attack_zombie: Zombie000Base) -> void:
+func be_zombie_eat(attack_value: int, attack_zombie: Zombie000Base, receipt: Variant = null) -> void:
+	HpComponent.reset_hit_receipt(receipt,self)
 	if is_instance_valid(attack_zombie) and attack_zombie.is_hypno:
 		return
-	super.be_zombie_eat(attack_value, attack_zombie)
+	super.be_zombie_eat(attack_value,attack_zombie,receipt)
 
 
 ## [param attack_zombie] 已转为友军时，旧动画回调也不会触发受击闪光。
@@ -311,37 +331,67 @@ func update_speed_factor(value: float, factor: E_Influence_Speed_Factor) -> void
 		super.update_speed_factor(value, factor)
 
 
-## [param _time] 攻击附带的减速时长，Boss 免疫减速及其冰色表现。
-func be_ice_decelerate(_time: float) -> void:
-	pass
-
-
 ## [param _time] 冰冻时长；[param _new_time_ice_end_decelerate] 解冻后的减速时长。
-## Boss 免疫两种控制，只在受击窗口内结算冰菇原有的 20 点真实伤害。
+## Boss 只在受击窗口内结算冰菇原有的 20 点真实伤害，始终返回零冻结秒数。
 ## [param _hit_scope] 为可选冻伤观察组，只有原生冻伤结算才使用。
 func be_ice_freeze(_time: float, _new_time_ice_end_decelerate: float,
-		_hit_scope: CombatHitScope = null) -> void:
+		_hit_scope: CombatHitScope = null) -> float:
 	if _can_receive_damage():
 		hp_component.Hp_loss(20, BulletRegistry.AttackMode.Real, true, false)
+	return 0.0
 
 
 ## Boss 免疫魅惑，保持原阵营和朝向。
-func be_hypno() -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false
 
 
 ## 任意行的火爆辣椒均可命中，伤害仍受 Boss 受击窗口约束。[br]
 ## [param attack_value] 本次辣椒伤害；致死时由血量组件触发僵王死亡流程，不直接删除或播放普通僵尸灰烬。
 ## [param boss_damage_cap] 为原生灰烬减伤前的伤害上限，负一表示不限制。
-func be_jalapeno(attack_value: int, boss_damage_cap: int = -1) -> void:
+## [param hit_scope] 为同一次辣椒爆炸的可选伤害事件。
+func be_jalapeno(attack_value: int, boss_damage_cap: int = -1, hit_scope: CombatHitScope = null) -> void:
 	if not _can_receive_damage():
 		return
 	var damage: int = mini(attack_value, boss_damage_cap) if boss_damage_cap >= 0 else attack_value # 先限制攻击值，再应用僵王自身减伤。
-	hp_component.Hp_loss(ash_damage_received(damage), BulletRegistry.AttackMode.Penetration, false, false)
+	hp_component.Hp_loss(ash_damage_received(damage), BulletRegistry.AttackMode.Penetration, false, false, true, 0, -1, null, hit_scope)
 
 ## [param damage] 已由攻击来源计算的灰烬类伤害。普通僵王保持原值。
 func ash_damage_received(damage: int) -> int:
-	return damage
+	return encounter_ash_cap(damage)
+
+## [param damage] 单次灰烬数值；0上限保持原生。非灰烬弹药不调用此入口。
+func encounter_ash_cap(damage: int) -> int:
+	return mini(damage,maxi(1,floori(hp_component.max_hp*_ash_fraction_cap))) if _ash_fraction_cap>0.0 else damage
+
+## 遭遇可选的灰烬限制；原生默认关闭。
+var _ash_fraction_cap: float=0.0
+
+## [param configuration] 物种原生技能配置；[param ash_cap] 独立灰烬限制。树外校验安装。
+func apply_spawn_tuning(configuration: Resource,ash_cap: float) -> bool:
+	if is_inside_tree() or not is_finite(ash_cap) or ash_cap<0.0 or ash_cap>1.0:
+		return false
+	_ash_fraction_cap=ash_cap
+	return configuration==null or install_skill_configuration(configuration)
+
+## [param _configuration] 具体物种自行接纳类型；未实现的Boss拒绝外来配置。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if not configuration is BossSkillTuning or not configuration.matches(str(get_script().get_global_name())):
+		return false
+	encounter_tuning=configuration.duplicate(true) as BossSkillTuning
+	return true
+
+## [param key] 实际技能字段，[param fallback] 原冒险默认值。
+func skill_int(key: String,fallback: int) -> int:
+	return int(encounter_tuning.parameters.get(key,fallback)) if encounter_tuning!=null else fallback
+
+## [param key] 实际技能字段，[param fallback] 原冒险默认值。
+func skill_float(key: String,fallback: float) -> float:
+	return float(encounter_tuning.parameters.get(key,fallback)) if encounter_tuning!=null else fallback
+
+## [param manager] 本场管理器，[param species] 物种，[param tier] 实际等阶。
+func admits_skill_summon(manager: ZombieManager,species: int,tier: StringName) -> bool:
+	return not encounter_summon_admission.is_valid() or bool(encounter_summon_admission.call(manager,species,tier))
 
 
 ## 死亡动画和直接消失共用请求入口，不直接创建奖杯；存活、展示和正在卸载的角色不能请求奖励。

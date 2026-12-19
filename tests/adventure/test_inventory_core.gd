@@ -121,7 +121,7 @@ func _run() -> void:
 			rejected_state[field] = invalid_value
 			assert(state_model.from_dict(rejected_state) == null)
 	var invalid_state: Dictionary = JSON.parse_string(encoded) # 未知版本不得按新档默认接受。
-	invalid_state.schema_version = 2
+	invalid_state.schema_version = 3
 	assert(state_model.from_dict(invalid_state) == null)
 	invalid_state = JSON.parse_string(encoded)
 	invalid_state.next_card_id = 2

@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_000_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/zombie_044_fungal_body.gd" id="2_actor"]
+[ext_resource type="Script" path="res://scripts/character/zombie/mushroom/mushroom_animator.gd" id="3_anim"]
+[ext_resource type="Script" path="res://scripts/resources/resource_body_change.gd" id="4_change"]
+[ext_resource type="Script" path="res://scripts/character/components/charred_component/component_charred.gd" id="5_charred"]
+
+[sub_resource type="SpriteFrames" id="EmptyFrames"]
+
+[sub_resource type="CapsuleShape2D" id="Hitbox"]
+radius = 25.0
+height = 114.0
+
+[sub_resource type="RectangleShape2D" id="BiteReach"]
+size = Vector2(39, 5)
+
+[node name="Zombie044FungalBody" instance=ExtResource("1_base")]
+script = ExtResource("2_actor")
+zombie_type = 44
+random_speed_range = Vector2(1, 1)
+
+[node name="SourceSprite" type="AnimatedSprite2D" parent="Body" index="2"]
+unique_name_in_owner = true
+centered = false
+offset = Vector2(-128, -242)
+scale = Vector2(0.62, 0.62)
+sprite_frames = SubResource("EmptyFrames")
+
+[node name="HeadAnchor" type="Marker2D" parent="Body" index="3"]
+position = Vector2(-21, -113)
+
+[node name="AnimComponent" parent="." index="2"]
+script = ExtResource("3_anim")
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([0])
+body_change = Array[ExtResource("4_change")]([null])
+
+[node name="HpComponent" parent="." index="4"]
+position = Vector2(0, -150)
+max_hp = 5000
+
+[node name="CharredComponent" parent="." index="5"]
+script = ExtResource("5_charred")
+
+[node name="CollisionShape2D" parent="AttackComponent/DetectComponent/Area2d" index="0"]
+position = Vector2(-10, 0)
+shape = SubResource("BiteReach")
+
+[node name="MoveComponent" parent="." index="7"]
+move_mode = 1
+ori_speed = 0.0
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetection" index="0"]
+position = Vector2(-4, -76)
+shape = SubResource("Hitbox")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxReal" index="0"]
+position = Vector2(-4, -76)
+shape = SubResource("Hitbox")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetectionOnAttack" index="0"]
+position = Vector2(-4, -76)
+shape = SubResource("Hitbox")

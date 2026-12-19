@@ -46,7 +46,7 @@ static func _probability(parent: Control) -> void:
 ## 在 [param card] 按结果、算式和符号说明的顺序展示成功率公式。
 static func _formula(card: Panel) -> void:
 	var width: float = card.size.x - 48.0 # 算式、注释和分隔线共用内距。
-	Style.label(card, "强化成功率", Rect2(24, 11, width, 47), 34, Style.CREAM, Style.bold)
+	Style.label(card, Global.localization.revision_text("ui.adventure.ui.research_rules_content._formula", "强化成功率"), Rect2(24, 11, width, 47), 34, Style.CREAM, Style.bold)
 	Style.band(card, "（基础率 + 耗材加成） × 肥料倍率", Rect2(24, 64, width, 57), Style.GOLD, Style.INK, 30)
 	Style.prose(card, "上限 [b]100%[/b]。适用的生长剂直接保底。", Rect2(26, 134, width, 38), 25, Style.CREAM)
 
@@ -83,7 +83,7 @@ static func _formula_row(card: Panel, title: String, part: MathText.Part, top: f
 static func _rates(card: Panel) -> void:
 	var width: float = card.size.x - 48.0 # 表格与对比图共用边距。
 	_heading(card, "各星级基础率", Style.FOREST)
-	var guide: Label = Style.label(card, "当前星级 → 目标星级", Rect2(24, 15, width, 42), 22,
+	var guide: Label = Style.label(card, Global.localization.revision_text("ui.adventure.ui.research_rules_content._rates", "当前星级 → 目标星级"), Rect2(24, 15, width, 42), 22,
 		Style.MUTED, Style.italic) # 解读表格中的升星箭头。
 	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var tiers: Array[Array] = [] # 数据包括首次升星和升满星的基础率。
@@ -91,12 +91,12 @@ static func _rates(card: Panel) -> void:
 		tiers.append(["%d → %d 星" % [stars, stars + 1], "%.2f%%" % (100.0 * Enhancement.base_probability(stars))])
 	_metrics(card, Rect2(24, 64, width, 169), tiers, 5, SAGE, Style.FOREST)
 	Style.rule(card, Rect2(24, 249, width, 2), Style.EDGE)
-	Style.label(card, "为什么三张更高？", Rect2(24, 262, width, 41), 30, Style.FOREST, Style.bold)
+	Style.label(card, Global.localization.revision_text("ui.adventure.ui.research_rules_content._rates", "为什么三张更高？"), Rect2(24, 262, width, 41), 30, Style.FOREST, Style.bold)
 	Style.prose(card, "同质量耗材的权重相加。[b]总权重 ×3[/b]，平方后[b]耗材加成 ×9[/b]。",
 		Rect2(24, 311, width, 37), 24)
 	var sample_stars: int = Enhancement.HIGH_STAR_START # 此星级尚未出现高星折减。
 	var base: float = Enhancement.base_probability(sample_stars) # 一张和满槽用同一主卡基础率。
-	Style.label(card, "%d 星主卡 · 同星耗材 · 原始阳光 %d · 无肥料" % [sample_stars, Enhancement.STANDARD_SUN_COST_MIN],
+	Style.label(card, Global.localization.revision_text("ui.adventure.ui.research_rules_content._rates", "%d 星主卡 · 同星耗材 · 原始阳光 %d · 无肥料") % [sample_stars, Enhancement.STANDARD_SUN_COST_MIN],
 		Rect2(24, 345, width, 37), 22, Style.MUTED, Style.italic)
 	_rate_bar(card, Rect2(24, 389, width, 40), "1 张", minf(1.0, base + Enhancement.material_bonus(sample_stars, 1.0)),
 		Color("886229"))
@@ -121,7 +121,7 @@ static func _materials(parent: Control) -> void:
 	var sun: Panel = cards[1] # 右栏按原始阳光费用分段。
 	var width: float = sun.size.x - 48 # 两栏使用相同内距。
 	_heading(stars, "星差系数", Style.FOREST)
-	Style.label(stars, "以主卡当前星级为基准", Rect2(24, 61, width, 36), 25, Style.MUTED, Style.italic)
+	Style.label(stars, Global.localization.revision_text("ui.adventure.ui.research_rules_content._materials", "以主卡当前星级为基准"), Rect2(24, 61, width, 36), 25, Style.MUTED, Style.italic)
 	_stat_row(stars, "比主卡高", "每高 1 星 +%.2f，最高 ×%.2f" % [
 		Enhancement.HIGHER_STAR_BONUS, Enhancement.HIGHER_STAR_CAP], 108)
 	_stat_row(stars, "同星", "×1.00", 170)
@@ -129,7 +129,7 @@ static func _materials(parent: Control) -> void:
 	_stat_row(stars, "比主卡低 2 星", "×%.2f" % Enhancement.TWO_STARS_BELOW_MULTIPLIER, 294)
 	_stat_row(stars, "比主卡低 %d 星及以上" % (Enhancement.MAX_LOWER_STAR_GAP + 1), "不可放入", 356, Style.RUST)
 	_heading(sun, "阳光系数", Color("765023"))
-	Style.label(sun, "以耗材植物的原始阳光费用为准", Rect2(24, 61, width, 36), 25, Style.MUTED, Style.italic)
+	Style.label(sun, Global.localization.revision_text("ui.adventure.ui.research_rules_content._materials", "以耗材植物的原始阳光费用为准"), Rect2(24, 61, width, 36), 25, Style.MUTED, Style.italic)
 	_stat_row(sun, "少于 %d 阳光" % Enhancement.STANDARD_SUN_COST_MIN, "×%.2f" % Enhancement.LOW_COST_MULTIPLIER, 108)
 	_stat_row(sun, "%d–%d 阳光" % [Enhancement.STANDARD_SUN_COST_MIN, Enhancement.STANDARD_SUN_COST_MAX], "×1.00", 170)
 	_stat_row(sun, "超过 %d 阳光" % Enhancement.STANDARD_SUN_COST_MAX, "×%.2f" % Enhancement.HIGH_COST_MULTIPLIER, 232)
@@ -146,27 +146,27 @@ static func _items(parent: Control) -> void:
 	var pot: Panel = Style.panel(parent, Rect2(width + GUTTER, 0, width, height)) # 花盆保护和用量集中在右列。
 	var inner: float = width - 48 # 三张卡的图文共用内距。
 	_item_title(fertilizer, "肥料", Enhancement.FERTILIZERS[0], Color("765023"))
-	Style.prose(fertilizer, "将[b]基础率与耗材加成之和[/b]乘上对应倍率。", Rect2(24, 74, inner, 35), 25)
+	Style.prose(fertilizer, "（基础率 + 耗材加成）[b]× 肥料倍率[/b]", Rect2(24, 74, inner, 35), 25)
 	var multipliers: Array[Array] = [] # 依次展示各级肥料的真实倍率。
 	for index: int in range(Enhancement.FERTILIZERS.size()): # 道具级别从一级开始。
 		multipliers.append([ItemRegistry.FERTILIZER_NAMES[index],
-			"×%.2f" % Enhancement.fertilizer_multiplier(Enhancement.FERTILIZERS[index])])
+			"×%.1f" % Enhancement.fertilizer_multiplier(Enhancement.FERTILIZERS[index])])
 	_metrics(fertilizer, Rect2(24, 111, inner, 84), multipliers, multipliers.size(), HONEY, Color("765023"))
 	_item_title(agent, "生长剂", Enhancement.GROWTH_AGENTS[0], Style.FOREST)
-	Style.prose(agent, "使用与星级匹配的生长剂，成功率直接变为 [b]100%[/b]。", Rect2(24, 72, inner, 42), 25)
-	Style.prose(agent, "一级适用 [b]0 → 1 星[/b]，最高适用 [b]%d → %d 星[/b]。" % [
+	Style.prose(agent, "星级匹配，升星 [b]100%[/b] 成功", Rect2(24, 72, inner, 42), 25)
+	Style.prose(agent, "一级 [b]0 → 1 星[/b]　　S 级 [b]%d → %d 星[/b]" % [
 		Enhancement.GROWTH_AGENTS.size() - 1, Enhancement.GROWTH_AGENTS.size()], Rect2(24, 112, inner, 41), 25)
-	Style.label(agent, "每次仍需合格的耗材卡和金币。", Rect2(24, 153, inner, 40), 24, Style.MUTED, Style.italic)
+	Style.label(agent, Global.localization.revision_text("ui.adventure.ui.research_rules_content._items", "仍需耗材卡和金币"), Rect2(24, 153, inner, 40), 24, Style.MUTED, Style.italic)
 	_item_title(pot, "保育花盆", "seedling_pot", Style.RUST)
 	Style.band(pot, "放足花盆，失败时保留主卡星级和耗材卡。", Rect2(24, 75, inner, 48), Style.FOREST, Style.CREAM, 25)
-	Style.label(pot, "未使用花盆时", Rect2(24, 130, inner, 30), 22, Style.MUTED, Style.italic)
+	Style.label(pot, Global.localization.revision_text("ui.adventure.ui.research_rules_content._items", "未使用花盆时"), Rect2(24, 130, inner, 30), 22, Style.MUTED, Style.italic)
 	_protection_row(pot, Rect2(24, 165, inner, 52), "0–%d 星" % (Enhancement.STAR_LOSS_START - 1),
 		"强化失败后[b]保留原星级[/b]。", SAGE, Style.FOREST)
 	_protection_row(pot, Rect2(24, 226, inner, 52), "%d–%d 星" % [
 		Enhancement.STAR_LOSS_START, Enhancement.MAX_STARS - 1],
 		"强化失败会[b]掉 1 星[/b]。", CLAY, Style.RUST)
 	Style.rule(pot, Rect2(24, 287, inner, 2), Style.EDGE)
-	Style.label(pot, "各目标星级的花盆用量", Rect2(24, 293, inner, 39), 29, Style.RUST, Style.bold)
+	Style.label(pot, Global.localization.revision_text("ui.adventure.ui.research_rules_content._items", "各目标星级的花盆用量"), Rect2(24, 293, inner, 39), 29, Style.RUST, Style.bold)
 	var quantities: Array[Array] = [["1–%d 星" % Enhancement.POT_SINGLE_MAX_STAR,
 		"%d 个" % Enhancement.protection_count(1)]] # 初级升星也能保护耗材，相同用量合为一格。
 	for target: int in range(Enhancement.POT_SINGLE_MAX_STAR + 1, Enhancement.MAX_STARS + 1): # 用量变化后逐星列出。
@@ -191,7 +191,7 @@ static func _promotion(parent: Control) -> void:
 		Style.panel(tier, Rect2(23, 29, 109, 109), Color("fff1d21b"), Color("ffe2a273"), 54)
 		Art.image(tier, ItemArt.promotion_tier_uri(index + 1), Vector2(32, 38), Vector2(91, 91))
 		Style.label(tier, ItemRegistry.PROMOTION_NAMES[index], Rect2(149, 24, width - 166, 42), 32, Style.GOLD, Style.bold)
-		Style.label(tier, "至少 %d 星" % Promotions.REQUIREMENTS[index], Rect2(147, 73, width - 165, 65),
+		Style.label(tier, Global.localization.revision_text("ui.adventure.ui.research_rules_content._promotion", "至少 %d 星") % Promotions.REQUIREMENTS[index], Rect2(147, 73, width - 165, 65),
 			40, Style.CREAM, Style.bold)
 	var cards: Array[Panel] = _columns(parent, 189, parent.size.y - 189) # 双栏说明与门槛卡留出间距。
 	var route: Panel = cards[0] # 路线选择与预览方式。

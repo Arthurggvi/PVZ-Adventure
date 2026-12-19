@@ -25,6 +25,8 @@ const IMPACT: AudioStream = preload("res://resources/audio/sfx/ming_lantern_anch
 const OFFSCREEN := 362.0
 ## 预览棋盘的行列固定为终末场地对应的 6×9。
 const PREVIEW_DIMENSIONS := Vector2i(6, 9)
+## 入格已提交后，等植物的滑行在画面上结束再起回浪。
+const PlantSlide = preload("res://scripts/character/zombie_boss/ming_lantern/ming_lantern_plant_slide.gd")
 
 ## 当前 Boss 本体及光纹。场景层级高于技能容器，也盖过灯条继承的血条层级。
 @onready var visual: MingLanternVisual = $Visual
@@ -53,6 +55,10 @@ var _action_rate := 1.0
 var _flashes: Tween
 ## 动作尾声需通知调用方的当前动作名。
 var _action: StringName = &""
+## 每次切换演出递增，仍留在场上的旧浪不能续接新动作。
+var _action_serial: int = 0
+## 本次海啸还有几道首浪尚未完成扫掠。
+var _outbound_waves_left: int = 0
 ## 本明灯实例尚未释放的灯条。
 var _rods: Array[MingLanternRod] = []
 ## 正在使用折射快照的震颤数量。最后一道余纹退出后关闭复制。
@@ -101,6 +107,8 @@ func play_action(action: StringName, transform_on_return: bool = false) -> bool:
 		return false
 	_clear_timeline()
 	_action = action
+	if _combat!=null:
+		_combat.set_tidal(action==&"tidal")
 	_timeline = create_tween().set_speed_scale(_action_rate)
 	var powered: bool = visual.displayed_phase == 2 or transform_on_return # 过半触发的滔天先强化招式，归位时才换图。
 	match action:
@@ -125,7 +133,13 @@ func play_action(action: StringName, transform_on_return: bool = false) -> bool:
 			_timeline.tween_interval(MingLanternAnchor.IMPACT_TIME + 0.25)
 		&"tide":
 			_cast(true)
-			_queue_waves(PREVIEW_DIMENSIONS.x, false, powered, false)
+			var swept: Callable = Callable() # 试炼版用首批浪的真实终点衔接第二批。
+			if _combat != null and _combat.tide_return_wave:
+				swept = _on_outbound_wave_finished.bind(_action_serial, powered)
+			var queued: int = _queue_waves(PREVIEW_DIMENSIONS.x, false, powered, false, false, swept) # 实际排入的首浪数量。
+			if swept.is_valid() and queued > 0:
+				_outbound_waves_left = queued
+				return true
 			_timeline.tween_interval(_wave_crossing_time())
 		&"shock":
 			_cast(false)
@@ -159,6 +173,8 @@ func _clear_timeline() -> void:
 	if _flashes != null and _flashes.is_valid():
 		_flashes.kill()
 	_action = &""
+	_action_serial += 1
+	_outbound_waves_left = 0
 	_flash.color.a = 0.0
 	visual.flare = 0.0
 
@@ -202,6 +218,8 @@ func _cast(heavy: bool) -> void:
 
 ## 释放 [param count] 根灯条，每根的坐标与坠落时点都错开。
 func _queue_rods(count: int) -> void:
+	if _combat!=null:
+		count=_combat.caster.skill_int("rods",count)
 	_timeline.tween_callback(_play_sound.bind(SONAR, -2.0)) # 声纳只随召唤的释放帧播放一次。
 	var index := 0 # 控制各灯条的偏转方向与错峰间距。
 	for address: Vector2i in _targets(count, true): # 同批次只用未有灯条的落点。
@@ -211,16 +229,36 @@ func _queue_rods(count: int) -> void:
 
 ## [param count] 是本次浪数；[param tidal] 会击爆灯后生成震颤。
 ## [param powered] 启用二阶段的推移和连锁爆炸，[param aftershocks] 给连锁加余波。
-func _queue_waves(count: int, tidal: bool, powered: bool, aftershocks: bool) -> void:
+## [param rightward] 为左起回浪，[param swept] 接收各道浪扫掠完成的通知。返回实际排入的道数。
+func _queue_waves(count: int, tidal: bool, powered: bool, aftershocks: bool,
+		rightward: bool = false, swept: Callable = Callable()) -> int:
+	if _combat != null and not rightward:
+		count=_combat.caster.skill_int("waves",count)
 	var lanes: Array[int] = [] # 各路只创建一道浪。
-	for lane: int in range(_board.rows().size() if _board != null else PREVIEW_DIMENSIONS.x): # 实战跟随棋盘行数。
+	for lane: int in range(_board.extent.x if _board != null else PREVIEW_DIMENSIONS.x): # 实战跟随棋盘行数。
 		if _board == null or not _board.row_cells(lane).is_empty():
 			lanes.append(lane)
 	_shuffle(lanes)
-	_timeline.tween_callback(_play_sound.bind(MingLanternWave.SURF, -8.0 if tidal else -11.0, 0.78 if powered else 0.98))
-	for index: int in range(mini(count, lanes.size())): # 以随机行序和不等间隔出现。
-		_timeline.tween_callback(_spawn_wave.bind(lanes[index], tidal, powered, aftershocks))
+	var pitch: float = 0.88 if rightward else (0.78 if powered else 0.98) # 回卷声稍低，和第一次拍岸错开。
+	_timeline.tween_callback(_play_sound.bind(MingLanternWave.SURF, -8.0 if tidal else -11.0, pitch))
+	var queued: int = mini(count, lanes.size()) # 没有地块的行不会计入批次。
+	for index: int in range(queued): # 以随机行序和不等间隔出现。
+		_timeline.tween_callback(_spawn_wave.bind(lanes[index], tidal, powered, aftershocks, rightward, swept))
 		_timeline.tween_interval(0.142 + float(index % 3) * 0.033)
+	return queued
+
+## [param serial] 属于当前海啸时才接续回浪；[param powered] 沿用首批浪的植物推移步数。
+func _on_outbound_wave_finished(serial: int, powered: bool) -> void:
+	if serial != _action_serial:
+		return
+	_outbound_waves_left -= 1
+	if _outbound_waves_left > 0:
+		return
+	_timeline = create_tween().set_speed_scale(_action_rate)
+	_timeline.tween_interval(PlantSlide.duration_for_steps(2 if powered else 1))
+	_queue_waves(_board.extent.x, false, powered, false, true)
+	_timeline.tween_interval(_wave_crossing_time())
+	_timeline.tween_callback(_finish_action)
 
 ## 返回最宽场地从起浪到离场的战斗秒数，供海啸收招及滔天的巨锚衔接。
 func _wave_crossing_time() -> float:
@@ -234,6 +272,12 @@ func _spawn_rod(address: Vector2i, index: int) -> void:
 		return
 	var rod := ROD.instantiate() as MingLanternRod # 实战和图鉴复用同一落物。
 	rod.fall_rate = _get_action_rate
+	if _combat != null:
+		rod.fuse_seconds = _combat.caster.skill_float("fuse", MingLanternRod.FUSE_TIME)
+		var health: HpComponent = rod.get_node("HpComponent") as HpComponent
+		var resolved_hp: int = _combat.caster.skill_int("rod_hp", health.max_hp)
+		if resolved_hp != health.max_hp:
+			health.set_spawn_max_health(resolved_hp)
 	rod.character_init_type = Character000Base.E_CharacterInitType.IsShow if _combat == null else Character000Base.E_CharacterInitType.IsNorm
 	rod.address = address
 	rod.lane = address.x
@@ -284,8 +328,9 @@ func _on_rod_burst(rod: MingLanternRod) -> void:
 	if _combat != null:
 		_combat.underwater_blast(rod.address)
 
-## [param lane] 的浪从棋盘右边缘外开始；[param tidal]、[param powered]、[param aftershocks] 传给碰撞关键帧。
-func _spawn_wave(lane: int, tidal: bool, powered: bool, aftershocks: bool) -> void:
+## [param lane] 的浪从棋盘外开始，[param rightward] 决定起浪侧，[param swept] 在扫掠完成后调用。
+## [param tidal]、[param powered]、[param aftershocks] 分别控制滔天连锁、阶段力度和余波。
+func _spawn_wave(lane: int, tidal: bool, powered: bool, aftershocks: bool, rightward: bool, swept: Callable) -> void:
 	var cells: Array[Rect2] = [] # 余光按真实格子铺设，跳过棋盘缺口。
 	if _board != null:
 		for cell: PlantCell in _board.row_cells(lane): # 实战使用权威棋盘的格子位置。
@@ -298,24 +343,32 @@ func _spawn_wave(lane: int, tidal: bool, powered: bool, aftershocks: bool) -> vo
 			if rect.has_area():
 				cells.append(rect)
 	if cells.is_empty():
+		if swept.is_valid():
+			swept.call()
 		return
 	var field: Rect2 = cells.front() # 只用整行包围框定位浪身，光路仍按实格裁切。
 	for rect: Rect2 in cells: # 行跨度决定从哪里推进、退到哪里结束。
 		field = field.merge(rect)
 	var lane_count: int = _board.extent.x if _board != null else PREVIEW_DIMENSIONS.x # 按当前棋盘错开浪冠相位。
-	var wave := MingLanternWave.for_lane(_effects, field, cells, false, lane, lane_count) # 实战与图鉴共用向左的翻卷与尾迹。
+	var wave := MingLanternWave.for_lane(_effects, field, cells, rightward, lane, lane_count) # 共用同一套翻卷与尾迹。
 	wave.sweep_rate = _get_action_rate
-	wave.wave_advanced.connect(_on_wave_advanced.bind(wave, lane, tidal, powered, aftershocks))
+	wave.wave_advanced.connect(_on_wave_advanced.bind(wave, lane, tidal, powered, aftershocks, {}, rightward))
+	if swept.is_valid():
+		wave.sweep_finished.connect(swept, CONNECT_ONE_SHOT)
 	_effects.add_child(wave)
 	if _lighting != null:
 		_lighting.watch(wave, wave.draw_scene_light)
 
 ## [param previous] 至 [param current] 是 [param wave] 的扫掠，[param lane]、[param tidal]、
 ## [param powered]、[param aftershocks] 分别为攻击行、连锁类型、阶段力度和余波开关。
+## [param hit_zombies] 记录首道浪的僵尸命中，[param rightward] 的回浪只推植物，不触发灯条。
 func _on_wave_advanced(previous: float, current: float, wave: MingLanternWave,
-		lane: int, tidal: bool, powered: bool, aftershocks: bool) -> void:
-	var hit: float = _combat.wave_contact(lane, current, previous, 2 if powered else 1) if _combat != null else NAN # 有阻挡时只计算推进至命中位置。
-	if tidal or powered:
+		lane: int, tidal: bool, powered: bool, aftershocks: bool, hit_zombies: Dictionary, rightward: bool) -> void:
+	var hit: float = NAN # 有阻挡时返回截停位置。
+	if _combat != null:
+		hit = _combat.wave_contact(lane, minf(previous, current), maxf(previous, current),
+			2 if powered else 1, hit_zombies, wave, rightward)
+	if not rightward and (tidal or powered):
 		for rod: MingLanternRod in _rods.duplicate(): # 引爆可能触发设施销毁，使用快照。
 			if not is_instance_valid(rod) or rod.is_death or not rod.is_planted or rod.lane != lane:
 				continue

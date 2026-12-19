@@ -56,7 +56,7 @@ static func for_jump(source: Zombie000Base, game: MainGameManager, cell_width: f
 ## [param cell_width] 为世界格宽，[param cells] 沿用共用三叶草规则；允许出屏，由调用者按视野边界决定退场。
 ## 无效参数返回空值；成功轨迹固定0.35物理秒，末端回到该行地面，不改角色状态。
 static func for_wind(source: Zombie000Base, game: MainGameManager, air_position: Vector2,
-		cell_width: float, cells: int) -> SkiFlightPlan:
+		cell_width: float, cells: float) -> SkiFlightPlan:
 	if not _valid_context(source, game, cell_width) or not air_position.is_finite() or cells <= 0:
 		return null
 	var baseline: float = source.global_position.y - _slope_height(game, source.global_position.x) # 根节点仍是地面投影。

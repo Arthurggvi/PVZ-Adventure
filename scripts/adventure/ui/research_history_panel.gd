@@ -54,8 +54,8 @@ func _ready() -> void:
 	var sheet_width: float = area.size.x - 76.0 # 页眉、行卡与页脚共用的内宽。
 	var header: Panel = Style.panel(paper, Rect2(38, 20, sheet_width, 76), Style.FOREST, Style.EDGE) # 深绿色封面延续强化规则的主色。
 	Art.image(header, "overlays/star_filled.png", Vector2(22, 14), Vector2(48, 48))
-	Style.label(header, "强化历史", Rect2(88, 0, 480, 76), 40, Style.CREAM, Style.bold)
-	var total: Label = Style.label(header, "共 %d 条" % entries.size(),
+	Style.label(header, Global.localization.revision_text("ui.adventure.ui.research_history_panel._ready", "强化历史"), Rect2(88, 0, 480, 76), 40, Style.CREAM, Style.bold)
+	var total: Label = Style.label(header, Global.localization.revision_text("ui.adventure.ui.research_history_panel._ready", "共 %d 条") % entries.size(),
 		Rect2(sheet_width - 315, 0, 280, 76), 26, Style.GOLD, Style.bold) # 总数常驻页眉，翻页时无需重复计算。
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if entries.is_empty():
@@ -83,10 +83,10 @@ func _ready() -> void:
 
 ## 在 [param paper] 的 [param sheet_width] 可用宽度内布置表头和分页区。
 func _build_list(paper: Control, sheet_width: float) -> void:
-	Style.label(paper, "植物", Rect2(70, 106, 470, 42), 23, Style.MUTED, Style.bold)
-	Style.label(paper, "星级变化", Rect2(592, 106, 224, 42), 23, Style.MUTED, Style.bold)
-	Style.label(paper, "结果", Rect2(934, 106, 190, 42), 23, Style.MUTED, Style.bold)
-	Style.label(paper, "本机时间", Rect2(1248, 106, 310, 42), 23, Style.MUTED, Style.bold)
+	Style.label(paper, Global.localization.revision_text("ui.adventure.ui.research_history_panel._build_list", "植物"), Rect2(70, 106, 470, 42), Global.mobile.font_size(23, 26, 30), Style.MUTED, Style.bold)
+	Style.label(paper, Global.localization.revision_text("ui.adventure.ui.research_history_panel._build_list", "星级变化"), Rect2(592, 106, 224, 42), Global.mobile.font_size(23, 26, 30), Style.MUTED, Style.bold)
+	Style.label(paper, Global.localization.revision_text("ui.adventure.ui.research_history_panel._build_list", "结果"), Rect2(934, 106, 190, 42), Global.mobile.font_size(23, 26, 30), Style.MUTED, Style.bold)
+	Style.label(paper, Global.localization.revision_text("ui.adventure.ui.research_history_panel._build_list", "本机时间"), Rect2(1248, 106, 310, 42), Global.mobile.font_size(23, 26, 30), Style.MUTED, Style.bold)
 	_rows = Control.new()
 	_rows.position = Vector2(38, 150)
 	_rows.size = Vector2(sheet_width, ROW_STEP * PAGE_SIZE)
@@ -107,9 +107,12 @@ func _page_button(parent: Control, caption: String, x: float, offset: int) -> Bu
 	button.text = caption
 	button.position = Vector2(x, 586)
 	button.size = Vector2(147, 42)
+	if Global.mobile.enabled:
+		button.position.y = 575
+		button.size.y = 64
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font", Style.bold)
-	button.add_theme_font_size_override("font_size", 23)
+	button.add_theme_font_size_override("font_size", Global.mobile.font_size(23, 27, 31))
 	button.add_theme_color_override("font_color", Style.FOREST)
 	button.add_theme_color_override("font_hover_color", Style.CREAM)
 	button.add_theme_color_override("font_pressed_color", Style.CREAM)
@@ -175,10 +178,10 @@ func _draw_entry(entry: Dictionary, row_index: int) -> void:
 	Style.panel(row, Rect2(12, 14, 5, 34), ink, Color.TRANSPARENT, 3)
 	var title: Label = Style.label(row, plant_name, Rect2(32, 0, 496, ROW_HEIGHT), 30, Style.INK, Style.bold) # 长名称省略尾部，保留结果列宽。
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Style.label(row, "%d 星  →  %d 星" % [int(entry.before_stars), int(entry.after_stars)],
-		Rect2(554, 0, 270, ROW_HEIGHT), 27, Style.INK, Style.bold)
+	Style.label(row, Global.localization.revision_text("ui.adventure.ui.research_history_panel._draw_entry", "%d 星  →  %d 星") % [int(entry.before_stars), int(entry.after_stars)],
+		Rect2(554, 0, 270, ROW_HEIGHT), Global.mobile.font_size(27, 29, 34), Style.INK, Style.bold)
 	Style.band(row, caption, Rect2(896, 11, 160, 40), badge, ink, 23)
-	Style.label(row, str(entry.time), Rect2(1210, 0, 360, ROW_HEIGHT), 25, Style.MUTED)
+	Style.label(row, str(entry.time), Rect2(1210, 0, 360, ROW_HEIGHT), Global.mobile.font_size(25, 27, 32), Style.MUTED)
 
 ## 关闭日志页；[param play_sound] 为 false 时由切换页签的一方负责音效。
 func dismiss(play_sound: bool = true) -> void:

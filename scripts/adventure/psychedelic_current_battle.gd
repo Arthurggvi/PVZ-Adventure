@@ -5,7 +5,7 @@ extends MainGameManager
 ## 不实例化角色，不建立新的 Loader 或全局缓存。
 static func get_initial_resource_paths() -> PackedStringArray:
 	var paths := PackedStringArray() # 当前关卡的全部阶段共享一份有限清单。
-	var stage: StageDefinition = AdventureStageRegistry.resolve(AdventureStageRegistry.PSYCHEDELIC_CURRENT) # 复用入口已解析的私有模板。
+	var stage: StageDefinition = AdventureStageRegistry.resolve(AdventureStageRegistry.PSYCHEDELIC_CURRENT, false) # 此处只取敌群，不预读原关卡曲。
 	if stage == null:
 		return paths
 	for phase: StagePhaseDefinition in stage.phases: # 后续阶段敌人也须避免出场帧同步读盘。

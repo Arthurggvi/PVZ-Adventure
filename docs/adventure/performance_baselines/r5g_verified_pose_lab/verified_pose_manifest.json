@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "sources": {
+    "res://tools/performance/r5_proxy_lab/source_identity_g.gd": "2b1bc8965c5b9c667be693398b274565ddc00d792689e9db91bae8227f404763",
+    "res://tools/performance/r5_proxy_lab/bake_g.gd": "bf9180980657917493cd791b3aac5eee33d9d247223c7790b36ec33c99391954",
+    "res://tools/performance/r5_proxy_lab/pose_compiler.gd": "fc5973d102fce6f828a7fdc0880bce66ecded2fa263f011dcb1bf32fbe176a45",
+    "res://tools/performance/r5_proxy_lab/pose_proxy.gdshader": "eea94c440baf6306fd0089b5f631aa31e2c7c46d41e4799866256c0cd66c0a82",
+    "res://tools/performance/r5_proxy_lab/native_phase.gd": "71cbac59fc66228028550232ed5542e3ce62b3d1f67cff1ca6322af334e2f58d",
+    "res://tools/performance/r5_proxy_lab/phase_e.gd": "78d271855293a0a239f8ef541598673a1b150e54724d8cb5f5ff2230aa69287f",
+    "res://tools/performance/r5_proxy_lab/visual_fixture.gd": "f0d26c8bec22a2cb1f4a353373ea3a44bec47e94b20debf83a6e6610e83ec533",
+    "res://tools/performance/r5_proxy_lab/battle_fixture.gd": "54731f250a50e043b69d9c25eda900ed005dd21b762a78b43832a49b5bf3505a",
+    "res://scripts/character/character_000_base.gd": "e4ffe088805ee09b7063671c47418191ccdfaae30963b7ebc1fec4cfe41c84ed",
+    "res://scripts/character/zombie/zombie_000_base.gd": "e8e458b00c619871cd476f15d5170e0787c860ee301929b31489a5497dcfdabb",
+    "res://scripts/character/components/hp_component/component_hp_zombie.gd": "7b3f71cbc149de6248d7d21f33b6dd450585c43f086ef7c4b2dda233d15b3de0",
+    "res://scripts/character/components/body_character.gd": "8cf5c9c1b63b4b14b9f91b8228d0a30a286eaa7843860d052c652056fbc7685f",
+    "res://scripts/character/components/component_move.gd": "7bc31043681fac292f17cec98ad5261b97f81b70f320c7f31dfb64df3bd6643b",
+    "res://scripts/resources/resource_body_change.gd": "adc723e1de3d817e476bc0bd3cf52d97339ff173f0ee0c3152087b046d58e27f",
+    "res://scripts/character/components/hp_component/component_hp_stage_change.gd": "ac0b022e9841c1afec359463515e2c473ad2a11bd5098b631f8e55767e0ed5bc"
+  },
+  "entries": {
+    "1": {
+      "bytes": 1306880,
+      "path": "res://tools/performance/r5_proxy_lab/verified_pose/1_tier5.res",
+      "random_paths": [
+        "Body/BodyCorrect/Anim_tongue",
+        "Body/BodyCorrect/Anim_hair"
+      ],
+      "sha256": "c44c6b7f703bd8a6250f8892d0ec40f485fd2b0ccf7eb695b8e106c6cccff2a1",
+      "source_path": "res://resources/adventure/baked_zombie_appearance/1_tier5.res",
+      "source_sha": "d0dd9097b2ba8eac878af1d9ddaab5deac1c823a57153a6061fa39a08c7d516c",
+      "variants": 6
+    },
+    "3": {
+      "bytes": 808320,
+      "path": "res://tools/performance/r5_proxy_lab/verified_pose/3_tier5.res",
+      "random_paths": [
+        "Body/BodyCorrect/Anim_tongue",
+        "Body/BodyCorrect/Anim_hair"
+      ],
+      "sha256": "6b9ba0221e5f92ba23b36416977fee75fcd0361de9144dc008ca370aaecad8ca",
+      "source_path": "res://resources/adventure/baked_zombie_appearance/3_tier5.res",
+      "source_sha": "fb23563ee20703af137df60fbfc105eb7a8b59094ab5fb2d35e2953097176ee8",
+      "variants": 6
+    },
+    "5": {
+      "bytes": 1379840,
+      "path": "res://tools/performance/r5_proxy_lab/verified_pose/5_tier5.res",
+      "random_paths": [
+        "Body/BodyCorrect/Anim_tongue",
+        "Body/BodyCorrect/Anim_hair"
+      ],
+      "sha256": "80404cf59f0182d14427aedb76661424a634d33c9f0455b753d54e7107919baa",
+      "source_path": "res://resources/adventure/baked_zombie_appearance/5_tier5.res",
+      "source_sha": "a452c838e6bf35b74d122a92de355f988b28a93fe58f31bde2b2b002ba8a7dfd",
+      "variants": 6
+    },
+    "7": {
+      "bytes": 1135360,
+      "path": "res://tools/performance/r5_proxy_lab/verified_pose/7_tier5.res",
+      "random_paths": [
+        "Body/BodyCorrect/Anim_tongue",
+        "Body/BodyCorrect/Anim_hair"
+      ],
+      "sha256": "f2a5ea67525fee0fe7eddb8ae89be71a7ec0ccc636240eb52e68c8a3039d7819",
+      "source_path": "res://resources/adventure/baked_zombie_appearance/7_tier5.res",
+      "source_sha": "51e67525375e6a18f6f97386a58672856edf1ed42f2ed2e65c3f076765c51d72",
+      "variants": 6
+    },
+    "8": {
+      "bytes": 221760,
+      "path": "res://tools/performance/r5_proxy_lab/verified_pose/8_tier5.res",
+      "random_paths": [],
+      "sha256": "b7acf436d76fb3a16f2e531711565b4a225d5f850f98a207f87c093fea3f259b",
+      "source_path": "res://resources/adventure/baked_zombie_appearance/8_tier5.res",
+      "source_sha": "9a3da3150f1889999a6bfa1204b4689444eebb99d5d037d14b4ced3c2a31f93c",
+      "variants": 2
+    }
+  }
+}

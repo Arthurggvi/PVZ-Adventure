@@ -62,10 +62,8 @@ func be_blow_away():
 
 ## 气球僵尸的寒冷冻结按原生规则转换为减速。
 func can_cold_freeze() -> bool:
-	return false
+	return is_pop and curr_be_attack_status != E_BeAttackStatusZombie.IsSky and super()
 
-## 被冰冻控制
-## [param _hit_scope] 为可选冻伤观察组，只有原生冻伤结算才使用。
-func be_ice_freeze(time: float, new_time_ice_end_decelerate: float,
-		_hit_scope: CombatHitScope = null) -> void:
-	be_ice_decelerate(time + new_time_ice_end_decelerate)
+## 气球未落地时仅受减速，保留原生冻伤豁免。
+func accepts_freeze_damage() -> bool:
+	return can_cold_freeze() and super()

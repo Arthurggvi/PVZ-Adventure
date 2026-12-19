@@ -20,6 +20,15 @@ flag_count = Vector2i(2, 3)
 flag_summons_one_per_grave = true
 flag_zombie_delay_seconds = 1.0
 
+[sub_resource type="Resource" id="NightmareGravestones"]
+script = ExtResource("2_graves")
+regular_interval = 3
+regular_count = Vector2i(1, 2)
+flag_count = Vector2i(2, 3)
+flag_summons_one_per_grave = true
+flag_zombie_delay_seconds = 1.0
+flag_summon_tier = &"veteran"
+
 [sub_resource type="Resource" id="NormalOpening"]
 script = ExtResource("3_band")
 band_id = &"zombie_island.grave_upstream.normal.opening"
@@ -195,8 +204,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1,
-&"elite": 2
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBuckets"]
@@ -213,8 +221,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1,
-&"elite": 2
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoors"]
@@ -232,8 +239,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1,
-&"elite": 2
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareElite"]
@@ -252,8 +258,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1,
-&"elite": 2
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareFinal"]
@@ -272,8 +277,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1,
-&"elite": 2
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow1"]
@@ -285,8 +289,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow2"]
@@ -297,8 +300,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow3"]
@@ -309,8 +311,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow4"]
@@ -321,8 +322,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareBucketRow5"]
@@ -334,8 +334,7 @@ zombie_weights = Dictionary[int, int]({
 5: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow1"]
@@ -346,8 +345,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow2"]
@@ -358,8 +356,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow3"]
@@ -371,8 +368,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow4"]
@@ -383,8 +379,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareScreenDoorRow5"]
@@ -395,8 +390,7 @@ zombie_weights = Dictionary[int, int]({
 7: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareWave30Dancers"]
@@ -407,8 +401,7 @@ zombie_weights = Dictionary[int, int]({
 9: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareWave40Dancers"]
@@ -419,8 +412,7 @@ zombie_weights = Dictionary[int, int]({
 9: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 7,
-&"elite": 3
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="NightmareProfile"]
@@ -475,7 +467,7 @@ battle_background_texture = ExtResource("battlebg")
 daytime_override = 0
 daytime_sun_override = 1
 normal_gravestone_rules = SubResource("NaturalGravestones")
-nightmare_gravestone_rules = SubResource("NaturalGravestones")
+nightmare_gravestone_rules = SubResource("NightmareGravestones")
 normal_wave_profile = SubResource("NormalProfile")
 nightmare_wave_profile = SubResource("NightmareProfile")
 normal_drop_table = ExtResource("NormalDrops")

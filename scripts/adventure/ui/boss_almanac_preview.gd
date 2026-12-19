@@ -2,9 +2,12 @@
 extends SubViewportContainer
 
 ## 本页的 Boss 身份与纯视觉场景映射。
+const GroundArt = preload("res://scripts/adventure/ui/almanac_ground_art.gd")
 const Data = preload("res://scripts/adventure/ui/boss_almanac_data.gd")
+const FurnacePreview = preload("res://scripts/adventure/ui/furnace_boss_almanac_preview.gd")
+var _furnace_preview: FurnacePreview
 ## 共用可见精灵的边界计算。
-const Portrait = preload("res://scripts/adventure/ui/almanac_preview.gd")
+const Portrait = preload("res://scripts/adventure/ui/character_static_preview.gd")
 ## 救主的纯原画动画及传送材质接口。
 const SaviorVisual = preload("res://scripts/character/zombie_boss/savior/savior_visual.gd")
 ## 预览视口尺寸，不随图鉴整体缩放而改变动画坐标。
@@ -19,8 +22,10 @@ var _phase: int = 1
 var _viewport: SubViewport
 ## 角色及一次性视觉特效的共同容器。
 var _world: Node2D
-## 按角色切换夜间草坪、终末海域或教堂底图。
+## 按角色显示关卡底图，与角色使用独立的画布层。
 var _background: TextureRect
+## 苍穹公爵的透明船体，与天空共用取景区域。
+var _airship_frame: TextureRect
 ## 角色脚底坐标，用于在同一世界比例下移动角色、烟带和拖影。
 var _actor: Node2D
 ## 本次演出的临时特效，重播时整组清理。
@@ -51,6 +56,8 @@ var _visual: Node2D
 var _player: AnimationPlayer
 ## 当前技能的剩余动作，按顺序播放。
 var _clips: Array[StringName] = []
+## 只在预览苍穹公爵时持有纯原画场景，用于技能重播的干净起手。
+var _sky_duke_scene: PackedScene
 ## 当前动作剩余秒数；负值代表待机。
 var _remaining: float = -1.0
 ## 当前动作总秒数，供预览位移使用。
@@ -61,6 +68,12 @@ var _looping: bool = false
 var _clip: StringName = &""
 ## 白爵士在默认镜头中的待机位置。
 var _home := Vector2.ZERO
+## 都市之心的原生造型只在选中演示后创建，随白爵士的独立视口释放。
+var _heart_pose: Node2D
+## 本次手势对应的灯阵动作，负数表示待机。
+var _heart_action := -1
+## 本次演示经过的秒数，重播时归零。
+var _heart_time := 0.0
 
 ## 建立不接收游戏输入的独立二维视口。
 func _ready() -> void:
@@ -78,11 +91,16 @@ func _ready() -> void:
 	background_layer.layer = -1
 	_viewport.add_child(background_layer)
 	_background = TextureRect.new()
-	_background.texture = AlmanacCharacterShowPanel.CHARACTER_BG_MAP["Night"]
+	_background.texture = GroundArt.CHARACTER_BG_MAP["Night"]
 	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_background.size = Vector2(STAGE_SIZE)
 	background_layer.add_child(_background)
+	_airship_frame = TextureRect.new()
+	_airship_frame.expand_mode = _background.expand_mode
+	_airship_frame.stretch_mode = _background.stretch_mode
+	_background.add_child(_airship_frame)
+	_airship_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_world = Node2D.new()
 	_viewport.add_child(_world)
 	_camera = MainGameCamera.new()
@@ -101,6 +119,12 @@ func show_boss(type_id: int, phase: int, info: Dictionary) -> void:
 	if scene == null:
 		return
 	stop()
+	_furnace_preview = null
+	_heart_pose = null
+	_background.self_modulate = Color.WHITE
+	_sky_duke_scene = null
+	if type_id != Data.SKY_DUKE:
+		_airship_frame.texture = null
 	_saviors.clear()
 	if is_instance_valid(_actor):
 		_world.remove_child(_actor)
@@ -116,6 +140,36 @@ func show_boss(type_id: int, phase: int, info: Dictionary) -> void:
 	_world.add_child(_actor)
 	_world.add_child(_effects)
 	_actor.add_child(_visual)
+	if type_id == Data.CITY_HEART:
+		_show_city_heart()
+		return
+	if type_id in [Data.DIVA, Data.ETERNITY]:
+		_player = null
+		_background.texture = null
+		_camera.zoom = Vector2.ONE
+		_camera_home = Vector2(STAGE_SIZE)*0.5
+		_camera.position = _camera_home
+		_camera.force_update_scroll()
+		_visual.call(&"tune",_phase)
+		return
+	if Data.Furnace.includes(type_id):
+		_player = null
+		_background.texture = load(Data.Furnace.STAGE) as Texture2D
+		_camera.zoom = Vector2.ONE * 0.61
+		_camera_home = Vector2(320, 245)
+		_camera.position = _camera_home
+		_actor.position = Vector2(445, 367)
+		_camera.force_update_scroll()
+		_furnace_preview = FurnacePreview.new()
+		_actor.add_child(_furnace_preview)
+		_furnace_preview.bind(_visual, _world, type_id, _phase)
+		return
+	if type_id == Data.SKY_DUKE:
+		_sky_duke_scene = scene
+		_background.texture = load(Data.SKY_DUKE_SKY) as Texture2D
+		_airship_frame.texture = load(Data.SKY_DUKE_FRAME) as Texture2D
+		_show_sky_duke()
+		return
 	if type_id == Data.SAVIOR:
 		_show_savior(scene)
 		return
@@ -132,7 +186,7 @@ func show_boss(type_id: int, phase: int, info: Dictionary) -> void:
 		_lantern.configure(null, null, Rect2(76, 137, 665, 405))
 		_lantern.reset(_phase)
 		return
-	_background.texture = AlmanacCharacterShowPanel.CHARACTER_BG_MAP["Night"]
+	_background.texture = GroundArt.CHARACTER_BG_MAP["Night"]
 	_player = _visual.get_node("AnimationPlayer") as AnimationPlayer
 	_player.animation_finished.connect(_on_clip_finished)
 	if _general != null:
@@ -147,10 +201,85 @@ func show_boss(type_id: int, phase: int, info: Dictionary) -> void:
 	_idle()
 	_frame_character()
 
+
+## 复用实战的揭面造型和投影，只手动采样本体动作，不创建战斗或联播控制器。
+func _show_city_heart() -> void:
+	_player = null
+	_background.texture = load(Data.HEART_SKYLINE) as Texture2D
+	_background.self_modulate = Color("586382")
+	_camera.zoom = Vector2.ONE
+	_camera_home = Vector2(STAGE_SIZE) * 0.5
+	_camera.position = _camera_home
+	_actor.position = Vector2(_camera_home.x, 250.0)
+	_actor.scale = Vector2.ONE * 1.18
+	_visual.scale = Vector2.ONE * 1.3 # 对齐实战白爵士在雨中造型视口里的原始比例。
+	_heart_pose = (load(Data.HEART_POSE) as GDScript).new()
+	_heart_pose.setup(_visual as WhiteDukeVisual)
+	if _phase == 2:
+		_heart_pose.unmask()
+	_camera.force_update_scroll()
+	_play_city_heart("")
+
+
+## 从预备拍重播 [param skill_id] 对应的动作。空标识只展示当前阶段的月球漫步。
+func _play_city_heart(skill_id: String) -> void:
+	(_visual.get_node("Phase2FX") as WhiteFlameSpotlightEffect).suspend_for_teleport()
+	_heart_action = Data.HeartScore.Act.get(skill_id.to_upper(), -1)
+	_heart_time = 0.0
+	_step_city_heart(0.0)
+	set_process(true)
+
+
+## 将 [param delta] 秒送入原生造型时间轴，手势落点只亮一次灯，收手后继续待机。
+func _step_city_heart(delta: float) -> void:
+	var previous_beat := _heart_time - 0.8 # 以跨过零拍为准，避免重播或恰好落在零拍时重复亮灯。
+	_heart_time += delta
+	var beat := previous_beat + delta # 负拍为抬手预备，零拍点亮聚光灯。
+	var hue := Color("bfedff") if _phase == 2 else Color("fff6e0") # 两阶段的待机灯色。
+	var kick := 0.0 # 重拍时轮廓光短暂增强。
+	if _heart_action >= 0 and beat >= 0.0 and beat < 2.49:
+		var color: Color = Data.HeartScore.COLORS[_heart_action] # 与本次手势绑定的主灯色。
+		if previous_beat < 0.0:
+			(_visual.get_node("Phase2FX") as WhiteFlameSpotlightEffect).summon_spotlight(not Global.config_service.optional_rendering_disabled, color)
+		kick = maxf(0.0, 1.0 - beat * 2.57)
+		hue = color.lerp(hue, smoothstep(0.44, 2.49, beat))
+	_heart_pose.perform(_heart_time, delta, _heart_pose.Mode.LIVE, beat, _heart_action, 0.0, hue, kick)
+
+
+## 苍穹公爵只使用逐帧节点，以入场、指势和离场的真实事件控制预览队列。
+func _show_sky_duke() -> void:
+	_player = null
+	_camera.zoom = Vector2.ONE
+	_camera_home = Vector2(STAGE_SIZE) * 0.5
+	_camera.position = _camera_home
+	_actor.position = _camera_home + Vector2(0.0, 109.0)
+	_visual.set_phase(_phase)
+	_visual.action_started.connect(_on_sky_duke_started)
+	_visual.action_finished.connect(_on_sky_duke_finished)
+
+
+## 原画开始 [param action] 待机时再请求下一个动作，保证图集换页与施法顺序一致。
+func _on_sky_duke_started(action: StringName) -> void:
+	if action == &"idle":
+		_next_sky_duke_clip()
+
+
+## [param action] 离场后没有自动待机，允许直接接回场。
+func _on_sky_duke_finished(action: StringName) -> void:
+	if action == &"teleport_out":
+		_next_sky_duke_clip()
+
+
+## 启动下一段被原画接纳的公爵预览。
+func _next_sky_duke_clip() -> void:
+	if not _clips.is_empty() and _visual.request_action(_clips.front()):
+		_clips.pop_front()
+
+
 ## 等比取景；一阶段保留脚点，二阶段完整显示现有半身原画。
 func _show_cailleach() -> void:
 	_player = null # 两阶段都由 AnimatedSprite2D 播放。
-	_background.texture = AlmanacCharacterShowPanel.CHARACTER_BG_MAP["Night"]
+	_background.texture = GroundArt.CHARACTER_BG_MAP["Night"]
 	_camera.zoom = Vector2.ONE
 	_camera_home = Vector2(STAGE_SIZE) * 0.5
 	_camera.position = _camera_home
@@ -174,7 +303,7 @@ func play_staff_tap() -> void:
 ## 在教堂舞台摆放救主。[param scene] 只含原画，第二阶段用它呈现三位同时施法。
 func _show_savior(scene: PackedScene) -> void:
 	_player = null # 救主使用 AnimatedSprite2D 的帧信号。
-	_background.texture = AlmanacCharacterShowPanel.CHARACTER_BG_MAP["Night"]
+	_background.texture = GroundArt.CHARACTER_BG_MAP["Night"]
 	if ResourceLoader.exists(Data.SAVIOR_STAGE): # 发行包未带奇境地图时沿用夜间草坪。
 		_background.texture = load(Data.SAVIOR_STAGE) as Texture2D
 	_camera.zoom = Vector2.ONE
@@ -216,7 +345,7 @@ func _frame_character() -> void:
 ## 返回当前骨架在主体坐标中的包围盒，[param skip_branch] 可排除大件道具。
 func _visual_extent(skip_branch: Callable = Callable()) -> Rect2:
 	var rectangles: Array[Rect2] = [] # 只合并可见骨架精灵的绘制范围。
-	Portrait._collect_bounds(_visual.get_node("Body"), _visual.transform, rectangles, skip_branch)
+	Portrait.collect_bounds(_visual.get_node("Body"), _visual.transform, rectangles, skip_branch)
 	var extent := Rect2() # 无可见部件时保持空边界。
 	for rect: Rect2 in rectangles: # 合并各部件，避免将世界原点算进身体尺寸。
 		extent = extent.merge(rect) if extent.has_area() else rect
@@ -224,6 +353,29 @@ func _visual_extent(skip_branch: Callable = Callable()) -> Rect2:
 
 ## 从头播放 [param clips]；[param skill_id] 标识需要切换外观和分路出击的转阶段演出。
 func play_skill(clips: Array[StringName], skill_id: String = "") -> void:
+	if is_instance_valid(_heart_pose):
+		_play_city_heart(skill_id)
+		return
+	if is_instance_valid(_visual) and _visual.has_method(&"play_horarium"):
+		_visual.call(&"play_horarium", skill_id)
+		return
+	if is_instance_valid(_visual) and _visual.has_method(&"play_carnival"):
+		_visual.call(&"play_carnival",clips.front() if not clips.is_empty() else &"")
+		return
+	if is_instance_valid(_furnace_preview):
+		_furnace_preview.play(clips)
+		return
+	if _sky_duke_scene != null:
+		_visual.stop_playback()
+		_actor.remove_child(_visual)
+		_visual.queue_free()
+		_visual = _sky_duke_scene.instantiate() as Node2D
+		_actor.add_child(_visual)
+		_show_sky_duke()
+		_clips.assign(clips)
+		if not _clips.is_empty() and _clips.front() == &"teleport_in":
+			_next_sky_duke_clip()
+		return
 	if _visual is CailleachVisual:
 		if clips.has(&"staff"):
 			play_staff_tap()
@@ -276,6 +428,12 @@ func _play_savior_prayer(rate: float) -> void:
 
 ## 取消动作队列并停止时钟；父页面关闭时也可立即调用。
 func stop() -> void:
+	if is_instance_valid(_visual) and _visual.has_method(&"play_horarium"):
+		_visual.set_process(false)
+	if is_instance_valid(_visual) and _visual.has_method(&"play_carnival"):
+		_visual.call(&"play_carnival",&"")
+	if is_instance_valid(_furnace_preview):
+		_furnace_preview.stop()
 	_clips.clear()
 	_shadows.clear()
 	_remaining = -1.0
@@ -288,6 +446,8 @@ func stop() -> void:
 		savior.set_teleport_pose(1.0)
 	if is_instance_valid(_visual) and _visual is CailleachVisual:
 		(_visual as CailleachVisual).cancel_staff_tap()
+	if _sky_duke_scene != null and is_instance_valid(_visual):
+		_visual.stop_playback()
 	if is_instance_valid(_player):
 		_player.stop()
 	if is_instance_valid(_general):
@@ -354,6 +514,9 @@ func _on_clip_finished(animation: StringName) -> void:
 
 ## 用 [param delta] 推进舞台路线和共用演出，单次动画仍由原生结束信号串联。
 func _process(delta: float) -> void:
+	if is_instance_valid(_heart_pose):
+		_step_city_heart(delta)
+		return
 	for index: int in range(_shadows.size() - 1, -1, -1): # 已到终点的分身继续自己的急停与瓦解动画。
 		var shadow: BlackGeneralChargeShadow = _shadows[index] # 当前分路的演出实例。
 		if shadow.advance_visual(delta, _move_charge_actor):

@@ -1,9 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://vs2o86f7b2gw"]
+[gd_scene load_steps=4 format=3 uid="uid://vs2o86f7b2gw"]
 
 [ext_resource type="PackedScene" uid="uid://p2fwghratmjl" path="res://scenes/bullet/bullet_000_parabola_base.tscn" id="1_iafcp"]
 [ext_resource type="Texture2D" uid="uid://c01klhv14falj" path="res://assets/reanim/Zombie_catapult_basketball.png" id="2_l883q"]
 
+[ext_resource type="Script" path="res://scripts/bullet/bullet_013_basketball.gd" id="3_classic"]
+
 [node name="Bullet013Basketball" instance=ExtResource("1_iafcp")]
+script = ExtResource("3_classic")
 parabola_height = -400.0
 bullet_type = 13
 bullet_camp = 2

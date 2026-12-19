@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1203" height="426" viewBox="0 0 601.5 213">
+  <title>愈灵净化</title>
+  <defs>
+    <linearGradient id="ivory" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="172">
+      <stop stop-color="#fffbed"/>
+      <stop offset=".46" stop-color="#fff0c9"/>
+      <stop offset=".49" stop-color="#f3d69a"/>
+      <stop offset=".78" stop-color="#e8be7e"/>
+      <stop offset="1" stop-color="#fff0be"/>
+    </linearGradient>
+    <linearGradient id="foliage" gradientUnits="userSpaceOnUse" x1="0" y1="29" x2="57" y2="192">
+      <stop stop-color="#e3edaf"/>
+      <stop offset=".54" stop-color="#99bd75"/>
+      <stop offset="1" stop-color="#527b51"/>
+    </linearGradient>
+    <g id="lettering" transform="translate(58 0) skewX(-6)">
+      <path transform="translate(0 0)" d="M48.8 36.9L34.1 52.8L12.1 66.7L13.8 80.4L43.6 64L61.3 41.2Z M53.1 47L75.3 64.5L96.8 72.3L106.3 63.7L82.4 52.3L57 33.8Z M33.2 79.5L76.6 75.3L81 63.5L27.3 67.6Z M21.2 92.7L47.7 88.9L45.2 120.1L41.9 124.9L38.9 123.2L30.2 134.3L46.7 138.1L56.3 123.6L56 80.2L15.5 82Z M13.7 91.1L13.4 128.8L23.4 134.2L23 86.3Z M22.4 109.8L47.6 107.9L51.8 94.4L16.5 98Z M55.9 92.5L55.9 120.5L67.2 125.9L67.2 87.7Z M76.4 85.4L75.1 119.7L70.9 126.1L76 136.9L86.9 124L87.8 81Z M14.6 141.3L9.4 154.7L16.5 163.5L26.4 141Z M32.4 141.5L35 162.2L50.2 174L80.1 170.1L84.8 155.2L75 146.5L71.1 159.2L53.5 160.8L44.9 156L41 135.3Z M49.3 139.6L57.5 149.8L69.9 146.3L54.4 128.9Z M82.8 143.7L92.7 158.9L106 156.5L90 133.1Z"/>
+      <path transform="translate(127 0)" d="M22.2 56.8L83.7 51L82.7 88.2L21.8 90.5L17.1 103.5L92.3 97.5L93.4 40.9L16.6 43.3Z M25.6 78.2L83.2 73L87.5 60.2L19.7 66.1Z M18.2 117.7L21.5 128.2L34.6 129.3L27.1 109.4Z M77.5 108.3L70 120.2L79 131.8L90.9 110.6Z M49.3 101L44.6 122.1L32.2 145.5L14.1 157.7L16.1 171.5L43.4 156.1L59.1 127.1L63 98.5Z M50.5 127.4L64 150.8L94.1 164.9L104.6 156.1L74.2 139.8L59.7 116.3Z"/>
+      <path transform="translate(254 0)" d="M9.8 77.7L18.2 89.1L31.4 85.6L16.1 66.7Z M17.5 146.8L27.8 122.7L17.5 112.7L4.1 146.5Z M58.7 40.9L46.6 63.2L36.4 73.6L41.4 87.3L59.3 72.9L73.1 42.7Z M61.6 70.8L85.9 64.1L78.9 72.1L68.6 81L71.8 93.7L89.6 80.5L97.7 55.4L55 56.9Z M48.5 93.7L88.2 86.7L84.8 124.1L45.1 127.5L41.3 141L94.5 133.4L97.6 76.9L42.2 81Z M37.5 114L99.3 109L103.7 96L31.7 102.1Z M65.8 86.8L62.4 153.2L59.4 159.8L53.3 156.9L43.9 169.6L65.9 175L75.9 156.7L76.8 82.3Z"/>
+      <path transform="translate(381 0)" d="M29.6 41.7L16.9 72.5L5.1 89.4L12.2 101.8L30.6 80.1L43.9 41.9Z M16.4 78.6L15.8 159.1L27.4 164.6L29 74Z M55.9 48.3L55.5 150.8L63.3 166.3L92.4 167.3L105.9 154.2L107.6 140.7L95.5 133.3L92.8 147.5L86.8 153.7L70.6 154.6L67.6 148L67.2 43.5Z M70.4 116.8L89.1 103.1L102.8 83.6L95.9 71.8L79.4 93.6L59.2 110.3Z"/>
+    </g>
+    <path id="petal" d="M0 0 C-8 -4 -11 -15 -4 -19 C1 -22 8 -18 8 -12 C8 -8 4 -3 0 0Z"/>
+    <g id="bloom">
+      <use xlink:href="#petal"/>
+      <use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/>
+      <use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/>
+    </g>
+    <g id="wreath">
+      <path d="M46 174 Q30 168 24 151 Q23 169 37 179 Q20 178 9 168 Q17 188 43 188 Q56 198 86 199 Q126 201 167 189 Q121 196 92 193 Q63 191 46 174Z
+               M72 191 Q56 179 54 168 Q73 174 78 191Z
+               M517 43 Q545 39 558 25 Q551 37 547 44 Q568 37 580 22 Q579 40 562 48 Q580 48 590 40 Q583 55 561 56 Q540 63 519 51Z
+               M545 54 Q561 52 572 60 Q560 68 545 57Z"/>
+    </g>
+  </defs>
+
+  <use xlink:href="#wreath" fill="url(#foliage)" stroke="#1c3c30" stroke-width="4" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" transform="translate(0 8)" fill="#386247" stroke="#162f29" stroke-width="12" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="#6d7844" stroke="#244a36" stroke-width="9" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="#f6d79d" stroke="#bace86" stroke-width="2.6" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="url(#ivory)"/>
+
+  <g transform="translate(550 37) rotate(18) scale(.86)">
+    <use xlink:href="#bloom" fill="#fff3cd" stroke="#624d39" stroke-width="2.8" stroke-linejoin="round"/>
+    <path fill="#d69965" d="M0 -5 5 -2 4 4 -1 6 -6 2 -5 -2Z"/>
+    <path fill="#fff0b3" d="M0 -3 2 -1 1 2 -2 1 -3 -1Z"/>
+  </g>
+  <g transform="translate(47 177) rotate(-12) scale(.58)">
+    <use xlink:href="#bloom" fill="#f4c79b" stroke="#69493a" stroke-width="3.6" stroke-linejoin="round"/>
+    <path fill="#fff2bf" d="M0 -6 5 -3 5 3 -1 7 -6 2 -5 -3Z"/>
+  </g>
+</svg>

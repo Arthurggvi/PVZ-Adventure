@@ -37,9 +37,9 @@ func _process(_delta: float) -> void:
 
 func update_label_info():
 	if is_end_wave:
-		label_info.text = "当前波次:"+"最后一搏"+"\n当前波次卡片:"+str(curr_wave_card)+"\n雪人逃跑概率:"+str(curr_p)
+		label_info.text = Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "当前波次:")+Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "最后一搏")+Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "\n当前波次卡片:")+str(curr_wave_card)+Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "\n雪人逃跑概率:")+str(curr_p)
 	else:
-		label_info.text = "当前波次:"+str(curr_wave)+"\n当前波次卡片:"+str(curr_wave_card)+"\n雪人逃跑概率:"+str(curr_p)
+		label_info.text = Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "当前波次:")+str(curr_wave)+Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "\n当前波次卡片:")+str(curr_wave_card)+Global.localization.revision_text("ui.ui.card.card_slot.card_slot_coin.card_slot_battle_coin.update_label_info", "\n雪人逃跑概率:")+str(curr_p)
 
 ## 初始化金币显示并创建 [param capacity] 个出战占位，返回占位列表。
 func init_card_slot_battle(capacity: int) -> Array[Control]:
@@ -60,7 +60,7 @@ func main_game_refresh_card():
 ## [param card] 成功使用后扣除金币与本波次数，保留金币卡槽的专用结算规则。
 func card_use_end(card:Card):
 	## 减少阳光，卡片冷却
-	Global.global_game_state.coin_value = Global.global_game_state.coin_value - card.sun_cost * 10
+	Global.global_game_state.coin_value = Global.global_game_state.coin_value - card.placement_quoted_cost() * 10
 	#card.card_cool()
 	curr_coin_value.text = str(Global.global_game_state.coin_value)
 	card.judge_sun_enough(int(Global.global_game_state.coin_value / 10.0))

@@ -1,4 +1,4 @@
-## 战场持有的一次 TMC-112。受影响的僵尸和僵王共享施放时长及恢复曲线。
+## 战场持有的一次行动减速。钟表匠持续接纳后来者，逆时草只影响传送回场的快照。
 extends Node
 
 ## 自然到期且所有目标恢复后通知演出；切阶段和离树只做清理。
@@ -10,6 +10,8 @@ var _source: RepeaterShotContext
 var _targets: Array[Character000Base] = []
 ## 本次战场负责发布普通僵尸和僵王的登记事件。
 var _manager: ZombieManager
+## 是否把之后新登记的敌人加入同一次减速。
+var _include_arrivals: bool
 ## 初始行动倍率，1 为正常速度。
 var _initial_rate: float
 ## 单次施放的持续战斗秒数，不因新目标入场而重新开始。
@@ -28,9 +30,11 @@ var elapsed := 0.0
 ## [param source] 为本局身份，[param targets] 为施放时快照。
 ## [param seconds] 为持续的战斗秒数，[param rate] 为起始行动倍率。
 ## [param first_handle] 与 [param second_handle] 的 X 为时间进度，Y 为恢复比例。
+## [param include_arrivals] 为 false 时严格使用初始列表，不补入其他敌人。
 func _init(source: RepeaterShotContext, targets: Array[Character000Base], seconds: float,
-		rate: float, first_handle: Vector2, second_handle: Vector2) -> void:
+		rate: float, first_handle: Vector2, second_handle: Vector2, include_arrivals: bool = true) -> void:
 	_source = source
+	_include_arrivals = include_arrivals
 	for target: Character000Base in targets: # 表盘初始化前按钟表匠的受效资格筛选快照。
 		if is_instance_valid(target) and target.can_receive_clockmaker_slowdown():
 			_targets.append(target)
@@ -42,7 +46,7 @@ func _init(source: RepeaterShotContext, targets: Array[Character000Base], second
 
 ## 先接入出生信号，再应用施放帧速率；同步补齐两步之间可能加入的敌人。
 func _ready() -> void:
-	_manager = _source.game.zombie_manager if is_instance_valid(_source.game) else null
+	_manager = _source.game.zombie_manager if _include_arrivals and is_instance_valid(_source.game) else null
 	_current_rate = _initial_rate
 	if is_instance_valid(_manager):
 		_manager.signal_zombie_created.connect(_on_zombie_created)

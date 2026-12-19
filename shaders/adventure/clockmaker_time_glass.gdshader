@@ -15,9 +15,11 @@ const vec3 GOLD = vec3(0.99, 0.79, 0.44);
 // 边缘双影的冷钢色。
 const vec3 STEEL = vec3(0.54, 0.68, 0.90);
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
-	vec2 uv = SCREEN_UV; // 当前像素在视口中的坐标。
-	vec2 aspect = vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0); // 横竖镜片保持圆形。
+	vec2 uv = game_uv(SCREEN_UV); // 当前像素在视口中的坐标。
+	vec2 aspect = vec2(game_pixel(SCREEN_PIXEL_SIZE).y / game_pixel(SCREEN_PIXEL_SIZE).x, 1.0); // 横竖镜片保持圆形。
 	vec2 point = (uv - FOCUS) * aspect; // 以战场主体为中心的等比坐标。
 	float radius = length(point); // 当前像素到镜心的距离。
 	vec2 radial = point / max(radius, 0.001) / aspect; // 换回屏幕坐标后沿径向分离采样。
@@ -30,9 +32,9 @@ void fragment() {
 	float ripple = exp(-pow(abs(radius - front) * 27.0, 2.0)) * opening; // 窄环避免扫过时大面积遮挡。
 	float drift = 0.78 + 0.22 * cos(seconds * 0.94 - radius * 5.5); // 慢速呼吸，方向和相位连续。
 	vec2 offset = radial * (edge * drift * 0.011 + ripple * 0.012) * weight * controls; // 双层玻璃仅在边缘轻微错位。
-	vec3 source = textureLod(battle_image, uv, 0.0).rgb; // 原场景颜色也用于完整复原。
-	vec3 outside = textureLod(battle_image, uv + offset, 0.0).rgb; // 外侧镜像。
-	vec3 inside = textureLod(battle_image, uv - offset * 0.55, 0.0).rgb; // 内侧反射。
+	vec3 source = textureLod(battle_image, SCREEN_UV, 0.0).rgb; // 原场景颜色也用于完整复原。
+	vec3 outside = textureLod(battle_image, game_sample(uv + offset), 0.0).rgb; // 外侧镜像。
+	vec3 inside = textureLod(battle_image, game_sample(uv - offset * 0.55), 0.0).rgb; // 内侧反射。
 	vec3 refracted = source * 0.74 + outside * 0.17 + inside * 0.09; // 画面主体保留在回声之上。
 	float luma = dot(refracted, vec3(0.2126, 0.7152, 0.0722)); // 按实际亮度分离阴影和暖高光。
 	vec3 palette = mix(vec3(0.64, 0.77, 1.10), vec3(1.12, 0.90, 0.72), smoothstep(0.16, 0.85, luma)); // 冷暗部配钟铜色亮点。

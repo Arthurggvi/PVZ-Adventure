@@ -1,0 +1,66 @@
+## 仅诊断：同一冻结战斗视觉状态，区分实际渲染组与演员着色器。
+extends RefCounted
+
+const Meter=preload("res://tools/performance/dense_frame_phase_meter.gd")
+const Metrics=preload("res://tools/performance/metrics.gd")
+var _groups: Dictionary={"plants":[],"zombies":[],"bullets":[],"background":[]}
+var _original: Dictionary[int,bool]={}
+var _materials: Dictionary[int,Material]={}
+
+func run(host: Node, game: MainGameManager) -> Dictionary:
+	host.get_tree().paused=true
+	for cell: PlantCell in game.board.cells():
+		for plant: Plant000Base in cell.living_plants(true): _groups.plants.append(plant)
+	for zombie: Zombie000Base in game.zombie_manager.all_zombies_1d:
+		if is_instance_valid(zombie): _groups.zombies.append(zombie)
+	_groups.bullets.append(game.bullets)
+	var bg: CanvasLayer=game.get_node_or_null(^"CanvasLayerBG") as CanvasLayer
+	if bg!=null: _groups.background.append(bg)
+	for group: String in _groups:
+		for node: Node in _groups[group]:
+			_original[node.get_instance_id()]=node.visible
+			if node is Character000Base:
+				for sprite: Sprite2D in node.body.find_children("*","Sprite2D",true,false):
+					if sprite.material is ShaderMaterial and sprite.material.shader.resource_path.ends_with("/john_furnace_actor.gdshader"):
+						_materials[sprite.get_instance_id()]=sprite.material
+	var out: Dictionary={"topology":Metrics.new().snapshot(game),"actor_shader_parts":_materials.size(),"windows":{}}
+	for mode: String in ["full_a","no_plant","no_zombie","no_bullet","no_actor_shader","no_background","no_actors","full_b"]:
+		_restore()
+		match mode:
+			"no_plant": _hide("plants")
+			"no_zombie": _hide("zombies")
+			"no_bullet": _hide("bullets")
+			"no_background": _hide("background")
+			"no_actors":
+				_hide("plants")
+				_hide("zombies")
+			"no_actor_shader":
+				for id: int in _materials:
+					var sprite:=instance_from_id(id) as Sprite2D
+					if is_instance_valid(sprite): sprite.material=null
+		for i: int in 12: await host.get_tree().process_frame
+		var meter: Node=Meter.new()
+		host.add_child(meter)
+		meter.begin()
+		var metrics:=Metrics.new()
+		metrics.begin()
+		for i: int in 90:
+			await host.get_tree().process_frame
+			metrics.tick()
+		var result: Dictionary=metrics.finish()
+		result["phase"]=meter.finish()
+		meter.queue_free()
+		out.windows[mode]=result
+	_restore()
+	return out
+
+func _hide(group: String) -> void:
+	for node: Node in _groups[group]: node.visible=false
+
+func _restore() -> void:
+	for id: int in _original:
+		var node: Variant=instance_from_id(id)
+		if is_instance_valid(node): node.visible=_original[id]
+	for id: int in _materials:
+		var sprite:=instance_from_id(id) as Sprite2D
+		if is_instance_valid(sprite): sprite.material=_materials[id]

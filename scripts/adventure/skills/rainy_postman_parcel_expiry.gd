@@ -1,10 +1,10 @@
 ## 邮差单张落地卡的独立战斗秒寿命与邮戳消散演出；从触地开始计时。
 extends Control
 
-## 自落地至失效正好 15 秒，不借用旧临时卡额外 5 秒闪烁宽限期。
-const LIFETIME_SECONDS := 15.0
-## 最后四秒逐渐显露倒计时邮戳与冷色纸张边光。
-const WARNING_SECONDS := 4.0
+## 自落地至失效正好 8 秒，不借用旧临时卡额外 5 秒闪烁宽限期。
+const LIFETIME_SECONDS := 8.0
+## 最后三秒逐渐显露倒计时邮戳与冷色纸张边光。
+const WARNING_SECONDS := 3.0
 ## 卡片已失效后，仅保留不响应交互的短暂纸屑尾迹。
 const VANISH_SECONDS := 0.36
 const PAPER := Color("fff2d6")

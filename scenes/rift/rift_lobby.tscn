@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rift/rift_run.tscn" id="1"]
+
+[node name="RiftLobby" instance=ExtResource("1")]
+entry_screen = true

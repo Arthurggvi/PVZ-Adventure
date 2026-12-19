@@ -83,7 +83,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if Input.emulate_mouse_from_touch and (event is InputEventScreenTouch or event is InputEventScreenDrag):
-		# Godot 先发模拟鼠标事件；原始触摸若继续传递，会在未折射坐标再次触发 GUI。
+		# Godot 先发模拟鼠标事件。说明窗口只观察原触点的拖动和取消，不能让 GUI 在未折射坐标再次命中。
+		if Global.mobile.enabled:
+			Global.mobile.reading.observe_touch(event)
 		get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventMouse:
@@ -116,12 +118,19 @@ func _process(_delta: float) -> void:
 	if logical.distance_squared_to(_last_logical_pointer) < 0.04:
 		return
 	var motion := InputEventMouseMotion.new() # 仅更新悬停，不合成点击。
+	motion.set_meta(PHYSICAL_POINTER_POSITION, physical) # 这是逻辑悬停更新，不是新的真实手势。
 	motion.position = logical
 	motion.global_position = logical
 	motion.button_mask = Input.get_mouse_button_mask()
 	_forward_event(motion)
 
 ## 返回 [param item] 所在画布的指针位置；[param global] 为 true 时返回该画布的全局坐标。
+## [param point] 是真实视口坐标；手势前置过滤可共用折射的同一映射。
+static func map_pointer(viewport: Viewport, point: Vector2) -> Vector2:
+	var reference: WeakRef = viewport.get_meta(POINTER_KEY) as WeakRef if viewport.has_meta(POINTER_KEY) else null
+	var lens: BattleEnvironmentLens = reference.get_ref() as BattleEnvironmentLens if reference != null else null
+	return lens.screen_to_source(point) if is_instance_valid(lens) and lens.visible and not lens._disposed else point
+
 ## 无环境时严格沿用原版鼠标位置，供按帧轮询的手持预览和命中共用。
 static func mouse_position(item: CanvasItem, global: bool = true) -> Vector2:
 	var viewport: Viewport = item.get_viewport() # 不查询关卡编号或阶段身份。

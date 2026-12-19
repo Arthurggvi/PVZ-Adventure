@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "这里还是和我想象的一样......"
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "就是为什么世界在摇晃......？？"
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "哦，我好像晕船了。"
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "......"
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "..."
+
+[sub_resource type="Resource" id="Line5"]
+script = ExtResource("line")
+text = "."
+
+[sub_resource type="Resource" id="Line6"]
+script = ExtResource("line")
+text = "呕呕！"
+
+[sub_resource type="Resource" id="Line7"]
+script = ExtResource("line")
+text = "好了，让我们去找他吧。"
+
+[sub_resource type="Resource" id="Line8"]
+script = ExtResource("line")
+text = "我相信他不会走远的。"
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4"), SubResource("Line5"), SubResource("Line6"), SubResource("Line7"), SubResource("Line8")])

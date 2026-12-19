@@ -1,0 +1,203 @@
+弹体架构独立稳定性验收 / 2026-12-08
+基线：6cb35e1d；历史对照：aeef724b（弹体重构之前）。Godot 4.7.2 Windows。
+初始工作区记录 8,384 份脚本、场景、资源及测试 SHA-256。只复制当前工作区，不覆盖并行任务。资产/导入缓存以只读使用为目的复用目录链接；非发行包或 Android 真机。
+测试使用独立 user://，仅在私有工程将写入门固定端口改为临时端口；正式代码未改此门禁。每次单进程超时 120 秒、日志上限 8 MiB。未以退出码 0 掩盖引擎诊断。
+
+第一轮 55 组，39 组无报错通过。8 组旧测试的隔离目录、剧情前置或火龙草视觉字段已在私有夹具修正后通过；未修改正式剧情/战斗逻辑，也未降低其战斗断言。
+新增破坏性断言（先在旧实现/第一版修订复现失败，再验证最终实现）：
+1. 单次命中额度耗尽后，内层同步接触把计数从 1 变 2，虽未新增伤害但污染计数；修正后计数 1、回执 1。
+2. 资格回调 queue_free 后仍造成 20 点伤害；修正后接触 0、伤害 0。
+3. 防火接触嵌套正常火豆命中被错误抑制声画；改用逐击防火资格，正常命中恢复原声画配置。
+4. 延迟资格回调拆除父层仍发布并调用未 ready 对象；修正后不发布、不调用。
+5. 旧执行实体重复移交观察身份可覆盖新实体；修正后保持当前执行实体。
+6. 同一个待发布替代节点可被两笔换形共同认领并丢失；修正后只接受第一笔，保留第二来源及已发布替代节点。
+7. 资格读取回调同步发动同弹命中，旧版产生 20 点伤害；修正后回调 1 次、伤害 0、接触 0。
+正式修改限于 ProjectileRuntime、Bullet000NormBase、Bullet006PeaFire；新回归 test_projectile_acceptance_edges。没有关卡特判、吞异常、静态全局表、修改伤害数值、改写玩家存档协议。发布所有权检查与资格/接触接纳相互独立。
+
+最终定向与扩展：47 组，46 组无诊断通过，1 组逻辑断言通过但学校退出仍有内存页诊断。包含 217 条合法索敌组合、1333 项矩阵断言；时空乱流原生事件 132 项、荆棘坚果 35 项、狂战士仙人掌；原生逐击事件顺序、光能击杀账本、全弹道转职、学校相位冻结与切换、飞艇边界、资源闭包（50 植物）、17 原生弹实例的六环境驻留、原版模式隔离。
+第一版修订另有图形版熔炉 John/Joe 中断、地图→战斗→重开→地图、三线常规通过。最终版再次执行交接测试，按下列日志区分通过与失败。
+静态扫描正式工程：3260 个脚本/场景文件，投射物挂载及观察约定 0 违规。
+
+未关闭（均在重构前 aeef724b 历史对照复现；不能据此宣告全工程合格）：
+- 裂荚原生乱流回调期望 [0,1,1]（按次数统计），实测 [1,1]。基础方向、伤害、16 转职组合通过；尚不能认定真实游戏中该回调故障的影响范围。
+- 学校混合压力：逻辑断言通过，但退出报告 PagedAllocator BucketSmallE pages in use；显式释放场景并推进 12 帧的旧夹具复测仍有诊断。历史对照同样出现，未定位所有权根因。
+- 三线压力：OpenGL 实例 shader uniform 硬件上限 4096 报错（历史对照相同），常规图形测试通过；headless 雪山着色器编译诊断也在历史对照出现。
+- 普通转噩梦 test_r2_phase_handoff 等不到续战 dialog。历史对照同样在旧断言失败；补齐家园对白前置的隔离档案后仍未通过，不宣告续战资源完整释放。地图重开与回退是不同测试。
+- 未实测 Android、发行包、所有玩家原档、完整 30-40 分钟实战；本次稳定性修订未重新建立严格的 41 株性能分位数基线，不能直接继承上一轮性能数字。
+
+详细结果与证据：D:/Dev/PvZ/_review/projectile_acceptance_20261208/acceptance_evidence.zip。
+
+各阶段执行数/无诊断通过数（含重复执行、不同参数；不视为独立功能数量）：
+current- 55/39
+retry- 11/8
+extra- 1/0
+repair- 29/28
+graphic- 6/4
+control- 5/0
+extra2- 1/0
+final- 1/1
+final2- 29/28
+extended- 18/18
+handoff- 4/3
+
+逐项：
+control-00-test_split_pea_audit: rc=1; errors=0; stop=-; SPLIT_RESULT=FAIL failures=1
+control-01-test_school_mixed_stress: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0
+control-02-test_threepeater_promotions: rc=0; errors=1; stop=-; THREEPEA_RESULT=PASS failures=0
+control-03-test_r2_phase_handoff: rc=1; errors=1; stop=timeout; -
+control-04-test_threepeater_promotions: rc=0; errors=2; stop=-; THREEPEA_RESULT=PASS failures=0
+current-00-test_projectile_runtime: rc=0; errors=0; stop=-; PROJECTILE_RUNTIME_RESULT failures=0
+current-01-test_projectile_hit_transaction: rc=0; errors=0; stop=-; PROJECTILE_HIT_TRANSACTION failures=0
+current-02-test_projectile_source_permissions: rc=0; errors=0; stop=-; PROJECTILE_SOURCE_PERMISSIONS failures=0
+current-03-audit_fire_contact_order: rc=0; errors=0; stop=-; FIRE_CONTACT_ORDER failures=0
+current-04-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=24 failures=0
+current-05-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=8 failures=0
+current-06-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=6 failures=0
+current-07-test_fire_pea_impact_lifecycle: rc=0; errors=0; stop=-; FIRE_PEA_IMPACT_LIFECYCLE_RESULT {"failures":[],"frames_per_kind":58}
+current-08-test_threepeater_promotions: rc=0; errors=1; stop=-; THREEPEA_RESULT=PASS failures=0
+current-09-test_threepeater_promotions: rc=0; errors=1; stop=-; THREEPEA_RESULT=PASS failures=0
+current-10-test_torchwood_original: rc=0; errors=0; stop=-; TORCHWOOD_RESULT=PASS failures=0
+current-11-test_torchwood_promotions: rc=0; errors=0; stop=-; TORCHWOOD_PROMOTION_RESULT=PASS failures=0
+current-12-test_torchwood_boundary: rc=0; errors=0; stop=-; TORCHWOOD_BOUNDARY_RESULT=PASS failures=0
+current-13-test_torchwood_combat_edges: rc=0; errors=0; stop=-; TORCHWOOD_EDGE_RESULT=PASS failures=0
+current-14-test_torchwood_special_projectiles: rc=0; errors=0; stop=-; TORCHWOOD_SPECIAL_RESULT=PASS failures=0
+current-15-test_torchwood_reaudit: rc=0; errors=0; stop=-; TORCHWOOD_REAUDIT_RESULT=PASS failures=0
+current-16-test_school_local_projectiles: rc=0; errors=0; stop=-; SCHOOL_LOCAL_RESULT failures=0 fallback_peak=1
+current-17-test_school_compact_pea: rc=0; errors=0; stop=-; SCHOOL_COMPACT_RESULT failures=0
+current-18-test_school_star_runtime: rc=0; errors=0; stop=-; SCHOOL_STAR_RESULT failures=0
+current-19-test_school_electric_phase: rc=0; errors=0; stop=-; SCHOOL_ELECTRIC_RESULT failures=0
+current-20-test_school_round_end: rc=0; errors=0; stop=-; SCHOOL_ROUND_END_RESULT failures=0
+current-21-test_school_ammo_stress: rc=0; errors=0; stop=-; AMMO_BENCH_RESULT failures=0
+current-22-test_school_mixed_stress: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0
+current-23-test_school_dual_phase: rc=0; errors=0; stop=-; SCHOOL_PHASE_RESULT=PASS failures=0
+current-24-test_school_payload_variants: rc=2; errors=0; stop=-; -
+current-25-test_school_combat_tasks: rc=1; errors=1; stop=timeout; -
+current-26-test_board_contract_air: rc=2; errors=0; stop=-; -
+current-27-test_board_contract_phase: rc=2; errors=0; stop=-; -
+current-28-test_garden_airship_runtime: rc=1; errors=2; stop=-; -
+current-29-test_furnace_cinematic_handoff: rc=1; errors=2; stop=-; -
+current-30-test_furnace_cinematic_handoff: rc=1; errors=2; stop=-; -
+current-31-test_electric_hit_audit: rc=0; errors=0; stop=-; MATRIX_HIT_AUDIT_RESULT PASS failures=0
+current-32-test_fast_forward_collision: rc=0; errors=0; stop=-; SPEED_COLLISION_RESULT PASS failures=0
+current-33-test_attack_release_native: rc=0; errors=0; stop=-; RELEASE_NATIVE_RESULT PASS failures=0
+current-34-test_cabbage_promotions: rc=0; errors=0; stop=-; CABBAGE_RESULT=PASS failures=0
+current-35-test_dandelion_flight: rc=0; errors=0; stop=-; DANDELION_FLIGHT_RESULT=PASS failures=0
+current-36-test_heath_seeker_boundaries: rc=0; errors=0; stop=-; HEATH_EDGES=PASS failures=0
+current-37-test_magnet_promotions: rc=0; errors=0; stop=-; MAGNET_PROMOTION_RESULT=PASS failures=0
+current-38-test_snapdragon_boundaries: rc=0; errors=0; stop=-; SNAPDRAGON_BOUNDARY_RESULT=PASS failures=0
+current-39-test_starfruit_promotions: rc=0; errors=0; stop=-; STARFRUIT_RESULT=PASS failures=0
+current-40-test_umbrella_promotions: rc=0; errors=0; stop=-; UMBRELLA_PROMOTION_RESULT=PASS failures=0
+current-41-test_split_pea_audit: rc=1; errors=0; stop=-; SPLIT_RESULT=FAIL failures=1
+current-42-test_plant_target_chain_matrix: rc=2; errors=0; stop=-; -
+current-43-test_plant_target_adversarial_edges: rc=2; errors=0; stop=-; -
+current-44-test_plant_target_routes: rc=2; errors=0; stop=-; -
+current-45-test_resource_dependency_closure: rc=0; errors=0; stop=-; RESOURCE_DEPENDENCY_PASS: 50 native plants; open branches; phase closure; scoped release
+current-46-test_native_resource_residency: rc=0; errors=0; stop=-; NATIVE_RESIDENCY_PASS: cold cache, six environments, 17 projectile instances, no nonbattle lease
+current-47-test_legacy_runtime_isolation: rc=0; errors=0; stop=-; PASS: legacy actual main game, original wave path, no adventure runtime or phase
+current-48-test_r2_phase_handoff: rc=1; errors=1; stop=timeout; -
+current-49-test_threaded_battle_route: rc=1; errors=1; stop=-; ERROR: FAIL: battle route: pause idle before restart
+current-50-test_boot_to_menu: rc=0; errors=0; stop=-; PASS: bootstrap → interactive coastal menu; elapsed_ms=673; visual_check=passed
+current-51-test_fire_strategy_native: rc=0; errors=0; stop=-; RIFT_NATIVE_FIRE_STRATEGY failures=0
+current-52-test_rift_native_regressions: rc=0; errors=0; stop=-; RIFT_NATIVE_REGRESSIONS_RESULT failures=0
+current-53-test_thorns_preparation: rc=0; errors=0; stop=-; RIFT_PREP_RESULT passes=35 failures=0
+current-54-test_event_native_combat: rc=0; errors=0; stop=-; NATIVE_AUDIT passed=132 failures=0
+extended-00-test_attack_release_native: rc=0; errors=0; stop=-; RELEASE_NATIVE_RESULT PASS failures=0
+extended-01-test_cabbage_promotions: rc=0; errors=0; stop=-; CABBAGE_RESULT=PASS failures=0
+extended-02-test_dandelion_flight: rc=0; errors=0; stop=-; DANDELION_FLIGHT_RESULT=PASS failures=0
+extended-03-test_heath_seeker_boundaries: rc=0; errors=0; stop=-; HEATH_EDGES=PASS failures=0
+extended-04-test_magnet_promotions: rc=0; errors=0; stop=-; MAGNET_PROMOTION_RESULT=PASS failures=0
+extended-05-test_snapdragon_boundaries: rc=0; errors=0; stop=-; SNAPDRAGON_BOUNDARY_RESULT=PASS failures=0
+extended-06-test_starfruit_promotions: rc=0; errors=0; stop=-; STARFRUIT_RESULT=PASS failures=0
+extended-07-test_umbrella_promotions: rc=0; errors=0; stop=-; UMBRELLA_PROMOTION_RESULT=PASS failures=0
+extended-08-test_resource_dependency_closure: rc=0; errors=0; stop=-; RESOURCE_DEPENDENCY_PASS: 50 native plants; open branches; phase closure; scoped release
+extended-09-test_native_resource_residency: rc=0; errors=0; stop=-; NATIVE_RESIDENCY_PASS: cold cache, six environments, 17 projectile instances, no nonbattle lease
+extended-10-test_legacy_runtime_isolation: rc=0; errors=0; stop=-; PASS: legacy actual main game, original wave path, no adventure runtime or phase
+extended-11-test_school_payload_variants: rc=0; errors=0; stop=-; SCHOOL_VARIANTS_RESULT=PASS failures=0
+extended-12-test_board_contract_air: rc=0; errors=0; stop=-; BOARD_CONTRACT_AIR failures=0
+extended-13-test_board_contract_phase: rc=0; errors=0; stop=-; BOARD_CONTRACT_PHASE failures=0
+extended-14-test_garden_airship_runtime: rc=0; errors=0; stop=-; PASS: actual normal wave 10, 8 units with turret and arbiter formation
+extended-15-test_plant_target_chain_matrix: rc=0; errors=0; stop=-; TARGET_CHAIN_RESULT PASS cases=217 assertions=1333 failures=0
+extended-16-test_plant_target_adversarial_edges: rc=0; errors=0; stop=-; NEW_TARGET_BOUNDARY_RESULT failures=0
+extended-17-test_plant_target_routes: rc=0; errors=0; stop=-; TARGET_ROUTES_RESULT PASS failures=0
+extra-55-test_projectile_acceptance_edges: rc=1; errors=0; stop=-; EXTRA_PROJECTILE_RESULT failures=5
+extra2-00-test_projectile_acceptance_edges: rc=1; errors=0; stop=-; EXTRA_PROJECTILE_RESULT failures=2
+final-00-test_projectile_acceptance_edges: rc=0; errors=0; stop=-; EXTRA_PROJECTILE_RESULT failures=0
+final2-00-test_projectile_acceptance_edges: rc=0; errors=0; stop=-; EXTRA_PROJECTILE_RESULT failures=0
+final2-01-test_projectile_runtime: rc=0; errors=0; stop=-; PROJECTILE_RUNTIME_RESULT failures=0
+final2-02-test_projectile_hit_transaction: rc=0; errors=0; stop=-; PROJECTILE_HIT_TRANSACTION failures=0
+final2-03-test_projectile_source_permissions: rc=0; errors=0; stop=-; PROJECTILE_SOURCE_PERMISSIONS failures=0
+final2-04-audit_fire_contact_order: rc=0; errors=0; stop=-; FIRE_CONTACT_ORDER failures=0
+final2-05-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=24 failures=0
+final2-06-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=8 failures=0
+final2-07-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=6 failures=0
+final2-08-test_fire_pea_impact_lifecycle: rc=0; errors=0; stop=-; FIRE_PEA_IMPACT_LIFECYCLE_RESULT {"failures":[],"frames_per_kind":58}
+final2-09-test_torchwood_original: rc=0; errors=0; stop=-; TORCHWOOD_RESULT=PASS failures=0
+final2-10-test_torchwood_promotions: rc=0; errors=0; stop=-; TORCHWOOD_PROMOTION_RESULT=PASS failures=0
+final2-11-test_torchwood_boundary: rc=0; errors=0; stop=-; TORCHWOOD_BOUNDARY_RESULT=PASS failures=0
+final2-12-test_torchwood_combat_edges: rc=0; errors=0; stop=-; TORCHWOOD_EDGE_RESULT=PASS failures=0
+final2-13-test_torchwood_special_projectiles: rc=0; errors=0; stop=-; TORCHWOOD_SPECIAL_RESULT=PASS failures=0
+final2-14-test_torchwood_reaudit: rc=0; errors=0; stop=-; TORCHWOOD_REAUDIT_RESULT=PASS failures=0
+final2-15-test_school_local_projectiles: rc=0; errors=0; stop=-; SCHOOL_LOCAL_RESULT failures=0 fallback_peak=1
+final2-16-test_school_compact_pea: rc=0; errors=0; stop=-; SCHOOL_COMPACT_RESULT failures=0
+final2-17-test_school_star_runtime: rc=0; errors=0; stop=-; SCHOOL_STAR_RESULT failures=0
+final2-18-test_school_electric_phase: rc=0; errors=0; stop=-; SCHOOL_ELECTRIC_RESULT failures=0
+final2-19-test_school_round_end: rc=0; errors=0; stop=-; SCHOOL_ROUND_END_RESULT failures=0
+final2-20-test_school_ammo_stress: rc=0; errors=0; stop=-; AMMO_BENCH_RESULT failures=0
+final2-21-test_school_mixed_stress: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0
+final2-22-test_school_combat_tasks: rc=0; errors=0; stop=-; SCHOOL_R4_RESULT=PASS failures=0
+final2-23-test_electric_hit_audit: rc=0; errors=0; stop=-; MATRIX_HIT_AUDIT_RESULT PASS failures=0
+final2-24-test_fast_forward_collision: rc=0; errors=0; stop=-; SPEED_COLLISION_RESULT PASS failures=0
+final2-25-test_fire_strategy_native: rc=0; errors=0; stop=-; RIFT_NATIVE_FIRE_STRATEGY failures=0
+final2-26-test_rift_native_regressions: rc=0; errors=0; stop=-; RIFT_NATIVE_REGRESSIONS_RESULT failures=0
+final2-27-test_thorns_preparation: rc=0; errors=0; stop=-; RIFT_PREP_RESULT passes=35 failures=0
+final2-28-test_event_native_combat: rc=0; errors=0; stop=-; NATIVE_AUDIT passed=132 failures=0
+graphic-00-test_threepeater_promotions: rc=0; errors=0; stop=-; THREEPEA_RESULT=PASS failures=0
+graphic-01-test_threepeater_promotions: rc=0; errors=2; stop=-; THREEPEA_RESULT=PASS failures=0
+graphic-02-test_furnace_cinematic_handoff: rc=0; errors=0; stop=-; FURNACE_HANDOFF_PASS branch=cancel
+graphic-03-test_furnace_cinematic_handoff: rc=0; errors=0; stop=-; FURNACE_HANDOFF_PASS branch=joe-cancel
+graphic-04-test_threaded_battle_route: rc=0; errors=0; stop=-; PASS: threaded map→battle→restart→map, pause cap restoration, deferred state handoff, profile continuity
+graphic-05-test_r2_phase_handoff: rc=1; errors=1; stop=timeout; -
+handoff-00-test_r2_phase_handoff: rc=1; errors=1; stop=timeout; -
+handoff-01-test_threaded_battle_route: rc=0; errors=0; stop=-; PASS: threaded map→battle→restart→map, pause cap restoration, deferred state handoff, profile continuity
+handoff-02-test_furnace_cinematic_handoff: rc=0; errors=0; stop=-; FURNACE_HANDOFF_PASS branch=cancel
+handoff-03-test_furnace_cinematic_handoff: rc=0; errors=0; stop=-; FURNACE_HANDOFF_PASS branch=joe-cancel
+repair-00-test_projectile_acceptance_edges: rc=0; errors=0; stop=-; EXTRA_PROJECTILE_RESULT failures=0
+repair-01-test_projectile_runtime: rc=0; errors=0; stop=-; PROJECTILE_RUNTIME_RESULT failures=0
+repair-02-test_projectile_hit_transaction: rc=0; errors=0; stop=-; PROJECTILE_HIT_TRANSACTION failures=0
+repair-03-test_projectile_source_permissions: rc=0; errors=0; stop=-; PROJECTILE_SOURCE_PERMISSIONS failures=0
+repair-04-audit_fire_contact_order: rc=0; errors=0; stop=-; FIRE_CONTACT_ORDER failures=0
+repair-05-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=24 failures=0
+repair-06-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=8 failures=0
+repair-07-test_projectile_observers: rc=0; errors=0; stop=-; PROJECTILE_CONSUMERS_RESULT checks=6 failures=0
+repair-08-test_fire_pea_impact_lifecycle: rc=0; errors=0; stop=-; FIRE_PEA_IMPACT_LIFECYCLE_RESULT {"failures":[],"frames_per_kind":58}
+repair-09-test_torchwood_original: rc=0; errors=0; stop=-; TORCHWOOD_RESULT=PASS failures=0
+repair-10-test_torchwood_promotions: rc=0; errors=0; stop=-; TORCHWOOD_PROMOTION_RESULT=PASS failures=0
+repair-11-test_torchwood_boundary: rc=0; errors=0; stop=-; TORCHWOOD_BOUNDARY_RESULT=PASS failures=0
+repair-12-test_torchwood_combat_edges: rc=0; errors=0; stop=-; TORCHWOOD_EDGE_RESULT=PASS failures=0
+repair-13-test_torchwood_special_projectiles: rc=0; errors=0; stop=-; TORCHWOOD_SPECIAL_RESULT=PASS failures=0
+repair-14-test_torchwood_reaudit: rc=0; errors=0; stop=-; TORCHWOOD_REAUDIT_RESULT=PASS failures=0
+repair-15-test_school_local_projectiles: rc=0; errors=0; stop=-; SCHOOL_LOCAL_RESULT failures=0 fallback_peak=1
+repair-16-test_school_compact_pea: rc=0; errors=0; stop=-; SCHOOL_COMPACT_RESULT failures=0
+repair-17-test_school_star_runtime: rc=0; errors=0; stop=-; SCHOOL_STAR_RESULT failures=0
+repair-18-test_school_electric_phase: rc=0; errors=0; stop=-; SCHOOL_ELECTRIC_RESULT failures=0
+repair-19-test_school_round_end: rc=0; errors=0; stop=-; SCHOOL_ROUND_END_RESULT failures=0
+repair-20-test_school_ammo_stress: rc=0; errors=0; stop=-; AMMO_BENCH_RESULT failures=0
+repair-21-test_school_mixed_stress: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0
+repair-22-test_school_combat_tasks: rc=0; errors=0; stop=-; SCHOOL_R4_RESULT=PASS failures=0
+repair-23-test_electric_hit_audit: rc=0; errors=0; stop=-; MATRIX_HIT_AUDIT_RESULT PASS failures=0
+repair-24-test_fast_forward_collision: rc=0; errors=0; stop=-; SPEED_COLLISION_RESULT PASS failures=0
+repair-25-test_fire_strategy_native: rc=0; errors=0; stop=-; RIFT_NATIVE_FIRE_STRATEGY failures=0
+repair-26-test_rift_native_regressions: rc=0; errors=0; stop=-; RIFT_NATIVE_REGRESSIONS_RESULT failures=0
+repair-27-test_thorns_preparation: rc=0; errors=0; stop=-; RIFT_PREP_RESULT passes=35 failures=0
+repair-28-test_event_native_combat: rc=0; errors=0; stop=-; NATIVE_AUDIT passed=132 failures=0
+retry-00-test_school_payload_variants: rc=0; errors=0; stop=-; SCHOOL_VARIANTS_RESULT=PASS failures=0
+retry-01-test_school_combat_tasks: rc=0; errors=0; stop=-; SCHOOL_R4_RESULT=PASS failures=0
+retry-02-test_board_contract_air: rc=0; errors=0; stop=-; BOARD_CONTRACT_AIR failures=0
+retry-03-test_board_contract_phase: rc=0; errors=0; stop=-; BOARD_CONTRACT_PHASE failures=0
+retry-04-test_garden_airship_runtime: rc=0; errors=0; stop=-; PASS: actual normal wave 10, 8 units with turret and arbiter formation
+retry-05-test_plant_target_chain_matrix: rc=0; errors=0; stop=-; TARGET_CHAIN_RESULT PASS cases=217 assertions=1333 failures=0
+retry-06-test_plant_target_adversarial_edges: rc=0; errors=0; stop=-; NEW_TARGET_BOUNDARY_RESULT failures=0
+retry-07-test_plant_target_routes: rc=0; errors=0; stop=-; TARGET_ROUTES_RESULT PASS failures=0
+retry-08-test_split_pea_audit: rc=1; errors=0; stop=-; SPLIT_RESULT=FAIL failures=1
+retry-09-test_school_mixed_stress: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0
+retry-10-audit_school_mixed_drained: rc=0; errors=1; stop=-; SCHOOL_MIXED_RESULT failures=0

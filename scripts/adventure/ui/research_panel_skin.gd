@@ -3,6 +3,8 @@
 extends RefCounted
 const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
 const Preview = preload("res://scripts/adventure/ui/research_ui_meta.gd")
+## 角色页签的星形铜章与养成界面的技能图章共用笔触。
+const GrowthGlyph = preload("res://scripts/adventure/ui/research_growth_glyph.gd")
 const DESIGN := Vector2(1920.0, 1080.0)
 const FRAME := Rect2(55, 74, 1810, 948)
 ## 三个内容面板从页首木条下沿开始，底部与操作栏留出间距。
@@ -48,25 +50,40 @@ static func build(owner: Control, with_background: bool = false) -> Dictionary:
 	wallet.add_theme_constant_override("separation", 14)
 	canvas.add_child(wallet)
 	var history_button: Button = _detail_button(wallet, "ResearchHistoryButton", "历史记录",
-		Vector2(154, 46), 23, Callable(owner, "toggle_history")) # 仅强化页展示这个入口。
+		Vector2(178, 70) if Global.mobile.enabled else Vector2(154, 46), Global.mobile.font_size(23, 27, 32), Callable(owner, "toggle_history")) # 仅强化页展示这个入口。
 	var rules_button: Button = _detail_button(wallet, "ResearchRulesButton", "?",
-		Vector2(46, 46), 28, Callable(owner, "toggle_rules")) # 仅强化和转职显示规则入口。
-	var coin: Label = Art.label(wallet, "$0", Vector2.ZERO, Vector2.ZERO, 26, Color("fae6b8")) # 金额的实际文字宽度决定问号的位置。
+		Vector2(70, 70) if Global.mobile.enabled else Vector2(46, 46), 34 if Global.mobile.enabled else 28, Callable(owner, "toggle_rules")) # 仅强化和转职显示规则入口。
+	var coin: Label = Art.label(wallet, "$0", Vector2.ZERO, Vector2.ZERO, Global.mobile.font_size(26, 29, 32), Color("fae6b8")) # 金额的实际文字宽度决定问号的位置。
 	coin.clip_text = false
 	coin.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var close := Art.button(canvas, "controls/close", Vector2(1731, 126),
 		Vector2(74, 74), Callable(owner, "request_close"))
+	if Global.mobile.enabled:
+		close.position = Vector2(1720, 120)
+		close.size = Vector2(86, 86)
 	close.name = "ResearchClose"
+	close.accessibility_name = Global.localization.revision_text("ui.adventure.ui.research_panel_skin.build", "关闭研究所")
+	close.focus_mode = Control.FOCUS_ALL
+	close.texture_focused = Art.texture("controls/close_hover.png")
 	var tabs: Dictionary = {}
-	var labels := ["合成", "强化", "转职"]
-	var icons := ["icons/category_recipes.png", "overlays/star_filled.png", "icons/category_plants.png"]
-	for i in Preview.MODES.size():
-		var key: String = Preview.MODES[i]
+	var icons := ["icons/category_recipes.png", "overlays/star_filled.png", "icons/category_plants.png"] # 三种植物操作沿用原图标。
+	for i: int in Preview.MODES.size(): # 四页共用已经准备的页签贴图。
+		var key: String = Preview.MODES[i] # 稳定页签 ID 也用作原生按钮名。
 		var btn := Art.button(canvas, "tabs/tab", Vector2(116 + i * 210, 126.5),
 			Vector2(196, 72), Callable(owner, "choose_mode").bind(key)) # 按原比例缩放，横排在页首左侧。
+		if Global.mobile.enabled:
+			btn.position = Vector2(116 + i * 230, 121)
+			btn.size = Vector2(222, 84)
 		btn.name = "ResearchTab_" + key
-		Art.image(btn, icons[i], Vector2(18, 12), Vector2(48, 48))
-		Art.label(btn, labels[i], Vector2(74, 14), Vector2(98, 47), 28)
+		btn.accessibility_name = Preview.title(key)
+		btn.focus_mode = Control.FOCUS_ALL
+		btn.texture_focused = Art.texture("tabs/tab_hover.png")
+		if key == Preview.CHARACTER_MODE:
+			GrowthGlyph.mount(btn, Rect2(17, 15, 42, 42), GrowthGlyph.Kind.STAR, Color("ffd589"))
+			Art.label(btn, Preview.title(key), Vector2(62, 13), Vector2(151, 58) if Global.mobile.enabled else Vector2(124, 49), Global.mobile.font_size(25, 28, 32))
+		else:
+			Art.image(btn, icons[i], Vector2(18, 12), Vector2(48, 48))
+			Art.label(btn, Preview.title(key), Vector2(74, 14), Vector2(110, 56) if Global.mobile.enabled else Vector2(98, 47), Global.mobile.font_size(28, 31, 36))
 		tabs[key] = btn
 	var content := Control.new()
 	content.name = "ResearchModeContent"
@@ -78,7 +95,7 @@ static func build(owner: Control, with_background: bool = false) -> Dictionary:
 	action.name = "ResearchAction"
 	action.texture_disabled = Art.texture("buttons/action_confirm_disabled.png")
 	action.disabled = true
-	var action_text := Art.label(action, "合成", Vector2(48, 10), Vector2(170, 65), 35)
+	var action_text := Art.label(action, Global.localization.revision_text("ui.adventure.ui.research_panel_skin.build", "合成"), Vector2(48, 10), Vector2(170, 65), 35)
 	action_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return {"canvas": canvas, "tabs": tabs, "coin": coin, "content": content,
 		"action": action, "action_text": action_text, "rules": rules_button, "history": history_button}

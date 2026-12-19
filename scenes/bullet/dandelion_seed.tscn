@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_norm_base.tscn" id="Bullet"]
+[ext_resource type="Script" path="res://scripts/bullet/dandelion_seed.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/dandelion_seed_visual.tscn" id="Flight"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/dandelion_seed_burst.gd" id="Impact"]
+[ext_resource type="PackedScene" path="res://scenes/fx/dandelion_seed_burst_visual.tscn" id="ImpactVisual"]
+
+[sub_resource type="RectangleShape2D" id="HitRectangle"]
+resource_local_to_scene = true
+size = Vector2(27, 40)
+
+[node name="DandelionSeed" instance=ExtResource("Bullet")]
+script = ExtResource("Behavior")
+linear_flight = false
+type_bullet_SFX = 0
+can_attack_zombie_status = 11
+
+[node name="DandelionSeedVisual" parent="Body" index="1" instance=ExtResource("Flight")]
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+
+[node name="DandelionSeedBurstVisual" parent="BulletEffect" index="1" instance=ExtResource("ImpactVisual")]
+
+[node name="Area2DAttack" parent="." index="3"]
+monitoring = false
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+position = Vector2(1.5, 30)
+shape = SubResource("HitRectangle")

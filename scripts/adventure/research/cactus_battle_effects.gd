@@ -19,7 +19,9 @@ const Layer = preload("res://scripts/adventure/research/cactus_effect_layer.gd")
 const ThunderStrike = preload("res://scripts/adventure/research/cactus_thunder_strike.gd")
 ## 真实站位和受击点的局部查询。
 const TargetGrid = preload("res://scripts/adventure/research/cactus_target_grid.gd")
-## 同一目标两次感电启动之间需要的游戏秒数。
+## 火炬授予的感电参数由其目录提供，不改变原生感电档。
+const TorchRules = preload("res://scripts/adventure/research/research_torchwood_promotion_books.gd")
+## 同一目标两次原生感电启动之间需要的游戏秒数。
 const SHOCK_COOLDOWN: float = 0.3
 ## 各段电弧沿近似芦苇的错峰节奏显示，单位为游戏秒。
 const HOP_GAP: float = 0.066
@@ -30,7 +32,7 @@ const SHOCK_DAMAGE: int = 10
 ## 凑够五层才兑现一笔命中格子内所有适用敌人的伤害。
 const THUNDER_LAYERS: int = 5
 ## 每次对实际落点格发动的原始伤害值。
-const THUNDER_DAMAGE: int = 1800
+const THUNDER_DAMAGE: int = 60
 ## 亡语圈覆盖360度，射程由尖刺本身限制。
 const BLOOM_SHOTS: int = 12
 ## 每个物理步允许推进的电链数，超出预算进入下一步。
@@ -50,8 +52,10 @@ const Kind = AdventurePlantNegativeEffects.Kind
 class Marks:
 	## 最近施加感电的攻击，离开原战局会失效。
 	var shock: RepeaterShotContext
-	## 下次感电允许触发的战斗时刻。
-	var shock_ready: float = 0.0
+	## 当前标记是火炬弱化档还是原生感电。
+	var torchwood_shock: bool = false
+	## 上次真正触发的时刻；更换来源不得重置冷却，升级原生档按新档间隔计算。
+	var shock_last_at: float = -INF
 	## 这只敌人首次被泛滥命中时的来源。
 	var flood: RepeaterShotContext
 	## 本次死亡只能排一次亡语。
@@ -65,6 +69,10 @@ class Marks:
 class Chain:
 	## 原本的感电标记快照。
 	var shot: RepeaterShotContext
+	## 已触发电链的跳数和伤害在排队时冻结，后续换来源不改变本链。
+	var hops: int
+	## 已冻结的每跳基础伤害。
+	var damage: int
 	## 上一跳的原生受击形状中心。
 	var point: Vector2
 	## 上一跳在真实棋盘上的脚点。
@@ -142,9 +150,13 @@ func _ready() -> void:
 		_layer = Layer.new()
 		add_child(_layer)
 	set_physics_process(false)
+	if is_instance_valid(_game.battle_phase_policy):
+		_game.battle_phase_policy.register_execution_participant(self)
 
 ## 应用通过正式门面的 [param kind]，从 [param shot] 继承原战局。[param amount] 为需要叠加的层数。
-func apply_status(target: Zombie000Base, kind: Kind, amount: int, shot: RepeaterShotContext) -> bool:
+## [param torchwood_shock] 仅感电读取：同一目标原生标记优先，重复火炬不会降档或额外触发。
+func apply_status(target: Zombie000Base, kind: Kind, amount: int, shot: RepeaterShotContext,
+		torchwood_shock: bool = false) -> bool:
 	if shot == null or not shot.is_active() or shot.game != _game or target.is_death:
 		return false
 	if kind == Kind.CACTUS_WOUND:
@@ -158,12 +170,20 @@ func apply_status(target: Zombie000Base, kind: Kind, amount: int, shot: Repeater
 			target.hp_component.combat_health_lost.connect(_on_shocked_loss.bind(id))
 			set_physics_process(true)
 			_flash(Layer.Style.CHARGE, TargetGrid.impact_point(target), Vector2.RIGHT, Color("7fd9ff"))
+		elif torchwood_shock and not state.torchwood_shock and state.shock.is_active():
+			return true # 已有效的原生感电不会被弱化档覆盖。
 		state.shock = shot
+		state.torchwood_shock = torchwood_shock
 	else:
 		_add_thunder(target, state, shot, amount)
 	return true
 
-## 追加 [param target] 的整数创伤，共用 [param amount] 对应的可见上限。
+## [param target] 是否仍持有本战斗有效的感电标记。
+func has_active_shock(target: Character000Base) -> bool:
+	var state: Marks = _marks.get(target.get_instance_id())
+	return state != null and state.shock != null and state.shock.is_active()
+
+## 追加 [param target] 的 [param amount] 层创伤；生命组件统一裁切总层数，表现只读实际层数。
 func _add_wound(target: Zombie000Base, amount: int) -> void:
 	var hp: HpComponent = target.hp_component # 不在每次受击时搬运视觉状态。
 	var before: int = hp.cactus_wound_stacks # 达到视觉上限后无须再写画布。
@@ -200,26 +220,47 @@ func _marks_for(target: Zombie000Base, id: int) -> Marks:
 		target.tree_exiting.connect(_forget.bind(id), CONNECT_ONE_SHOT)
 	return state
 
-## [param id] 离开战场后移除角色状态；已经开始的攻击仍可完成。
+## [param id] 离树时按原时机释放标记及其生命组件订阅，已排队的电链和亡语仍可完成。
+## 原生换行也会临时离树，重挂后的同一生命组件不能保留上一组标记的回调。
 func _forget(id: int) -> void:
 	var state: Marks = _marks.get(id) # 场景退出过程允许先清掉运行时。
-	if state != null and state.shock != null:
-		_shocked_count -= 1
+	if state == null:
+		return
 	_marks.erase(id)
+	if state.shock != null:
+		_shocked_count -= 1
+	var target := instance_from_id(id) as Zombie000Base # 换行时实体和生命组件均会复用。
+	if not is_instance_valid(target) or not is_instance_valid(target.hp_component):
+		return
+	var hp: HpComponent = target.hp_component # 仅解除本运行时对当前目标的两种监听。
+	if state.shock != null:
+		var shocked := _on_shocked_loss.bind(id) # 此目标的实际掉血通知。
+		if hp.combat_health_lost.is_connected(shocked):
+			hp.combat_health_lost.disconnect(shocked)
+	if state.flood != null:
+		var flooded := _on_flood_death.bind(id) # 正常死亡时一次性连接可能已由引擎解除。
+		if hp.before_death.is_connected(flooded):
+			hp.before_death.disconnect(flooded)
+
 
 ## [param loss] 是原生确认的实际损失；每个 [param id] 按自己的冷却触发电链。
 func _on_shocked_loss(loss: int, id: int) -> void:
 	if loss <= 0 or _inside_shock or not is_instance_id_valid(id):
 		return
 	var state: Marks = _marks.get(id) # 目标遭到致死一击也可从最后坐标放电。
-	if state == null or state.shock == null or _clock + 0.000001 < state.shock_ready or not state.shock.is_active():
+	if state == null or state.shock == null or not state.shock.is_active():
+		return
+	var cooldown: float = TorchRules.SHOCK_COOLDOWN if state.torchwood_shock else SHOCK_COOLDOWN # 当前唯一标记的触发间隔。
+	if _clock + 0.000001 < state.shock_last_at + cooldown:
 		return
 	var target := instance_from_id(id) as Zombie000Base # 只在正式僵尸离树之前取一次起点。
 	if target == null or target.retiring_from_battle or target.is_hypno:
 		return
-	state.shock_ready = _clock + SHOCK_COOLDOWN
+	state.shock_last_at = _clock
 	var chain := Chain.new() # 起点不吃自己发出的电链。
 	chain.shot = state.shock
+	chain.hops = TorchRules.SHOCK_HOPS if state.torchwood_shock else HOPS
+	chain.damage = TorchRules.SHOCK_DAMAGE if state.torchwood_shock else SHOCK_DAMAGE
 	chain.point = TargetGrid.impact_point(target)
 	chain.foot = target.global_position
 	chain.lane = target.lane
@@ -238,6 +279,8 @@ func _on_flood_death(_cause: CombatHitScope.DeathCause, id: int) -> void:
 
 ## 捕获 [param target] 与 [param state] 的死亡瞬间，等下一步再创建具有碰撞的弹体。
 func _queue_bloom(target: Zombie000Base, state: Marks) -> void:
+	if not is_instance_valid(target) or not is_instance_valid(target.hp_component) or not target.hp_component.death_effects_allowed():
+		return
 	if state.bloomed or target.retiring_from_battle or target.is_hypno or not state.flood.is_active():
 		return
 	state.bloomed = true
@@ -280,6 +323,8 @@ func _add_thunder(target: Zombie000Base, state: Marks, shot: RepeaterShotContext
 
 ## [param delta] 推进原生战斗秒数；每个物理步只处理固定数量的重型事件。
 func _physics_process(delta: float) -> void:
+	if not BattlePhasePolicy.execution_open(_game):
+		return
 	_clock += delta
 	if _areas.is_empty() and _chains.is_empty():
 		last_resolution_usec = 0
@@ -331,14 +376,19 @@ func _advance_chain(chain: Chain) -> bool:
 	chain.lane = target.lane
 	chain.due = _clock + HOP_GAP
 	_inside_shock = true
-	target.be_attacked_bullet(SHOCK_DAMAGE, BulletRegistry.AttackMode.Real, true, false, 0, -1, null, chain.scope)
+	var receipt: Variant = {} if chain.shot.tracks_secondary_kills() else null # 只为需要军火库等专属归属的来源取得回执。
+	target.be_attacked_bullet(chain.damage, BulletRegistry.AttackMode.Real, true, false, 0, -1, receipt, chain.scope)
+	if receipt is Dictionary and int(receipt.get("actual_loss", 0)) > 0:
+		chain.shot.on_secondary_kill(receipt.get("casualty") as Character000Base)
 	_inside_shock = false
-	return chain.visited.size() <= HOPS
+	return chain.visited.size() <= chain.hops
 
 ## 对 [param area] 所登记的真实脚下格施加一次独立落雷。先保存这一格的快照。
 func _strike_cell(area: AreaEvent) -> void:
 	var cell: PlantCell = area.cell # 盘面变动后按格子本身的位置兑现。
-	var row: int = cell.row_col.x # 相邻行或同列其他格不会受伤。
+	if not _game.board.contains_cell(cell):
+		return
+	var row: int = cell.combat_lane # 按兑现时真实攻击行搜索，不按旧逻辑地址筛选。
 	if row < 0 or row >= _game.zombie_manager.all_zombies_2d.size():
 		return
 	_present_thunder(cell)
@@ -377,7 +427,7 @@ func _bloom(area: AreaEvent) -> void:
 		params[Bullet000NormBase.E_InitParasAttr.Position] = origin + ray * 8.0
 		bullet.configure_promotion(self, area.shot, 0, null, 0.0, area.wounds)
 		bullet.init_bullet(params)
-		_game.bullets.add_child(bullet)
+		ProjectileRuntime.attach(_game.bullets, bullet)
 
 ## 复用芦苇的原生电弧帧，从 [param from] 到 [param at] 缩放和旋转。
 func _show_arc(from: Vector2, at: Vector2) -> void:

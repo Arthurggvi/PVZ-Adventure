@@ -4,7 +4,7 @@ class_name PvZ2AttackableTombstone
 
 ## 裂纹阈值使用普通墓碑的 700 点生命为基准。
 const DAMAGE_ART_REFERENCE_HEALTH := 700
-## 白爵士召出的墓碑相对于普通墓碑的最大生命倍率。
+## 白爵士召出的墓碑相对于普通墓碑的默认最大生命倍率。
 const WHITE_DUKE_HEALTH_RATIO: float = 0.5
 ## 各裂纹阶段从参考满血起累计损失的血量。
 const DAMAGE_THRESHOLDS := [1, 150, 300, 450]
@@ -16,8 +16,6 @@ const DAMAGE_ART: Array[Texture2D] = [
 	preload("res://assets/adventure/structures/pvz2_tombstone_dark/damage_3.png"),
 	preload("res://assets/adventure/structures/pvz2_tombstone_dark/damage_4.png"),
 ]
-## 从 PvZ2 5.8.1 的 Tombstone_Dark_Effects PAM 转成的 Godot 动画，保留原版 30 帧节拍。
-const EFFECTS: PackedScene = preload("res://scenes/fx/pvz2_tombstone_effects.tscn")
 ## 进入每个裂纹阶段时的掉屑动画，最重的阶段掉落较大的碎片。
 const DAMAGE_EFFECTS: Array[StringName] = [&"", &"chip_1", &"chip_1", &"chip_2", &"chip_3"]
 ## 原版关卡配置中的出土音效 Play_Zomb_Egypt_TombRaiser_Grave_Rise。
@@ -32,6 +30,10 @@ const STONE_BOTTOM_Y := 106.0
 
 ## 由白爵士墓碑场景声明，供出生属性和存档识别使用。
 @export var is_white_duke_grave := false
+## 可由召唤者在初始化前指定。本体和血条从这一倍率计算后的满血开始。
+var white_duke_health_ratio: float = WHITE_DUKE_HEALTH_RATIO
+## 随墓碑场景预热的原版出土、掉屑和碎裂动画，白爵士墓碑继承同一份资源。
+@export var effects_scene: PackedScene
 ## 负责受击和生命结算的独立实体。
 @onready var damage_receiver: PvZ2TombstoneTarget = $DamageReceiver
 ## 上一次处理的血量，区分真正受击、无效伤害和恢复。
@@ -52,7 +54,7 @@ func init_tombstone(curr_plant_cell: PlantCell) -> void:
 	super.init_tombstone(curr_plant_cell)
 	if is_white_duke_grave:
 		var hp: HpComponent = $DamageReceiver/HpComponent # 生命组件入树时用该上限初始化血量与血条。
-		hp.set_spawn_max_health(maxi(1, roundi(hp.max_hp * WHITE_DUKE_HEALTH_RATIO)))
+		hp.set_spawn_max_health(maxi(1, roundi(hp.max_hp * white_duke_health_ratio)))
 
 ## 在子节点初始化前给受击实体设置实际所在行。
 func _enter_tree() -> void:
@@ -130,7 +132,7 @@ func update_damage_visual(current_hp: int) -> void:
 ## [param animation_name] 原版出土、掉屑或碎裂的单次动画；播放完后释放特效。
 func _play_effect(animation_name: StringName) -> void:
 	# 将特效挂在格子下，与碑身同坐标，碑身释放后碎片仍可落地。
-	var effect: Node2D = EFFECTS.instantiate()
+	var effect: Node2D = effects_scene.instantiate()
 	effect.position = position
 	effect.z_index = z_index + 1
 	add_sibling(effect)

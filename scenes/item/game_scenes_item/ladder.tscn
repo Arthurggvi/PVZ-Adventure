@@ -25,8 +25,8 @@ position = Vector2(50, 50)
 shape = SubResource("RectangleShape2D_7imw8")
 
 [node name="Area2DReal" type="Area2D" parent="."]
-## Existing item layer plus zombie-real layer lets plant bullets damage it.
-collision_layer = 0
+## 默认只登记为道具；高阶梯子初始化时另开投射物受击层。
+collision_layer = 4096
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DReal"]

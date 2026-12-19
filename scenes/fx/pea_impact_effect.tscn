@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/bullet_effect_001_norm.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/fx/pea_impact_visual.tscn" id="2"]
+
+[node name="BulletEffect" type="Node2D"]
+visible = false
+script = ExtResource("1")
+impact_visual_scene = ExtResource("2")
+
+[node name="AllParticles2D" type="Node2D" parent="."]

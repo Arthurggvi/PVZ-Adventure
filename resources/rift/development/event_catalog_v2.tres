@@ -1,0 +1,892 @@
+[gd_resource type="Resource" script_class="RiftEventCatalog" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/run/events/rift_event_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+revision = 2
+events = {
+  "gear": {
+    "name": "不合尺寸的齿轮",
+    "story": "「这副骨架还能用，只不过装错了东西。」\n工匠手里的齿轮多转了一圈。他笑了笑，似乎并不打算让它停下。",
+    "weight": 101,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "program",
+        "label": "把植物交给他。",
+        "target": "event_gear",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 550,
+            "text": "他往弹仓里塞进一枚不太合尺寸的齿轮。它竟然转了起来。",
+            "ops": [
+              {
+                "op": "gear",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "机芯发出几声清脆的咔哒声。工匠满意地点了点头。",
+            "ops": [
+              {
+                "op": "gear",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "weight": 150,
+            "text": "他摘下眼镜。那枚齿轮已经学会了自己回到起点。",
+            "ops": [
+              {
+                "op": "gear",
+                "count": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "收起工具。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "你听见齿轮停转的声音。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "watch": {
+    "name": "没有刻度的钟",
+    "story": "钟表匠拆开一只坏表，问你是否愿意让某株植物以另一种节奏生活。\n「有些钟走得太快。还有些，根本不知道自己在等什么。」",
+    "weight": 101,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "exchange",
+        "label": "拨动两只钟的指针。",
+        "target": "event_clock",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "两只钟不约而同地停了一下，再响起时，已经换了节拍。",
+            "ops": [
+              {
+                "op": "clock",
+                "mode": "swap"
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "钟表匠抬起头。两阵滴答声渐渐重合。",
+            "ops": [
+              {
+                "op": "clock",
+                "mode": "mean"
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "一只钟仍在走。另一只钟却听见了本不属于自己的节拍。",
+            "ops": [
+              {
+                "op": "clock",
+                "mode": "inherit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "不碰那只表。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "钟表匠把坏表收进了抽屉。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "ammo": {
+    "name": "不合格的弹药",
+    "story": "一个机械师端详着你的弹药，露出十分嫌弃的表情。\n他摊开手掌：「给我另一枚。它不一定要活着出来。」",
+    "weight": 101,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "graft",
+        "label": "把两枚弹药放上工作台。",
+        "target": "event_graft",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "他用铜丝把两枚弹药的残片缝在一起。你接过它，沉甸甸的。",
+            "ops": [
+              {
+                "op": "graft",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "他从碎片中抽出一丝微光，轻轻按进另一枚弹药。严丝合缝。",
+            "ops": [
+              {
+                "op": "graft",
+                "delta": 0
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "机械师吹掉最后一撮碎屑。「奇怪，它反倒轻了。」",
+            "ops": [
+              {
+                "op": "graft",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "让他继续忙吧。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "机械师又埋头研究那些零件。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "scrap": {
+    "name": "收废品的人",
+    "story": "一个拖着破车的老人对你的闲置卡牌很感兴趣。\n「不是东西太重，是有太多不该背着走的东西。」他从车里拣出一把锉刀。",
+    "weight": 101,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "recycle",
+        "label": "请他卸掉多余的重量。",
+        "target": "event_recycle",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 550,
+            "text": "老人把废料敲开，从中取出一小块轻得出奇的金属。",
+            "ops": [
+              {
+                "op": "recycle",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "他削去了一层又一层的旧壳，留下干净的芯。",
+            "ops": [
+              {
+                "op": "recycle",
+                "amount": 3
+              }
+            ]
+          },
+          {
+            "weight": 150,
+            "text": "他把那东西放在掌心。你几乎感觉不到它的重量。",
+            "ops": [
+              {
+                "op": "recycle",
+                "amount": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "帮他推一段路。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "你帮他把车推过了门槛。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "vending": {
+    "name": "歪斜的售货机",
+    "story": "售货机还亮着，屏幕上的价格似乎只显示了一半。\n投币口旁歪歪扭扭地写着：请勿投入本机不认识的弹药。",
+    "weight": 101,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "chaos",
+        "label": "把弹药塞进投币口。",
+        "target": "event_chaos",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "机器咳嗽了一阵，吐出一枚不断变换颜色的弹药。",
+            "ops": [
+              {
+                "op": "chaos",
+                "mode": 0
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "屏幕上闪过你从未见过的货号。出货口里滚出一枚无法辨认的弹药。",
+            "ops": [
+              {
+                "op": "chaos",
+                "mode": 1
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "机器响了一声。出货口始终没有打开。",
+            "ops": [
+              {
+                "op": "chaos",
+                "mode": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "拔掉电源。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "屏幕暗了下来。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "clockdoor": {
+    "name": "停止的时间",
+    "story": "三扇门上各挂着一只钟。一张纸条写着：「找到时间不再流动的地方。」",
+    "weight": 101,
+    "puzzle": "clock",
+    "choices": [
+      {
+        "id": "door0",
+        "label": "走进A门。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "你听不见门后的钟声了。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "沙粒悬在半空。只有你的脚步还在继续。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1.5
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "连空气里的灰尘也忘记了该往哪儿落。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "door1",
+        "label": "走进B门。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "你听不见门后的钟声了。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "沙粒悬在半空。只有你的脚步还在继续。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1.5
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "连空气里的灰尘也忘记了该往哪儿落。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "door2",
+        "label": "走进C门。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "你听不见门后的钟声了。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "沙粒悬在半空。只有你的脚步还在继续。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 1.5
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "连空气里的灰尘也忘记了该往哪儿落。",
+            "ops": [
+              {
+                "op": "stasis",
+                "seconds": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "从三扇门前走过。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "你没有走进任何一扇门。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "coin": {
+    "name": "没有正面的硬币",
+    "story": "赌徒把一枚两面完全相同的硬币放在桌上。你怀疑他根本不需要抛它。\n「押多少由你。至于哪一面朝上，那是我的事。」",
+    "weight": 68,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "bet",
+        "label": "跟他赌一把。",
+        "target": "event_stake",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 400,
+            "text": "他收走赌金，把硬币放回了口袋。",
+            "ops": [
+              {
+                "op": "wager",
+                "multiplier": -1
+              }
+            ]
+          },
+          {
+            "weight": 350,
+            "text": "硬币落地。赌徒把等额的筹码推给了你。",
+            "ops": [
+              {
+                "op": "wager",
+                "multiplier": 1
+              }
+            ]
+          },
+          {
+            "weight": 200,
+            "text": "他看了看桌面，又从袖子里倒出更多筹码。",
+            "ops": [
+              {
+                "op": "wager",
+                "multiplier": 3
+              }
+            ]
+          },
+          {
+            "weight": 50,
+            "text": "硬币立在桌边。赌徒愣了一下，第一次摘下了帽子。",
+            "ops": [
+              {
+                "op": "wager",
+                "multiplier": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "把硬币推回去。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "你没有参与赌局。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "nail": {
+    "name": "拔不出来的钉子",
+    "story": "一位工匠拿着钳子，指了指弹药身上的附魔痕迹。\n「钉子拔不出来，就换一块木头。」",
+    "weight": 68,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "inscribe",
+        "label": "让他动手。",
+        "target": "event_nail",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 500,
+            "text": "工匠从刻痕里拔出两截发亮的细线。",
+            "ops": [
+              {
+                "op": "socket_marks",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "weight": 350,
+            "text": "钳口一松，光芒在桌面分成了三股。",
+            "ops": [
+              {
+                "op": "socket_marks",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 150,
+            "text": "那道刻痕竟然分出了四个相同的影子。工匠沉默了。",
+            "ops": [
+              {
+                "op": "socket_marks",
+                "count": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "收回弹药。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "工匠擦了擦钳子。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "copy": {
+    "name": "裂隙的复写纸",
+    "story": "你看见另一株与你的植物一模一样的植物。它连身上的每一道划痕都相同。\n当你碰了碰其中一株，另一株也轻轻颤了一下。",
+    "weight": 41,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "mirror",
+        "label": "把一张卡放在复写纸上。",
+        "target": "event_mirror",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "纸上浮出另一张牌。你摸到它时，原来的牌也动了一下。",
+            "ops": [
+              {
+                "op": "mirror_cards",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "两道轮廓从纸上分离，身上带着完全相同的伤痕。",
+            "ops": [
+              {
+                "op": "mirror_cards",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "三张牌同时翻了过来。你一时分不清哪一张才是原来的那张。",
+            "ops": [
+              {
+                "op": "mirror_cards",
+                "count": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "合上复写纸。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "纸上的轮廓慢慢消退。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "contract": {
+    "name": "被涂黑的契约",
+    "story": "有人翻阅了你一路签下的试炼契约。他突然用墨水涂掉了其中一行。\n「签下的东西可不一定要按照原来的意思读。」",
+    "weight": 41,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "reverse",
+        "label": "把两行契约指给他看。",
+        "target": "event_trial",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "他把一行字倒过来写。你感到原本的重压变轻了。",
+            "ops": [
+              {
+                "op": "reverse_trial",
+                "mode": "one"
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "他将第一行反写，又用墨水彻底盖住了另一行。",
+            "ops": [
+              {
+                "op": "reverse_trial",
+                "mode": "erase"
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "墨汁逆着笔尖流动。两行字都成了相反的意思。",
+            "ops": [
+              {
+                "op": "reverse_trial",
+                "mode": "two"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "合上契约。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "他合上了那本厚厚的契约。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "name": "书页商人",
+    "story": "商人把一本书撕成了两半，却坚持说自己卖的是两本书。\n他又翻出一卷线：「既然一本能变成两本，两本也能变成一本。再多几本也无妨。」",
+    "weight": 68,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "bind",
+        "label": "请他重新装订。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "商人剪下三根线。「挑三本吧。」",
+            "ops": [
+              {
+                "op": "compound",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "他在桌上摆好四根线，示意你拿出书来。",
+            "ops": [
+              {
+                "op": "compound",
+                "count": 4
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "商人把针穿好。「五本。再多一本，这根线就要断了。」",
+            "ops": [
+              {
+                "op": "compound",
+                "count": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "把书收好。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "商人抱着那半本书继续叫卖。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "lamp": {
+    "name": "尚未熄灭的灯",
+    "story": "一间废弃的急救站仍然亮着灯。里面的人似乎早就知道你会来。\n「别急着走。你还没有学会怎样回到这盏灯前。」",
+    "weight": 68,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "rewind",
+        "label": "接过灯芯。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "两簇火苗缩进灯芯。它们照见了两条曾经走过的路。",
+            "ops": [
+              {
+                "op": "rewinds",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "第三簇火苗迟迟没有熄灭。有人把灯递给了你。",
+            "ops": [
+              {
+                "op": "rewinds",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "灯里亮起四点微光。「这次别走得太急。」",
+            "ops": [
+              {
+                "op": "rewinds",
+                "count": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "谢绝他们的好意。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "灯光在你身后渐渐远去。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  },
+  "road": {
+    "name": "身后多出来的路",
+    "story": "你回头望向来时的路，却发现那条走过的路旁，又多出了一道岔口。\n一个陌生人将几枚钥匙放在掌心：「有些门并不介意你走第二遍。」",
+    "weight": 40,
+    "puzzle": "",
+    "choices": [
+      {
+        "id": "pass",
+        "label": "接过钥匙。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 600,
+            "text": "两枚钥匙在掌心轻轻碰撞。你听见远处有两扇门打开。",
+            "ops": [
+              {
+                "op": "branch_passes",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "weight": 300,
+            "text": "陌生人又从袖中取出第三枚钥匙。",
+            "ops": [
+              {
+                "op": "branch_passes",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 100,
+            "text": "四枚钥匙的齿纹都不相同，仿佛通往四个你没有选择的地方。",
+            "ops": [
+              {
+                "op": "branch_passes",
+                "count": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "label": "沿着原路继续。",
+        "target": "",
+        "min_floor": 1,
+        "max_floor": 0,
+        "branches": [
+          {
+            "weight": 1000,
+            "text": "陌生人收起钥匙，退回了岔路的阴影里。",
+            "ops": []
+          }
+        ]
+      }
+    ]
+  }
+}
+economy_floors = Array[int]([1,2,4,7,10,13,16])
+economy_values = Array[int]([130,145,165,185,215,220,225])

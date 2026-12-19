@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="StageDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_definition.gd" id="Stage"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_phase_definition.gd" id="Phase"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/environments/haze.tres" id="Front"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/haze_normal.tres" id="normalWaves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/haze/normal.tres" id="normalBanks"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/haze_nightmare.tres" id="nightmareWaves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/haze/nightmare.tres" id="nightmareBanks"]
+
+[sub_resource type="Resource" id="normal"]
+script = ExtResource("Phase")
+phase_id = &"haze.front.normal"
+kind = 1
+battle_music_path = "res://resources/adventure/audio/haze/rave.mp3"
+wave_profile = ExtResource("normalWaves")
+drop_table = ExtResource("normalBanks")
+
+[sub_resource type="Resource" id="nightmare"]
+script = ExtResource("Phase")
+phase_id = &"haze.front.nightmare"
+kind = 2
+battle_music_path = "res://resources/adventure/audio/haze/rave.mp3"
+wave_profile = ExtResource("nightmareWaves")
+drop_table = ExtResource("nightmareBanks")
+
+[resource]
+script = ExtResource("Stage")
+stage_id = &"haze.front"
+battle_scene = "res://scenes/adventure/haze_battle.tscn"
+return_scene = "res://scenes/main/01StartMenuCoastal.tscn"
+environment = ExtResource("Front")
+max_selected_cards = 8
+nightmare_key_id = &"haze.front.nightmare_key"
+nightmare_key_count = 1
+nightmare_key_use = 1
+phases = Array[ExtResource("Phase")]([SubResource("normal"), SubResource("nightmare")])

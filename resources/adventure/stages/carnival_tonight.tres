@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="StageDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_definition.gd" id="Stage"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="Environment"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_phase_definition.gd" id="Phase"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Boss"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/carnival_tonight.tres" id="Board"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/carnival_tonight_normal.tres" id="Matinee"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/carnival_tonight_nightmare.tres" id="Late"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/carnival/normal.tres" id="NormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/carnival/nightmare.tres" id="NightmareDrops"]
+
+[sub_resource type="Gradient" id="Clear"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Backcloth"]
+gradient = SubResource("Clear")
+width = 2
+height = 2
+
+[sub_resource type="Resource" id="Theatre"]
+script = ExtResource("Environment")
+board_definition = ExtResource("Board")
+background_texture = SubResource("Backcloth")
+background = 1
+music = 1
+daytime = false
+daytime_sun = false
+lawn_mowers = true
+initial_sun = 250
+
+[sub_resource type="Resource" id="Prime"]
+script = ExtResource("Phase")
+phase_id = &"carnival.tonight.normal"
+kind = 1
+wave_profile = ExtResource("Matinee")
+drop_table = ExtResource("NormalDrops")
+battle_music_path = "res://assets/adventure/carnival/audio/footlights.ogg"
+
+[sub_resource type="Resource" id="EnfantTerrible"]
+script = ExtResource("Boss")
+encounter_id = &"carnival.tonight.nightmare.chou_xiaoli"
+boss_type = 10
+timing = 4
+wave = 60
+max_health_override = 300000
+require_defeat = true
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+skill_summon_tier = &"tier4"
+mainline_clear_zombies_on_defeat = true
+
+[sub_resource type="Resource" id="AfterHours"]
+script = ExtResource("Phase")
+phase_id = &"carnival.tonight.nightmare"
+kind = 2
+wave_profile = ExtResource("Late")
+drop_table = ExtResource("NightmareDrops")
+battle_music_path = "res://assets/adventure/carnival/audio/curfew.ogg"
+boss_music_path = "res://assets/adventure/carnival/audio/prima_donna.ogg"
+boss_encounters = Array[ExtResource("Boss")]([SubResource("EnfantTerrible")])
+
+[resource]
+script = ExtResource("Stage")
+stage_id = &"carnival.tonight"
+battle_scene = "res://scenes/adventure/carnival_battle.tscn"
+return_scene = "res://scenes/main/01StartMenuCoastal.tscn"
+environment = SubResource("Theatre")
+nightmare_key_id = &"carnival.tonight.nightmare_key"
+nightmare_key_count = 1
+nightmare_key_use = 1
+phases = Array[ExtResource("Phase")]([SubResource("Prime"), SubResource("AfterHours")])

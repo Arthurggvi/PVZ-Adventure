@@ -242,12 +242,12 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("15_6w1u8")]([SubResource("Resource_l48fy")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_8d14f")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_f5s5r")
 advance_expression_base_node = NodePath("..")
@@ -259,7 +259,7 @@ parameters/TimeScale/scale = 1.0
 position = Vector2(-10, -40)
 shape = SubResource("RectangleShape2D_bite_contact")
 
-[node name="DetectComponent" type="Node2D" parent="." index="10"]
+[node name="DetectComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("24_kp7v2")
 is_detect_attack = true
 can_attack_zombie_status = 21
@@ -274,7 +274,7 @@ monitorable = false
 position = Vector2(-7.5, 0)
 shape = SubResource("RectangleShape2D_kp7v2")
 
-[node name="BombComponent" type="Node2D" parent="." index="11"]
+[node name="BombComponent" type="Node2D" parent="." index="10"]
 script = ExtResource("20_iq31m")
 bomb_lane = 0
 is_cherry_bomb = false
@@ -324,7 +324,7 @@ position = Vector2(0, -53)
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("25_spudow")
 
-[node name="PrepareTimer" type="Timer" parent="." index="12"]
+[node name="PrepareTimer" type="Timer" parent="." index="11"]
 script = ExtResource("speed_timer")
 one_shot = true
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossEncounterDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+encounter_id = &"rift.theme.lantern"
+boss_type = 4
+timing = 1
+require_defeat = true
+skill_summon_tier = &"base"
+natural_waves = 1
+summon_rule = 1
+wait_for_death_presentation = true

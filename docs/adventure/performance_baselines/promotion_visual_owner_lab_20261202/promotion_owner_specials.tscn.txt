@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/performance/promotion_owner_specials.gd" id="1"]
+
+[node name="PromotionOwnerSpecials" type="Node"]
+script = ExtResource("1")

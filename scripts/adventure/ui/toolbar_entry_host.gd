@@ -54,14 +54,18 @@ func feature_status(feature_id: String) -> Dictionary:
 	var reason := "" # 给场景入口的简短原因，不形成新状态。
 	if not unlocked:
 		var loaded: bool = Global.save_service != null and Global.save_service.is_current_profile_loaded() # 当前真实档案状态。
-		var requirements := {"research": "领取「初次远征」奖励后开放", "library": "完成「千锤百炼」后开放",
-			"shop": "完成「直捣黄龙」并与戴夫交谈后开放"} # 按功能说明进度条件。
+		var requirements := {"research": "领取「初出茅庐」奖励后开放", "library": "完成「千锤百炼」后开放",
+			"shop": "完成「直捣黄龙」并与戴夫交谈后开放", "daily_trial": "通关埃德加神殿普通阶段后开放",
+			"home": "通关草坪普通阶段并完成戴夫对话后开放",
+			"furniture_market": "通关草坪普通阶段并完成戴夫对话后开放"} # 按功能说明进度条件。
 		reason = requirements.get(feature_id, "尚未解锁") if loaded else "请先选择存档"
 	var allowed: bool = _host_allowed and _interactive and unlocked # 普通功能窗口开启时仍接受工具栏切换。
 	return {"known":true,"unlocked":unlocked,"allowed":allowed,"reason":reason}
 
 ## [param feature_id] 通过相同条件打开、关闭或替换窗口；返回是否接受请求。
 func request_feature(feature_id: String) -> bool:
+	if Global.save_service != null and Global.save_service.exclusive_busy():
+		return false # 档案独占事务期间不切换窗口或进入战斗。
 	var status: Dictionary = feature_status(feature_id) # 提交时重新检查，不能相信上帧hover。
 	if not status.allowed:
 		return false
@@ -80,6 +84,10 @@ func scene_entries_blocked() -> bool:
 ## 查询 [param feature_id] 的现有窗口，供既有教学及关闭入口复用。
 func modal_for(feature_id: String) -> Control:
 	return _modal if not _modal_loading and is_instance_valid(_modal) and _modal_feature == feature_id else null
+
+## 返回 [param feature_id] 的当前请求身份；缺失为 -1。取消、同页重开均使旧票据失效。
+func modal_ticket(feature_id: String) -> int:
+	return _modal_request_id if is_instance_valid(_modal) and _modal_feature == feature_id else -1
 
 ## 注册 [param feature_id] 的唯一条件与动作；本身不修改任何存档。
 func register_feature(feature_id: String, unlock_check: Callable, open_action: Callable) -> bool:

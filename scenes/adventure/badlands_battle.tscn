@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="battle"]
+[ext_resource type="Script" path="res://scripts/adventure/badlands_battle.gd" id="entry"]
+[ext_resource type="Script" path="res://scripts/adventure/badlands/environment.gd" id="environment"]
+
+[sub_resource type="RectangleShape2D" id="Defeat"]
+size = Vector2(110, 750)
+
+[sub_resource type="RectangleShape2D" id="Detect"]
+size = Vector2(1950, 750)
+
+[node name="BadlandsBattle" instance=ExtResource("battle")]
+script = ExtResource("entry")
+
+[node name="BackgroundManager" parent="Manager" node_paths=PackedStringArray("background", "environment_sky")]
+background = NodePath("../../CanvasLayerBG/BoardArt")
+environment_sky = NodePath("../../CanvasLayerSky/Skybox")
+
+[node name="ZombieManager" parent="Manager" index="1"]
+zombie_range_pos_x = Vector2(-300, 1500)
+
+[node name="Background" parent="CanvasLayerBG" index="0"]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome"]
+position = Vector2(-28.93, 367)
+shape = SubResource("Defeat")
+
+[node name="CanvasLayerSky" type="CanvasLayer" parent="."]
+layer = -12
+follow_viewport_enabled = true
+
+[node name="Skybox" type="Sprite2D" parent="CanvasLayerSky"]
+position = Vector2(-150, 0)
+scale = Vector2(0.9765625, 0.9765625)
+centered = false
+
+[node name="BoardArt" type="Sprite2D" parent="CanvasLayerBG"]
+z_index = -1
+position = Vector2(-40, 117)
+scale = Vector2(0.71, 0.71)
+centered = false
+
+[node name="ForegroundRim" type="Sprite2D" parent="CanvasLayerFG"]
+position = Vector2(-40, 660.86)
+scale = Vector2(0.71, 0.71)
+centered = false
+
+[node name="Camera2D" parent="." index="18"]
+zoom = Vector2(0.8, 0.8)
+limit_left = -150
+limit_top = 0
+limit_right = 1350
+limit_bottom = 750
+zombie_preview_position = Vector2(17.5, 0)
+listen_for_battle_shake = false
+
+[node name="CollisionShape2D" parent="DetectComponentGlobal/Area2D"]
+position = Vector2(675, 375)
+shape = SubResource("Detect")
+
+[node name="BadlandsEnvironment" type="Node2D" parent="." node_paths=PackedStringArray("skybox", "board_art", "foreground_rim")]
+script = ExtResource("environment")
+skybox = NodePath("../CanvasLayerSky/Skybox")
+board_art = NodePath("../CanvasLayerBG/BoardArt")
+foreground_rim = NodePath("../CanvasLayerFG/ForegroundRim")

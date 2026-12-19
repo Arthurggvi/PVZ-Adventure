@@ -1,0 +1,38 @@
+## R5 收敛验收：实际关卡配置与正式R4首波规划，不启用实验代理。
+extends Node
+const BakedPlan=preload("res://scripts/ui/transitions/baked_zombie_resource_plan.gd")
+var _rows: Array[Dictionary]=[]
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-closeout"))
+	assert(DisplayServer.get_name()!="headless")
+	Global.save_service.stop_autosave()
+	for index: int in AdventureStageRegistry.STAGES:
+		var stage: StageDefinition=AdventureStageRegistry.resolve(index,false,false)
+		assert(stage!=null,"registered stage "+str(index))
+		for phase: StagePhaseDefinition in stage.phases:
+			if phase==null:continue
+			var chosen: PackedStringArray=BakedPlan.paths(phase)
+			var compatible: Array[String]=[]
+			for path: String in chosen:
+				if path.get_file() in ["1_tier5.res","3_tier5.res","5_tier5.res","7_tier5.res","8_tier5.res"]:compatible.append(path)
+			var later: bool=false
+			if phase.wave_profile!=null:
+				for band: WaveBandDefinition in phase.wave_profile.bands:
+					if band==null:continue
+					for species: int in band.zombie_weights:
+						if species not in [1,3,5,7,8] or int(band.zombie_weights[species])<=0:continue
+						var weights: Dictionary=band.species_tier_weights.get(species,band.tier_weights)
+						if float(weights.get(&"tier5",0))>0:later=true
+			_rows.append({"stage":index,"id":str(stage.stage_id),"phase":int(phase.kind),"r4_roots":Array(chosen),"r5g_companions":compatible,"has_supported_tier5_wave":later,"shipping_region":index<100})
+		await get_tree().process_frame
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify(_rows));f.close()
+	print("R5_CLOSEOUT_STAGE_PASS phases=",_rows.size())
+	get_tree().quit(0)

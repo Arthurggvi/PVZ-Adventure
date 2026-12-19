@@ -9,6 +9,10 @@ const GROUP: StringName = &"enemy_structures"
 func ready_norm() -> void:
 	super.ready_norm()
 	add_to_group(GROUP)
+	# 设施与僵尸共享同帧名册失效协议；不再等下一次物理步发布。
+	var game: MainGameManager = Global.main_game
+	if is_instance_valid(game) and game.is_ancestor_of(self):
+		game.plant_target_query.invalidate()
 	Global.config_service.signal_change_display_zombie_HP_label.connect(hp_component.change_display_HP_label)
 	hp_component.change_display_HP_label(Global.config_service.display_zombie_HP_label)
 
@@ -40,16 +44,6 @@ func can_receive_negative_effects() -> bool:
 func can_receive_cold() -> bool:
 	return false
 
-## [param _time] 为原生冰弹或冰瓜传入的秒数；直调入口也不得给设施施加寒冷。
-func be_ice_decelerate(_time: float) -> void:
-	pass
-
-## [param _time]、[param _followup] 为冻结及后续减速秒数；设施既不冻结也不承受冻结附伤。
-## [param _hit_scope] 为可选冻伤观察组，只有原生冻伤结算才使用。
-func be_ice_freeze(_time: float, _followup: float,
-		_hit_scope: CombatHitScope = null) -> void:
-	pass
-
 ## 设施保持敌方阵营，不接受原生魅惑直调。
-func be_hypno() -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false

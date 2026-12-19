@@ -2,12 +2,23 @@
 extends Plant000Base
 class_name Plant013HypnoShroom
 
+## 依据冻结转职装配常驻配饰和虹彩外观。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_hypno_shroom_promotion_art.gd")
+
 ## 配置在出战实例出生前冻结。
 var _rules: Dictionary[String, Dictionary] = {}
 ## 只有成功放置的植株能通过随后真实的唤醒事件发动幻觉。
 var _placed: bool = false
 ## 在离树准备时区分种下与恢复、关卡预置。
 var _new_placement: bool = false
+
+## 在基类更新原生睡眠和状态材质前装配配饰。
+func _ready() -> void:
+	if plant_spawn_profile != null:
+		var rank: int = plant_spawn_profile.promotion_tier() # 同档配饰与具体转职路线无关。
+		if rank > 0:
+			PromotionArt.apply_to_body($Body/BodyCorrect, rank)
+	super()
 
 ## [param events] 为合法冻结转职；白昼耐性在原生首次睡眠判断前生效。
 func configure_promotions(events: Array[Dictionary]) -> void:
@@ -39,7 +50,11 @@ func ready_norm_signal_connect() -> void:
 ## 已恢复植株的后续真实唤醒可生效，恢复动作本身不重放种下或唤醒。
 ## [param state] 为存档原生状态。
 func load_game_data_plant(state: Dictionary) -> void:
-	super.load_game_data_plant(state)
+	var restored: Dictionary = state # 旧版本星级血量可能高于本次配方计算的真实上限。
+	if int(state.get("curr_hp", 0)) > hp_component.max_hp:
+		restored = state.duplicate(false)
+		restored["curr_hp"] = hp_component.max_hp
+	super.load_game_data_plant(restored)
 	_placed = true
 
 ## [param attack_zombie] 本次啃食者；孢子分支把原生接触魅惑改为有效死亡触发。
@@ -59,12 +74,13 @@ func hypno_zombie(zombie: Zombie000Base) -> void:
 		zombie.be_hypno()
 	character_death()
 
+## 清醒时的真实死亡包含主动铲除和战斗必杀；系统清场、升级替换仍不发动。
 ## 在基类释放格子和来源之前冻结亡语资格，再按原死亡顺序结算。
 func character_death() -> void:
 	if is_death:
 		return
 	var battle: RepeaterShotContext # 仅真实死亡、清醒和已选孢子同时成立时捕获。
-	if not is_sleeping and is_can_death_language and death_recording_enabled \
+	if not is_sleeping and can_trigger_death_reward(DeathRewardPolicy.ANY_REAL_DEATH) \
 			and _rules.has("hypno_splash") and _promotions_enabled():
 		battle = RepeaterShotContext.from_plant(self)
 	var origin: Vector2 = global_position # 原地世界位置在释放格子之前采样。
@@ -92,4 +108,4 @@ func _cast_illusion() -> void:
 
 ## 词条的临时无效化不改变原版魅惑入口。
 func _promotions_enabled() -> bool:
-	return not _rules.is_empty() and not has_node(NodePath(AdventurePlantNullification.NODE_NAME))
+	return not _rules.is_empty() and not is_activity_blocked()

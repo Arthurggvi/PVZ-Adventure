@@ -38,3 +38,7 @@ func set_enabled(value: bool) -> bool:
 
 func is_open() -> bool:
 	return is_instance_valid(implementation) and implementation.is_open()
+
+## [param point] 是否位于可见的修改器面板内。插件不可用时照常交给游戏。
+func covers_point(point: Vector2) -> bool:
+	return is_open() and implementation.has_method("covers_point") and implementation.call("covers_point", point) == true

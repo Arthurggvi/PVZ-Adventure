@@ -16,4 +16,3 @@ description = "提着极光提灯，指挥永远不会到站的雪国列车。"
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"eve_aurora_starfall"

@@ -1,4 +1,4 @@
-## 二阶段本体冲锋留下的常驻剪影，作为独立设施接受植物攻击。
+## 二阶段冲锋沿路径留下的常驻剪影，作为独立设施接受植物攻击。
 extends EnemyStructureBase
 class_name BlackGeneralChargeSilhouette
 

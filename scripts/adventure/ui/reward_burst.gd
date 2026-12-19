@@ -1,15 +1,18 @@
-## 礼盒领奖表现复用原生星屑；不让礼盒脚本入树，不产生花园奖励或额外存档。
+## 复用礼盒原版星屑，不实例化礼盒或花园动画树；每个任务窗口仅保留一个发射器。
 extends RefCounted
 
-## 在 [param parent] 的局部 [param center] 播放星屑和一次礼盒音效，粒子结束自动释放。
-static func play(parent: Control, center: Vector2) -> void:
-	var source: Node = SceneRegistry.PRESENT.instantiate() # 仅提取原生粒子配置。
-	var burst := source.get_node("GPUParticles2D").duplicate() as GPUParticles2D # 与原版礼盒同款彩色星屑。
-	source.free()
+const PARTICLES = preload("res://scenes/item/game_scenes_item/drop/present_reward_particles.tscn")
+
+## 在窗口创建时初始化发射器；关窗随父节点释放，不额外保留全局缓存。
+static func create(parent: Control, center: Vector2) -> GPUParticles2D:
+	var burst := PARTICLES.instantiate() as GPUParticles2D
 	burst.position = center
 	burst.scale = Vector2.ONE * 1.8
 	parent.add_child(burst)
-	burst.finished.connect(burst.queue_free)
+	return burst
+
+## 成功领取后重播同一发射器和原版音效。
+static func play(burst: GPUParticles2D) -> void:
 	burst.restart()
 	burst.emitting = true
 	SoundManager.play_other_SFX(&"prize")

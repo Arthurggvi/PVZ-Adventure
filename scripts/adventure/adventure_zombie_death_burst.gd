@@ -2,6 +2,9 @@
 extends AdventureZombieTierAbility
 class_name AdventureZombieDeathBurst
 
+const Targets = preload("res://scripts/battle/combat_target_query.gd")
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
+
 var _zombie: Zombie000Base
 var _damage := 0
 var _exploded := false
@@ -73,12 +76,11 @@ func _detonate(game: MainGameManager, origin: Vector2,
     if _single_cell:
         var cell: PlantCell = game.board.cell_by_id(_origin_cell_id) if game.board != null else null # 延迟结算时重新确认地块仍有效。
         if cell != null:
-            for plant: Plant000Base in cell.living_plants(): # 按实际占格命中，包含底座、保护壳和伴生植物。
-                var hurt_box: HurtBoxComponent = plant.hurt_box_component # 使用植物自身的受击区域确认角色归属。
-                if is_instance_valid(hurt_box) and is_instance_valid(hurt_box.hurt_box_real):
-                    areas.append(hurt_box.hurt_box_real)
+            var cells: Array[PlantCell] = [cell]
+            var side: int = FactionRules.Side.FRIENDLY if charmed else FactionRules.Side.HOSTILE
+            areas = Targets.areas_in_cells(game, cells, side, source_id)
     else:
-        areas = CombatExplosion.query_areas(game.get_world_2d().direct_space_state, _profile, origin)
+        areas = CombatExplosion.query_combat_areas(game.get_world_2d().direct_space_state, _profile, origin)
     CombatExplosion.resolve_targets(
             areas, source_id, lane, _profile.lane_radius, charmed, _damage,
             false, _hit_all_characters)

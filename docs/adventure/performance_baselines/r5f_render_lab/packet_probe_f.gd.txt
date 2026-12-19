@@ -1,0 +1,120 @@
+## 真实原生战场固定步长；相同原生相位下比较每演员代理与顺序绘制包。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_e.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+const Packets=preload("res://tools/performance/r5_proxy_lab/packet_runs_f.gd")
+var _battle:=Battle.new()
+var _lease:Node
+var _game:MainGameManager
+var _packets:RefCounted
+var _actors:Array[Zombie000Base]=[]
+var _report:Dictionary={}
+var _path:String
+
+func _ready()->void:
+	get_tree().current_scene=null
+	process_priority=101
+	set_process(false)
+	_run.call_deferred()
+
+func _run()->void:
+	assert(OS.get_user_data_dir().contains("r5f-packet"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args:PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==3)
+	_path=args[0]
+	var total:int=int(args[1])
+	var reverse:bool=args[2]=="reverse"
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	assert(_lease.open_catalog())
+	for i:int in total:
+		var actor:Zombie000Base=_battle.spawn(_game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	for actor:Zombie000Base in _actors:_lease.prepare(actor)
+	_lease.seal()
+	_lease.set_process(false)
+	# Nonpacket proxies continue to be updated by Packet renderer, including controls.
+	var start:int=Time.get_ticks_usec()
+	_packets=Packets.new()
+	assert(_packets.build(_game,_lease),"ordered packet compiler")
+	_report["build_ms"]=float(Time.get_ticks_usec()-start)/1000.0
+	_report["catalog"]=_packets.report()
+	await _capture("packet")
+	_packets.restore()
+	await _capture("actor")
+	# In the performance controls use the same prepared packet resources retained,
+	# but no packet objects. Rebuild is outside timing, not part of claim.
+	_report["windows"]={}
+	for mode:String in (["packet","actor"] if reverse else ["actor","packet"]):
+		get_tree().paused=true
+		for i:int in _actors.size():
+			_actors[i].global_position.x=800.0+float((i*19)%160)
+			_actors[i].move_component.update_previous_ground_global_x()
+		if mode=="packet":
+			_packets=Packets.new()
+			assert(_packets.build(_game,_lease))
+			set_process(true)
+		else:
+			_lease.set_process(true)
+		get_tree().paused=false
+		await _battle.wait_frames(get_tree(),15)
+		var samples:Array[float]=[]
+		var steps:int=Engine.get_physics_frames()
+		var prev:int=Time.get_ticks_usec()
+		for i:int in 150:
+			await get_tree().process_frame
+			var now:int=Time.get_ticks_usec()
+			samples.append(float(now-prev)/1000.0);prev=now
+		samples.sort()
+		get_tree().paused=true
+		var data:Dictionary={"p50_ms":samples[75],"p95_ms":samples[142],"p99_ms":samples[148],
+			"physics_steps":Engine.get_physics_frames()-steps,"proxies":_lease.count(),
+			"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)}
+		if mode=="packet":
+			assert(_packets.invalid==0)
+			var costs:Array[int]=_packets.update_usec.duplicate()
+			costs.sort()
+			data["update_p95_us"]=costs[ceili(costs.size()*0.95)-1]
+			data["packet_report"]=_packets.report()
+			await _capture("packet_end")
+			set_process(false)
+			_packets.restore()
+			await _capture("actor_end")
+		else:_lease.set_process(false)
+		_report.windows[mode]=data
+		print("R5F_PACKET_WINDOW ",mode," ",JSON.stringify(data))
+	_report["total"]=total
+	_report["invalid"]=_lease.invalid
+	assert(_lease.invalid==0 and _game.zombie_manager.curr_zombie_num==total)
+	_packets=null
+	get_tree().current_scene=null
+	_actors.clear();_game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	var file:FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(_report));file.close()
+	print("R5F_PACKET_COMPLETE")
+	get_tree().quit(0)
+
+func _process(_delta:float)->void:
+	if _packets!=null:_packets._update()
+
+func _capture(label:String)->void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	assert(get_viewport().get_texture().get_image().save_png(_path.get_base_dir().path_join(label+".png"))==OK)

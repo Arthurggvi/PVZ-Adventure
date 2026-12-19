@@ -14,30 +14,27 @@ static func is_living_normal_plant(plant_reference: Variant) -> bool:
 		and not plant.is_death and plant.character_init_type == Character000Base.E_CharacterInitType.IsNorm
 
 
-## 返回从上到下、从左到右的画面网格；任一格子失效或种植点未初始化时返回空网格。[br]
-## [param manager] 当前关卡的格子管理器；保留原始行顺序，仅在行副本中按世界 X 排序。
+## 返回按真实攻击行及稳定列组织的稀疏网格；空格保留 null，不压缩列编号。[br]
+## [param manager] 当前关卡的格子管理器；不再把逻辑种植行当作实际战斗行。
 static func get_visual_grid(manager: PlantCellManager) -> Array[Array]:
 	# 失败时返回类型明确的空结果，不能用不完整网格压缩原有行列编号。
 	var empty_grid: Array[Array] = []
 	if not is_instance_valid(manager) or not manager.is_inside_tree() or manager.is_queued_for_deletion():
 		return empty_grid
-	# 当前查询的行副本；场地或植物变化后，下一次调用重新构建。
+	var board: BoardRuntime = manager.board
+	if board == null or not board.configured:
+		return empty_grid
 	var grid: Array[Array] = []
-	# 管理器中的原始行只读，禁止直接排序。
-	for source_row: Array in manager.all_plant_cells:
-		# 当前行的有效格子副本，格子自身仍属于原场景。
+	for lane: int in board.extent.x:
 		var row: Array[PlantCell] = []
-		# 先检查未转换的引用，避免已释放实例在类型赋值时抛错。
-		for cell_reference: Variant in source_row:
-			if not is_instance_valid(cell_reference) or not cell_reference is PlantCell:
-				return empty_grid
-			# 原始种植点用于手臂定位；不能用动态植物容器位置替代。
-			var cell := cell_reference as PlantCell
-			if not cell.is_inside_tree() or cell.is_queued_for_deletion() \
-				or not cell.is_node_ready():
-				return empty_grid
-			row.append(cell)
-		row.sort_custom(_is_cell_left_of)
+		row.resize(board.extent.y)
+		for cell: PlantCell in board.row_cells(lane):
+			if not board.contains_cell(cell) or not cell.is_inside_tree() or not cell.is_node_ready():
+				continue
+			var column: int = cell.row_col.y
+			# 同一投影地址重叠时保留顶层地块，不将重叠地块压成额外的列。
+			if row[column] == null or cell.is_greater_than(row[column]):
+				row[column] = cell
 		grid.append(row)
 	return grid
 
@@ -73,8 +70,3 @@ static func get_region(grid: Array[Array], top_left: Vector2i, size: Vector2i) -
 ## [param grid] 本次查询的画面网格；[param column] 从 1 开始的列号，不裁剪缺失行。
 static func get_column(grid: Array[Array], column: int) -> Array[PlantCell]:
 	return get_region(grid, Vector2i(1, column), Vector2i(grid.size(), 1))
-
-
-## 按世界 X 比较两格的画面顺序；[param left] 和 [param right] 均为已验证的有效格子。
-static func _is_cell_left_of(left: PlantCell, right: PlantCell) -> bool:
-	return left.global_position.x < right.global_position.x

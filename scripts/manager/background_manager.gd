@@ -8,6 +8,8 @@ class_name BackgroundManager
 @export var environment_sky: Sprite2D
 ## 雪山场景注入的本局雪表现，其他战场不实例化。
 @export var snow_environment: SnowEnvironmentController
+## 可选专属雨表现端，必须实现 set_weather_strength(Vector2)。其他场景沿用原版雨。
+@export var rain_presentation: Node
 @onready var frontground: Node2D = %Frontground
 
 @onready var home: MainGameHome = %Home
@@ -23,8 +25,6 @@ var weather: BattleWeatherDirector
 ## 阶段配置需要时才创建的环境声画导演，随当前战斗释放。
 var environment: BattleEnvironmentController
 
-## 雾
-const FOG = preload("uid://bs55ei6xiuugg")
 ## 阶段无天气配置时，导演保留原版关卡自带雨势；有配置则按时间轴过渡。
 const WEATHER_DIRECTOR = preload("res://scripts/weather/battle_weather_director.gd")
 
@@ -43,7 +43,7 @@ func init_manager() -> void:
 func init_background():
 	var curr_bg_texture: Texture2D = game_para.battle_background_texture
 	if curr_bg_texture == null:
-		curr_bg_texture = ConstLevelData.GameBgTextureMap[game_para.game_BG]
+		curr_bg_texture = load(ConstLevelData.GameBgPathMap[game_para.game_BG]) as Texture2D
 	background.texture = curr_bg_texture
 	# 水面区域来自关卡资源，渲染与原版背景层共坐标，不侵入其他 CanvasLayer。
 	if game_para.water_surface_profile != null:
@@ -67,15 +67,18 @@ func init_background():
 ## 建立固定的天气生命周期；天气由数据与阶段事件触发，而非关卡 ID 分支。
 func init_frontground() -> void:
 	if game_para.is_fog:
-		fog = FOG.instantiate()
+		var fog_scene: PackedScene = load(ConstLevelData.FOG_SCENE_PATH) as PackedScene
+		fog = fog_scene.instantiate()
 		frontground.add_child(fog)
 	weather = WEATHER_DIRECTOR.new() as BattleWeatherDirector
 	weather.setup(frontground, get_parent().get_parent(), game_para.weather_lens_profile, game_para.is_rain, background)
+	if is_instance_valid(rain_presentation):
+		weather.bind_rain_presentation(Callable(rain_presentation,&"set_weather_strength"))
 	add_child(weather)
 	if is_instance_valid(snow_environment):
 		snow_environment.configure(get_parent().get_parent() as MainGameManager, background, environment_sky)
 		weather.bind_snow(snow_environment)
-	if AdventureSession.owns_battle(game_para):
+	if AdventureCombatAccess.owns_combat(game_para):
 		apply_phase_weather(AdventureSession.get_active_phase(game_para))
 
 ## 任意环境事件、阶段或演出可请求天气变化；null 表示保持已存在的天气。

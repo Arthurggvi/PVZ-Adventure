@@ -7,13 +7,13 @@ const Particle := preload("res://scripts/adventure/garden_airship/garden_airship
 const Wind := preload("res://scripts/adventure/garden_airship/garden_airship_wind.gd")
 ## 各机型的火团、烟、火星和非结构细屑数。运输舰真实十二片在自身模块负责。
 const COUNTS: Dictionary[StringName, Vector4i] = {
-	&"fighter": Vector4i(7, 7, 13, 2), &"arbiter": Vector4i(8, 9, 16, 4),
+	&"fighter": Vector4i(7, 7, 13, 2), &"arbiter": Vector4i(12, 13, 23, 7),
 	&"transport": Vector4i(10, 10, 18, 2), &"turret": Vector4i(7, 8, 15, 5),
 	&"rocket": Vector4i(0, 2, 5, 0), &"contact": Vector4i(0, 3, 9, 0),
 }
 ## 依次给出机型火团全宽比例、竖直喷射偏置和细金属重量比例。
 const TUNING: Dictionary[StringName, Vector3] = {
-	&"fighter": Vector3(1.0, -0.10, 0.84), &"arbiter": Vector3(1.08, -0.16, 1.04),
+	&"fighter": Vector3(1.0, -0.10, 0.84), &"arbiter": Vector3(1.52, -0.23, 1.04),
 	&"transport": Vector3(1.16, -0.08, 1.02), &"turret": Vector3(0.90, 0.23, 1.21),
 	&"rocket": Vector3(0.62, 0.10, 0.70), &"contact": Vector3(0.55, -0.12, 1.0),
 }
@@ -39,10 +39,15 @@ func burst(origin: Vector2, inherited: Vector2, scale: float, profile: StringNam
 	var counts: Vector4i = COUNTS.get(profile, COUNTS[&"fighter"]) # 廉价档和次爆引用同一机型密度。
 	var density: float = (1.0 if primary else 0.59) * (0.55 if reduced else 1.0) # 主要保留正确爆点和形变。
 	if profile != &"rocket":
-		_spawn(Particle.Kind.CORE, profile, origin, inherited * 0.59, Vector4(size, 0.123, 0.068, -65.0 * factor), -0.11, _rng.randf(), primary)
-		_spawn(Particle.Kind.RAYS, profile, origin, Vector2.ZERO, Vector4(size * 1.53, 0.088, 0.0, 0.0), _rng.randf_range(-0.52, 0.52), _rng.randf())
+		var arbiter: bool = profile == &"arbiter" # 重机舱的核心和横向冲击波可见更久。
+		var core_life: float = 0.17 if arbiter else 0.123 # 预留飞散的火舌盖住白热核心前的瞬态。
+		var rays_life: float = 0.12 if arbiter else 0.088 # 外缘闪光早于热核衰减。
+		_spawn(Particle.Kind.CORE, profile, origin, inherited * 0.59, Vector4(size, core_life, 0.068, -65.0 * factor), -0.11, _rng.randf(), primary)
+		_spawn(Particle.Kind.RAYS, profile, origin, Vector2.ZERO, Vector4(size * 1.53, rays_life, 0.0, 0.0), _rng.randf_range(-0.52, 0.52), _rng.randf())
 		if primary:
-			_spawn(Particle.Kind.PRESSURE, profile, origin, Vector2.ZERO, Vector4(size * 1.31, 0.133, 0.0, 0.0), 0.69, _rng.randf())
+			var pressure: Vector4 = Vector4(size * 1.48, 0.21, 0.0, 0.0) if arbiter \
+				else Vector4(size * 1.31, 0.133, 0.0, 0.0) # 机舱压力波扩张更久，锚定在同一个爆点。
+			_spawn(Particle.Kind.PRESSURE, profile, origin, Vector2.ZERO, pressure, 0.53 if arbiter else 0.69, _rng.randf())
 		if primary and full and not reduced:
 			_spawn(Particle.Kind.GLOW, profile, origin, Vector2.ZERO, Vector4(size * 2.52, 0.137, 0.0, 0.0), 0.0, _rng.randf())
 	var flame_count: int = roundi(counts.x * density) if full else mini(counts.x, 2) # 预算拒绝仍有短热核和分离火舌。

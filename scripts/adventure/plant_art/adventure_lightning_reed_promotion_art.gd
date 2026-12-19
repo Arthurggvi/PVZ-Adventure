@@ -1,5 +1,5 @@
 ## 闪电芦苇的转职配色，实战、图鉴与卡面共用。本体与放电保留原贴图和动画。
-extends Node2D
+extends RefCounted
 class_name AdventureLightningReedPromotionArt
 
 ## 闪电芦苇的存档物种编号。外观脚本只依赖美术资源。
@@ -27,10 +27,8 @@ static var _bolt_materials: Dictionary[int, ShaderMaterial] = {}
 ## 每阶共用一张小尺寸根光纹理，植株和卡面只各自持有精灵。
 static var _root_textures: Dictionary[int, GradientTexture2D] = {}
 
-## 此植株或卡面的专用材质，局部渐变坐标随锚点更新。
-var _body_material: ShaderMaterial
-## 绘制于植株图层下的紧凑根光。
-var _root_glow: Sprite2D
+## 统一空间坐标材质与根光所有权，静态卡面只使用局部基底。
+const Spatial = preload("res://scripts/adventure/plant_art/promotion_spatial_binding.gd")
 
 
 ## 在身体容器 [param body] 上应用 [param rank] 转外观。0 为原始形象。
@@ -65,7 +63,7 @@ static func apply_to_preview(preview: Node2D, rank: int) -> bool:
 	var artwork := visual.get_node_or_null(^"Artwork") as Sprite2D
 	if artwork == null:
 		return false
-	return apply_palette(visual, [artwork], rank, PORTRAIT_HEIGHT)
+	return apply_palette(visual, [artwork], rank, PORTRAIT_HEIGHT, false)
 
 
 ## 返回 [param rank] 转的放电材质；原色或越界时使用默认矩形材质。
@@ -76,6 +74,7 @@ static func effect_material(rank: int) -> ShaderMaterial:
 		# 电弧材质没有空间渐变，每阶创建一次后只读复用。
 		var material := _new_material(rank) # 首段、折射与命中共用本等阶原着色器。
 		material.set_shader_parameter(&"projectile", true)
+		material.set_meta(&"shared_static_surface", true)
 		_bolt_materials[rank] = material
 	return _bolt_materials[rank]
 
@@ -83,28 +82,16 @@ static func effect_material(rank: int) -> ShaderMaterial:
 ## 复用 [param anchor] 上的外观节点，为 [param sprites] 设置 [param rank] 与局部 [param height]。
 ## 传入 0 时撤下根光和本次着色，供卡面更换出战快照时恢复原始图案。
 ## 电系植物共用此入口，保持同一色表、根光与坐标换算，不复制着色规则。
-static func apply_palette(anchor: Node2D, sprites: Array[Sprite2D], rank: int, height: float) -> bool:
+static func apply_palette(anchor: Node2D, sprites: Array[Sprite2D], rank: int, height: float,
+		dynamic: bool = true) -> bool:
 	if rank < 0 or rank > PALETTES.size() or sprites.is_empty():
 		return false
-	# 同一外观锚点只放一套根光，反复切换转职时复用该节点。
-	var art := anchor.get_node_or_null(^"PromotionPalette") as AdventureLightningReedPromotionArt
-	if rank == 0:
-		if art != null:
-			# 只清理本套材质，避免覆盖调用方另外应用的状态材质。
-			for sprite: Sprite2D in sprites:
-				if sprite.material == art._body_material:
-					sprite.material = null
-			anchor.remove_child(art)
-			art.queue_free()
-		return true
-	if art == null:
-		art = AdventureLightningReedPromotionArt.new()
-		art.name = &"PromotionPalette"
-		anchor.add_child(art)
-		anchor.move_child(art, 0)
-	art._configure(rank, height)
-	for sprite: Sprite2D in sprites: # 原动画持续驱动同一精灵的位姿和颜色乘数。
-		sprite.material = art._body_material
+	var material: ShaderMaterial = _new_material(rank) if rank > 0 else null # 零转不分配材质。
+	if material != null:
+		material.set_shader_parameter(&"root_only", rank == 1)
+		material.set_shader_parameter(&"body_height", height)
+	Spatial.apply(anchor, sprites, &"PromotionPalette", material, _root_texture(rank) if rank > 0 else null,
+		Vector2(0, -4), dynamic)
 	return true
 
 
@@ -140,41 +127,3 @@ static func _root_texture(rank: int) -> GradientTexture2D:
 	texture.fill_to = Vector2(1.0, 0.5)
 	_root_textures[rank] = texture
 	return texture
-
-
-## 切换到 [param rank] 转和局部参考高度 [param height]，将根光压在叶丛下方。
-func _configure(rank: int, height: float) -> void:
-	_body_material = _new_material(rank)
-	_body_material.set_shader_parameter(&"root_only", rank == 1)
-	_body_material.set_shader_parameter(&"body_height", height)
-	if _root_glow == null:
-		_root_glow = Sprite2D.new()
-		_root_glow.position = Vector2(0, -4)
-		add_child(_root_glow)
-	_root_glow.texture = _root_texture(rank)
-	_update_basis()
-
-
-## 入树后接收祖先变换通知，覆盖卡面拖动、图鉴适配和战场斜面。
-func _ready() -> void:
-	set_notify_transform(true)
-	_update_basis()
-
-
-## [param what] 为引擎通知类型，只有锚点变换需要重新绑定渐变坐标。
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
-		_update_basis()
-
-
-## 从锚点的逆变换取 Y 轴系数，着色器可把各个动画部件的像素转回根部的局部高度。
-func _update_basis() -> void:
-	if _body_material == null or not is_inside_tree():
-		return
-	# 某些界面收放会暂时把缩放设为 0，等待下次可逆变换再更新坐标。
-	var world_from_root: Transform2D = global_transform
-	if is_zero_approx(world_from_root.determinant()):
-		return
-	var root_from_world: Transform2D = world_from_root.affine_inverse() # 逆变换 Y 行的负值表示离地高度。
-	_body_material.set_shader_parameter(&"root_origin", world_from_root.origin)
-	_body_material.set_shader_parameter(&"height_axis", -Vector2(root_from_world.x.y, root_from_world.y.y))

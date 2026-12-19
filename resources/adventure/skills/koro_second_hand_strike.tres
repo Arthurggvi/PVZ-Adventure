@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/midnight_clockmaker_contract_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/midnight_clockmaker_koro.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/koro_second_hand_strike_cut_in_v2.svg" id="art_title"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/koro_second_hand_strike_art.webp" id="art_icon"]
+[ext_resource type="AudioStream" path="res://assets/adventure/audio/skills/koro_contract.ogg" id="art_cue"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"koro_second_hand_strike"
+display_name = "时间契约"
+description = "接下来三张不同的出战植物卡可绕过剩余冷却，种植后偿还全部透支冷却。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(0.88, 0.70, 0.44, 1)
+cut_in_title = ExtResource("art_title")
+icon = ExtResource("art_icon")
+cut_in_sound = ExtResource("art_cue")
+cooldown_seconds = 90.0
+max_rank_cooldown_seconds = 60.0
+starts_on_cooldown = false
+effect = SubResource("Effect")

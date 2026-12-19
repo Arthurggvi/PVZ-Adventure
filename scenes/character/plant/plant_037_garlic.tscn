@@ -98,21 +98,21 @@ max_hp = 400
 [node name="IceDecelerateTimer" type="Timer" parent="." index="5"]
 one_shot = true
 
-[node name="IceFreezeTimer" type="Timer" parent="." index="9"]
+[node name="IceFreezeTimer" type="Timer" parent="." index="8"]
 one_shot = true
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="10"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="9"]
 libraries = {
 &"": SubResource("AnimationLibrary_vggsd")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="11"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="10"]
 tree_root = SubResource("AnimationNodeBlendTree_ce242")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="HpStageChangeComponent" type="Node2D" parent="." index="12"]
+[node name="HpStageChangeComponent" type="Node2D" parent="." index="11"]
 script = ExtResource("10_fgxvd")
 boundary_value_hp = Array[int]([266, 133, 0])
 body_change = Array[ExtResource("11_eruay")]([SubResource("Resource_fgxvd"), SubResource("Resource_eruay"), null])

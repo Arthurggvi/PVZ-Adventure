@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/ground.png" id="ground"]
 [ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/sky_clouds.png" id="sky"]
 [ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/sky_mountains.png" id="mountains"]
-[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/aurora_atlas.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/aurora_ribbon.png" id="ribbon"]
 [ext_resource type="Shader" path="res://shaders/weather/snow_layered_sky.gdshader" id="sky_shader"]
 [ext_resource type="Shader" path="res://shaders/weather/snow_ground.gdshader" id="ground_shader"]
 [ext_resource type="Script" path="res://scripts/adventure/snow_mountain_slope.gd" id="slope"]
@@ -21,7 +21,7 @@ lens_frost_alpha = 0.17
 sky_without_aurora = ExtResource("sky")
 mountains = ExtResource("mountains")
 aurora_ribbon = ExtResource("ribbon")
-aurora_region = Rect2(0, 0, 1, 0.2403709)
+aurora_region = Rect2(0, 0, 1, 0.994100300295)
 wind_loop = ExtResource("light_wind")
 blizzard_wind_loop = ExtResource("blizzard_wind")
 

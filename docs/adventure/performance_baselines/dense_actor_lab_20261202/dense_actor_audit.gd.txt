@@ -1,0 +1,135 @@
+## 仅隔离诊断：区分安全视觉轨道、业务标记及原生动画时钟。
+extends RefCounted
+
+const TRANSFORM_PROPERTIES: Array[StringName] = [&"position",&"rotation",&"rotation_degrees",&"scale",&"skew"]
+const VISUAL_PROPERTIES: Array[StringName] = [&"visible",&"texture",&"self_modulate",&"modulate",&"frame",&"frame_coords",&"flip_h",&"flip_v"]
+var _animations: Dictionary[int,Dictionary] = {}
+var _players: Array[AnimationPlayer] = []
+var _trees: Dictionary[String,Array] = {"plant":[],"zombie":[]}
+var _actors: Dictionary[String,Array] = {"plant":[],"zombie":[]}
+var _safe_cache: Dictionary[int,bool] = {}
+var _inventory: Dictionary = {}
+
+## [param game] 真实在场植物和僵尸；不采用全场Node数推断动画数量。
+func inspect(game: MainGameManager) -> Dictionary:
+	for cell: PlantCell in game.board.cells():
+		for plant: Plant000Base in cell.living_plants(true):
+			_register(plant,"plant")
+	for zombie: Zombie000Base in game.zombie_manager.all_zombies_1d:
+		if is_instance_valid(zombie) and not zombie.is_death:
+			_register(zombie,"zombie")
+	return _inventory
+
+func _register(actor: Character000Base, family: String) -> void:
+	var tree: AnimationTree = actor.get_node_or_null(^"AnimationTree") as AnimationTree
+	var player: AnimationPlayer = actor.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
+	if tree==null or player==null or not tree.active:
+		return
+	_trees[family].append(tree)
+	_actors[family].append(actor)
+	_players.append(player)
+	var name_: String = family+":"+str(actor.get("plant_type") if family=="plant" else actor.get("zombie_type"))
+	var row: Dictionary = _inventory.get(name_,{"actors":0,"tracks":0,"pure_transform":0,"pure_value":0,"method":0,"excluded_marker_tracks":0,"sprites":0})
+	row.actors+=1
+	for n: Node in actor.body.find_children("*","Sprite2D",true,false):
+		if n.is_visible_in_tree() and n.texture!=null: row.sprites+=1
+	var root: Node = player.get_node_or_null(player.root_node)
+	if root==null:
+		_inventory[name_]=row
+		return
+	for anim_name: StringName in player.get_animation_list():
+		var anim: Animation = player.get_animation(anim_name)
+		var id: int = anim.get_instance_id()
+		var allowed := PackedInt32Array()
+		var allowed_values := PackedInt32Array()
+		for index: int in anim.get_track_count():
+			var path: NodePath = anim.track_get_path(index)
+			row.tracks+=1
+			if anim.track_get_type(index)==Animation.TYPE_METHOD: row.method+=1
+			if anim.track_get_type(index)!=Animation.TYPE_VALUE or path.get_subname_count()!=1: continue
+			var prop: StringName = path.get_subname(0)
+			if prop not in TRANSFORM_PROPERTIES and prop not in VISUAL_PROPERTIES: continue
+			var names: String = str(path.get_concatenated_names())
+			if not names.contains("BodyCorrect"): continue
+			var target: Node = root.get_node_or_null(NodePath(names))
+			if not is_instance_valid(target) or not _pure(target):
+				row.excluded_marker_tracks+=1
+				continue
+			if prop in TRANSFORM_PROPERTIES:
+				allowed.append(index)
+				row.pure_transform+=1
+			allowed_values.append(index)
+			row.pure_value+=1
+		if not _animations.has(id):
+			_animations[id]={"anim":anim,"family":family,"transform":allowed,"value":allowed_values}
+		else:
+			# Shared resource may target different tree shapes; intersection only.
+			var entry: Dictionary = _animations[id]
+			if entry.family!=family: entry.family="shared"
+			entry.transform=_intersect(entry.transform,allowed)
+			entry.value=_intersect(entry.value,allowed_values)
+	_inventory[name_]=row
+
+## 不接触脚点、枪口、碰撞、脚本节点，或任何拥有这些后代的变换。
+func _pure(node: Node) -> bool:
+	var id: int = node.get_instance_id()
+	if _safe_cache.has(id): return _safe_cache[id]
+	var valid: bool = node.get_script()==null and (node.get_class()=="Node2D" or node.get_class()=="Sprite2D")
+	if valid:
+		for child: Node in node.get_children():
+			if not _pure(child):
+				valid=false
+				break
+	_safe_cache[id]=valid
+	return valid
+
+static func _intersect(a: PackedInt32Array,b: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for index: int in a:
+		if b.has(index): out.append(index)
+	return out
+
+## 只改本进程内存里的原始Animation资源；诊断不写入资产。
+func remove(mode: String) -> Dictionary:
+	var groups: Array[String] = []
+	if mode in ["zombie_visual","both_visual","both_values"]: groups.append("zombie")
+	if mode in ["plant_visual","both_visual","both_values"]: groups.append("plant")
+	if groups.size()==2: groups.append("shared")
+	var removed: Dictionary = {"tracks":0,"animations":0,"method_tracks_removed":0}
+	if groups.is_empty(): return removed
+	for item: Dictionary in _animations.values():
+		if item.family not in groups: continue
+		var anim: Animation = item.anim
+		var indices: PackedInt32Array = item.value if mode=="both_values" else item.transform
+		if indices.is_empty(): continue
+		for n: int in range(indices.size()-1,-1,-1):
+			assert(anim.track_get_type(indices[n])==Animation.TYPE_VALUE)
+			anim.remove_track(indices[n])
+		removed.tracks+=indices.size()
+		removed.animations+=1
+	return removed
+
+## 固定战斗快照，直接量化83棵原生树的同步求值；不把各分位数相加。
+func measure_animation(host: Node) -> Dictionary:
+	host.get_tree().paused=true
+	RenderingServer.render_loop_enabled=false
+	var values: Dictionary={"plant":[],"zombie":[],"both":[]}
+	for group: String in _trees:
+		for tree: AnimationTree in _trees[group]:
+			if is_instance_valid(tree):
+				tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for frame: int in 120:
+		var all_start: int = Time.get_ticks_usec()
+		for group: String in ["plant","zombie"]:
+			var started: int=Time.get_ticks_usec()
+			for tree: AnimationTree in _trees[group]:
+				if is_instance_valid(tree): tree.advance(1.0/60.0)
+			values[group].append(float(Time.get_ticks_usec()-started)/1000.0)
+		values.both.append(float(Time.get_ticks_usec()-all_start)/1000.0)
+	var result: Dictionary={}
+	for group: String in values:
+		var series: Array=values[group]
+		series.sort()
+		result[group]={"p50":series[59],"p95":series[113],"p99":series[118]}
+	RenderingServer.render_loop_enabled=true
+	return result

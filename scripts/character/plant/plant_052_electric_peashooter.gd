@@ -5,6 +5,8 @@ class_name Plant052ElectricPeashooter
 const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_electric_peashooter_promotion_art.gd")
 ## 仅在实际出战时准备飞行图集，首发和分裂可直接复用。
 const ProjectileVisual = preload("res://scripts/fx/electric_pea_flight_sprite.gd")
+const PhaseTask = preload("res://scripts/character/plant/electric_pea_phase_task.gd")
+const AttackReach = preload("res://scripts/bullet/electric_pea_attack_reach.gd")
 ## 原版相邻两次起手的随机秒数，不额外等待上一次完整攻击动画。
 const ATTACK_INTERVAL: Vector2 = Vector2(2.25, 2.4)
 ## PAM Attack_Start、Attack_Fire 与 use_action 在攻击片段内的原版秒数。
@@ -97,6 +99,8 @@ func _physics_process(delta: float) -> void:
 		_phase = AdventureSession.get_active_phase(_game.game_para)
 	if _symbiosis != null:
 		_symbiosis.refresh(_board if _in_battle() else null)
+	if not phase_allows_attack():
+		return # 胶片保留尚未离手的动作、冷却及原版事件位。
 	if not _can_emit():
 		_cancel_attack()
 		return
@@ -106,10 +110,15 @@ func _physics_process(delta: float) -> void:
 	if _attack_elapsed < 0.0:
 		_presentation.advance_idle(_animation, elapsed, _can_emit(), is_death)
 	if _cooldown <= 0.0:
-		if ElectricPeaFlightQuery.has_forward_target(self, _detect):
+		var blind_charge: bool = is_instance_valid(battle_phase_policy) and battle_phase_policy.allows_unbound_actor_charge(self)
+		if blind_charge or has_attack_target():
 			_begin_attack()
 		else:
 			_cooldown = RECHECK_DELAY
+
+## 真实攻击载荷的起手资格，与电球和电弧消费同一几何。
+func has_attack_target() -> bool:
+	return AttackReach.has_target(self,_detect,_launch.global_position,_promotions)
 
 ## 起手立即确定下一次冷却；上一动作的末尾恢复帧不会推迟本次起手。
 func _begin_attack() -> void:
@@ -146,7 +155,16 @@ func _release() -> void:
 	var snapshot: ElectricPeaShotContext = ElectricPeaShotContext.capture(self, _promotions) # 发射时读取一次动态光环和输出修正。
 	if snapshot == null:
 		return
+	if is_instance_valid(battle_phase_policy) and not battle_phase_policy.allows_attack_execution():
+		var task: PhaseCombatTask = PhaseTask.capture(snapshot, plant_cell, _launch.global_position)
+		if task != null and battle_phase_policy.store_committed_attack(task):
+			return
+		return # 相位关闭时不能退回立即执行。
 	ElectricPeaVolley.emit(snapshot, plant_cell, _launch.global_position)
+
+## 胶片冻结已经起手但尚未结束的原生动画。
+func phase_holds_animation() -> bool:
+	return _attack_elapsed >= 0.0 and not phase_allows_attack()
 
 ## 返回本株是否仍位于原战场有效阶段；已离手电球独立处理自己的生命周期。
 func _in_battle() -> bool:
@@ -156,13 +174,13 @@ func _in_battle() -> bool:
 		and _game.curr_game_round == _round_index and _game.board == _board and _board != null \
 		and AdventureSession.get_active_phase(_game.game_para) == _phase \
 		and not is_death and not is_queued_for_deletion() and is_inside_tree() and can_process() \
-		and not has_node(NodePath(AdventurePlantNullification.NODE_NAME)) \
+		and not is_activity_blocked() \
 		and not TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.GameOver, false) \
 		and not TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.AdventureContinue, false)
 
 ## 返回本株能否自然攻击；暂停、冻结、睡眠和失去真实占位都会停止出手。
 func _can_emit() -> bool:
-	return _in_battle() and not get_tree().paused and not is_sleeping and is_finite(_owner_speed) and _owner_speed > 0.0 \
+	return _in_battle() and phase_allows_attack() and not get_tree().paused and not is_sleeping and is_finite(_owner_speed) and _owner_speed > 0.0 \
 		and is_instance_valid(plant_cell) and not plant_cell.is_queued_for_deletion() \
 		and plant_cell.board == _board and plant_cell.living_plants().has(self) \
 		and is_instance_valid(_detect) and _detect.is_enabling \

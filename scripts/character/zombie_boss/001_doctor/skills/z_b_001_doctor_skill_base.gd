@@ -161,9 +161,14 @@ func get_part_motion_config() -> ZB001DoctorPartMotionConfig:
 	return null
 
 
+## 动作已锁定、尚未释放时返回 true，供原动画和战斗预警共用。
+func has_pending_action() -> bool:
+	return _skill_active and _action_ready and not _action_released
+
+
 ## 仅允许有效技能的已准备动作释放一次；先关闭门闩，再执行可能同步触发死亡的效果。
 func release_action() -> void:
-	if not _skill_active or not _action_ready or _action_released:
+	if not has_pending_action():
 		return
 	_action_released = true
 	# 释放前的端点补齐必须应用到本动作的控制器，不能固定写入默认外侧腿。

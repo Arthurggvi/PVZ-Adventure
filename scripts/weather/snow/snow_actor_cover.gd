@@ -1,6 +1,9 @@
 ## 一名角色的环境色和短时抖雪。所属注册表离场时必须调用 release。
 extends RefCounted
 
+## 原有扬雪/覆雪锚点几何与静态纹理所有权无关。
+const SpriteSource = preload("res://scripts/adventure/plant_art/promotion_sprite_binding.gd")
+
 ## 本场采样后的颜色、风及共享雪粒预算。
 const Presentation = preload("res://scripts/weather/snow/snow_actor_presentation.gd")
 
@@ -8,6 +11,10 @@ const Presentation = preload("res://scripts/weather/snow/snow_actor_presentation
 var actor: Character000Base
 ## 从现有角色美术读取的扬雪源，仅在真正准备喷发时取样。
 var _sources: Array[Node2D] = []
+## 此记录当前绑定的共享材质；仅清除本记录自己的赋值。
+var _frost_material: ShaderMaterial
+## 最多两个实际身体部件承接附着粉雪。
+var _frost_sources: Array[Node2D] = []
 ## 决定抖雪节奏的粉雪蓄量，范围为 0..1。
 var _shed_reserve: float = 0.0
 ## 下一次可抖落前的游戏秒数。
@@ -34,6 +41,7 @@ func advance(presentation: Presentation, retention: float = 1.0) -> void:
 		return
 	actor.body.set_environment_color(presentation.tint)
 	if not _sources.is_empty():
+		_update_frost(presentation.frost_material)
 		_update_shedding(presentation, retention)
 
 ## 暂停环境色和抖雪触发，保留本局积攒的粉雪。
@@ -42,6 +50,7 @@ func suspend() -> void:
 		return
 	_active = false
 	_hit = false
+	_clear_frost()
 	if is_instance_valid(actor) and is_instance_valid(actor.body):
 		actor.body.set_environment_color(Color.WHITE)
 
@@ -54,13 +63,50 @@ func release() -> void:
 	_sources.clear()
 	actor = null
 
+## 清理本记录拥有的覆雪；不覆盖演出替换的专属材质。
+func _clear_frost() -> void:
+	for source: Node2D in _frost_sources:
+		if is_instance_valid(source) and source.material == _frost_material:
+			source.material = null
+	_frost_sources.clear()
+	_frost_material = null
+
+## 仅在已登记的普通可见 Sprite2D 上绑定共享 [param material]，最多两个。
+func _update_frost(material: ShaderMaterial) -> void:
+	if material == null or actor.body.material != null or not actor.body.show_status_tints:
+		if _frost_material != null:
+			_clear_frost()
+		return
+	if _frost_material != material:
+		_clear_frost()
+		_frost_material = material
+	for i in range(_frost_sources.size()-1,-1,-1):
+		var old: Node2D = _frost_sources[i] # 清除被专属表现接管或已消失的部件。
+		if not is_instance_valid(old) or old.material != material or not old.is_visible_in_tree() or old.use_parent_material:
+			if is_instance_valid(old) and old.material == material:
+				old.material = null
+			_frost_sources.remove_at(i)
+	if _frost_sources.size() >= 2:
+		return
+	for source: Node2D in _sources:
+		if not is_instance_valid(source) or not source is Sprite2D or not source.is_visible_in_tree() or source.use_parent_material:
+			continue
+		var sprite := source as Sprite2D # 不处理图集、分帧和局部裁切，以免取到相邻帧边缘。
+		var texture: Texture2D = SpriteSource.source_texture(sprite) # 原有锚点仍占用相同覆雪名额。
+		if sprite.material != null or texture == null or texture is AtlasTexture or sprite.region_enabled or sprite.hframes != 1 or sprite.vframes != 1:
+			continue
+		sprite.material = material
+		_frost_sources.append(sprite)
+		if _frost_sources.size() >= 2:
+			break
+
 ## 从 [param presentation] 的天气和受击事件推进抖雪；[param retention] 为蓄积倍率。
 func _update_shedding(presentation: Presentation, retention: float) -> void:
 	var seconds: float = presentation.sample_seconds # 与本次颜色采样同步，单位为游戏秒。
 	_shed_reserve = clampf(_shed_reserve + presentation.deposition_rate * retention * seconds, 0.0, 1.0)
 	_cooldown = maxf(0.0, _cooldown - seconds)
 	# 以实例编号错开强风脱落时机，共用原阵风的强度与风向。
-	var gust_threshold: float = 0.43 + float(actor.get_instance_id() % 11) * 0.033 # 归一化阵风阈值。
+	var gust_threshold: float = (0.36 if presentation.frost_material != null else 0.43) + float(actor.get_instance_id() % 11) * (0.025 if presentation.frost_material != null else 0.033) # 归一化阵风阈值。
 	if _shed_reserve > 0.14 and _cooldown <= 0.0 and (_hit or presentation.gust > gust_threshold) \
 			and actor.body.material == null and actor.body.show_status_tints:
 		var origin: Vector2 = _shed_origin() # 实际可见的最高扬雪源。
@@ -82,14 +128,14 @@ func _shed_origin() -> Vector2:
 
 ## 读取已验证的 [param source] 当前可见帧上部，隐藏、淡出或专用演出时返回 [constant Vector2.INF]。
 func _visible_shed_point(source: Node2D) -> Vector2:
-	if not source.is_visible_in_tree() or source.material is ShaderMaterial:
+	if not source.is_visible_in_tree() or (source.material is ShaderMaterial and source.material != _frost_material):
 		return Vector2.INF
 	var bounds: Rect2 # 当前帧在源精灵本地的矩形。
 	if source is Sprite2D:
 		var sprite: Sprite2D = source as Sprite2D # 当前部件可能是分帧或图集精灵。
-		if sprite.texture == null:
+		if SpriteSource.source_texture(sprite) == null:
 			return Vector2.INF
-		bounds = sprite.get_rect()
+		bounds = SpriteSource.source_rect(sprite)
 	elif source is AnimatedSprite2D:
 		var sprite: AnimatedSprite2D = source as AnimatedSprite2D # 图集动画每帧可有不同大小。
 		var frames: SpriteFrames = sprite.sprite_frames # 当前动画的帧集合。

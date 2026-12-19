@@ -1,0 +1,28 @@
+from pathlib import Path
+import subprocess,os,time,json,sys
+w=Path(__file__).parent;s=w.parent/"architecture_round5_20261202/baseline-melon-snapshot"
+e=r"C:\Users\Arthu\Desktop\Godot_v4.7.2-stable_win64.exe"
+def run(name,scene,graph=False,marker="PASS",limit=60,args=None):
+ d=w/name;d.mkdir(exist_ok=False);env=os.environ.copy()
+ for k,n in (("APPDATA","app"),("LOCALAPPDATA","local")):
+  p=d/n;p.mkdir();env[k]=str(p)
+ cmd=[e,"--path",str(s),"--max-fps","60","--log-file",str(d/"engine.log"),"--scene","res://"+scene]+(["--resolution","1066x600","--audio-driver","Dummy","--fixed-fps","60","--disable-vsync"] if graph else ["--headless"])
+ cmd+=["--",*(args if args is not None else [str(d/"result.json")])]
+ with (d/"console.log").open("wb") as f:
+  p=subprocess.Popen(cmd,env=env,stdout=f,stderr=subprocess.STDOUT);start=time.monotonic();failure=""
+  while p.poll() is None:
+   log=d/"engine.log"
+   if time.monotonic()-start>limit:failure="timeout"
+   if (log.exists() and log.stat().st_size>8*1024*1024) or (d/"console.log").stat().st_size>8*1024*1024:failure="log_limit"
+   if log.exists() and "SCRIPT ERROR:" in log.read_text(encoding="utf8",errors="replace"):failure="script_error"
+   if failure:p.kill();break
+   time.sleep(.2)
+  code=p.wait()
+ t=(d/"engine.log").read_text(encoding="utf8",errors="replace") if (d/"engine.log").exists() else ""
+ console=(d/"console.log").read_text(encoding="utf8",errors="replace")
+ errors=[x for x in (t+"\n"+console).splitlines() if any(y in x for y in ("ERROR:","ObjectDB instances were leaked","resources still in use at exit","RID allocations"))]
+ rec={"ok":code==0 and marker in t and not errors and not failure,"exit":code,"failure":failure,"errors":errors}
+ (d/"status.json").write_text(json.dumps(rec,indent=2),encoding="utf8")
+ print(name,rec,flush=True)
+ if not rec["ok"]:print(t[-1600:],flush=True)
+ return rec

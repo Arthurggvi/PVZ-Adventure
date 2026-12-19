@@ -14,13 +14,15 @@ uniform float afterglow = 0.0;
 // 原图矩形随原版相机更新，近景船体与地面共处一层海水。
 uniform vec4 board_rect = vec4(0.0, 0.1, 1.0, 0.9);
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
-    vec4 field = texture(medium_field, SCREEN_UV); // 连续低频密度及统一流光包络。
-    vec2 art_uv = (SCREEN_UV - board_rect.xy) / board_rect.zw; // 当前观察位置对应的原画坐标。
+    vec4 field = texture(medium_field, game_uv(SCREEN_UV)); // 连续低频密度及统一流光包络。
+    vec2 art_uv = (game_uv(SCREEN_UV) - board_rect.xy) / board_rect.zw; // 当前观察位置对应的原画坐标。
     float far_depth = 1.0 - smoothstep(0.10, 0.96, art_uv.y); // 顶部远处更厚，底部近景仍保留轮廓。
     float ship = 1.0 - smoothstep(0.16, 0.24, art_uv.x); // 船体有更短的观察路径，并非完全排除在水体之外。
     float distance = mix(0.25 + far_depth * 0.95, 0.18 + far_depth * 0.40, ship); // 有限的二维艺术深度，不改棋盘坐标。
-    vec2 pixel = vec2(1.0, SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x) / 1920.0; // 按参考宽度统一像素尺寸。
+    vec2 pixel = pvza_game_frame.z * vec2(1.0, SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x) / 1920.0; // 按参考宽度统一像素尺寸。
     vec2 offset = (field.rg - vec2(0.5)) * 2.0 * refraction_pixels * pixel
         * strength * mix(1.0, 0.35, ship) * (0.75 + field.a * 0.5); // 背景折射减半，船舷仍有极弱水感。
     vec2 uv = clamp(SCREEN_UV + offset, SCREEN_PIXEL_SIZE, vec2(1.0) - SCREEN_PIXEL_SIZE); // 采样保持封闭。

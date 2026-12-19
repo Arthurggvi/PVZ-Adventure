@@ -1,0 +1,25 @@
+John ground contact and stellar coverage, 2026-12-06
+
+Root causes
+- Gravity selected from the global plant pool before checking the current occupied ground.
+- Earthbreaker emitted its native 8.4 s foot-contact cue but JohnCombat ignored it; the 9.42 s eruption only granted burn.
+- Ordinary stellar combat enumerated one row and ignored the visible two-dimensional sphere.
+- Transition stars separately instant-killed all intersected rows.
+
+Production
+- Shared Gravity resolver prioritizes occupied cells beneath the boss root and the standard landing stance contacts before remote targets; preserves original center crush / 3x3 damage / 5x5 stun.
+- Earthbreaker resolves the existing locked foot at its existing impact cue; exact ground-cell lookup within current lane, deduplicated native 2000 crush damage. Existing eruption burn unchanged.
+- The phase-two cinematic uses the same ground resolver at native foot contact.
+- Stellar uses the original firing-lane wave for ordinary actions and the original actual branch geometry for the transition, plus shared swept-sphere cross-lane contact and 6 s native burn. Same-lane instant fire kill remains; cross-lane instant kill removed. Multi-branch contact consumes a plant once per cast.
+- No new gameplay timer, damage bypass, textures, or physics nodes. No barrage changes.
+
+Validation
+- Native formal furnace fixture (4x11, normal mode) with isolated profile and an independent test-only writer port in a shadow project.
+- Geometry cases: swept intermediate, outside radius, stationary boundary.
+- Exact occupied root, gravity priority, 4000 -> 2000 native WallNut HP, local-only earthbreaker damage, cross-lane burn-only, outside-star exclusion, cross-branch deduplication, own-lane lethal receipt passed.
+- Log: C:/Dev/PvZ/review/john-ground-20261206/isolated-contacts.log; errors=[], exit 0.
+- Original direct-project test was blocked by occupied production writer port 43871. Production gate unchanged. The snapshot only uses alternate port 43879 and isolated APPDATA.
+- This fixture directly invokes the production resolvers; it is not an end-to-end natural-time cue or Android visual/performance acceptance.
+- No commit or release; preserve parallel working-tree changes.
+
+FOLLOW-UP: User clarified that gravity target selection itself was not the issue. The primary-selection change is reverted; the earlier gravity priority test is historical and no longer an acceptance requirement. See john_entrance_impact_20261206.txt.

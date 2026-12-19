@@ -47,6 +47,12 @@ func _ready() -> void:
 	game = get_parent() as MainGameManager
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 80
+	set_process(false)
+	var phase: StagePhaseDefinition = AdventureCombatAccess.phase_for(game.game_para) # 主线重开与独立试炼各自提供入场阶段。
+	if phase != null and phase.kind in [StagePhaseDefinition.Kind.NIGHTMARE, StagePhaseDefinition.Kind.TERMINAL]:
+		_apply_nightmare_art() # 当前阶段重开不播放、不预热已经完成的巨浪。
+		_retire_wave()
+		return
 	_screen_copy = BackBufferCopy.new()
 	_screen_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(_screen_copy)
@@ -61,9 +67,6 @@ func _ready() -> void:
 	_sound.bus = AudioServer.get_bus_name(SoundManager.Bus.SFX)
 	add_child(_sound)
 	wave_material.set_shader_parameter("duration", duration)
-	set_process(false)
-	if AdventureSession.active_phase_kind in [StagePhaseDefinition.Kind.NIGHTMARE, StagePhaseDefinition.Kind.TERMINAL]:
-		_apply_nightmare_art() # 正式重开当前阶段时直接使用对应画面，不重播浪卷或重复清列。
 	_warm_shader.call_deferred()
 
 ## 入场遮幕期间预热屏幕材质，时间零输出原画，避免真正浪峰时首次编译。
@@ -81,7 +84,7 @@ func _warm_shader() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	warmup.queue_free()
-	if not _playing:
+	if not _playing and is_instance_valid(_screen):
 		_screen.hide()
 		_screen_copy.copy_mode = BackBufferCopy.COPY_MODE_DISABLED
 
@@ -91,7 +94,7 @@ func prepare_phase(phase: StagePhaseDefinition) -> bool:
 		return false
 	if phase.kind != StagePhaseDefinition.Kind.NIGHTMARE:
 		return true
-	if nightmare_texture == null or nightmare_sky == null or nightmare_material == null or nightmare_sky_material == null:
+	if wave_material == null or not is_instance_valid(_screen) or nightmare_texture == null or nightmare_sky == null or nightmare_material == null or nightmare_sky_material == null:
 		return false
 	_layout = BoardPhaseLayout.prepare(game.board, nightmare_board)
 	return _layout != null
@@ -129,9 +132,7 @@ func _process(delta: float) -> void:
 	if not _committed and elapsed >= 2.15:
 		_commit_nightmare()
 	if elapsed >= duration:
-		_screen.hide()
-		_screen_copy.copy_mode = BackBufferCopy.COPY_MODE_DISABLED
-		_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_retire_wave()
 		_restore_presentation()
 		_playing = false
 		set_process(false)
@@ -140,7 +141,6 @@ func _process(delta: float) -> void:
 ## 水墙完全覆盖时同步换图；保留全部有效格子的实体，不重新初始化卡槽或阳光。
 func _commit_nightmare() -> void:
 	_committed = true
-	game.get_node("CurrentEffect").set_process(false)
 	_layout.commit()
 	_layout = null
 	_apply_nightmare_art()
@@ -148,7 +148,6 @@ func _commit_nightmare() -> void:
 
 ## 续战与当前阶段重开共用夜景表现；棋盘布局由各自的正式入口安装。
 func _apply_nightmare_art() -> void:
-	game.get_node("CurrentEffect").set_process(false)
 	var sea: Sprite2D = game.get_node("CanvasLayerBG/BoardArt") # 子节点就绪早于主管理器，直接取场景内已绑定的美术节点。
 	var sky: Sprite2D = game.get_node("CanvasLayerSkybox/Skybox") # 天空保持独立图层。
 	sea.texture = nightmare_texture
@@ -156,9 +155,35 @@ func _apply_nightmare_art() -> void:
 	sky.texture = nightmare_sky
 	sky.material = nightmare_sky_material
 	sky.position = Vector2.ZERO
+	game.get_node("CurrentEffect").retire_art() # 已完成换图，旧材质不会再读入天空。
 	game.get_node("NightmareEffect").activate(nightmare_board)
 	game.game_para.battle_background_texture = nightmare_texture
 	game.get_node("CanvasLayerBG/Background/Home/Area2DHome/CollisionShape2D").position = Vector2(15.07, 500.0)
+
+## 巨浪只发生一次。解除折射层与原画、泡沫的采样关系，保留已开始的浪声音尾。
+## 已在噩梦重开时不创建全屏节点或音源；真实续战则在最后一帧交接后回收。
+func _retire_wave() -> void:
+	if is_instance_valid(_screen):
+		_screen.hide()
+		_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_screen.material = null
+		_screen.queue_free()
+		_screen = null
+	if is_instance_valid(_screen_copy):
+		_screen_copy.copy_mode = BackBufferCopy.COPY_MODE_DISABLED
+		_screen_copy.queue_free()
+		_screen_copy = null
+	if wave_material != null:
+		wave_material.set_shader_parameter("water_art", null)
+		wave_material.set_shader_parameter("foam_art", null)
+		wave_material = null
+	wave_sound = null
+	if is_instance_valid(_sound):
+		if _sound.playing:
+			_sound.finished.connect(_sound.queue_free, CONNECT_ONE_SHOT)
+		else:
+			_sound.queue_free()
+		_sound = null
 
 ## 完成或离场均恢复镜头；音乐只由原有阶段曲目选择流程控制。
 func _restore_presentation() -> void:

@@ -1,0 +1,37 @@
+时空乱流扩大严审（2026-12-09）
+本轮仅新增隔离审计测试和本文档，不修改生产逻辑；工作区另有并行开发改动，未冻结发布包。
+结论：两类 P1 公共战斗缺陷，10个有效失败断言；已执行的各组无脚本/引擎错误，未复现原生崩溃。
+
+一、P1 复读/镜像复制几何丢失
+RiftAffixFireCopies.at_release() 先经 RiftAffixShot.clean() 删除 track_target、return_distance、lane_shift，随后复制 release.parameters 等字段，却未恢复当前发射者的上述几何。RiftShotEmitter.spawn / BulletFlightBinding 实际依赖这些字段配置追踪和折返，RiftShotGeometry.enter_lane 依赖 lane_shift。
+真实原生发射观测（非手动构造子弹）：
+复读：香蒲7主弹均追踪，6复制弹0追踪；回旋镖3主弹均折返，2复制弹0折返；三线12颗跨行主弹含位移，11颗跨行复制弹0位移。
+镜像：香蒲13主弹均追踪，4复制弹0追踪；回旋镖7主弹均折返，2复制弹0折返；三线26颗跨行主弹有位移，4颗跨行复制弹0位移。
+共29颗相关派生弹缺失必要几何，6断言失败。建议将完整冻结的当前发射几何作为公共投影契约，区分原位重放、换弹复读、跨基座镜像与重新瞄准派生；不能按三个物种各加特判。保留旧弹种固有伤害、明确射程及源身份，不恢复主弹生成权限。
+日志：
+C:\Dev\PvZ\_review\rift-expanded-native-1b07dd6cea6a4c13b7e967d1e599fd6f\geometry\test.log
+C:\Dev\PvZ\_review\rift-expanded-native-followup-2f31215fc5984b51af4e1ea1f52c418a\mirror\test.log
+
+二、P1 非弹体直接接触的真实伤害遗漏源归因
+RiftAmmoBlast.impact 的范围事件未携带原弹药归因；resolve 使用 RiftAmmoImpact.apply 却丢弃真实回执。RiftAmmoPropagation._chain 也未将回执发送给公共被动命中/奖励执行域。_explode（种子）同类路径，已源码定位，尚未单独原生证实。
+爆炸弹与玉米加农炮的隔离场：只调整测试目标位置和高血量，次级受害者设置在原生死亡阈值之上50点，确认真实AREA伤害信号和死亡；两个直接目标仍存活，赏金账本0、繁殖0。随后将两直接目标置于死亡阈值上1点，由真实发射击杀，账本 kills=2 bounty=4，两个繁殖成功（实际容量已预留）。原生死亡后的替补1株成功，容量29<=200。最终16通过2失败。
+电能豌豆同类隔离场：真实ELECTRIC次级杀敌，直接目标存活，账本及繁殖均0；随后实际直接击杀，账本kills=1 bounty=2，繁殖1。8通过2失败。
+建议统一二次伤害回执：真实伤害保留接触身份/实际承伤者/死亡归因和冻结来源，击杀计数/赏金/繁殖/冷却等被动消费只一次；不得把范围事件重新输入完整主弹生成域从而造成连锁、分裂无限递归。须核对易燃种子、扳机、引信、导体、引力及殉爆的明确来源和设计边界。不是声称所有这些都已复现。
+日志：
+C:\Dev\PvZ\_review\rift-expanded-native-blast-verified-aff5d8bcff194008a252f029979bf0e0\test.log
+C:\Dev\PvZ\_review\rift-expanded-native-followup-2f31215fc5984b51af4e1ea1f52c418a\chain\test.log
+
+三、扩大测试通过部分
+纯数据固定种子三至五书：18,000组，12,720合法，3,894个三/四/五成员合法复合魔典样本，22,788次有效合并，顺序/费用/合法性/受体完整性无失败。非全排列。
+测试：test_expanded_affix_fuzz.gd，最终日志在 followup/fuzz。
+原生高压测试：5株（机枪、三线、香蒲、卷心菜、回旋镖），多词条组合覆盖喷涌、全弹、侧翼、六重回响、晚餐、分裂套娃、蜂群、复读、余音、连射、虚拟空槽刻印及重复槽改造；90战斗秒，固定站立耐久目标（测试生命100万，不表示常规关卡负荷）。观察到703主弹、3986附魔派生、6891分裂弹，总11580次带回执观察的真实弹体生成。每秒采样峰值120在场真实弹体、19待执行事件、2未来定时事件、6附着目标。停火20秒后0弹体、0即时队列、0时间线；静态内存采样389.7~392.9 MiB（15~90秒），停火387.3 MiB，采样孤儿节点0；离树后解除构筑回调。43/43。不是GPU显存/安卓帧率或长期内存证明。
+真实5个事件房构筑（gear, ammo, nail, copy, pages）后自然战斗及正式落盘56/56；四场高层精英（4/7/10/13层）和两场Boss（3黑将军、6白爵士）自然胜利及持久结算69/69，最久97.77战斗秒。
+恢复71/71；附魔身份26/26；商业存档29/29；商业异常7/7；旧洗炼退款/拒绝伪造通过；多弹槽旧审核17/17；荆棘及大量库存预检9/9。商业异常首轮因同期生产文件变化有失败，最终独立复跑通过，不列为仍存在问题。
+主要日志目录：
+C:\Dev\PvZ\_review\rift-expanded-audit-21c543f12675494ea05b2ea00ce014ff
+C:\Dev\PvZ\_review\rift-expanded-native-1b07dd6cea6a4c13b7e967d1e599fd6f
+C:\Dev\PvZ\_review\rift-expanded-native-followup-2f31215fc5984b51af4e1ea1f52c418a
+C:\Dev\PvZ\_review\rift-expanded-compat-final-bf6cdd48ce69479fb99ff23cb9bb5e0c
+C:\Dev\PvZ\_review\rift-expanded-commerce-recheck-896f0048e71c459db8ad0a3ad6faef84
+
+限制：全部为 Godot 4.7.2 headless，独立 APPDATA/LOCALAPPDATA；未测试Android/Adreno/Vulkan、全地形所有多词条排列、真实长时间移动端显存。范围伤害原第一次测试错误地将生命设低于原生死亡阈值，已修正夹具并以真实伤害信号重新验证，仅以后者为证据。所有新测试均保留为重构验收依据。

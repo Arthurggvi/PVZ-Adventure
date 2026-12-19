@@ -186,3 +186,12 @@ func update_mini_zombie_hp_stage_change():
 		for i in range(boundary_value_hp_armor2.size()):
 			boundary_value_hp_armor2[i] /= 2
 
+
+## [param new_max] 存活实体新上限；由阶段组件统一缩放阈值并保留已损失生命。
+func resize_combat_health(new_max: int) -> void:
+	if not is_instance_valid(hp_component) or hp_component.is_death or new_max<=0 or hp_component.max_hp==new_max:
+		return
+	scale_positive_thresholds(boundary_value_hp,float(new_max)/maxi(1,hp_component.max_hp))
+	if not boundary_value_hp.is_empty():
+		hp_component.set_death_hp(boundary_value_hp[-1])
+	hp_component.resize_combat_health(new_max)

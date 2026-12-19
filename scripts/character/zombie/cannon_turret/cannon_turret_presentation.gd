@@ -54,6 +54,8 @@ const RELOAD_DEPTH: Array[Vector2] = [
 ]
 ## 留在地面平面的原生阴影节点，接受轮胎载荷和地形裁切。
 @export var contact_shadow: Sprite2D
+## 随本炮塔进入战局的普通战场击毁演出。
+@export var ground_blast_scene: PackedScene
 
 ## 底盘绕车轮接地点旋转，炮塔和弹口随之运动。
 @onready var _chassis: Node2D = $ChassisPivot
@@ -159,7 +161,8 @@ func play_death_blast(source: Zombie000Base) -> int:
 		Vector2(70.0 * facing, 49.0)]) # 两个局部爆心落在前后轮上方。
 	var parts := PackedVector2Array([_chassis.to_global(Vector2(-98.0, -80.0)),
 		_chassis.to_global(Vector2(96.0, -55.0))]) # 当帧的两处承重轴上方，涵盖原轴滚动和镜像。
-	return VehicleDeathBlast.play(source, &"cannon_turret_death_blast", _blast_origin.global_position, size, followups, parts)
+	return VehicleDeathBlast.play(source, ground_blast_scene, &"cannon_turret_death_blast",
+		_blast_origin.global_position, size, followups, parts)
 
 
 ## 播放重后坐和装填，返回开火瞬间的炮口世界姿态。
@@ -168,7 +171,8 @@ func fire() -> Transform2D:
 	_turret_sprite.texture = EMPTY
 	var animation: Tween = create_tween() # 随战场暂停和炮车释放。
 	animation.tween_method(_pose_recoil, 0.0, 1.12, 1.12)
-	animation.tween_method(_pose_reload, 0.0, 1.44, 1.44)
+	# 保留完整装填姿势，在下一发前为动画帧与物理帧的更新留出余量。
+	animation.tween_method(_pose_reload, 0.0, 1.44, 1.32)
 	return muzzle
 
 

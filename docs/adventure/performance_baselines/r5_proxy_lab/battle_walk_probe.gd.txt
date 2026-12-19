@@ -1,0 +1,171 @@
+## Actual battle actors, native logic clock and exact live appearance recipes.
+## This is a restricted diagnostic, not a production fallback implementation.
+extends Node
+
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/native_phase.gd")
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _battle:=Battle.new()
+var _phase:=Phase.new()
+var _game: MainGameManager
+var _actors: Array[Zombie000Base]=[]
+var _proxies: Array[Dictionary]=[]
+var _recipes: Dictionary={}
+var _libraries: Dictionary={}
+var _candidate:=false
+var _invalid:=0
+var _result: Dictionary={}
+var _method_tracks: int=0
+var _ground_tracks: int=0
+var _removed: int=0
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	process_priority=100
+	set_process(false)
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-proxy-walk"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==2)
+	_candidate=args[1]=="proxy"
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_game=await _battle.begin(get_tree())
+	for count: int in [60,150,300]:
+		var first: int=_actors.size()
+		for i: int in range(first,count):
+			var actor: Zombie000Base=_battle.spawn(_game,1 if i%2==0 else 8,&"tier5",i%5)
+			actor.global_position.x=800.0+float((i*19)%160)
+			_actors.append(actor)
+			if i%6==5:await get_tree().process_frame
+		await _battle.wait_frames(get_tree(),75)
+		get_tree().paused=true
+		for i: int in range(first,count):
+			var actor: Zombie000Base=_actors[i]
+			if _candidate:
+				assert(_bind(actor),"candidate admission "+str(i))
+		get_tree().paused=false
+		set_process(_candidate)
+		# Normalize position, retaining actual per-actor animation and native logic.
+		for i: int in count:_actors[i].global_position.x=800.0+float((i*19)%160)
+		await _battle.wait_frames(get_tree(),15)
+		var positions:=PackedFloat32Array()
+		for actor: Zombie000Base in _actors:positions.append(actor.global_position.x)
+		var rows: Array[float]=[]
+		var start: int=Time.get_ticks_usec()
+		var prev: int=start
+		var steps: int=Engine.get_physics_frames()
+		for frame: int in 180:
+			await get_tree().process_frame
+			var now: int=Time.get_ticks_usec()
+			rows.append(float(now-prev)/1000.0);prev=now
+		rows.sort()
+		var motion: Array[float]=[]
+		var alive: int=0
+		var hp: int=0
+		for i: int in _actors.size():
+			var actor: Zombie000Base=_actors[i]
+			assert(is_instance_valid(actor) and not actor.is_death)
+			alive+=1;hp+=actor.hp_component.get_all_hp()
+			motion.append(actor.global_position.x-positions[i])
+		assert(_invalid==0 and _game.zombie_manager.curr_zombie_num==count)
+		var row: Dictionary={"frames":180,"physics_steps":Engine.get_physics_frames()-steps,
+			"p50_ms":rows[90],"p95_ms":rows[170],"p99_ms":rows[178],
+			"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
+			"count":alive,"hp":hp,"motion":motion,"proxies":_proxies.size(),"recipes":_recipes.size()}
+		# Outside performance window, exact frame state and the actual battle viewport image.
+		await RenderingServer.frame_post_draw
+		var states: Array[Dictionary]=[]
+		for actor: Zombie000Base in _actors:
+			var current: Dictionary=_phase.current(actor)
+			states.append({"species":int(actor.zombie_type),"position":[actor.position.x,actor.position.y],
+				"global":[actor.global_position.x,actor.global_position.y],"hp":actor.hp_component.get_all_hp(),
+				"phase":current.phase,"clip":str(current.clip),"state":str(current.state),
+				"ground":str(actor.get_node("Body/BodyCorrect/_ground").position),
+				"walking":int(actor.move_component.walking_status)})
+		row["states"]=states
+		var image: Image=get_viewport().get_texture().get_image()
+		assert(image.save_png(args[0].get_base_dir().path_join("battle_%d.png"%count))==OK)
+		_result[str(count)]=row
+		print("R5_WALK ",count," ",JSON.stringify({"p95":row.p95_ms,"nodes":row.nodes,"draw":row.draw_calls,"proxies":row.proxies,"recipes":row.recipes}))
+	set_process(false)
+	_result["candidate"]=_candidate
+	_result["compiled"]={"removed":_removed,"method_tracks":_method_tracks,"ground_tracks":_ground_tracks}
+	var weak: Array[WeakRef]=[]
+	for item: Dictionary in _proxies:weak.append(weakref(item.proxy))
+	_proxies.clear();_actors.clear();_recipes.clear();_libraries.clear()
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	for ref: WeakRef in weak:assert(ref.get_ref()==null)
+	assert(not is_instance_valid(_game))
+	_result["released"]={"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"objects":Performance.get_monitor(Performance.OBJECT_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)}
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify(_result));f.close()
+	print("R5_PROXY_WALK_COMPLETE")
+	get_tree().quit(0)
+
+func _bind(actor: Zombie000Base) -> bool:
+	var current: Dictionary=_phase.current(actor)
+	if not _phase.admits(actor,current):return false
+	var parts: Array[Dictionary]=_fixture.parts(actor)
+	var signature: Array=[int(actor.zombie_type),str(current.clip),str(actor.get_node("Body").transform)]
+	for part: Dictionary in parts:
+		signature.append([part.path,part.texture.get_instance_id(),str(part.uv),str(part.color)])
+	var key: String=JSON.stringify(signature)
+	if not _recipes.has(key):
+		var reference: Node2D=_fixture.from_actor(actor)
+		add_child(reference)
+		var recipe: Dictionary=_compiler.compile(reference,StringName(current.clip))
+		reference.free()
+		if recipe.is_empty():return false
+		_recipes[key]=recipe
+	var recipe: Dictionary=_recipes[key]
+	var proxy: MultiMeshInstance2D=_compiler.proxy(recipe)
+	var body: Node2D=actor.get_node("Body")
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var library: AnimationLibrary=player.get_animation_library(&"")
+	var id: int=library.get_instance_id()
+	if not _libraries.has(id):
+		var compiled: Dictionary=_phase.logic_library(library)
+		_libraries[id]={"original":library,"compiled":compiled.library}
+		_removed+=int(compiled.removed);_method_tracks+=int(compiled.methods);_ground_tracks+=int(compiled.ground_tracks)
+	var ground: Node2D=actor.get_node("Body/BodyCorrect/_ground")
+	var before: Vector2=ground.position
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"",_libraries[id].compiled)
+	tree.clear_caches()
+	tree.advance(0.0)
+	var after: Dictionary=_phase.current(actor)
+	if current.clip!=after.clip or absf(float(current.phase)-float(after.phase))>0.00001 or ground.position.distance_to(before)>0.0001:
+		push_error("native logical state/ground changed during lab admission: "+str(current)+" "+str(after))
+		return false
+	proxy.z_index=body.z_index
+	actor.add_child(proxy)
+	actor.move_child(proxy,body.get_index())
+	body.hide()
+	_compiler.seek(proxy,float(after.phase))
+	_proxies.append({"actor":actor,"proxy":proxy,"clip":current.clip})
+	return true
+
+func _process(_delta: float) -> void:
+	for item: Dictionary in _proxies:
+		var actor: Zombie000Base=item.actor
+		var current: Dictionary=_phase.current(actor)
+		if not _phase.admits(actor,current) or current.clip!=item.clip:
+			_invalid+=1
+			# Lab must fail rather than claim an unimplemented state handoff.
+			continue
+		_compiler.seek(item.proxy,float(current.phase))

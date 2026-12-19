@@ -1,0 +1,91 @@
+from pathlib import Path
+import json,re,math,bisect,struct,hashlib
+root=Path(r"D:\Dev\PvZ\_review\projectile_kernel_gpu_20261202")
+runs=root.parent/"projectile_gpu_runs_20261202"
+data=json.loads(next((runs/"pose_export02").rglob("pose_native.json")).read_text("utf-8"))
+scene=root/"scenes/bullet/bullet_006_pea_fire.tscn"
+s=scene.read_text("utf-8")
+resource_map={m[2]:m[1] for m in re.finditer(r'\[ext_resource type="Texture2D"[^]]*path="([^"]+)" id="([^"]+)"',s)}
+paths=["res://assets/image/projectile/ProjectilePea.png","res://assets/image/projectile/pea_shadows.png","res://assets/reanim/FirePea_spark.png","res://assets/reanim/FirePea_flame1.png","res://assets/reanim/FirePea.png","res://assets/reanim/FirePea_flame2.png","res://assets/reanim/FirePea_flame3.png"]
+tracks=[]
+def vec(v):
+ return [float(x) for x in v[v.index("(")+1:v.rindex(")")].split(",")]
+def parse_val(v):
+ v=v.strip()
+ if v=="true":return True
+ if v=="false":return False
+ if v=="null":return -1
+ if v.startswith("ExtResource"):return paths.index(resource_map[re.search(r'"([^"]+)"',v)[1]])
+ if "(" in v:return vec(v)
+ return float(v)
+for i,tr in enumerate(data["tracks"]):
+ m=re.search(r'(?ms)^tracks/'+str(i)+r'/keys = \{\n(.*?)^\}',s);assert m,i
+ vals=re.search(r'(?m)^"values": \[(.*)\]',m[1])[1]
+ v=[parse_val(x) for x in re.split(r',\s*(?![^()]*\))',vals)]
+ times=[float(k[0]) for k in tr["keys"]]
+ assert len(v)==len(times) and tr["interp"]==1 and all(k[2]==1 for k in tr["keys"])
+ tracks.append((times,v))
+def interp(t,times,v,mode="numeric"):
+ j=max(0,min(len(times)-2,bisect.bisect_right(times,t)-1))
+ if t>=times[-1]:return v[-1]
+ if mode=="hold":
+  return v[j+1] if times[j+1]-t<=max(1e-5,abs(t)*1e-5) else v[j]
+ f=max(0,min(1,(t-times[j])/(times[j+1]-times[j])))
+ if mode=="nearest":return v[j if f<.5 else j+1]
+ if isinstance(v[j],list):return [a+(b-a)*f for a,b in zip(v[j],v[j+1])]
+ return v[j]+(v[j+1]-v[j])*f
+frames=[f for f in data["frames"] if f[0]<1.999999]
+# Determine exact discrete interpolation behavior against actual native seek samples.
+modes={}
+for part in range(5):
+ for j,field in [(0,10),(5,11)]:
+  t,v=tracks[part*7+j]
+  def actual(row):
+   val=row[part+1][field]
+   return paths.index(val) if field==11 and val else (-1 if field==11 else val)
+  counts={mode:sum(interp(row[0],t,v,mode)!=actual(row) for row in frames) for mode in ("hold","nearest")}
+  modes[(part,j)]="hold" if j==5 else "nearest"
+  print("DISCRETE",part,j,counts,modes[(part,j)])
+# Need original track key interpolation to match native numeric values. Validate per attribute.
+maxerr=[0.]*10; bad_discrete=[]
+for row in frames:
+ t=row[0]
+ for part in range(5):
+  b=part*7; expect=row[part+1]
+  num=interp(t,*tracks[b+1])+interp(t,*tracks[b+3])+[interp(t,*tracks[b+2]),interp(t,*tracks[b+4])]+interp(t,*tracks[b+6])
+  for i,(a,c) in enumerate(zip(num,expect[:10])):maxerr[i]=max(maxerr[i],abs(a-c))
+  vis=interp(t,*tracks[b],modes[(part,0)])
+  idx=interp(t,*tracks[b+5],modes[(part,5)])
+  if bool(vis)!=expect[10] or (paths[idx] if idx>=0 else "")!=expect[11]:
+   bad_discrete.append((part,t,vis,idx,expect[10],expect[11]))
+print("POSE_KEY_CHECK",maxerr,"discrete_bad",len(bad_discrete),bad_discrete[:12])
+# Float texture: continuous original keys and separate variable key transition thresholds.
+W,H=32,25
+pixels=[0.]*(W*H*4)
+def put(x,y,rgba):pixels[(y*W+x)*4:(y*W+x)*4+4]=rgba
+for part in range(5):
+ b=part*7
+ times=tracks[b+1][0]
+ assert len(times)==25 and all(tracks[b+i][0]==times for i in [2,3,4,6])
+ for k,t in enumerate(times):
+  pos=tracks[b+1][1][k]; scale=tracks[b+3][1][k]
+  put(k,part*3,[*pos,*scale])
+  put(k,part*3+1,[tracks[b+2][1][k],tracks[b+4][1][k],t,0.])
+  put(k,part*3+2,tracks[b+6][1][k])
+ for idx,tr in enumerate([0,5]):
+  ts,vs=tracks[b+tr]
+  # Remove repeated states, convert nearest interpolation to switch times.
+  entries=[(0.,float(vs[0]))]
+  for k in range(1,len(ts)):
+   if vs[k]==vs[k-1]:continue
+   change=ts[k]-max(1e-5,abs(ts[k])*1e-5) if modes[(part,tr)]=="hold" else (ts[k]+ts[k-1])*.5
+   entries.append((change,float(vs[k])))
+  assert len(entries)<W
+  for k,(t,v) in enumerate(entries):put(k,15+part*2+idx,[t,v,1.,0.])
+  for k in range(len(entries),W):put(k,15+part*2+idx,[3.,0.,0.,0.])
+# Binary is a development fixture, not a production resource. Explicit little-endian 32-bit floats.
+dest=root/"assets/adventure/projectiles/compact_fire_pose.rgba32f"
+dest.write_bytes(struct.pack("<"+"f"*len(pixels),*pixels))
+report={"source_sha256":hashlib.sha256(scene.read_bytes()).hexdigest(),"sample_count":len(frames),"max_abs_error":maxerr,"discrete_bad":len(bad_discrete),"discrete_examples":bad_discrete[:30],"modes":{str(k):v for k,v in modes.items()},"size":[W,H]}
+(runs/"pose_key_validation.json").write_text(json.dumps(report,indent=2),"utf-8")
+print("POSE_TABLE",report)

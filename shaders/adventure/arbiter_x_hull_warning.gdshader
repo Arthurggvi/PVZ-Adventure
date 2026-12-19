@@ -1,4 +1,7 @@
 shader_type canvas_item;
+#include "res://shaders/adventure/wonderland/phase_mist.gdshaderinc"
+
+#include "res://shaders/adventure/wonderland/sky_duke_opening_wake.gdshaderinc"
 
 // x 为告警覆盖强度，y 从黑相过渡到白相。
 instance uniform vec2 warning = vec2(0.0);
@@ -9,8 +12,11 @@ instance uniform int hull_section = 0;
 varying vec4 hull_tint;
 
 void vertex() {
+	phase_world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	hull_tint = COLOR;
 }
+
+#include "res://shaders/canvas_frame.gdshaderinc"
 
 void fragment() {
 	vec4 sprite = texture(TEXTURE, UV);
@@ -41,5 +47,11 @@ void fragment() {
 			coverage = (1.0 - far_wing) * (1.0 - near_wing);
 		}
 	}
+	if (opening_wake_enabled) {
+		vec2 wake = sky_duke_opening_wake(game_uv(SCREEN_UV));
+		painted = mix(painted, vec3(0.57, 0.71, 0.76), wake.y * 0.24);
+		coverage *= wake.x;
+	}
 	COLOR = vec4(painted, sprite.a * hull_tint.a * coverage);
+	COLOR = phase_surface(COLOR, UV);
 }

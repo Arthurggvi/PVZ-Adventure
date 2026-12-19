@@ -1,0 +1,224 @@
+{
+  "accepted": true,
+  "authorization": "User explicitly authorized diagnosis-based implementation and independent handling of remaining optimizations.",
+  "scope": "Six runtime sources plus new helper UID metadata; R5 GPU pose proxy excluded.",
+  "performance": {
+    "primary_runs": 12,
+    "exploration_runs": 18,
+    "source_identity": {
+      "resources/fx/fire_pea_impact.tres": "4b8896cc2d2c8cd7273bec77c62d5ddcf3513538de7553e250211878dde4e39b",
+      "scripts/character/components/damage_transfer_effect.gd": "fd336c88f4077bcc1d7e6438f2e2189045db7e730d9225bba94adb5459103636",
+      "scripts/adventure/research/torchwood_pass_visual.gd": "c6d7e1fc3d23e48ccd8ab2dc245b7091716287343d9136fe8099b924dccb54fe",
+      "scripts/adventure/research/umbrella_promotion_visual.gd": "500f5ce9b056db928041c29c497d5f209518b15dbaa0a88f10ce3e6e85d752bf",
+      "scripts/adventure/research/transient_visual_redraw.gd": "091f5f1112ff97d7b1bb666ad24d8ae89cd8c247c5dd084951cf88da4e41d3ed",
+      "scripts/adventure/research/cactus_effect_layer.gd": "b451c350dc66027d832a4a4beda2cf161a373d15cb26bd82cf81eede2c3e4e3b"
+    },
+    "groups": [
+      {
+        "variant": "baseline",
+        "mode": "fixed",
+        "raw_report_quantile_medians_ms": {
+          "p50": 24.77,
+          "p95": 28.617,
+          "p99": 29.936,
+          "max": 31.533
+        },
+        "median_run_quantiles_ms": {
+          "mean_ms": 24.988876254180603,
+          "p50_ms": 24.987,
+          "p95_ms": 28.892,
+          "p99_ms": 30.277
+        },
+        "peak_max_across_runs": {
+          "buffer_bytes": 81634148.0,
+          "collision_pairs": 461.0,
+          "nodes": 12935.0,
+          "objects": 21389.0,
+          "resources": 2342.0,
+          "static_bytes": 457514924.0,
+          "texture_bytes": 93888052.0,
+          "video_bytes": 175522200.0
+        }
+      },
+      {
+        "variant": "baseline",
+        "mode": "free",
+        "raw_report_quantile_medians_ms": {
+          "p50": 32.485,
+          "p95": 37.787,
+          "p99": 40.742,
+          "max": 43.594
+        },
+        "median_run_quantiles_ms": {
+          "mean_ms": 32.812218106995886,
+          "p50_ms": 32.947,
+          "p95_ms": 37.214,
+          "p99_ms": 40.892
+        },
+        "peak_max_across_runs": {
+          "buffer_bytes": 119987056.0,
+          "collision_pairs": 502.0,
+          "nodes": 12960.0,
+          "objects": 21420.0,
+          "resources": 2342.0,
+          "static_bytes": 458383892.0,
+          "texture_bytes": 93888052.0,
+          "video_bytes": 213875108.0
+        }
+      },
+      {
+        "variant": "final",
+        "mode": "fixed",
+        "raw_report_quantile_medians_ms": {
+          "p50": 22.884,
+          "p95": 26.006,
+          "p99": 27.992,
+          "max": 34.616
+        },
+        "median_run_quantiles_ms": {
+          "mean_ms": 22.903494983277593,
+          "p50_ms": 22.852,
+          "p95_ms": 26.34,
+          "p99_ms": 27.874
+        },
+        "peak_max_across_runs": {
+          "buffer_bytes": 90138152.0,
+          "collision_pairs": 461.0,
+          "nodes": 12938.0,
+          "objects": 21393.0,
+          "resources": 2343.0,
+          "static_bytes": 457279490.0,
+          "texture_bytes": 93888052.0,
+          "video_bytes": 184026204.0
+        }
+      },
+      {
+        "variant": "final",
+        "mode": "free",
+        "raw_report_quantile_medians_ms": {
+          "p50": 27.331,
+          "p95": 32.885,
+          "p99": 35.991,
+          "max": 38.325
+        },
+        "median_run_quantiles_ms": {
+          "mean_ms": 27.20169387755102,
+          "p50_ms": 27.489,
+          "p95_ms": 33.087,
+          "p99_ms": 35.797
+        },
+        "peak_max_across_runs": {
+          "buffer_bytes": 100790920.0,
+          "collision_pairs": 494.0,
+          "nodes": 12951.0,
+          "objects": 21434.0,
+          "resources": 2343.0,
+          "static_bytes": 458217746.0,
+          "texture_bytes": 93888052.0,
+          "video_bytes": 194678972.0
+        }
+      }
+    ]
+  },
+  "visual": [
+    {
+      "label": "visual_coalesced_01",
+      "raw_status": "PASS",
+      "exit": 0,
+      "cases": 105,
+      "maximum_allowed_channel_difference": 0,
+      "differences": [],
+      "decision": "exact evidence accepted",
+      "input": {
+        "path": "D:\\Dev\\PvZ\\_review\\native_optimization_20261203\\visual_coalesced_01\\visual_equivalence_report.json",
+        "sha256": "0874758134eeff3be89c475c3ddac46e69a3d82aec86307cea2d1eea2abe53db"
+      }
+    },
+    {
+      "label": "visual_fixed_primitives_01",
+      "raw_status": "FAIL",
+      "exit": 1,
+      "cases": 105,
+      "maximum_allowed_channel_difference": 2,
+      "differences": [
+        {
+          "label": "timing_umbrella_ready_reenter_2",
+          "max_channels": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "pixels": 334
+        }
+      ],
+      "decision": "bounded color precision accepted; strict failure unchanged",
+      "input": {
+        "path": "D:\\Dev\\PvZ\\_review\\native_optimization_20261203\\visual_fixed_primitives_01\\visual_equivalence_report.json",
+        "sha256": "9bffdd13320a1b9496cb23ac266b5ce3c52df55fdac74d13500d52e3af53c7c4"
+      }
+    },
+    {
+      "label": "visual_combined_precision_01",
+      "raw_status": "FAIL",
+      "exit": 1,
+      "cases": 105,
+      "maximum_allowed_channel_difference": 2,
+      "differences": [
+        {
+          "label": "timing_umbrella_reenter_2",
+          "max_channels": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "pixels": 295
+        }
+      ],
+      "decision": "bounded color precision accepted; strict failure unchanged",
+      "input": {
+        "path": "D:\\Dev\\PvZ\\_review\\native_optimization_20261203\\visual_combined_precision_01\\visual_equivalence_report.json",
+        "sha256": "4a6dac65380b9517be22591cedfc8b1d927411f2ba486a3eec222b9ecf2900f6"
+      }
+    },
+    {
+      "label": "visual_final_density_01",
+      "raw_status": "PASS",
+      "exit": 0,
+      "cases": 119,
+      "maximum_allowed_channel_difference": 0,
+      "differences": [],
+      "decision": "exact evidence accepted",
+      "input": {
+        "path": "D:\\Dev\\PvZ\\_review\\native_optimization_20261203\\visual_final_density_01\\visual_equivalence_report.json",
+        "sha256": "74f67cb0781916cecda0d1d78b3538c30296075aacb6dbd1754e60c48003718c"
+      }
+    }
+  ],
+  "impact": {
+    "input": {
+      "path": "D:\\Dev\\PvZ\\_review\\native_optimization_20261203\\impact_final_03\\impact_equivalence_report.json",
+      "sha256": "8a2e8d3bab541dd7b7435d5aa393f049177e2c21ea4d9a743e37c0f5db543d28"
+    },
+    "cases": 92,
+    "checks": 36,
+    "status": "PASS"
+  },
+  "protector_boundary_cases": 11,
+  "protector_outputs_exactly_equal": true,
+  "precision_rationale": "Native primitive FP16 color packing differs from polygon float32. Original strict failures remain. Independent PNG review shows no changed visible support/outline/seam, <=1/255 raw channel error in observed failures; existing <=2/255 bound accepted for the measured renderer. Capacity-limit 15 cases plus lifecycle coverage are exact. No global pixel or cross-platform equivalence claimed.",
+  "limitations": [
+    "Fixed-run maximum interval increased 31.533 to 34.616ms; P50/P95/P99 improved.",
+    "Fixed engine buffer/video peak increased 8504004 bytes, not an OS VRAM measurement.",
+    "Other Godot processes had observed CPU activity; interleaved three-pair measurements are not a fully controlled lab.",
+    "Impact/rank individual net frame gains are not independently established beyond short-window noise.",
+    "No complete regression suite, full-game arbitrary-state pixel guarantee, Android/device export acceptance, or 60FPS guarantee."
+  ],
+  "preserved_failures": [
+    "visual_fixed_primitives_01",
+    "visual_combined_precision_01",
+    "impact_final_01",
+    "impact_final_02"
+  ]
+}

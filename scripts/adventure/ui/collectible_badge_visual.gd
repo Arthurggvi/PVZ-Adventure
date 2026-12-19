@@ -127,7 +127,7 @@ static func draw_detail(parent: Control, row: Dictionary, bounds: Rect2) -> Labe
 	var story_top: float = 59.0 if inscription.is_empty() else 90.0 # 正文始终排在姓名之后。
 	_gilt_rule(plaque, Vector2(20, story_top - 2.0), text_width, badge_style.quiet)
 	_text(plaque, item.id, item.description, Rect2(20, story_top, text_width, 26), 19, badge_style.body)
-	var status: Label = _serial_seal(plaque, item, edition, Vector2(bounds.size.x - seal_offset, 11)) # 外层只更新装配状态。
+	var status: Label = _serial_seal(plaque, item, edition, Vector2(bounds.size.x - seal_offset, 11), _grant_caption(row)) # 外层只更新装配状态。
 	plaque.modulate.a = 0.0
 	var entry: Tween = plaque.create_tween().set_parallel(true) # 铭牌在光冕点亮后稍迟出现。
 	entry.tween_property(plaque, "modulate:a", 1.0, 0.55).set_delay(0.13).set_trans(Tween.TRANS_SINE)
@@ -150,7 +150,7 @@ static func tooltip(record: Dictionary) -> PanelContainer:
 	panel.add_child(layout)
 	var title: Label = _text(layout, badge_id, str(record.get("title", "")), Rect2(), 19, badge_style.name, true) # 容器管理标签宽度。
 	title.clip_text = false
-	var edition: String = _edition_caption(int(record.get("edition_uid", 0))) # 未登记编号时不放占位文字。
+	var edition: String = (_edition_caption(int(record.get("edition_uid", 0))) + " " + _grant_caption(record)).strip_edges() # 未登记编号时不放占位文字。
 	if not edition.is_empty():
 		var serial: Label = _text(layout, badge_id, edition, Rect2(), 16, badge_style.quiet) # 次要信息不使用流彩。
 		serial.clip_text = false
@@ -173,8 +173,15 @@ static func _engraved_name(parent: Control, badge_id: StringName, inscription: S
 	var name_bounds := Rect2(origin + Vector2(0, 15), Vector2(width, 29)) # 姓名独占一行。
 	_text(parent, badge_id, inscription, name_bounds, 26, badge_style.name, true)
 
-## 在 [param parent] 的 [param origin] 制作 [param item] 的 [param edition] 号印记并返回装配标记。
-static func _serial_seal(parent: Control, item: EquipmentDefinition, edition: String, origin: Vector2) -> Label:
+## 从 [param row] 已验证投影取得玩家可见标签。
+static func _grant_caption(row: Dictionary) -> String:
+	match row.get("reward_authorization", ""):
+		"signed_grant": return "签名认证"
+		"legacy_grant": return "历史授予"
+	return ""
+
+## 在 [param parent] 的 [param origin] 制作 [param item] 的 [param edition] 号印记，显示 [param grant_label] 并返回装配标记。
+static func _serial_seal(parent: Control, item: EquipmentDefinition, edition: String, origin: Vector2, grant_label: String) -> Label:
 	var badge_style: Dictionary = STYLES[item.id] # 独立编号栏沿用铭牌色彩。
 	var seal := Panel.new() # 编号和效果不占用姓名所在行。
 	seal.position = origin
@@ -191,16 +198,16 @@ static func _serial_seal(parent: Control, item: EquipmentDefinition, edition: St
 		_effect_line(seal, "金币掉落率", item.coin_drop_chance_multiplier, 6.0)
 		_effect_line(seal, "材料掉落率", item.material_drop_chance_multiplier, 34.0)
 		_gilt_rule(seal, Vector2(12, 66), 209.0, badge_style.quiet)
-		_text(seal, item.id, edition, Rect2(12, 72, 148, 20), 15, badge_style.quiet)
-		var equipped: Label = _text(seal, item.id, "已装备", Rect2(162, 72, 59, 20), 13, badge_style.body) # 右侧状态随槽位同步。
+		_text(seal, item.id, (edition + " " + grant_label).strip_edges(), Rect2(12, 72, 148, 20), 15, badge_style.quiet)
+		var equipped: Label = _text(seal, item.id, Global.localization.revision_text("ui.adventure.ui.collectible_badge_visual._serial_seal", "已装备"), Rect2(162, 72, 59, 20), 13, badge_style.body) # 右侧状态随槽位同步。
 		equipped.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		return equipped
-	_text(seal, item.id, "绝版限定", Rect2(4, 8, 140, 20), 15, badge_style.quiet, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_text(seal, item.id, grant_label, Rect2(4, 8, 140, 20), 15, badge_style.quiet, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_gilt_rule(seal, Vector2(17, 34), 114.0, badge_style.quiet)
 	if not edition.is_empty():
 		var serial_size: int = 24 if edition.length() <= 10 else 13 # 较长的 JSON 安全整数编号也能完整显示。
 		_text(seal, item.id, edition, Rect2(5, 38, 138, 32), serial_size, badge_style.gold, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var status: Label = _text(seal, item.id, "已装备", Rect2(4, 72, 140, 19), 13, badge_style.body) # 装配状态不影响铭牌的动画。
+	var status: Label = _text(seal, item.id, Global.localization.revision_text("ui.adventure.ui.collectible_badge_visual._serial_seal", "已装备"), Rect2(4, 72, 140, 19), 13, badge_style.body) # 装配状态不影响铭牌的动画。
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return status
 

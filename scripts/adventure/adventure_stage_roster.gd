@@ -20,7 +20,7 @@ static func entries(phase: StagePhaseDefinition) -> Array[Dictionary]:
 		if profile.bonus_zombie_type != CharacterRegistry.ZombieType.Null: # 独立配额不参与随机池，但仍应出现在预览名单。
 			for band: WaveBandDefinition in profile.bands:
 				if band != null:
-					_merge(result, profile.bonus_zombie_type, _positive_tiers(band.tier_weights),
+					_merge(result, profile.bonus_zombie_type, _positive_tiers(band.resolved_bonus_tiers()),
 						Vector2i(band.first_wave, band.last_wave))
 		for group: WaveSpawnGroup in profile.scheduled_spawns: # 预排出怪：展示其覆盖的波次区间。
 			if group == null:
@@ -34,6 +34,8 @@ static func entries(phase: StagePhaseDefinition) -> Array[Dictionary]:
 			if encounter.summon_zombie_weights[zombie_type] > 0:
 				_merge(result, zombie_type, _positive_tiers(encounter.summon_tier_weights),
 					Vector2i.ZERO)
+		if encounter.extra_summon_every > 0:
+			_merge(result, encounter.extra_summon_type, _positive_tiers(encounter.summon_tier_weights), Vector2i.ZERO)
 	for event: StageEventDefinition in phase.events: # 事件突袭保留自己的触发波次。
 		if event == null or event.action != StageEventDefinition.Action.SPAWN_ZOMBIES:
 			continue

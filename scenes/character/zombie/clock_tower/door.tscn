@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_007_screendoor.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+
+[node name="ZombieClockDoor" instance=ExtResource("base")]
+zombie_type = 60
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

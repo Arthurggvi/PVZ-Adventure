@@ -200,9 +200,8 @@ func _isolate_falling_row() -> void:
 
 ## 把保留行当前的普通弹道平移 [param shift]，其他类型的实景效果继续自行推进。
 func _shift_bullets(shift: float) -> void:
-	for transient: Node in _game.bullets.get_children(): # 普通弹道是空中效果层的直接子节点。
-		var shot := transient as Bullet000NormBase # 绝对坐标的抛物线用其专属平移实现。
-		if shot == null or shot.is_queued_for_deletion():
+	for shot: Bullet000NormBase in ProjectileRuntime.select_native(_game.bullets, Bullet000NormBase):
+		if shot.is_queued_for_deletion():
 			continue
 		if shot.lane == _lane and (shot.is_activate_lane or shot is Bullet000ParabolaBase):
 			shot.queue_free()

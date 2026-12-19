@@ -3,8 +3,8 @@ extends RefCounted
 
 ## 只通过实际所属战局的已有能力查找花园飞艇爆炸。
 const BattleWind := preload("res://scripts/battle/environment/battle_wind_visual.gd")
-## 旧战场继续用原场景的火球、冲击波、烟尘、碎片和分段爆声。
-const SCENE: PackedScene = preload("res://scenes/character/zombie/arbiter_x/arbiter_x_impact.tscn")
+## 战斗机在普通战场的主爆增益，单位为 dB。
+const FIGHTER_BLAST_GAIN_DB: float = 3.0
 
 
 ## 返回 [param source] 所属实战明确提供的飞艇爆炸能力，否则返回空。
@@ -14,9 +14,10 @@ static func find_airship(source: Node) -> Node:
 
 
 ## 给 [param source] 播放一次击毁特效。[param kind] 供所属战局合并附近同类爆炸。
+## [param ground_blast_scene] 由载具场景随本关预热，供普通战场的主爆与余爆共用。
 ## [param origin] 为主火球世界位置，[param size] 为整体缩放，[param followups] 保留旧场景的局部偏移。
 ## [param part_world] 记录当帧部件的实际世界位置。返回可用于绑定飞艇快照的正序号。
-static func play(source: Zombie000Base, kind: StringName, origin: Vector2, size: float,
+static func play(source: Zombie000Base, ground_blast_scene: PackedScene, kind: StringName, origin: Vector2, size: float,
 		followups: PackedVector2Array, part_world: PackedVector2Array = PackedVector2Array()) -> int:
 	var director: Node = find_airship(source) # 只有花园飞艇替换掉以下原版演出。
 	if director != null:
@@ -35,11 +36,12 @@ static func play(source: Zombie000Base, kind: StringName, origin: Vector2, size:
 		if is_instance_valid(game) and game.is_ancestor_of(source) else null # 图鉴等独立场景没有战局额度。
 	if budget != null and not budget.can_start(kind, origin):
 		return 0
-	var blast := SCENE.instantiate() as ArbiterXImpact # 主爆和次爆共用一个实例。
+	var blast := ground_blast_scene.instantiate() as ArbiterXImpact # 主爆和次爆共用一个实例。
 	blast.z_index = source.z_index + 2
 	row.add_child(blast)
 	blast.global_position = source.global_position
 	if budget != null:
 		budget.track(blast, kind, origin)
-	blast.play_airburst(origin, size, followups)
+	var gain_db: float = FIGHTER_BLAST_GAIN_DB if kind == &"fighter_death_blast" else 0.0 # 共用演出的炮塔保留自己的混音。
+	blast.play_airburst(origin, size, followups, gain_db)
 	return 0

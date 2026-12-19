@@ -6,9 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/garden_airship/frame.webp" id="frame"]
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_garden_airship_normal.tres" id="normal_waves"]
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_garden_airship_nightmare.tres" id="nightmare_waves"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/garden_airship_normal.mp3" id="music_normal"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/garden_airship_nightmare.mp3" id="music_nightmare"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/garden_airship_boss.mp3" id="music_boss"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="encounter"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/encounters/wonderland_garden_airship_sky_duke.tres" id="sky_duke"]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_event_definition.gd" id="air_raid_event"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/garden_airship/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/garden_airship/nightmare.tres" id="MainlineNightmareDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/garden_airship/boss.tres" id="MainlineBossReward_sky_duke"]
 
 [sub_resource type="Resource" id="GardenAirshipEnvironment"]
 script = ExtResource("environment")
@@ -16,9 +20,75 @@ board_definition = ExtResource("board")
 background = 1
 background_texture = ExtResource("frame")
 accelerate_offscreen_zombies = true
+mainline_zombie_health_multiplier = 0.7
 daytime = true
 daytime_sun = true
 lawn_mowers = false
+
+[sub_resource type="Resource" id="Raid_normal_20"]
+script = ExtResource("air_raid_event")
+event_id = &"wonderland.garden_airship.normal.air_raid_20"
+trigger = 3
+order = 20
+repeat_rule = 1
+wave = 20
+action = 3
+action_zombie_type = 40
+action_tier_id = &"veteran"
+action_count = 4
+action_transport_stations = Array[Vector2i]([Vector2i(-1, -6), Vector2i(1, -6), Vector2i(-1, 7), Vector2i(1, 7)])
+
+[sub_resource type="Resource" id="Raid_normal_40"]
+script = ExtResource("air_raid_event")
+event_id = &"wonderland.garden_airship.normal.air_raid_40"
+trigger = 3
+order = 40
+repeat_rule = 1
+wave = 40
+action = 3
+action_zombie_type = 40
+action_tier_id = &"veteran"
+action_count = 4
+action_transport_stations = Array[Vector2i]([Vector2i(-1, -6), Vector2i(1, -6), Vector2i(-1, 7), Vector2i(1, 7)])
+
+[sub_resource type="Resource" id="Raid_nightmare_20"]
+script = ExtResource("air_raid_event")
+event_id = &"wonderland.garden_airship.nightmare.air_raid_20"
+trigger = 3
+order = 20
+repeat_rule = 1
+wave = 20
+action = 3
+action_zombie_type = 40
+action_tier_id = &"elite"
+action_count = 4
+action_transport_stations = Array[Vector2i]([Vector2i(-1, -6), Vector2i(1, -6), Vector2i(-1, 7), Vector2i(1, 7)])
+
+[sub_resource type="Resource" id="Raid_nightmare_30"]
+script = ExtResource("air_raid_event")
+event_id = &"wonderland.garden_airship.nightmare.air_raid_30"
+trigger = 3
+order = 30
+repeat_rule = 1
+wave = 30
+action = 3
+action_zombie_type = 40
+action_tier_id = &"elite"
+action_count = 4
+action_transport_stations = Array[Vector2i]([Vector2i(-1, -6), Vector2i(1, -6), Vector2i(-1, 7), Vector2i(1, 7)])
+
+[sub_resource type="Resource" id="Raid_nightmare_40"]
+script = ExtResource("air_raid_event")
+event_id = &"wonderland.garden_airship.nightmare.air_raid_40"
+trigger = 3
+order = 40
+repeat_rule = 1
+wave = 40
+action = 3
+action_zombie_type = 40
+action_tier_id = &"elite"
+action_count = 4
+action_transport_stations = Array[Vector2i]([Vector2i(-1, -6), Vector2i(1, -6), Vector2i(-1, 7), Vector2i(1, 7)])
 
 [resource]
 script = ExtResource("override")
@@ -27,7 +97,13 @@ environment = SubResource("GardenAirshipEnvironment")
 normal_wave_profile = ExtResource("normal_waves")
 nightmare_wave_profile = ExtResource("nightmare_waves")
 replace_nightmare_bosses = true
+nightmare_bosses = Array[ExtResource("encounter")]([ExtResource("sky_duke")])
+replace_normal_events = true
+normal_events = Array[ExtResource("air_raid_event")]([SubResource("Raid_normal_20"), SubResource("Raid_normal_40")])
 replace_nightmare_events = true
-normal_battle_music = ExtResource("music_normal")
-nightmare_battle_music = ExtResource("music_nightmare")
-nightmare_boss_music = ExtResource("music_boss")
+nightmare_events = Array[ExtResource("air_raid_event")]([SubResource("Raid_nightmare_20"), SubResource("Raid_nightmare_30"), SubResource("Raid_nightmare_40"), ExtResource("MainlineBossReward_sky_duke")])
+normal_battle_music_path = "res://resources/adventure/audio/garden_airship_normal.mp3"
+nightmare_battle_music_path = "res://resources/adventure/audio/garden_airship_nightmare.mp3"
+nightmare_boss_music_path = "res://resources/adventure/audio/garden_airship_boss.mp3"
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

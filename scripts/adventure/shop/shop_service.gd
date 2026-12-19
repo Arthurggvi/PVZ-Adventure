@@ -17,19 +17,21 @@ var _wallet: GlobalGameState
 var _persist: Callable
 ## 当前加载档案及战斗状态校验回调。
 var _guard: Callable
-## 本机自然日来源，与日常任务一致。
+## 只读经济日及交易持久化时钟；测试可注入同一个确定性日期。
 var _clock: Callable
+var _commit_clock: Callable
 
 ## 注入同档 [param state]、[param inventory]、[param wallet]；[param persist] 保存完整档案。
 ## [param guard] 校验当前档案仍可交易，[param clock] 返回 YYYY-MM-DD。
 func _init(state: AdventureState, inventory: AdventureInventoryService, wallet: GlobalGameState,
-		persist: Callable, guard: Callable, clock: Callable = AdventureQuestService.today) -> void:
+		persist: Callable, guard: Callable, clock: Callable = Callable()) -> void:
 	_state = state
 	_inventory = inventory
 	_wallet = wallet
 	_persist = persist
 	_guard = guard
-	_clock = clock
+	_clock = clock if clock.is_valid() else AdventureQuestService.today
+	_commit_clock = clock if clock.is_valid() else AdventureQuestService.checkpoint_today
 
 ## 返回是否仍持有当前有效档案，不信任窗口缓存。
 func is_current() -> bool:
@@ -112,7 +114,15 @@ func buy(token: Dictionary) -> Dictionary:
 
 ## 持锁处理 [param token]；扣款、发货与永久升级必须作为同一事务保存。
 func _commit(token: Dictionary) -> Dictionary:
-	var offer: Dictionary = quote(str(token.get("id", ""))) # 不能使用 UI 传入的任意价格或目标物品。
+	# 在扣费前确认当天时钟锚；用一次冻结日期重验报价，不再次读时钟。
+	var today: String = str(_commit_clock.call())
+	if today.is_empty() or not Stock.valid_day(today):
+		return _error("游戏时间暂不可用，请重试。")
+	var day: String = today if today > _state.shop.day else _state.shop.day
+	var id: String = str(token.get("id", ""))
+	if id in Catalog.OUTFIT_POOL and id not in Catalog.ids(Catalog.OUTFIT_CATEGORY, day):
+		return _error("商品状态已更新，请重新确认。")
+	var offer: Dictionary = _quote(id, day) # 不能使用 UI 传入的任意价格或目标物品。
 	if offer.is_empty() or offer.token != token:
 		return _error("商品状态已更新，请重新确认。")
 	if not offer.can_buy:

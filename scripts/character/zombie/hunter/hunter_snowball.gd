@@ -12,6 +12,10 @@ var _round: int = -1
 var _phase: StagePhaseDefinition
 ## 出手时真实碰撞区域内的世界落点；不持有可能死亡、铲除或换格的植物引用。
 var _aim_world: Vector2 = Vector2(INF, INF)
+var _friendly_at_release: bool = false
+## Ice shell is a plant-only mechanic; the native zombie freeze gate owns the converted control.
+const FRIENDLY_FREEZE_SECONDS: float = 4.0
+const FRIENDLY_CHILL_SECONDS: float = 5.0
 
 ## [param displacement] 同时平移猎人的短弧和落点快照。
 func translate_with_board(displacement: Vector2) -> void:
@@ -22,15 +26,25 @@ func translate_with_board(displacement: Vector2) -> void:
 
 ## 仅在入树前绑定 [param game]；[param lane_id] 为攻击行，[param origin_world] 为世界出手位置。
 ## [param target] 只在本次调用内采样实际碰撞形状，返回是否得到合法落点；失败时调用方回收未入树实例。
-func configure(game: MainGameManager, lane_id: int, origin_world: Vector2, target: Plant000Base) -> bool:
+func configure(game: MainGameManager, lane_id: int, origin_world: Vector2, target: Character000Base, source: Zombie000Base = null) -> bool:
 	if is_inside_tree() or not is_instance_valid(game) or game.board == null \
 			or not is_instance_valid(game.bullets) or not origin_world.is_finite() \
 			or lane_id < 0 or lane_id >= game.board.lanes.size() \
 			or not is_instance_valid(target) or target.is_death or target.is_queued_for_deletion() \
 			or target.lane != lane_id or not game.is_ancestor_of(target) \
 			or not is_instance_valid(target.hurt_box_component) or not target.hurt_box_component.is_enabling \
-			or (target.curr_be_attack_status & can_attack_plant_status) == 0:
+			or not (target is Plant000Base or target is Zombie000Base):
 		return false
+	if is_instance_valid(source):
+		if not FactionRules.can_target(source, target):
+			return false
+	elif not target is Plant000Base:
+		return false
+	if target is Plant000Base and (target.curr_be_attack_status & can_attack_plant_status) == 0:
+		return false
+	if target is Zombie000Base and (target.curr_be_attack_status & can_attack_zombie_status) == 0:
+		return false
+	_friendly_at_release = is_instance_valid(source) and source.is_hypno
 	_aim_world = _hit_point(target.hurt_box_component.hurt_box_real)
 	if not _aim_world.is_finite():
 		return false
@@ -44,7 +58,8 @@ func configure(game: MainGameManager, lane_id: int, origin_world: Vector2, targe
 		E_InitParasAttr.BulletLane: lane_id,
 		E_InitParasAttr.IsActivateLane: true,
 		E_InitParasAttr.Position: game.bullets.to_local(origin_world),
-		E_InitParasAttr.Direction: Vector2.LEFT,
+		E_InitParasAttr.Direction: Vector2.RIGHT if _friendly_at_release else Vector2.LEFT,
+		E_InitParasAttr.PlantHitScope: CombatHitScope.for_plant_attack(source),
 	})
 	return true
 
@@ -125,3 +140,12 @@ func _attack_plant(plant: Plant000Base) -> void:
 	if not is_attack_active() or not is_instance_valid(target) or target.is_death or target.is_queued_for_deletion():
 		return
 	target.apply_hunter_ice_shell()
+
+## A converted hunter preserves its control role without creating plant-only ice proxies on zombies.
+## An originally hostile snowball reflected by an umbrella still uses the original reflected hit.
+func _attack_zombie(zombie: Zombie000Base) -> void:
+	if _friendly_at_release:
+		if _faction_allows_target(zombie):
+			zombie.apply_ice_freeze_control(FRIENDLY_FREEZE_SECONDS, FRIENDLY_CHILL_SECONDS)
+		return
+	super(zombie)

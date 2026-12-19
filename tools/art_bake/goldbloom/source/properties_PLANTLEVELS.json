@@ -1,0 +1,93 @@
+[
+  {
+    "aliases": [
+      "goldbloom"
+    ],
+    "objclass": "PlantLevelStats",
+    "objdata": {
+      "FloatStats": [
+        {
+          "Name": "Cost",
+          "Values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Name": "PacketCooldown",
+          "Values": [
+            75,
+            72,
+            70,
+            68,
+            66,
+            64,
+            60,
+            55,
+            50,
+            45
+          ]
+        },
+        {
+          "Name": "PlantTier",
+          "Values": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "LevelCap": 6,
+      "LevelCoins": [
+        1000,
+        5000,
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        75000
+      ],
+      "LevelXP": [
+        10,
+        75,
+        200,
+        400,
+        750,
+        1000,
+        1000,
+        1500,
+        2000
+      ],
+      "PlantTier": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3
+      ],
+      "TypeName": "goldbloom"
+    }
+  }
+]

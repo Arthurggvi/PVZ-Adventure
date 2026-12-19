@@ -1,0 +1,151 @@
+## 仅隔离生产形态候选：阶段资源、原生出生信号与共享预算，无GPU读回。
+extends "res://tools/performance/r5_proxy_lab/lease_e.gd"
+const Plan=preload("res://tools/performance/r5_proxy_lab/pose_plan_g.gd")
+const Identity=preload("res://tools/performance/r5_proxy_lab/source_identity_g.gd")
+var _manager: ZombieManager
+var _proofs: Dictionary[int,Dictionary]={}
+var _next_attempt: Dictionary[int,String]={}
+var slices: Array[Dictionary]=[]
+var received: int=0
+var verified_tables: int=0
+var verified_bytes: int=0
+var gate_rejections: int=0
+var identity_checks: int=0
+
+## [param resources] 只接受原SceneTransition/ResourceBatch已交付的完整资源组。
+func configure(manager: ZombieManager,resources: Array) -> void:
+	_manager=manager
+	if not Plan.enabled():return
+	var entries: Dictionary=Plan.verified_entries()
+	var by_path: Dictionary={}
+	for resource: Resource in resources:by_path[resource.resource_path]=resource
+	for id: String in entries:
+		var row: Dictionary=entries[id]
+		var bundle: Resource=by_path.get(row.source_path)
+		var pose: Resource=by_path.get(row.path)
+		if bundle==null or pose==null or pose.get_meta("source_sha","")!=row.source_sha or pose.get_meta("species",0)!=int(id) or pose.get_meta("schema",0)!=1:continue
+		var atlas: ImageTexture=bundle.get_meta("atlas",null) as ImageTexture
+		# Only R4's actual charged atlas is eligible, never an independent same-looking GPU texture.
+		var ledger=_manager.periodic_updates._atlas_work
+		if not ledger.contains_texture(atlas):continue
+		var recipes: Variant=pose.get_meta("recipes",null)
+		var logic: AnimationLibrary=pose.get_meta("logic",null) as AnimationLibrary
+		if not recipes is Dictionary or recipes.is_empty() or logic==null:continue
+		var tables: Array[ImageTexture]=[]
+		var cost: int=0
+		var valid: bool=true
+		for group: Dictionary in recipes.values():
+			for recipe: Dictionary in group.values():
+				var table: ImageTexture=recipe.get("table",null) as ImageTexture
+				if table==null or not recipe.get("mesh") is ArrayMesh or not recipe.get("material") is ShaderMaterial or not recipe.get("times") is PackedFloat64Array:
+					valid=false
+					continue
+				if not tables.has(table):
+					tables.append(table)
+					cost+=table.get_width()*table.get_height()*16
+		if not valid or cost!=int(row.bytes) or not ledger.accept_pose_tables(tables):continue
+		_proofs[int(id)]={"bundle":bundle,"pose":pose,"atlas":atlas,"recipes":recipes,"logic":logic,"scene":bundle.get_meta("scene")}
+		verified_tables+=tables.size()
+		verified_bytes+=cost
+	catalog_ok=not _proofs.is_empty()
+	_sealed=true
+	if catalog_ok and not _manager.signal_zombie_created.is_connected(_watch_spawn):_manager.signal_zombie_created.connect(_watch_spawn)
+
+## 真实出生仅登记弱生命周期身份与已准备的来源；不调用load/编译/读取像素。
+func _watch_spawn(actor: Zombie000Base) -> void:
+	var species: int=int(actor.zombie_type)
+	if not _proofs.has(species) or actor.adventure_tier_id!=&"tier5" or actor.is_show or actor.is_mini_zombie or actor.is_death or actor.is_hypno:return
+	var proof: Dictionary=_proofs[species]
+	if _watched.has(actor.get_instance_id()):return
+	if actor.scene_file_path!=proof.scene:return
+	var original: AnimationLibrary=Identity.original_library(proof.bundle,actor)
+	if original==null:
+		gate_rejections+=1
+		return
+	var id: int=actor.get_instance_id()
+	var callback: Callable=_revoke.bind(id)
+	_watched[id]={"actor":actor,"recipes":{},"texture":proof.atlas,"original":original,"logic":proof.logic,"retired":false,"ever":false,"callback":callback,"wait_frame":Engine.get_process_frames()+2}
+	actor.native_visual_required.connect(callback)
+	actor.tree_exiting.connect(_on_exit.bind(id),CONNECT_ONE_SHOT)
+	received+=1
+
+## [param id] 是仍有效的演员租约。真实资源身份及当前可见配方再核对，未支持动作留原生。
+func _admit(id: int) -> bool:
+	var item: Dictionary=_watched[id]
+	var actor: Zombie000Base=item.actor
+	var current: Dictionary=_phase.current(actor)
+	if not _phase.admits(actor,current) or actor.move_component.is_forced_moving():return false
+	var proof: Dictionary=_proofs.get(int(actor.zombie_type),{})
+	if proof.is_empty() or Identity.original_library(proof.bundle,actor)!=item.original:return false
+	identity_checks+=1
+	var key: String=Identity.signature(actor,proof.atlas)
+	var recipes: Dictionary=proof.recipes.get(key,{})
+	if not recipes.has(current.clip):
+		gate_rejections+=1
+		return false
+	item.recipes=recipes
+	return super._admit(id)
+
+## 帧内首先提交已接纳的相位，再共享原准备账本推进有限接纳；不让新任务抢占既有生成。
+func _process(_delta: float) -> void:
+	if not catalog_ok:return
+	var ready: Array[int]=[]
+	var frame: int=Engine.get_process_frames()
+	for id: int in _watched.keys():
+		var item: Dictionary=_watched[id]
+		var actor: Zombie000Base=item.actor
+		if not is_instance_valid(actor) or actor.is_queued_for_deletion():continue
+		if item.retired:continue
+		var current: Dictionary=_phase.current(actor)
+		if _active.has(id):
+			var receipt: Dictionary=_active[id]
+			if not _phase.admits(actor,current) or current.clip!=receipt.clip:
+				invalid+=1
+				push_error("R5G unsupported active state")
+				continue
+			_compiler.seek(receipt.proxy,float(current.phase))
+		elif not item.retired and frame>=int(item.wait_frame) and _phase.admits(actor,current):
+			# Rejected clip is not retried on every frame; a native state change resets this key.
+			var attempt: String=str(current.clip)
+			if _next_attempt.get(id,"")!=attempt:ready.append(id)
+	if ready.is_empty():return
+	var work=_manager.periodic_updates.frame_work
+	var allowance: int=work.preparation_allowance(&"pose_admission_lab",2000,frame)
+	if allowance<=0:return
+	var started: int=Time.get_ticks_usec()
+	var count: int=0
+	for id: int in ready:
+		if count>=6 or (count>0 and Time.get_ticks_usec()-started>=allowance):break
+		var actor: Zombie000Base=_watched[id].actor
+		_next_attempt[id]=str(_phase.current(actor).clip)
+		_admit(id)
+		count+=1
+	var elapsed: int=Time.get_ticks_usec()-started
+	work.charge(elapsed,true,frame)
+	slices.append({"frame":frame,"allowance":allowance,"usec":elapsed,"count":count})
+
+func _revoke(reason: StringName,id: int) -> void:
+	_next_attempt.erase(id)
+	super._revoke(reason,id)
+
+func _on_exit(id: int) -> void:
+	# A lane move is an exit without destruction. Never leave a retained actor with its native rig hidden.
+	if _watched.has(id):
+		var actor: Zombie000Base=_watched[id].actor
+		if is_instance_valid(actor) and actor.is_changing_lane and _active.has(id):_revoke(&"lane_reparent",id)
+	_next_attempt.erase(id)
+	super._on_exit(id)
+
+## 既有阶段退役已确认没有实际消费者；释放本局相应配方根及R4证明。
+func retire_source(key: String) -> void:
+	for species: int in _proofs.keys():
+		if "%s:tier5"%_proofs[species].scene==key:_proofs.erase(species)
+
+func catalog_report() -> Dictionary:
+	return {"verified":catalog_ok,"received":received,"identity_checks":identity_checks,"rejected":gate_rejections,
+		"tables":verified_tables,"bytes":verified_bytes,"compile_count":0,"readbacks":0}
+
+func finish() -> void:
+	super.finish()
+	_proofs.clear()
+	_next_attempt.clear()

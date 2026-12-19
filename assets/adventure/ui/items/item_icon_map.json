@@ -1,6 +1,51 @@
 {
   "version": "4.0",
   "ids": {
+    "character_crystal_deepseek_whale": {
+      "category": "material",
+      "icon": "materials/character_crystals/deepseek_whale.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_sunflower_girl": {
+      "category": "material",
+      "icon": "materials/character_crystals/sunflower_girl.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_spring_cattail": {
+      "category": "material",
+      "icon": "materials/character_crystals/spring_cattail.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_rainy_postman_miro": {
+      "category": "material",
+      "icon": "materials/character_crystals/rainy_postman_miro.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_glass_sea_diver_bubble": {
+      "category": "material",
+      "icon": "materials/character_crystals/glass_sea_diver_bubble.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_midnight_clockmaker_koro": {
+      "category": "material",
+      "icon": "materials/character_crystals/midnight_clockmaker_koro.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_unemployed_reaper_moi": {
+      "category": "material",
+      "icon": "materials/character_crystals/unemployed_reaper_moi.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_tiramisu_flower_crown": {
+      "category": "material",
+      "icon": "materials/character_crystals/tiramisu_flower_crown.png",
+      "backing_group": "character_crystal"
+    },
+    "character_crystal_snow_train_conductor_eve": {
+      "category": "material",
+      "icon": "materials/character_crystals/snow_train_conductor_eve.png",
+      "backing_group": "character_crystal"
+    },
     "unsaturated_fat": {
       "category": "material",
       "icon": "materials/unsaturated_fat.png",
@@ -153,6 +198,10 @@
       "category": "consumable",
       "icon": "consumables/growth_agent_lv5.png"
     },
+    "growth_agent_lv6": {
+      "category": "consumable",
+      "icon": "consumables/growth_agent_lv6.png"
+    },
     "fertilizer_lv1": {
       "category": "consumable",
       "icon": "consumables/fertilizer_lv1.png"
@@ -172,6 +221,10 @@
     "fertilizer_lv5": {
       "category": "consumable",
       "icon": "consumables/fertilizer_lv5.png"
+    },
+    "fertilizer_lv6": {
+      "category": "consumable",
+      "icon": "consumables/fertilizer_lv6.png"
     },
     "pea_stem": {
       "category": "material",
@@ -244,6 +297,11 @@
       "backing_group": "hard"
     }
   },
+  "character_crystal": {
+    "category": "material",
+    "icon": "materials/character_crystal.png",
+    "backing_group": "character_crystal"
+  },
   "backgrounds": {
     "material": "backgrounds/material_backing.png",
     "key": "backgrounds/key_backing.png",
@@ -258,6 +316,7 @@
     "4": "promotion_books/promotion_book_tier_04.png"
   },
   "material_backings": {
+    "character_crystal": "backgrounds/backing_character_crystal.png",
     "plant_tissue": "backgrounds/material_backing.png",
     "nutrition": "backgrounds/backing_nutrient_ceramic.png",
     "fungal": "backgrounds/backing_fungal_cap.png",

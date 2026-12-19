@@ -310,24 +310,21 @@ sleep_influence_components = [NodePath("../BlinkComponent"), NodePath("../Create
 visible = false
 all_blink_body_change = Array[ExtResource("32_5syu5")]([SubResource("Resource_5jjc0")])
 
-[node name="GardenComponent" parent="." index="6"]
+[node name="HurtBoxComponent" parent="." index="6"]
 visible = false
 
-[node name="HurtBoxComponent" parent="." index="7"]
-visible = false
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_p20s5")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_kbloa")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.2
 
-[node name="CreateSunComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("marker_2d_create_sun")]
+[node name="CreateSunComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("marker_2d_create_sun")]
 visible = false
 script = ExtResource("35_h26lm")
 marker_2d_create_sun = NodePath("../Body/BodyCorrect/Marker2DCreateSun")

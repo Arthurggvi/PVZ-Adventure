@@ -25,7 +25,7 @@ func _run() -> void:
 	_capture("settings_desktop.png")
 	# PC 视口内模拟 Android 只显示音频、显示和兼容选项的布局。
 	panel.size = Vector2(468, 374)
-	panel.get_node("Shortcuts").hide()
+	panel.get_node("ShortcutEntry").hide()
 	for child: Node in panel.get_children():
 		if child is Button and (child as Button).text == "完成":
 			(child as Button).position.y = panel.size.y - 44

@@ -10,6 +10,6 @@ func _on_button_pressed() -> void:
 
 ## 根据 [param selected] 显示手持结果；触屏保留图标供再次点击收回。
 func set_selected(selected: bool) -> void:
-	var mobile: bool = OS.has_feature("mobile") # 桌面沿用鼠标拿起图标后的空槽表现。
+	var mobile: bool = Global.mobile.touch # 桌面沿用鼠标拿起图标后的空槽表现。
 	shovel.visible = mobile or not selected
 	shovel.self_modulate = Color(1.0, 0.85, 0.55) if mobile and selected else Color.WHITE

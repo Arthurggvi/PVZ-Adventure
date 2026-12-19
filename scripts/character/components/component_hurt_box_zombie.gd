@@ -18,11 +18,19 @@ func change_area_attack_appear(value: bool):
 			hurt_box_detection_on_attack.position.x = 0
 
 ## 被魅惑
-func owner_be_hypno():
-	hurt_box_detection.collision_layer = 32
-	hurt_box_real.collision_layer = 1024
+func _ready() -> void:
+	super()
+	if owner is Zombie000Base:
+		owner.register_faction_participant(self)
+		if owner.combat_faction() == Character000Base.Relations.Side.FRIENDLY:
+			apply_owner_faction()
 
-	## INFO: 更新 monitoring 才会更新 monitorable
-	hurt_box_detection_on_attack.monitorable = false
-	hurt_box_detection_on_attack.monitoring = not hurt_box_detection_on_attack.monitoring
-	hurt_box_detection_on_attack.monitoring = not hurt_box_detection_on_attack.monitoring
+func apply_owner_faction() -> void:
+	var friendly: bool = owner.combat_faction() == Character000Base.Relations.Side.FRIENDLY
+	hurt_box_detection.set_deferred("collision_layer", 32 if friendly else 4)
+	hurt_box_real.set_deferred("collision_layer", 1024 if friendly else 512)
+	call_deferred("update_area_monitorable", hurt_box_detection_on_attack, is_enabling and not friendly)
+
+## 同步 [param area] 的监测资格 [param v]，魅惑后专供植物攻击的区域始终关闭。
+func update_area_monitorable(area: Area2D, v: bool) -> void:
+	super(area, v and (area != hurt_box_detection_on_attack or owner.combat_faction() != Character000Base.Relations.Side.FRIENDLY))

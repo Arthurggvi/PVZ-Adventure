@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://assets/adventure/zombies/explorer/explorer_head.png" id="9_head"]
 [ext_resource type="Script" path="res://scripts/character/components/drop_body/ZombieArm1Drop.gd" id="10_arm_drop"]
 [ext_resource type="Texture2D" path="res://assets/adventure/zombies/explorer/explorer_atlas.png" id="11_atlas"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/explorer_plant_burn.tscn" id="12_burn"]
+[ext_resource type="AudioStream" path="res://assets/adventure/zombies/explorer/explorer_torch_burn.wav" id="13_sfx"]
 
 [sub_resource type="AtlasTexture" id="DroppedForearm"]
 atlas = ExtResource("11_atlas")
@@ -24,6 +26,8 @@ filter_clip = true
 
 [node name="Zombie027Explorer" instance=ExtResource("1_base")]
 script = ExtResource("2_explorer")
+plant_burn_scene = ExtResource("12_burn")
+torch_burn_sfx = ExtResource("13_sfx")
 zombie_type = 27
 random_speed_range = Vector2(1, 1)
 

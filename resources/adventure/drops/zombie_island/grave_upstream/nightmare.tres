@@ -30,23 +30,12 @@ quantity_min = 1
 quantity_max = 1
 weight = 1
 
-[sub_resource type="Resource" id="recipe_p014"]
-script = ExtResource("Entry")
-entry_id = &"zombie_island.grave_upstream.nightmare.drops.recipe_p014"
-rule = 2
-asset_kind = 1
-asset_id = &"recipe_p014"
-quantity_min = 1
-quantity_max = 1
-weight = 1
-
 [resource]
 script = ExtResource("Table")
 table_id = &"zombie_island.grave_upstream.nightmare.drops"
 entries = Array[ExtResource("Entry")]([
 SubResource("recipe_p009"),
 SubResource("recipe_p010"),
-SubResource("recipe_p014"),
 ExtResource("fungal_spores"),
 ExtResource("rotten_wood_core"),
 ExtResource("sun_nectar"),

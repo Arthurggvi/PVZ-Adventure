@@ -129,6 +129,10 @@ func jump_end():
 	_shift_jump_x(-distance * (0.5 if owner_zombie.is_mini_zombie else 1.0))
 	is_landing = false
 	signal_jump_end_end.emit()
+	if not owner_zombie.is_death:
+		UmbrellaRepulsion.intercept_air(owner_zombie)
+		if not move_component.is_forced_airborne():
+			UmbrellaRepulsion.clear_air(owner_zombie)
 	#print("跳跃结束修改完成位置")
 
 ## 跳跃被高坚果强行停止
@@ -145,7 +149,7 @@ func judge_jump_be_stop():
 		if is_instance_valid(owner_zombie):
 			# 保留原来的停步距离，按当前世界位置换算为位移量。
 			var offset: float = jump_stop_postion.x + 20.0 - owner_zombie.global_position.x
-			move_component.apply_forced_displacement(Vector2(offset, 0.0))
+			move_component.apply_forced_displacement(Vector2(offset, 0.0), 0.0, 0.0, Callable(), MoveComponent.PushMode.LINEAR, Callable(), MoveComponent.MotionSource.NATIVE) # 自身落点对齐不消耗控制额度。
 
 ## 射线检测区域
 func _on_area_2d_area_entered(area: Area2D) -> void:

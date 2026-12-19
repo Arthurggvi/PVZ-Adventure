@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_009_jackson.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/urban/urban_jackson.gd" id="variant"]
+
+[node name="ZombieUrbanJackson" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 46
+variant_base_type = 9
+variant_health_factor = 1.5

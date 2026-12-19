@@ -16,4 +16,3 @@ description = "背负长满翅膀的信件，穿着云朵雨衣和珊瑚红雨�
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"rainy_postman_airmail"

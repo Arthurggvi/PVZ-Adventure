@@ -1,0 +1,24 @@
+﻿Dancer wind recovery / 2026-12-06
+
+Root cause:
+- Ground Blover gusts are deliberately nonlethal. A hostile displaced beyond the right boundary can remain registered until it walks back.
+- Jackson sync_dance_movement snapshots local movement blockers into the formation's slot. Attack loss during forced displacement records false. Previously, releasing the forced movement gate did not refresh that snapshot.
+- A dancer could remain in IsDancerAttack even after the independent gate was cleared, preventing return to the hittable viewport and leaving an active enemy registered.
+
+Implementation:
+- MoveComponent publishes actual changes to independent movement gates. IsDancerAttack is excluded from publication to avoid feedback recursion.
+- Jackson and Dancer subscribe during battle initialization, and only publish while still the live owner of their formation slot.
+- On hypnosis or solo formation initialization, the dancer's slot and manager master ID are aligned; new groups synchronize immediately.
+- No changes to target visibility, culling rules, wind distances, control resistance, reward accounting, or victory rules. No polling, timeout kill, teleport, or removal of ground enemies.
+
+Verification (Godot 4.7.2, isolated APPDATA, headless fixed FPS 60):
+- tests/adventure/test_dancer_wind_recovery.tscn: PASS, failures=0, exit 0.
+  Actual board, standalone and summoned dancers, native gust, deterministic attack-loss interleaving, out-of-view survival, natural re-entry, hit eligibility, independent gate preservation, native death unregister, linked retirement, hypnosis slot rebinding.
+- tests/adventure/test_blover_promotions.tscn: PASS, failures=0, exit 0.
+  Existing 16 promotion configurations, ground displacement, solar reward, cold/haste and wind field.
+- git diff --check for the three modified production scripts: clean.
+- Not verified on physical Android hardware or in the player's original save; the new test uses deterministic attack-signal interleaving, not the player's original replay.
+
+Logs:
+D:/Dev/PvZ/_review/blover-audit-dancer-20261206-r2/dancer.log
+D:/Dev/PvZ/_review/blover-audit-promotion-regression-20261206/blover.log

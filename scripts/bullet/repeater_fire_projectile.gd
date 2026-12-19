@@ -16,6 +16,7 @@ func _ready() -> void:
 	is_can_up = false
 	unique_target_hits = true
 	impact_resolved.connect(_on_impact)
+	_ensure_bullet_effect() # ??/??????????????????????
 	RepeaterProjectileVisual.attach(self, kind)
 
 ## [param target] 已结算原生直击及溅射；[param position] 为世界命中点。

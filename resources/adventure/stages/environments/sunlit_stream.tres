@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AdventureBattleEnvironment" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/sunlit_stream.tres" id="grid"]
+[ext_resource type="Texture2D" path="res://assets/adventure/sunlit_stream/gravel.webp" id="bed"]
+
+[resource]
+script = ExtResource("environment")
+board_definition = ExtResource("grid")
+background_texture = ExtResource("bed")
+lawn_mowers = false
+initial_sun = 1800

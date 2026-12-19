@@ -108,22 +108,22 @@ max_hp = 8000
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("6_lgypc")]([SubResource("Resource_6hwhb")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8" unique_id=1148062067]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7" unique_id=1148062067]
 libraries/ = SubResource("AnimationLibrary_mp8j5")
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9" unique_id=964082886]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8" unique_id=964082886]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_ecgny")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="HpStageChangeComponent" type="Node2D" parent="." index="10" unique_id=1209532543]
+[node name="HpStageChangeComponent" type="Node2D" parent="." index="9" unique_id=1209532543]
 script = ExtResource("5_ecgny")
 boundary_value_hp = Array[int]([5332, 2666, 0])
 body_change = Array[ExtResource("6_lgypc")]([SubResource("Resource_sum7j"), SubResource("Resource_hev76"), null])
 
-[node name="Area2DStopJump" type="Area2D" parent="." index="11" unique_id=1115883712]
+[node name="Area2DStopJump" type="Area2D" parent="." index="10" unique_id=1115883712]
 collision_layer = 0
 collision_mask = 4
 monitorable = false

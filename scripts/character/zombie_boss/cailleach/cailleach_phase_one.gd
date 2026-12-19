@@ -22,10 +22,13 @@ var _pending: Action = Action.NONE
 var _rng := RandomNumberGenerator.new()
 ## 第一次收杖后启动的循环动作计时器，随本体行动倍率变化。
 var _clock: SpeedTimer
+## 原生本体，读取独立遭遇技能参数。
+var _caster: ZB000Base
 
 ## 保存 [param game] 的正式战斗身份，[param play_staff] 启动杖击，[param caster] 提供伤害归属。
 func _init(game: MainGameManager, play_staff: Callable, caster: ZB000Base = null) -> void:
 	_effects = SkillEffects.new(game, caster)
+	_caster=caster
 	_play_staff = play_staff
 
 ## 白雾传送收尾后，从登场杖击开始。
@@ -33,7 +36,7 @@ func _ready() -> void:
 	add_child(_effects)
 	_rng.randomize()
 	_clock = SpeedTimer.new()
-	_clock.base_wait_time = INTERVAL
+	_clock.base_wait_time = _caster.skill_float("interval",INTERVAL) if is_instance_valid(_caster) else INTERVAL
 	_clock.timeout.connect(_draw_action)
 	add_child(_clock)
 	_cast(Action.ENTRANCE)
@@ -56,7 +59,7 @@ func resolve_impact() -> void:
 	match action:
 		Action.ENTRANCE: _effects.entrance()
 		Action.SLEEP: _effects.sleep()
-		Action.AURORA: _effects.aurora(AURORA_COUNT, AURORA_GRIEF)
+		Action.AURORA: _effects.aurora(_caster.skill_int("stars1",AURORA_COUNT) if is_instance_valid(_caster) else AURORA_COUNT,AURORA_GRIEF)
 		Action.REST: _effects.rest()
 		Action.HOWL: _effects.howl()
 

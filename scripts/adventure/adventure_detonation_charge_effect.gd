@@ -17,6 +17,16 @@ var _phase: StagePhaseDefinition
 ## 尚未引爆的点数，有限且非负。
 var _points: float = 0.0
 
+## 只读 [param target] 未引爆的实际点数，死亡前保留小数部分，不创建计数节点。
+static func points_on(target: Character000Base) -> float:
+	var charge := target.get_node_or_null(NodePath(NODE_NAME)) as AdventureDetonationChargeEffect # 活跃与休眠计数共用此入口。
+	return charge._points if charge != null else 0.0
+
+## 返回 [param current] 加上 [param gain] 后的余额。正数增量返回零表示刚达到阈值，超出部分不保留。
+static func balance_after(current: float, gain: float) -> float:
+	var total: float = current + gain # 实际累积和致死一击的只读预结算共用同一阈值。
+	return 0.0 if total >= MAX_POINTS else total
+
 ## 给 [param target] 累加 [param points]；[param on_detonate] 接收世界位置和攻击行。
 ## 回调必须为独立来源快照，不能依赖即将销毁的弹体；无效目标/回调返回 false。
 static func apply_to(target: Character000Base, points: float, on_detonate: Callable) -> bool:
@@ -45,9 +55,9 @@ static func apply_to(target: Character000Base, points: float, on_detonate: Calla
 	effect._game = game
 	effect._round = game.curr_game_round
 	effect._phase = AdventureSession.get_active_phase(game.game_para)
-	effect._points = minf(MAX_POINTS, effect._points + points)
-	if effect._points >= MAX_POINTS:
-		var position: Vector2 = target.global_position # 先冻结位置，再清零，回调重入也不会再次消费旧点数。
+	effect._points = balance_after(effect._points, points)
+	if effect._points == 0.0:
+		var position: Vector2 = target.global_position # 满点已清零，回调重入不会再次消费旧点数。
 		var lane: int = target.lane # 记录触发时的逻辑行，供延迟引爆筛选目标。
 		effect.clear()
 		on_detonate.call(position, lane)

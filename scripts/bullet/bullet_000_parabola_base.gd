@@ -19,21 +19,29 @@ var is_have_slope:=false
 var global_pos_y_shadow:float
 #endregion
 
+## 投掷与抛物线弹药不消费原生火炬资格；已冻结的洛基载荷仍可正常命中。
+func can_receive_native_torchwood() -> bool:
+	return false
+
 ## [param displacement] 同时用于弹体、现有弧线、落点快照和地面影子。
 func translate_with_board(displacement: Vector2) -> void:
 	super(displacement)
+	if flight_binding != null:
+		return # 适配器已迁移生效的运动组件。
 	movement_component.translate_world_path(displacement)
 	target_enemy_glo_pos_init += displacement
 	global_pos_y_shadow += displacement.y
 
 func _ready() -> void:
 	super()
+	if flight_binding != null:
+		return # 适配器已初始化弹道与影子。
 
-	## 子弹实例化后，目标未消失，初始化目标位置,否则使用 target_enemy_glo_pos_init
-	if is_instance_valid(target_enemy) and is_instance_valid(target_enemy.hurt_box_component):
-		movement_component.parabola_movement_ready(target_enemy.hurt_box_component.global_position)
-	else:
-		movement_component.parabola_movement_ready(target_enemy_glo_pos_init)
+	var landing: Vector2 = target_enemy_glo_pos_init + movement_component.enemy_pos_corr_value # 失去目标或定点抛射时沿用原落点偏移。
+	if _tracks_live_target():
+		landing = movement_component.target_landing_point(target_enemy)
+		_sync_target_lane()
+	movement_component.parabola_movement_ready(landing)
 
 	## 是否有斜坡
 	is_have_slope = is_instance_valid(Global.main_game.main_game_slope)
@@ -47,6 +55,8 @@ func _ready() -> void:
 ## [EnemyGloPos:Vector2]:敌人位置,发射单位赋值,若发射时敌人死亡,使用该位置
 func init_bullet(bullet_paras:Dictionary[E_InitParasAttr,Variant]):
 	super(bullet_paras)
+	if flight_binding != null:
+		return # 直射弹药不需要虚构抛射目标。
 
 	## 抛物线子弹初始化
 	target_enemy = bullet_paras.get(E_InitParasAttr.Enemy, null)
@@ -55,12 +65,18 @@ func init_bullet(bullet_paras:Dictionary[E_InitParasAttr,Variant]):
 
 
 func _physics_process(delta: float) -> void:
-	## 未被弹开 若敌人存在且敌人还未死亡,更新其位置
-	if not is_bounce and is_instance_valid(target_enemy) and not target_enemy.is_death:
-		movement_component.set_enemy_last_global_pos(target_enemy)
+	if flight_binding != null:
+		flight_binding.advance(self, delta)
+		return
+	## 只跟随仍在画面内的目标，出屏后沿用最后的落点。
+	if not is_bounce and _tracks_live_target():
+		# 横向追踪上限和逻辑行作为一次落点事务提交，避免追到新行却拒绝碰撞。
+		if movement_component.update_landing_point(movement_component.target_landing_point(target_enemy)):
+			_sync_target_lane()
 
 	## 移动子弹，若移动失败，说明到最终点，攻击null销毁子弹
 	if not movement_component.physics_process_bullet_move(delta):
+		if is_queued_for_deletion(): return # 撞墙已完成原生退场，不再触发落点伤害。
 		## 没有被弹开，有攻击特效
 		if not is_bounce:
 			attack_once(null)
@@ -73,18 +89,21 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_to(start_world_position) > max_distance:
 		queue_free()
 
-## 攻击一次
-func attack_once(enemy:Character000Base):
-	## 攻击植物时,若周围有叶子保护伞
-	if enemy is Plant000Base:
-		var all_umbrella_surrounding:Array[Plant000Base] = enemy.plant_cell.get_plant_surrounding(CharacterRegistry.PlantType.P038UmbrellaLeaf)
-		if not all_umbrella_surrounding.is_empty():
-			for p:Plant038UmbrellaLeaf in all_umbrella_surrounding:
-				p.activete_umbrella()
-			be_umbrella_bounce()
-			return
-	super(enemy)
+## 活目标必须满足实际阵营、状态及受击资格；行由本次追踪事务确定。
+func _tracks_live_target() -> bool:
+	return is_instance_valid(target_enemy) and _can_attack_character(target_enemy,false) \
+		and target_enemy.hurt_box_component.is_in_battle_view()
 
+## 接受新落点时同步行与影子，Boss无固定行时保持出手的实际攻击行。
+func _sync_target_lane() -> void:
+	if not is_instance_valid(target_enemy) or target_enemy.lane<0 or target_enemy.lane==lane:
+		return
+	var game: MainGameManager=Global.main_game # 原战场当前开放行。
+	if not is_instance_valid(game) or not game.zombie_manager.is_lane_open(target_enemy.lane):
+		return
+	lane=target_enemy.lane
+	global_pos_y_shadow=game.zombie_manager.all_zombie_rows[lane].zombie_create_position.global_position.y
+	z_index=lane*50+45
 
 ## 控制影子位置
 func update_shadow_global_pos():

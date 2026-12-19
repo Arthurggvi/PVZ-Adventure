@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AdventureBattleEnvironment" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/haze.tres" id="grid"]
+[ext_resource type="Texture2D" path="res://resources/adventure/stages/environments/midnight_city_transparent.tres" id="bed"]
+
+[resource]
+script = ExtResource("environment")
+board_definition = ExtResource("grid")
+background_texture = ExtResource("bed")
+lawn_mowers = false
+initial_sun = 250
+background = 1
+music = 1
+daytime = false
+daytime_sun = false

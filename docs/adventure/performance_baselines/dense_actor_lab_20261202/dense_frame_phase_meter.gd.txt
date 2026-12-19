@@ -1,0 +1,78 @@
+## 仅诊断：记录真实引擎帧阶段边界，不改变任何角色/物理更新。
+extends Node
+
+var _events := PackedInt64Array()
+var _thread: int
+var _running := false
+var _skipped_thread := 0
+
+func _ready() -> void:
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	process_priority=2147483000
+	process_physics_priority=2147483000
+	_thread=OS.get_thread_caller_id()
+	set_process(false)
+	set_physics_process(false)
+
+func begin() -> void:
+	_events.clear()
+	_running=true
+	get_tree().physics_frame.connect(_physics_start)
+	get_tree().process_frame.connect(_process_start)
+	RenderingServer.frame_pre_draw.connect(_draw_start)
+	RenderingServer.frame_post_draw.connect(_draw_end)
+	set_process(true)
+	set_physics_process(true)
+
+func _mark(code: int) -> void:
+	if not _running: return
+	if OS.get_thread_caller_id()!=_thread:
+		_skipped_thread+=1
+		return
+	_events.append(Time.get_ticks_usec())
+	_events.append(code)
+
+func _physics_start() -> void:
+	_mark(0)
+
+func _physics_process(_delta: float) -> void:
+	_mark(1)
+
+func _process_start() -> void:
+	_mark(2)
+
+func _process(_delta: float) -> void:
+	_mark(3)
+
+func _draw_start() -> void:
+	_mark(4)
+
+func _draw_end() -> void:
+	_mark(5)
+
+func finish() -> Dictionary:
+	_running=false
+	get_tree().physics_frame.disconnect(_physics_start)
+	get_tree().process_frame.disconnect(_process_start)
+	RenderingServer.frame_pre_draw.disconnect(_draw_start)
+	RenderingServer.frame_post_draw.disconnect(_draw_end)
+	set_process(false)
+	set_physics_process(false)
+	var samples: Dictionary = {}
+	var order: Dictionary = {}
+	for i: int in range(2,_events.size(),2):
+		var a: int=_events[i-1]
+		var b: int=_events[i+1]
+		var key: String="%d-%d"%[a,b]
+		if not samples.has(key): samples[key]=[]
+		samples[key].append(float(_events[i]-_events[i-2])/1000.0)
+		order[key]=int(order.get(key,0))+1
+	var report: Dictionary={}
+	for key: String in samples:
+		var values: Array=samples[key]
+		values.sort()
+		report[key]={"count":values.size(),"p50":values[ceili(values.size()*0.5)-1],"p95":values[ceili(values.size()*0.95)-1],"mean":values.reduce(func(a,b): return a+b,0.0)/values.size()}
+	var output: FileAccess=FileAccess.open("user://frame_phase_events.json",FileAccess.WRITE)
+	output.store_string(JSON.stringify(Array(_events)))
+	output.close()
+	return {"intervals":report,"events":_events.size()/2,"skipped_other_thread":_skipped_thread,"labels":{"0":"physics_frame signal","1":"late physics process","2":"process_frame signal","3":"late process","4":"frame_pre_draw","5":"frame_post_draw"}}

@@ -2,6 +2,8 @@
 extends AdventureZombieTierAbility
 class_name AdventureZombieTierBehavior
 
+## 可选的单场开战信号。只对已在场且待命的根启用一次，其他出生立即绑定。
+var activation_gate: Signal
 var _zombie: Zombie000Base
 var _rules: Array[Dictionary] = []
 var _armor1_consumed := false
@@ -17,6 +19,8 @@ func configure(rules: Array[Dictionary]) -> void:
     _rules = rules
 
 func _ready() -> void:
+    if not activation_gate.is_null():
+        await activation_gate
     _zombie = get_parent() as Zombie000Base
     if _zombie == null or _rules.is_empty() or _zombie.adventure_tier_id == &"":
         return
@@ -43,7 +47,7 @@ func _ready() -> void:
             _:
                 var effect: StringName = StringName(rule.get("effect", &""))
                 if AdventureZombieTierSpeciesInstaller.handles(effect):
-                    AdventureZombieTierSpeciesInstaller.install.call_deferred(_zombie, rule)
+                    _install_species_rule.call_deferred(rule)
                 else:
                     push_error("Unknown zombie trait effect: %s" % effect)
     if watch_armor:
@@ -53,7 +57,12 @@ func _ready() -> void:
         else:
             hp.signal_armor1_death.connect(_on_armor1_lost)
     _zombie.signal_character_death.connect(_on_source_unavailable)
-    _zombie.signal_character_be_hypno.connect(_on_source_unavailable)
+
+## 由所属能力节点消费延时安装；错乱替换/同帧退役后不得将已释放实体传入强类型方法。
+func _install_species_rule(rule: Dictionary) -> void:
+    if is_instance_valid(_zombie) and not _zombie.is_queued_for_deletion():
+        AdventureZombieTierSpeciesInstaller.install(_zombie, rule)
+
 
 func _manager() -> ZombieManager:
     var game = Global.main_game
@@ -101,7 +110,7 @@ func _sync_pole_outputs() -> void:
         return
     var jump: JumpComponent = pole.get_node("JumpComponent") as JumpComponent # 可在角色 ready 前配置。
     var has_pole: bool = not jump.is_jump_stop and jump.completed_jumps < jump.max_jumps # 不借沉默恢复已经被高坚果消费的跳跃。
-    set_tier_defense(&"damage_reduction", float(_pole_rule.get("pole_dr", 0.0)) if has_pole and not pole.is_hypno else 0.0)
+    set_tier_defense(&"damage_reduction", float(_pole_rule.get("pole_dr", 0.0)) if has_pole else 0.0)
     set_tier_speed(float(_pole_rule.get("pole_speed" if has_pole else "after_speed", 1.0)))
 
 ## [param _active] 变化时重算原生检测器与跑步状态，不重新装备撑杆或重置跳跃计数。
@@ -142,12 +151,12 @@ func _on_armor1_lost() -> void:
 func _apply_speed_boost(rule: Dictionary) -> void:
     var multiplier: float = float(rule.get("multiplier", 1.0))
     var duration: float = float(rule.get("duration", 0.0))
-    AdventureZombieTimedSpeedBoost.apply_to(_zombie, multiplier, duration, true)
+    AdventureZombieTimedSpeedBoost.apply_to(_zombie, multiplier, duration, true, _zombie)
     var radius: int = int(rule.get("radius_cells", 0))
     if radius <= 0:
         return
     for ally: Zombie000Base in _nearby(radius):
-        AdventureZombieTimedSpeedBoost.apply_to(ally, multiplier, duration)
+        AdventureZombieTimedSpeedBoost.apply_to(ally, multiplier, duration, false, _zombie)
 
 func _grant_nearby_armor(amount: int) -> void:
     if amount <= 0:
@@ -171,7 +180,7 @@ func _nearby(radius: int) -> Array[Zombie000Base]:
 func _can_initialize() -> bool:
     var game: MainGameManager = Global.main_game # 状态绑定可跨本场景阶段，不能跨到另一战场。
     return is_instance_valid(_zombie) and _zombie.is_inside_tree() and not _zombie.is_death \
-            and not _zombie.is_hypno and not _zombie.is_queued_for_deletion() \
+            and not _zombie.is_queued_for_deletion() \
             and is_instance_valid(game) and game.is_inside_tree() and not game.is_queued_for_deletion() \
             and game.is_ancestor_of(_zombie)
 

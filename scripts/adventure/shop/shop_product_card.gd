@@ -15,6 +15,8 @@ const PORTRAIT_RECT := Rect2(10, 12, 288, 384)
 static var _stage_light: GradientTexture2D = _make_stage_light()
 ## 唯一商品身份，仅用于选择事件。
 var product_id := ""
+## 移动端复用商品说明和售卖限制，长按时读取最新内容。
+var _description := ""
 ## 时装使用高卡和全身图，拥有后仍保留原色。
 var _is_outfit := false
 ## 商品图标与悬停动画。
@@ -79,6 +81,12 @@ func configure(offer: Dictionary) -> void:
 	focus_exited.connect(_update_highlight)
 	button_down.connect(_press.bind(true))
 	button_up.connect(_press.bind(false))
+	if Global.mobile.enabled:
+		_badge.position = Vector2(173, _price.position.y)
+		_badge.size = Vector2(122, 33)
+		_badge.add_theme_font_size_override("font_size", Global.mobile.font_size(15, 19, 21))
+		_title.add_theme_font_size_override("font_size", Global.mobile.font_size(22, 24, 28))
+		Global.mobile.reading.watch(self, read_product)
 	update_offer(offer, false, false)
 
 ## 用 [param offer] 更新内容；[param selected] 表示当前选择，[param locked] 锁定确认或成交期间的交互。
@@ -93,21 +101,24 @@ func update_offer(offer: Dictionary, selected: bool, locked: bool) -> void:
 		_update_highlight()
 	_price.text = str(offer.message) if _sold else Style.money(int(offer.price))
 	_price.add_theme_font_override("font", Style.BODY_FONT if _sold else Style.NUMBER_FONT)
-	_price.add_theme_font_size_override("font_size", 20 if _sold else 29)
+	_price.add_theme_font_size_override("font_size", Global.mobile.font_size(20, 21, 23) if _sold else Global.mobile.font_size(29, 29, 33))
 	_price.add_theme_color_override("font_color", Style.MUTED if _sold else Style.GOLD)
 	_title.add_theme_color_override("font_color", Style.MUTED if _sold and not _is_outfit else Style.CREAM)
 	if int(offer.get("daily_limit", 0)) > 0:
-		_badge.text = "剩余 %d/%d" % [int(offer.remaining), int(offer.daily_limit)]
+		_badge.text = Global.localization.revision_text("ui.adventure.shop.shop_product_card.update_offer", "剩余 %d/%d") % [int(offer.remaining), int(offer.daily_limit)]
 	elif str(offer.get("kind", "")) == "slots" and not _sold:
 		_badge.text = str(offer.get("status", "")).trim_prefix("当前 ")
 	else:
-		_badge.text = "永久" if _is_outfit or offer.category == "special" else "7天"
+		_badge.text = Global.localization.revision_text("ui.adventure.shop.shop_product_card.update_offer", "永久") if _is_outfit or offer.category == "special" else Global.localization.revision_text("ui.adventure.shop.shop_product_card.update_offer", "7天")
 	_art.modulate = Color("7c8879") if _sold and not _is_outfit else Color.WHITE
 	tooltip_text = "%s\n%s" % [offer.title, offer.description]
 	if offer.category == "permanent":
-		tooltip_text += "\n购买起7天有效，在角色页装备。"
+		tooltip_text += Global.localization.revision_text("ui.adventure.shop.shop_product_card.update_offer", "\n购买起7天有效，在角色页装备。")
 	elif int(offer.get("daily_limit", 0)) > 0:
-		tooltip_text += "\n每日限购%d个，00:00补货。" % int(offer.daily_limit)
+		tooltip_text += Global.localization.revision_text("ui.adventure.shop.shop_product_card.update_offer", "\n每日限购%d个，00:00补货。") % int(offer.daily_limit)
+	if Global.mobile.enabled:
+		_description = tooltip_text.trim_prefix(str(offer.title) + "\n")
+		tooltip_text = ""
 	set_meta("selected", selected)
 	queue_redraw()
 
@@ -182,3 +193,8 @@ func _press(down: bool) -> void:
 		_motion.kill()
 	_motion = create_tween()
 	_motion.tween_property(_art, "position", _art_origin + Vector2(0, 1 if down else (-4 if not disabled and (_hovered or has_focus()) else 0)), 0.08)
+
+## 当前商品和成交确认互斥，只读说明不会触发选购。
+func read_product() -> void:
+	if Global.mobile.enabled and not disabled:
+		Global.mobile.reading.show_text(self, _title.text, _description)

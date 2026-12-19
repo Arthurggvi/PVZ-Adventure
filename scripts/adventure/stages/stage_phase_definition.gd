@@ -16,6 +16,10 @@ enum Kind { UNSET, NORMAL, NIGHTMARE, TERMINAL }
 @export var battle_music: AudioStream
 ## 本阶段存在存活 Boss 时的战斗曲目；未配置时沿用默认 Boss 音乐。
 @export var boss_music: AudioStream
+## 需与其他模式共享阶段环境时，按路径登记本阶段原生曲；注册表仅为冒险副本解析。
+@export_file("*.mp3", "*.ogg", "*.wav") var battle_music_path: String = ""
+## 本阶段存活 Boss 的惰性曲目，可与已有直接绑定的资源共用同一选曲入口。
+@export_file("*.mp3", "*.ogg", "*.wav") var boss_music_path: String = ""
 ## 自然波次与分波段物种/等阶权重；无波次的终末阶段留空。
 @export var wave_profile: WaveProfile
 ## 独立掉落表；此处只引用，不执行奖励。
@@ -34,6 +38,8 @@ enum Kind { UNSET, NORMAL, NIGHTMARE, TERMINAL }
 @export var weather_sequence: WeatherSequence
 ## 可选的场景滤镜及音效环境；空值明确退出上一阶段的环境处理，音乐独立。
 @export var environment_profile: BattleEnvironmentProfile
+## 圣堂备战时保持亮灯，首次发布 Boss 时熄灯，之后按原周期在黑暗中刷新雕像。
+@export var hold_church_lights_until_boss: bool = false
 
 ## 静态阶段校验只关心自身战斗资源，不查询玩家入口条件。
 func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:

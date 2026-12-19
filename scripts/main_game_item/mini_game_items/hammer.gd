@@ -101,8 +101,8 @@ func hammer_zombie():
 	var zombie_is_death = zombie_be_choosed.be_attacked_hammer(1800)
 	SoundManager.play_other_SFX("bonk")
 
-	## 锤击僵尸掉落阳光
-	if zombie_is_death:
+	# 只有允许掉落的死者参与阳光抽取。
+	if zombie_is_death and zombie_be_choosed.allows_loot_drops:
 		var curr_pred_value = randi_range(1,100)
 
 		if curr_pred_value <= pred_sun:

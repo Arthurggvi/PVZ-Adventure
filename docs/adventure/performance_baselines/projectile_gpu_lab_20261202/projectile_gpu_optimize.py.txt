@@ -1,0 +1,129 @@
+from pathlib import Path
+import json,re,struct
+root=Path(r"D:\Dev\PvZ\_review\projectile_kernel_gpu_20261202")
+# GPU instance custom values in Compatibility may be half floats. Separate a high exact
+# phase from a scaled low remainder; discrete keys are classified on CPU before packing.
+base=root/"scripts/bullet/kernel"
+p=base/"projectile_gpu_visual_batch.gd"
+s=p.read_text("utf-8")
+s=s.replace("const STRIDE := 16","""const STRIDE := 16
+## 与火炬权威色阶一一对应；零为不调色。首批只接纳标准火豆。
+const PALETTES: Array[Color] = [Color.TRANSPARENT,Color("d69aff"),Color("ff8252"),Color("b88cff"),Color("ffe49a"),Color("a1ed62"),Color("ffbd66"),Color("73e4ff"),Color("ff9a42")]
+## 从原始轨道编译出的可见/纹理切换边界，精度保留到原关键时间。
+const FLAME_KEYS: Array[float] = [0.0,0.166656999459267,0.333322985639572,0.49999,0.666656984558105,0.833323015441895,0.99999,1.166658298090692,1.333316701909308,1.499985,1.666653297890695,1.833311701909308,1.99998]
+const FLAME_IDS: Array[int] = [0,1,2,0,1,2,0,1,2,0,1,2,0]
+
+## 只判离散键，避免GPU半浮点相位越过切图边界。
+static func discrete_state(phase: float) -> int:
+	var state: int = 0
+	if phase>=1.333316701909308: state|=1
+	if phase>=0.666656984558105 and phase<1.79166501760483: state|=2
+	if phase<=1.125: state|=4
+	var i: int = clampi(floori(phase*6.0),0,11)
+	if i<12 and phase>=FLAME_KEYS[i+1]: i+=1
+	if phase<FLAME_KEYS[i]: i=maxi(0,i-1)
+	return state|(FLAME_IDS[i]<<3)
+""")
+old="""	_buffer[at+12]=phase
+	_buffer[at+13]=flame.r if flame.a>0.0 else 0.0
+	_buffer[at+14]=flame.g if flame.a>0.0 else 0.0
+	_buffer[at+15]=flame.b if flame.a>0.0 else 0.0"""
+new="""	# 量化高位为精确二进制分数，低位保持亚关键帧精度。
+	var hi: float = floorf(phase*128.0)/128.0 if phase>=0.0 else phase
+	_buffer[at+12]=hi
+	_buffer[at+13]=(phase-hi)*128.0 if phase>=0.0 else 0.0
+	var palette: int = PALETTES.find(flame) if flame.a>0.0 else 0
+	assert(palette>=0,"unknown native torch tint")
+	_buffer[at+14]=float(palette)
+	_buffer[at+15]=float(discrete_state(phase)) if phase>=0.0 else 0.0"""
+assert old in s
+p.write_text(s.replace(old,new),"utf-8")
+p=root/"shaders/adventure/compact_pea_gpu_pose.gdshader"
+s=p.read_text("utf-8")
+s=s.replace("varying float active_part;","""varying float active_part;
+vec3 palette_color(int i) {
+	if (i==1) return vec3(214.0,154.0,255.0)/255.0;
+	if (i==2) return vec3(255.0,130.0,82.0)/255.0;
+	if (i==3) return vec3(184.0,140.0,255.0)/255.0;
+	if (i==4) return vec3(255.0,228.0,154.0)/255.0;
+	if (i==5) return vec3(161.0,237.0,98.0)/255.0;
+	if (i==6) return vec3(255.0,189.0,102.0)/255.0;
+	if (i==7) return vec3(115.0,228.0,255.0)/255.0;
+	if (i==8) return vec3(255.0,154.0,66.0)/255.0;
+	return vec3(0.0);
+}""")
+s=s.replace("float phase=INSTANCE_CUSTOM.r;","float phase=INSTANCE_CUSTOM.r+INSTANCE_CUSTOM.g/128.0;")
+s=s.replace("""		tex_id=int(state_at(16+part*2,phase));
+		if (tex_id<0 || state_at(15+part*2,phase)<0.5) active_part=0.0;
+		tex_id=max(tex_id,2);""","""		int state=int(round(INSTANCE_CUSTOM.a));
+		if (part<3) {
+			tex_id=2;
+			if ((state&(1<<part))==0) active_part=0.0;
+		} else if (part==3) {
+			int flame=(state>>3)&3;
+			tex_id=flame==0?3:(flame==1?5:6);
+		} else {
+			tex_id=4;
+		}""")
+s=s.replace("if (part==3) flame_tint=INSTANCE_CUSTOM.gba;","if (part==3) flame_tint=palette_color(int(round(INSTANCE_CUSTOM.b)));")
+p.write_text(s,"utf-8")
+# Shared geometry: one candidate union and one pass; skip empty per-projectile contact dispatch.
+p=base/"projectile_geometry_snapshot.gd"
+s=p.read_text("utf-8")
+# Preserve existing shadow comparator; new capture path combines checks and reuses per-record arrays.
+s+='''
+## 一次粗筛同时完成本弹攻击、溅射和过火几何，复用记录上的数组。
+## [param shot] 已有紧凑弹，不访问节点物理租约。
+func collect(shot: Variant) -> void:
+	var attacks: Array[Area2D] = shot.geometry_current_attack
+	var splashes: Array[Area2D] = shot.geometry_current_splash
+	var torches_: Array[Area2D] = shot.geometry_current_torch
+	attacks.clear()
+	splashes.clear()
+	torches_.clear()
+	var pose: Transform2D = attack_pose(shot)
+	var attack_box: Rect2 = pose*attack_shape.get_rect()
+	var is_fire: bool = int(shot.bullet_type)==6
+	var fire_pose: Transform2D = pose.translated_local(Vector2(shot.splash_offset,0))
+	var fire_box: Rect2 = fire_pose*fire_shape.get_rect() if is_fire else Rect2()
+	var bounds: Rect2 = attack_box.merge(fire_box) if is_fire else attack_box
+	for column: int in range(floori(bounds.position.x/BUCKET_WIDTH),floori(bounds.end.x/BUCKET_WIDTH)+1):
+		var candidates: Array = bins.get(column,[])
+		for part: Part in candidates:
+			tests+=1
+			if not bounds.intersects(part.bounds,true): continue
+			# 在同一宽相桶内，跨桶重复的形状不重复求交。
+			if column>floori(bounds.position.x/BUCKET_WIDTH) and part.bounds.position.x < column*BUCKET_WIDTH: continue
+			var area: Area2D = part.area
+			if not is_instance_valid(area): continue
+			if part.kind==TARGET:
+				if (part.mask&513)!=0 and not attacks.has(area) and attack_box.intersects(part.bounds,true):
+					precise+=1
+					if attack_shape.collide(pose,part.shape,part.pose): attacks.append(area)
+				if is_fire and (part.mask&512)!=0 and not splashes.has(area) and fire_box.intersects(part.bounds,true):
+					precise+=1
+					if fire_shape.collide(fire_pose,part.shape,part.pose): splashes.append(area)
+			elif not torches_.has(area):
+				if attack_box.intersects(part.bounds,true):
+					precise+=1
+					if attack_shape.collide(pose,part.shape,part.pose):
+						torches_.append(area)
+						continue
+				if is_fire and fire_box.intersects(part.bounds,true):
+					precise+=1
+					if fire_shape.collide(fire_pose,part.shape,part.pose): torches_.append(area)
+'''
+p.write_text(s,"utf-8")
+p=base/"projectile_geometry_contacts.gd"
+s=p.read_text("utf-8")
+s=s.replace("""	shot.geometry_current_attack=geometry.attack(shot)
+	shot.geometry_current_splash=geometry.splash(shot)
+	shot.geometry_current_torch=geometry.torches(shot)""","	geometry.collect(shot)")
+s=s.replace("static func dispatch(shot: Variant) -> void:\n\tvar next_torch", """static func dispatch(shot: Variant) -> void:
+	if shot.geometry_current_attack.is_empty() and shot.geometry_current_torch.is_empty():
+		if not shot.geometry_seen_attack.is_empty(): shot.geometry_seen_attack.clear()
+		if not shot.geometry_seen_torch.is_empty(): shot.geometry_seen_torch.clear()
+		return
+	var next_torch""")
+p.write_text(s,"utf-8")
+print("GPU precision and combined geometry installed")

@@ -1782,26 +1782,3 @@ tracks/146/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)]
 }
-tracks/147/type = "method"
-tracks/147/imported = false
-tracks/147/enabled = true
-tracks/147/path = NodePath(".")
-tracks/147/interp = 1
-tracks/147/loop_wrap = true
-tracks/147/keys = {
-"times": PackedFloat32Array(0.666667, 1, 1.34211, 1.66667),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"values": [{
-"args": [],
-"method": &"attack_once"
-}, {
-"args": [],
-"method": &"attack_once"
-}, {
-"args": [],
-"method": &"attack_once"
-}, {
-"args": [],
-"method": &"attack_once"
-}]
-}

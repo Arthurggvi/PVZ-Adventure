@@ -8,9 +8,9 @@ const Checkpoint = preload("res://scripts/ui/transitions/resource_load_checkpoin
 ## 初始化主菜单中不与存档卡片、地图入口重叠的低干扰按钮。
 func _ready() -> void:
 	name = "LastLoadingReport"
-	text = "复制上次加载记录"
-	tooltip_text = "上次部分资源未能确认加载完成，可复制信息发送给作者"
-	accessibility_name = "复制上一次加载诊断信息"
+	text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_loading_report_link._ready", "复制上次加载记录")
+	tooltip_text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_loading_report_link._ready", "上次部分资源未能确认加载完成，可复制信息发送给作者")
+	accessibility_name = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_loading_report_link._ready", "复制上一次加载诊断信息")
 	position = Vector2(24, 870)
 	size = Vector2(252, 46)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -38,5 +38,5 @@ func _ready() -> void:
 func _copy_report() -> void:
 	DisplayServer.clipboard_set(Checkpoint.report_text())
 	Checkpoint.acknowledge()
-	text = "已复制，可发送给作者"
+	text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_loading_report_link._copy_report", "已复制，可发送给作者")
 	disabled = true

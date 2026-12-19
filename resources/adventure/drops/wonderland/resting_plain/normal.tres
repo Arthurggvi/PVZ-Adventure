@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p028"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.recipe_p028"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p028"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p019"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.recipe_p019"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p019"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p018"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.recipe_p018"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p018"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="leaf_membrane"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.leaf_membrane"
+rule = 1
+asset_kind = 1
+asset_id = &"leaf_membrane"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_fiber"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.plant_fiber"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_fiber"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="flower_pollen"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.flower_pollen"
+rule = 1
+asset_kind = 1
+asset_id = &"flower_pollen"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="pea_stem"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.pea_stem"
+rule = 1
+asset_kind = 1
+asset_id = &"pea_stem"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="pea_pod"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.pea_pod"
+rule = 1
+asset_kind = 1
+asset_id = &"pea_pod"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fruit_pulp"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.fruit_pulp"
+rule = 1
+asset_kind = 1
+asset_id = &"fruit_pulp"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_starch"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.plant_starch"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_starch"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.fertilizer_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.25
+
+[sub_resource type="Resource" id="growth_agent_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.resting_plain.normal.drops.growth_agent_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.15
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.resting_plain.normal.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p028"),
+SubResource("recipe_p019"),
+SubResource("recipe_p018"),
+SubResource("leaf_membrane"),
+SubResource("plant_fiber"),
+SubResource("flower_pollen"),
+SubResource("pea_stem"),
+SubResource("pea_pod"),
+SubResource("fruit_pulp"),
+SubResource("plant_starch"),
+SubResource("fertilizer_lv2"),
+SubResource("growth_agent_lv2")
+])
+min_material_count = 8
+min_recipe_count = 1
+min_distinct_materials = 7
+weighted_draw_count = 1
+weighted_selection = 1

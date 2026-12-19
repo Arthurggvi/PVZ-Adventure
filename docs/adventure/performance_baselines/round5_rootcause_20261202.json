@@ -1,0 +1,3027 @@
+{
+  "round": "R5-rootcause",
+  "date": "2026-12-02",
+  "source_head": "c84d3ddbe0b66bea848f403ee2c838e9497e98da",
+  "source_fingerprint": "2abc987259df2311f903d3503500c0edf5507419a634744ef88fb17f8c23767f",
+  "source_file_count": 17030,
+  "current_critical_paths_sha256": {
+    "scripts/character/components/component_move.gd": "df9e83a6810c1ff6e64f87af15f468c42eb93b64b0a95fa5ac0c6643a9d52b9f",
+    "scripts/character/components/detect_component/component_detect.gd": "10a095b1f60f41acb542fbcf7249e1066bfa829f5001b36eab2e7bb640f66a86",
+    "scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": "cedc0d78fdfc410135b8157b634fb30fb27c02a2683ae005e36ec888d7ef1670",
+    "scripts/character/components/component_hurt_box_zombie.gd": "4ed9d8ffa1c693194af3c73c761598b0f044c95f8c0c777f495f3618ee31cddc",
+    "scripts/character/components/body_character.gd": "6a7a2bf1e13366279b6b18612efe1b7b22a3a93f2c7f78c2d81a253f30dd1aa3",
+    "scripts/character/zombie/zombie_rig_specialization.gd": "6f335624b67677baa24fdc1bd9bca58ddc24c4cd850471c14323daab0270e7d5",
+    "scripts/adventure/adventure_zombie_tier_art.gd": "48b5cc33ddadf0bff13173f3ecf8169534c08033de1420592b8eef81acdef381",
+    "scenes/character/zombie/zombie_001_norm.tscn": "cf7732049444537c06ca2ec1d5fd3488eb2e263bde42d347d976f034bf4e660e",
+    "scenes/character/zombie/zombie_003_cone.tscn": "586ef36530ba879b94b0f410bbb7c6f151eeb747808825abe8f67c72c0a811f6",
+    "scenes/character/zombie/zombie_005_bucket.tscn": "e3d407e1544dc5c0a0d4755445edc71726ba4f6284e102693744a77605ffbae5",
+    "scenes/character/zombie/zombie_006_paper.tscn": "cc0f6e9c4cc842225ff6e0520c77d5432511790fd4ff0813bb5020c390e87b9a",
+    "scenes/character/zombie/zombie_007_screendoor.tscn": "62d220af13c95e0aec62c15197043662b0e6738700a0e8df4b079e4f15099250",
+    "scenes/character/zombie/zombie_008_football.tscn": "3155a948c7a37668423e306050eb847f3476f01741f5d8dc867a06b4c44cc88b"
+  },
+  "groups": {
+    "crowd": [
+      {
+        "name": "crowd300-1",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.792,
+            "p95_ms": 1.662,
+            "p99_ms": 4.751,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 0,
+            "viewport": "(1066, 600)"
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "windows": {
+            "draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 27.722,
+              "p95_ms": 29.634,
+              "p99_ms": 30.808,
+              "physics_steps": 150
+            },
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 33.183,
+              "p95_ms": 35.057,
+              "p99_ms": 36.352,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.76,
+              "p95_ms": 34.171,
+              "p99_ms": 34.553,
+              "physics_steps": 150
+            },
+            "manual_tree": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "manual_advance_p50_ms": 16.806,
+              "manual_advance_p95_ms": 17.619,
+              "nodes": 36832.0,
+              "p50_ms": 31.664,
+              "p95_ms": 33.535,
+              "p99_ms": 35.369,
+              "physics_steps": 150
+            },
+            "physics_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 29.852,
+              "p95_ms": 32.832,
+              "p99_ms": 35.556,
+              "physics_steps": 150
+            },
+            "scripts_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 22.827,
+              "p95_ms": 24.401,
+              "p99_ms": 25.273,
+              "physics_steps": 150
+            },
+            "tree_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 5.357,
+              "p95_ms": 6.082,
+              "p99_ms": 6.457,
+              "physics_steps": 150
+            },
+            "tree_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36873.0,
+              "p50_ms": 12.627,
+              "p95_ms": 13.54,
+              "p99_ms": 13.934,
+              "physics_steps": 150
+            }
+          }
+        }
+      },
+      {
+        "name": "crowd300-2",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.818,
+            "p95_ms": 1.327,
+            "p99_ms": 1.681,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 2,
+            "viewport": "(1066, 600)"
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "windows": {
+            "draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 26.225,
+              "p95_ms": 28.003,
+              "p99_ms": 28.617,
+              "physics_steps": 150
+            },
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.824,
+              "p95_ms": 34.837,
+              "p99_ms": 35.876,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.607,
+              "p95_ms": 33.959,
+              "p99_ms": 34.736,
+              "physics_steps": 150
+            },
+            "manual_tree": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "manual_advance_p50_ms": 16.969,
+              "manual_advance_p95_ms": 17.623,
+              "nodes": 36832.0,
+              "p50_ms": 31.84,
+              "p95_ms": 33.473,
+              "p99_ms": 34.454,
+              "physics_steps": 150
+            },
+            "physics_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 30.743,
+              "p95_ms": 33.11,
+              "p99_ms": 34.264,
+              "physics_steps": 150
+            },
+            "scripts_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 22.744,
+              "p95_ms": 25.029,
+              "p99_ms": 25.841,
+              "physics_steps": 150
+            },
+            "tree_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 5.182,
+              "p95_ms": 5.847,
+              "p99_ms": 6.504,
+              "physics_steps": 150
+            },
+            "tree_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 12.487,
+              "p95_ms": 13.429,
+              "p99_ms": 14.064,
+              "physics_steps": 150
+            }
+          }
+        }
+      },
+      {
+        "name": "crowd300-3",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.846,
+            "p95_ms": 1.494,
+            "p99_ms": 1.948,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 4,
+            "viewport": "(1066, 600)"
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "windows": {
+            "draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 27.135,
+              "p95_ms": 29.034,
+              "p99_ms": 29.656,
+              "physics_steps": 150
+            },
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 33.024,
+              "p95_ms": 35.008,
+              "p99_ms": 35.457,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 33.121,
+              "p95_ms": 35.35,
+              "p99_ms": 36.222,
+              "physics_steps": 150
+            },
+            "manual_tree": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "manual_advance_p50_ms": 17.933,
+              "manual_advance_p95_ms": 19.416,
+              "nodes": 36832.0,
+              "p50_ms": 34.274,
+              "p95_ms": 36.938,
+              "p99_ms": 37.807,
+              "physics_steps": 150
+            },
+            "physics_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 29.506,
+              "p95_ms": 32.249,
+              "p99_ms": 33.042,
+              "physics_steps": 150
+            },
+            "scripts_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 22.181,
+              "p95_ms": 24.07,
+              "p99_ms": 25.002,
+              "physics_steps": 150
+            },
+            "tree_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36873.0,
+              "p50_ms": 6.583,
+              "p95_ms": 9.528,
+              "p99_ms": 11.093,
+              "physics_steps": 150
+            },
+            "tree_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 12.219,
+              "p95_ms": 13.587,
+              "p99_ms": 14.138,
+              "physics_steps": 150
+            }
+          }
+        }
+      }
+    ],
+    "rig": [
+      {
+        "name": "rig300-1",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.77,
+            "p95_ms": 1.399,
+            "p99_ms": 1.865,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 0,
+            "viewport": "(1066, 600)"
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "track_tests": {
+            "full_a": {
+              "p50_ms": 15.704,
+              "p95_ms": 17.019,
+              "p99_ms": 17.468,
+              "position_finish": 2.46427130699158,
+              "position_start": 0.20692352950573,
+              "samples": 120,
+              "state": "Walk"
+            },
+            "full_b": {
+              "p50_ms": 16.015,
+              "p95_ms": 17.134,
+              "p99_ms": 17.793,
+              "position_finish": 2.24685263633728,
+              "position_start": 3.82283782958984,
+              "samples": 120,
+              "state": "Walk"
+            },
+            "transform_off": {
+              "original_library_track_instances": 307150,
+              "p50_ms": 2.606,
+              "p95_ms": 3.27,
+              "p99_ms": 3.52,
+              "position_finish": 1.11402058601379,
+              "position_start": 2.69000601768494,
+              "removed_library_track_instances": 207300,
+              "samples": 120,
+              "state": "Walk",
+              "unique_libraries": 6
+            },
+            "visual_value_off": {
+              "original_library_track_instances": 307150,
+              "p50_ms": 1.01,
+              "p95_ms": 1.231,
+              "p99_ms": 1.557,
+              "position_finish": 3.59710311889648,
+              "position_start": 1.33975541591644,
+              "removed_library_track_instances": 300650,
+              "samples": 120,
+              "state": "Walk",
+              "unique_libraries": 6
+            }
+          },
+          "windows": {
+            "attack_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.595,
+              "p95_ms": 34.685,
+              "p99_ms": 35.633,
+              "physics_steps": 150
+            },
+            "football_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.461,
+              "p95_ms": 34.267,
+              "p99_ms": 35.096,
+              "physics_steps": 150
+            },
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.861,
+              "p95_ms": 34.899,
+              "p99_ms": 35.421,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.61,
+              "p95_ms": 34.95,
+              "p99_ms": 35.477,
+              "physics_steps": 150
+            },
+            "hurtbox_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36833.0,
+              "p50_ms": 32.536,
+              "p95_ms": 34.517,
+              "p99_ms": 36.133,
+              "physics_steps": 150
+            },
+            "move_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 23.575,
+              "p95_ms": 25.222,
+              "p99_ms": 25.946,
+              "physics_steps": 150
+            }
+          }
+        }
+      },
+      {
+        "name": "rig300-2",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.801,
+            "p95_ms": 1.425,
+            "p99_ms": 1.532,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 2,
+            "viewport": "(1066, 600)"
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "track_tests": {
+            "full_a": {
+              "p50_ms": 15.947,
+              "p95_ms": 17.039,
+              "p99_ms": 17.409,
+              "position_finish": 2.46427130699158,
+              "position_start": 0.20692352950573,
+              "samples": 120,
+              "state": "Walk"
+            },
+            "full_b": {
+              "p50_ms": 16.065,
+              "p95_ms": 17.041,
+              "p99_ms": 17.355,
+              "position_finish": 2.24685263633728,
+              "position_start": 3.82283782958984,
+              "samples": 120,
+              "state": "Walk"
+            },
+            "transform_off": {
+              "original_library_track_instances": 307150,
+              "p50_ms": 2.707,
+              "p95_ms": 3.421,
+              "p99_ms": 3.992,
+              "position_finish": 1.11402058601379,
+              "position_start": 2.69000601768494,
+              "removed_library_track_instances": 207300,
+              "samples": 120,
+              "state": "Walk",
+              "unique_libraries": 6
+            },
+            "visual_value_off": {
+              "original_library_track_instances": 307150,
+              "p50_ms": 0.981,
+              "p95_ms": 1.077,
+              "p99_ms": 1.243,
+              "position_finish": 3.59710311889648,
+              "position_start": 1.33975541591644,
+              "removed_library_track_instances": 300650,
+              "samples": 120,
+              "state": "Walk",
+              "unique_libraries": 6
+            }
+          },
+          "windows": {
+            "attack_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.143,
+              "p95_ms": 34.318,
+              "p99_ms": 34.764,
+              "physics_steps": 150
+            },
+            "football_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.726,
+              "p95_ms": 34.929,
+              "p99_ms": 35.597,
+              "physics_steps": 150
+            },
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.746,
+              "p95_ms": 35.571,
+              "p99_ms": 36.145,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 33.173,
+              "p95_ms": 35.18,
+              "p99_ms": 36.615,
+              "physics_steps": 150
+            },
+            "hurtbox_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36833.0,
+              "p50_ms": 32.136,
+              "p95_ms": 34.186,
+              "p99_ms": 34.859,
+              "physics_steps": 150
+            },
+            "move_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 23.873,
+              "p95_ms": 26.325,
+              "p99_ms": 26.706,
+              "physics_steps": 150
+            }
+          }
+        }
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion300-1",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.782,
+            "p95_ms": 1.143,
+            "p99_ms": 1.61,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 0,
+            "viewport": "(1066, 600)"
+          },
+          "motion": {
+            "samples": 300,
+            "stride": [
+              -0.42734894156456,
+              -0.480378866195679,
+              -0.566026747226715,
+              -0.601185917854309,
+              -0.968121528625488,
+              -0.774915635585785,
+              -0.854379713535309,
+              -0.894298553466797,
+              -0.855443954467773,
+              -0.531776010990143,
+              -0.880988121032715,
+              -0.556588113307953,
+              -0.662384569644928,
+              -0.704326450824738,
+              -0.724283456802368,
+              -0.781861484050751,
+              -1.14528691768646,
+              -0.448545157909393,
+              -0.520322859287262,
+              -0.60149222612381,
+              -0.599805057048798,
+              -0.725188672542572,
+              -1.03706979751587,
+              -0.815764427185059,
+              -0.89616996049881,
+              -0.901822924613953,
+              -0.507861316204071,
+              -0.54727965593338,
+              -0.86206978559494,
+              -0.663070380687714,
+              -0.696457028388977,
+              -0.775381743907928,
+              -0.865543961524963,
+              -0.900916635990143,
+              -0.707199573516846,
+              -0.5357466340065,
+              -0.602740287780762,
+              -0.68089634180069,
+              -0.644773900508881,
+              -0.734434545040131,
+              -1.16627526283264,
+              -0.866207957267761,
+              -0.866292297840118,
+              -0.552851259708405,
+              -0.525297403335571,
+              -0.657421886920929,
+              -0.94733589887619,
+              -0.700409889221191,
+              -0.802293837070465,
+              -0.857287228107452,
+              -0.876090109348297,
+              -0.509986460208893,
+              -0.781023263931274,
+              -0.608188331127167,
+              -0.602483212947845,
+              -0.689163506031036,
+              -0.725384712219238,
+              -0.860543549060822,
+              -1.1230890750885,
+              -0.500584483146667,
+              -0.5504150390625,
+              -0.558179438114166,
+              -0.422274887561798,
+              -0.707297563552856,
+              -0.999335289001465,
+              -0.783546388149261,
+              -0.899499535560608,
+              -0.860485851764679,
+              -0.44711247086525,
+              -0.52132385969162,
+              -0.873527407646179,
+              -0.657189548015594,
+              -0.703598856925964,
+              -0.725049555301666,
+              -0.727544605731964,
+              -0.869263052940369,
+              -0.792513012886047,
+              -0.539650678634644,
+              -0.574093699455261,
+              -0.611358106136322,
+              -0.647783517837524,
+              -0.723854005336761,
+              -1.06808638572693,
+              -0.88864004611969,
+              -0.753052115440369,
+              -0.512540698051453,
+              -0.504704535007477,
+              -0.599065244197845,
+              -0.953322172164917,
+              -0.700526773929596,
+              -0.779497385025024,
+              -0.899849057197571,
+              -0.899210631847382,
+              -0.481501549482346,
+              -0.781624734401703,
+              -0.557339012622833,
+              -0.669550836086273,
+              -0.69539350271225,
+              -0.723502218723297,
+              -0.756258487701416,
+              -1.12821710109711,
+              -0.709939479827881,
+              -0.43720331788063,
+              -0.517543733119965,
+              -0.592474579811096,
+              -0.701738953590393,
+              -1.02246570587158,
+              -0.775161266326904,
+              -0.796988546848297,
+              -0.879543244838715,
+              -0.425577789545059,
+              -0.505845665931702,
+              -0.873474478721619,
+              -0.665215849876404,
+              -0.633209764957428,
+              -0.727219104766846,
+              -0.847711741924286,
+              -0.893811047077179,
+              -0.745656132698059,
+              -0.539515256881714,
+              -0.509374976158142,
+              -0.598702728748322,
+              -0.622227549552917,
+              -0.723374247550964,
+              -1.00130355358124,
+              -0.704905033111572,
+              -0.851706027984619,
+              -0.424438118934631,
+              -0.468153327703476,
+              -0.597128748893738,
+              -0.949211001396179,
+              -0.69930899143219,
+              -0.723998665809631,
+              -0.724362671375275,
+              -0.89197850227356,
+              -0.440491080284119,
+              -0.789726495742798,
+              -0.556485652923584,
+              -0.588041186332703,
+              -0.724550545215607,
+              -0.715911328792572,
+              -0.798839211463928,
+              -1.10343754291534,
+              -0.831403493881226,
+              -0.5074462890625,
+              -0.562835514545441,
+              -0.581242620944977,
+              -0.661400973796844,
+              -0.889236748218536,
+              -0.706141591072083,
+              -0.881734609603882,
+              -0.727006733417511,
+              -0.423928737640381,
+              -0.511939585208893,
+              -0.78604257106781,
+              -0.593423008918762,
+              -0.566393673419952,
+              -0.7256680727005,
+              -0.843134820461273,
+              -0.834747493267059,
+              -0.697982907295227,
+              -0.477160274982452,
+              -0.513710737228394,
+              -0.602743983268738,
+              -0.698654294013977,
+              -0.65882420539856,
+              -1.06271934509277,
+              -0.708203852176666,
+              -0.792727947235107,
+              -0.426545470952988,
+              -0.525334775447845,
+              -0.530576407909393,
+              -0.855789065361023,
+              -0.698641300201416,
+              -0.725606679916382,
+              -0.727259397506714,
+              -0.849512100219727,
+              -0.424231708049774,
+              -0.695998311042786,
+              -0.519068121910095,
+              -0.589731276035309,
+              -0.648848116397858,
+              -0.669945538043976,
+              -0.723531484603882,
+              -1.12913262844086,
+              -0.742689847946167,
+              -0.424859791994095,
+              -0.438078910112381,
+              -0.564040303230286,
+              -0.600166440010071,
+              -0.918543577194214,
+              -0.705542385578156,
+              -0.818574666976929,
+              -0.876323878765106,
+              -0.425925135612488,
+              -0.524937093257904,
+              -0.758613705635071,
+              -0.663984060287476,
+              -0.704292416572571,
+              -0.725643277168274,
+              -0.752678513526917,
+              -0.714663624763489,
+              -1.13870704174042,
+              -0.389727979898453,
+              -0.458253443241119,
+              -0.577777683734894,
+              -0.682799577713013,
+              -0.716024160385132,
+              -0.95246547460556,
+              -0.709972023963928,
+              -0.727934122085571,
+              -0.403253734111786,
+              -0.519241988658905,
+              -0.56754332780838,
+              -0.867493033409119,
+              -0.691716253757477,
+              -0.728910684585571,
+              -0.799094080924988,
+              -0.838910460472107,
+              -0.423339486122131,
+              -0.774639308452606,
+              -0.539978384971619,
+              -0.598018407821655,
+              -0.603177905082703,
+              -0.722233414649963,
+              -0.73145455121994,
+              -1.03187584877014,
+              -0.709028005599976,
+              -0.427496165037155,
+              -0.426067918539047,
+              -0.509294331073761,
+              -0.599923074245453,
+              -0.885686695575714,
+              -0.699723303318024,
+              -0.798123836517334,
+              -0.749926745891571,
+              -0.406490802764893,
+              -0.426577299833298,
+              -0.804461479187012,
+              -0.560937881469727,
+              -0.670900285243988,
+              -0.720445275306702,
+              -0.722322583198547,
+              -0.761374354362488,
+              -1.12096905708313,
+              -0.498952031135559,
+              -0.451350897550583,
+              -0.584745645523071,
+              -0.632697820663452,
+              -0.628595530986786,
+              -0.952637076377869,
+              -0.70425546169281,
+              -0.723953127861023,
+              -0.379282087087631,
+              -0.453653961420059,
+              -0.484674632549286,
+              -0.796988904476166,
+              -0.678037703037262,
+              -0.725727617740631,
+              -0.725727617740631,
+              -0.715597629547119,
+              -0.789603292942047,
+              -0.709109425544739,
+              -0.539584815502167,
+              -0.597946286201477,
+              -0.602518320083618,
+              -0.682879090309143,
+              -0.675665497779846,
+              -1.03007590770721,
+              -0.79372376203537,
+              -0.403944343328476,
+              -0.467416107654572,
+              -0.459212601184845,
+              -0.601637244224548,
+              -0.858814239501953,
+              -0.671570181846619,
+              -0.807408571243286,
+              -0.685745120048523,
+              -0.392750859260559,
+              -0.425803065299988,
+              -0.782199203968048,
+              -0.539099514484406,
+              -0.666466891765594,
+              -0.646919786930084,
+              -0.704064548015594,
+              -0.725396156311035,
+              -0.864397644996643,
+              -0.474173992872238,
+              -0.490674942731857,
+              -0.590244710445404,
+              -0.600716888904572,
+              -0.656084656715393,
+              -0.874365985393524,
+              -0.749666333198547,
+              -0.720663547515869,
+              -0.40571141242981,
+              -0.446297198534012,
+              -0.532089352607727,
+              -0.790950179100037,
+              -0.607144415378571
+            ]
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "windows": {
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 33.484,
+              "p95_ms": 35.92,
+              "p99_ms": 36.991,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36832.0,
+              "p50_ms": 32.541,
+              "p95_ms": 34.582,
+              "p99_ms": 35.043,
+              "physics_steps": 150
+            },
+            "move_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 19.18,
+              "p95_ms": 21.115,
+              "p99_ms": 22.275,
+              "physics_steps": 150
+            },
+            "move_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 24.375,
+              "p95_ms": 27.14,
+              "p99_ms": 27.831,
+              "physics_steps": 150
+            },
+            "root_write": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 30.888,
+              "p95_ms": 32.732,
+              "p99_ms": 33.037,
+              "physics_steps": 150,
+              "root_write_p95_ms": 1.97
+            },
+            "root_write_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 25.837,
+              "p95_ms": 27.26,
+              "p99_ms": 28.358,
+              "physics_steps": 150,
+              "root_write_p95_ms": 1.827
+            }
+          }
+        }
+      },
+      {
+        "name": "motion300-2",
+        "status": {
+          "ok": true,
+          "exit": 0,
+          "failure": "",
+          "errors": []
+        },
+        "data": {
+          "empty": {
+            "collision_pairs": 0.0,
+            "draw_calls": 138,
+            "frames": 120,
+            "nodes": 5682.0,
+            "p50_ms": 0.791,
+            "p95_ms": 1.25,
+            "p99_ms": 1.544,
+            "physics_steps": 120
+          },
+          "environment": {
+            "count": 300,
+            "engine": "4.7.2-stable (official)",
+            "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "rotation": 2,
+            "viewport": "(1066, 600)"
+          },
+          "motion": {
+            "samples": 300,
+            "stride": [
+              -0.42734894156456,
+              -0.480378866195679,
+              -0.566026747226715,
+              -0.601185917854309,
+              -0.968121528625488,
+              -0.774915635585785,
+              -0.854379713535309,
+              -0.894298553466797,
+              -0.855443954467773,
+              -0.531776010990143,
+              -0.880988121032715,
+              -0.556588113307953,
+              -0.662384569644928,
+              -0.704326450824738,
+              -0.724283456802368,
+              -0.781861484050751,
+              -1.14528691768646,
+              -0.448545157909393,
+              -0.520322859287262,
+              -0.60149222612381,
+              -0.599805057048798,
+              -0.725188672542572,
+              -1.03706979751587,
+              -0.815764427185059,
+              -0.89616996049881,
+              -0.901822924613953,
+              -0.507861316204071,
+              -0.54727965593338,
+              -0.86206978559494,
+              -0.663070380687714,
+              -0.696457028388977,
+              -0.775381743907928,
+              -0.865543961524963,
+              -0.900916635990143,
+              -0.707199573516846,
+              -0.5357466340065,
+              -0.602740287780762,
+              -0.68089634180069,
+              -0.644773900508881,
+              -0.734434545040131,
+              -1.16627526283264,
+              -0.866207957267761,
+              -0.866292297840118,
+              -0.552851259708405,
+              -0.525297403335571,
+              -0.657421886920929,
+              -0.94733589887619,
+              -0.700409889221191,
+              -0.802293837070465,
+              -0.857287228107452,
+              -0.876090109348297,
+              -0.509986460208893,
+              -0.781023263931274,
+              -0.608188331127167,
+              -0.602483212947845,
+              -0.689163506031036,
+              -0.725384712219238,
+              -0.860543549060822,
+              -1.1230890750885,
+              -0.500584483146667,
+              -0.5504150390625,
+              -0.558179438114166,
+              -0.422274887561798,
+              -0.707297563552856,
+              -0.999335289001465,
+              -0.783546388149261,
+              -0.899499535560608,
+              -0.860485851764679,
+              -0.44711247086525,
+              -0.52132385969162,
+              -0.873527407646179,
+              -0.657189548015594,
+              -0.703598856925964,
+              -0.725049555301666,
+              -0.727544605731964,
+              -0.869263052940369,
+              -0.792513012886047,
+              -0.539650678634644,
+              -0.574093699455261,
+              -0.611358106136322,
+              -0.647783517837524,
+              -0.723854005336761,
+              -1.06808638572693,
+              -0.88864004611969,
+              -0.753052115440369,
+              -0.512540698051453,
+              -0.504704535007477,
+              -0.599065244197845,
+              -0.953322172164917,
+              -0.700526773929596,
+              -0.779497385025024,
+              -0.899849057197571,
+              -0.899210631847382,
+              -0.481501549482346,
+              -0.781624734401703,
+              -0.557339012622833,
+              -0.669550836086273,
+              -0.69539350271225,
+              -0.723502218723297,
+              -0.756258487701416,
+              -1.12821710109711,
+              -0.709939479827881,
+              -0.43720331788063,
+              -0.517543733119965,
+              -0.592474579811096,
+              -0.701738953590393,
+              -1.02246570587158,
+              -0.775161266326904,
+              -0.796988546848297,
+              -0.879543244838715,
+              -0.425577789545059,
+              -0.505845665931702,
+              -0.873474478721619,
+              -0.665215849876404,
+              -0.633209764957428,
+              -0.727219104766846,
+              -0.847711741924286,
+              -0.893811047077179,
+              -0.745656132698059,
+              -0.539515256881714,
+              -0.509374976158142,
+              -0.598702728748322,
+              -0.622227549552917,
+              -0.723374247550964,
+              -1.00130355358124,
+              -0.704905033111572,
+              -0.851706027984619,
+              -0.424438118934631,
+              -0.468153327703476,
+              -0.597128748893738,
+              -0.949211001396179,
+              -0.69930899143219,
+              -0.723998665809631,
+              -0.724362671375275,
+              -0.89197850227356,
+              -0.440491080284119,
+              -0.789726495742798,
+              -0.556485652923584,
+              -0.588041186332703,
+              -0.724550545215607,
+              -0.715911328792572,
+              -0.798839211463928,
+              -1.10343754291534,
+              -0.831403493881226,
+              -0.5074462890625,
+              -0.562835514545441,
+              -0.581242620944977,
+              -0.661400973796844,
+              -0.889236748218536,
+              -0.706141591072083,
+              -0.881734609603882,
+              -0.727006733417511,
+              -0.423928737640381,
+              -0.511939585208893,
+              -0.78604257106781,
+              -0.593423008918762,
+              -0.566393673419952,
+              -0.7256680727005,
+              -0.843134820461273,
+              -0.834747493267059,
+              -0.697982907295227,
+              -0.477160274982452,
+              -0.513710737228394,
+              -0.602743983268738,
+              -0.698654294013977,
+              -0.65882420539856,
+              -1.06271934509277,
+              -0.708203852176666,
+              -0.792727947235107,
+              -0.426545470952988,
+              -0.525334775447845,
+              -0.530576407909393,
+              -0.855789065361023,
+              -0.698641300201416,
+              -0.725606679916382,
+              -0.727259397506714,
+              -0.849512100219727,
+              -0.424231708049774,
+              -0.695998311042786,
+              -0.519068121910095,
+              -0.589731276035309,
+              -0.648848116397858,
+              -0.669945538043976,
+              -0.723531484603882,
+              -1.12913262844086,
+              -0.742689847946167,
+              -0.424859791994095,
+              -0.438078910112381,
+              -0.564040303230286,
+              -0.600166440010071,
+              -0.918543577194214,
+              -0.705542385578156,
+              -0.818574666976929,
+              -0.876323878765106,
+              -0.425925135612488,
+              -0.524937093257904,
+              -0.758613705635071,
+              -0.663984060287476,
+              -0.704292416572571,
+              -0.725643277168274,
+              -0.752678513526917,
+              -0.714663624763489,
+              -1.13870704174042,
+              -0.389727979898453,
+              -0.458253443241119,
+              -0.577777683734894,
+              -0.682799577713013,
+              -0.716024160385132,
+              -0.95246547460556,
+              -0.709972023963928,
+              -0.727934122085571,
+              -0.403253734111786,
+              -0.519241988658905,
+              -0.56754332780838,
+              -0.867493033409119,
+              -0.691716253757477,
+              -0.728910684585571,
+              -0.799094080924988,
+              -0.838910460472107,
+              -0.423339486122131,
+              -0.774639308452606,
+              -0.539978384971619,
+              -0.598018407821655,
+              -0.603177905082703,
+              -0.722233414649963,
+              -0.73145455121994,
+              -1.03187584877014,
+              -0.709028005599976,
+              -0.427496165037155,
+              -0.426067918539047,
+              -0.509294331073761,
+              -0.599923074245453,
+              -0.885686695575714,
+              -0.699723303318024,
+              -0.798123836517334,
+              -0.749926745891571,
+              -0.406490802764893,
+              -0.426577299833298,
+              -0.804461479187012,
+              -0.560937881469727,
+              -0.670900285243988,
+              -0.720445275306702,
+              -0.722322583198547,
+              -0.761374354362488,
+              -1.12096905708313,
+              -0.498952031135559,
+              -0.451350897550583,
+              -0.584745645523071,
+              -0.632697820663452,
+              -0.628595530986786,
+              -0.952637076377869,
+              -0.70425546169281,
+              -0.723953127861023,
+              -0.379282087087631,
+              -0.453653961420059,
+              -0.484674632549286,
+              -0.796988904476166,
+              -0.678037703037262,
+              -0.725727617740631,
+              -0.725727617740631,
+              -0.715597629547119,
+              -0.789603292942047,
+              -0.709109425544739,
+              -0.539584815502167,
+              -0.597946286201477,
+              -0.602518320083618,
+              -0.682879090309143,
+              -0.675665497779846,
+              -1.03007590770721,
+              -0.79372376203537,
+              -0.403944343328476,
+              -0.467416107654572,
+              -0.459212601184845,
+              -0.601637244224548,
+              -0.858814239501953,
+              -0.671570181846619,
+              -0.807408571243286,
+              -0.685745120048523,
+              -0.392750859260559,
+              -0.425803065299988,
+              -0.782199203968048,
+              -0.539099514484406,
+              -0.666466891765594,
+              -0.646919786930084,
+              -0.704064548015594,
+              -0.725396156311035,
+              -0.864397644996643,
+              -0.474173992872238,
+              -0.490674942731857,
+              -0.590244710445404,
+              -0.600716888904572,
+              -0.656084656715393,
+              -0.874365985393524,
+              -0.749666333198547,
+              -0.720663547515869,
+              -0.40571141242981,
+              -0.446297198534012,
+              -0.532089352607727,
+              -0.790950179100037,
+              -0.607144415378571
+            ]
+          },
+          "released": {
+            "nodes": 32.0,
+            "objects": 3308.0,
+            "resources": 1397.0
+          },
+          "topology": {
+            "active_script_callbacks": {
+              "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+                50,
+                0
+              ],
+              "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_hurt_box_zombie.gd": [
+                0,
+                300
+              ],
+              "res://scripts/character/components/component_move.gd": [
+                300,
+                0
+              ]
+            },
+            "areas": 1500,
+            "classes": {
+              "AnimationPlayer": 300,
+              "AnimationTree": 300,
+              "Area2D": 1500,
+              "CollisionShape2D": 1500,
+              "Control": 900,
+              "Label": 900,
+              "Node": 750,
+              "Node2D": 11150,
+              "ProgressBar": 900,
+              "Sprite2D": 12650,
+              "Timer": 210,
+              "VBoxContainer": 300
+            },
+            "monitorable_areas": 1200,
+            "monitoring_areas": 600,
+            "species": {
+              "1": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 130,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 119,
+                    "transform_tracks": 85,
+                    "value_tracks": 118
+                  }
+                }
+              },
+              "3": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "5": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 134,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 123,
+                    "transform_tracks": 89,
+                    "value_tracks": 122
+                  }
+                }
+              },
+              "6": {
+                "library_animations": 8,
+                "unique_track_paths_in_library": 159,
+                "walk_clips": {
+                  "Zombie_paper_walk": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 156,
+                    "transform_tracks": 96,
+                    "value_tracks": 155
+                  },
+                  "Zombie_paper_walk_nopaper": {
+                    "duration": 3.83333,
+                    "method_tracks": 1,
+                    "tracks": 154,
+                    "transform_tracks": 96,
+                    "value_tracks": 153
+                  }
+                }
+              },
+              "7": {
+                "library_animations": 11,
+                "unique_track_paths_in_library": 146,
+                "walk_clips": {
+                  "Zombie_walk": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  },
+                  "Zombie_walk2": {
+                    "duration": 3.833333,
+                    "method_tracks": 1,
+                    "tracks": 135,
+                    "transform_tracks": 101,
+                    "value_tracks": 134
+                  }
+                }
+              },
+              "8": {
+                "library_animations": 4,
+                "unique_track_paths_in_library": 107,
+                "walk_clips": {
+                  "Zombie_football_walk": {
+                    "duration": 2.41667,
+                    "method_tracks": 1,
+                    "tracks": 105,
+                    "transform_tracks": 84,
+                    "value_tracks": 104
+                  }
+                }
+              }
+            },
+            "tree_modes": {
+              "1": 300
+            },
+            "visible_sprites": 5952
+          },
+          "windows": {
+            "full_a": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 32.608,
+              "p95_ms": 34.752,
+              "p99_ms": 37.06,
+              "physics_steps": 150
+            },
+            "full_b": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36880.0,
+              "p50_ms": 32.374,
+              "p95_ms": 35.604,
+              "p99_ms": 36.902,
+              "physics_steps": 150
+            },
+            "move_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 18.832,
+              "p95_ms": 20.479,
+              "p99_ms": 21.122,
+              "physics_steps": 150
+            },
+            "move_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36880.0,
+              "p50_ms": 23.942,
+              "p95_ms": 26.556,
+              "p99_ms": 27.224,
+              "physics_steps": 150
+            },
+            "root_write": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 30.942,
+              "p95_ms": 35.561,
+              "p99_ms": 41.814,
+              "physics_steps": 150,
+              "root_write_p95_ms": 2.175
+            },
+            "root_write_draw_off": {
+              "collision_pairs": 300.0,
+              "draw_calls": 438,
+              "frames": 150,
+              "nodes": 36881.0,
+              "p50_ms": 26.057,
+              "p95_ms": 27.97,
+              "p99_ms": 28.601,
+              "physics_steps": 150,
+              "root_write_p95_ms": 1.937
+            }
+          }
+        }
+      }
+    ]
+  },
+  "medians": {
+    "crowd": {
+      "draw_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 27.135,
+        "p95_ms": 29.034,
+        "p99_ms": 29.656,
+        "physics_steps": 150
+      },
+      "full_a": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36881.0,
+        "p50_ms": 33.024,
+        "p95_ms": 35.008,
+        "p99_ms": 35.876,
+        "physics_steps": 150
+      },
+      "full_b": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 32.76,
+        "p95_ms": 34.171,
+        "p99_ms": 34.736,
+        "physics_steps": 150
+      },
+      "manual_tree": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "manual_advance_p50_ms": 16.969,
+        "manual_advance_p95_ms": 17.623,
+        "nodes": 36832.0,
+        "p50_ms": 31.84,
+        "p95_ms": 33.535,
+        "p99_ms": 35.369,
+        "physics_steps": 150
+      },
+      "physics_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 29.852,
+        "p95_ms": 32.832,
+        "p99_ms": 34.264,
+        "physics_steps": 150
+      },
+      "scripts_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 22.744,
+        "p95_ms": 24.401,
+        "p99_ms": 25.273,
+        "physics_steps": 150
+      },
+      "tree_draw_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 5.357,
+        "p95_ms": 6.082,
+        "p99_ms": 6.504,
+        "physics_steps": 150
+      },
+      "tree_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438,
+        "frames": 150,
+        "nodes": 36832.0,
+        "p50_ms": 12.487,
+        "p95_ms": 13.54,
+        "p99_ms": 14.064,
+        "physics_steps": 150
+      }
+    },
+    "rig": {
+      "attack_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 32.369,
+        "p95_ms": 34.5015,
+        "p99_ms": 35.1985,
+        "physics_steps": 150.0
+      },
+      "football_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36832.0,
+        "p50_ms": 32.5935,
+        "p95_ms": 34.598,
+        "p99_ms": 35.3465,
+        "physics_steps": 150.0
+      },
+      "full_a": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 32.8035,
+        "p95_ms": 35.235,
+        "p99_ms": 35.783,
+        "physics_steps": 150.0
+      },
+      "full_b": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36832.0,
+        "p50_ms": 32.8915,
+        "p95_ms": 35.065,
+        "p99_ms": 36.046,
+        "physics_steps": 150.0
+      },
+      "hurtbox_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36833.0,
+        "p50_ms": 32.336,
+        "p95_ms": 34.3515,
+        "p99_ms": 35.496,
+        "physics_steps": 150.0
+      },
+      "move_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 23.724,
+        "p95_ms": 25.7735,
+        "p99_ms": 26.326,
+        "physics_steps": 150.0
+      }
+    },
+    "motion": {
+      "full_a": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 33.046,
+        "p95_ms": 35.336,
+        "p99_ms": 37.0255,
+        "physics_steps": 150.0
+      },
+      "full_b": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36856.0,
+        "p50_ms": 32.457499999999996,
+        "p95_ms": 35.093,
+        "p99_ms": 35.9725,
+        "physics_steps": 150.0
+      },
+      "move_draw_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 19.006,
+        "p95_ms": 20.796999999999997,
+        "p99_ms": 21.6985,
+        "physics_steps": 150.0
+      },
+      "move_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36880.5,
+        "p50_ms": 24.1585,
+        "p95_ms": 26.848,
+        "p99_ms": 27.5275,
+        "physics_steps": 150.0
+      },
+      "root_write": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 30.915,
+        "p95_ms": 34.1465,
+        "p99_ms": 37.4255,
+        "physics_steps": 150.0,
+        "root_write_p95_ms": 2.0725
+      },
+      "root_write_draw_off": {
+        "collision_pairs": 300.0,
+        "draw_calls": 438.0,
+        "frames": 150.0,
+        "nodes": 36881.0,
+        "p50_ms": 25.947,
+        "p95_ms": 27.615000000000002,
+        "p99_ms": 28.4795,
+        "physics_steps": 150.0,
+        "root_write_p95_ms": 1.8820000000000001
+      }
+    }
+  },
+  "direct_track_medians": {
+    "full_a": {
+      "p50_ms": 15.8255,
+      "p95_ms": 17.029,
+      "p99_ms": 17.438499999999998
+    },
+    "full_b": {
+      "p50_ms": 16.04,
+      "p95_ms": 17.0875,
+      "p99_ms": 17.573999999999998
+    },
+    "transform_off": {
+      "p50_ms": 2.6565,
+      "p95_ms": 3.3455,
+      "p99_ms": 3.7560000000000002
+    },
+    "visual_value_off": {
+      "p50_ms": 0.9955,
+      "p95_ms": 1.154,
+      "p99_ms": 1.4
+    }
+  },
+  "topology": {
+    "active_script_callbacks": {
+      "res://scripts/adventure/adventure_zombie_football_growth.gd": [
+        50,
+        0
+      ],
+      "res://scripts/character/components/attack_behavior_component/component_attack_zombie_norm.gd": [
+        0,
+        300
+      ],
+      "res://scripts/character/components/component_hurt_box_zombie.gd": [
+        0,
+        300
+      ],
+      "res://scripts/character/components/component_move.gd": [
+        300,
+        0
+      ]
+    },
+    "areas": 1500,
+    "classes": {
+      "AnimationPlayer": 300,
+      "AnimationTree": 300,
+      "Area2D": 1500,
+      "CollisionShape2D": 1500,
+      "Control": 900,
+      "Label": 900,
+      "Node": 750,
+      "Node2D": 11150,
+      "ProgressBar": 900,
+      "Sprite2D": 12650,
+      "Timer": 210,
+      "VBoxContainer": 300
+    },
+    "monitorable_areas": 1200,
+    "monitoring_areas": 600,
+    "species": {
+      "1": {
+        "library_animations": 11,
+        "unique_track_paths_in_library": 130,
+        "walk_clips": {
+          "Zombie_walk": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 119,
+            "transform_tracks": 85,
+            "value_tracks": 118
+          },
+          "Zombie_walk2": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 119,
+            "transform_tracks": 85,
+            "value_tracks": 118
+          }
+        }
+      },
+      "3": {
+        "library_animations": 11,
+        "unique_track_paths_in_library": 134,
+        "walk_clips": {
+          "Zombie_walk": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 123,
+            "transform_tracks": 89,
+            "value_tracks": 122
+          },
+          "Zombie_walk2": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 123,
+            "transform_tracks": 89,
+            "value_tracks": 122
+          }
+        }
+      },
+      "5": {
+        "library_animations": 11,
+        "unique_track_paths_in_library": 134,
+        "walk_clips": {
+          "Zombie_walk": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 123,
+            "transform_tracks": 89,
+            "value_tracks": 122
+          },
+          "Zombie_walk2": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 123,
+            "transform_tracks": 89,
+            "value_tracks": 122
+          }
+        }
+      },
+      "6": {
+        "library_animations": 8,
+        "unique_track_paths_in_library": 159,
+        "walk_clips": {
+          "Zombie_paper_walk": {
+            "duration": 3.83333,
+            "method_tracks": 1,
+            "tracks": 156,
+            "transform_tracks": 96,
+            "value_tracks": 155
+          },
+          "Zombie_paper_walk_nopaper": {
+            "duration": 3.83333,
+            "method_tracks": 1,
+            "tracks": 154,
+            "transform_tracks": 96,
+            "value_tracks": 153
+          }
+        }
+      },
+      "7": {
+        "library_animations": 11,
+        "unique_track_paths_in_library": 146,
+        "walk_clips": {
+          "Zombie_walk": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 135,
+            "transform_tracks": 101,
+            "value_tracks": 134
+          },
+          "Zombie_walk2": {
+            "duration": 3.833333,
+            "method_tracks": 1,
+            "tracks": 135,
+            "transform_tracks": 101,
+            "value_tracks": 134
+          }
+        }
+      },
+      "8": {
+        "library_animations": 4,
+        "unique_track_paths_in_library": 107,
+        "walk_clips": {
+          "Zombie_football_walk": {
+            "duration": 2.41667,
+            "method_tracks": 1,
+            "tracks": 105,
+            "transform_tracks": 84,
+            "value_tracks": 104
+          }
+        }
+      }
+    },
+    "tree_modes": {
+      "1": 300
+    },
+    "visible_sprites": 5952
+  },
+  "previous_attack_reference": [
+    {
+      "initial_plants": 45,
+      "initial_zombies": 150,
+      "total_bullets": 318,
+      "total_hits": 1100,
+      "windows": {
+        "window_0": {
+          "p95_ms": 29.875,
+          "collision_pair_peak": 2806.0,
+          "draw_p95": 1081.0,
+          "physics_steps": 307,
+          "alive_plants": 38,
+          "alive_zombies": 150
+        },
+        "window_1": {
+          "p95_ms": 25.521,
+          "collision_pair_peak": 2821.0,
+          "draw_p95": 1053.0,
+          "physics_steps": 301,
+          "alive_plants": 30,
+          "alive_zombies": 150
+        }
+      }
+    },
+    {
+      "initial_plants": 45,
+      "initial_zombies": 150,
+      "total_bullets": 315,
+      "total_hits": 1092,
+      "windows": {
+        "window_0": {
+          "p95_ms": 28.377,
+          "collision_pair_peak": 2803.0,
+          "draw_p95": 1081.0,
+          "physics_steps": 308,
+          "alive_plants": 38,
+          "alive_zombies": 150
+        },
+        "window_1": {
+          "p95_ms": 25.989,
+          "collision_pair_peak": 2812.0,
+          "draw_p95": 1056.0,
+          "physics_steps": 301,
+          "alive_plants": 30,
+          "alive_zombies": 150
+        }
+      }
+    },
+    {
+      "initial_plants": 45,
+      "initial_zombies": 150,
+      "total_bullets": 315,
+      "total_hits": 1112,
+      "windows": {
+        "window_0": {
+          "p95_ms": 29.173,
+          "collision_pair_peak": 2837.0,
+          "draw_p95": 1081.0,
+          "physics_steps": 308,
+          "alive_plants": 38,
+          "alive_zombies": 150
+        },
+        "window_1": {
+          "p95_ms": 25.69,
+          "collision_pair_peak": 2803.0,
+          "draw_p95": 1058.0,
+          "physics_steps": 300,
+          "alive_plants": 30,
+          "alive_zombies": 150
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Fixed 60 logical Hz via --fixed-fps 60, no FPS cap or VSync. Ablations diagnostic only, not gameplay-equivalent.",
+    "Counterfactual costs overlap; render_loop_enabled=false does not isolate GPU time; draw counter can retain last value.",
+    "Manual animation samples measure synchronous native advance incl value interpolation/cache/assignment, not independent C++ function or transform/GPU timings.",
+    "Average root write displacement is simplified, not full original root motion; used solely to identify cost of root transform writes.",
+    "No current native profiler symbols/ETW function breakdown, no Android, no full attack per-function timing.",
+    "Prior candidate shutdown warning remains unresolved; all seven original-snapshot probes exit clean; no evidence of root leak identity."
+  ]
+}

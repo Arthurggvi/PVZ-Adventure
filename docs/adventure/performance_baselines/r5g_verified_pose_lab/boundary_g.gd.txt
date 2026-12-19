@@ -1,0 +1,53 @@
+## 真实R4加载与额度边界；未知身份不可替换原库，额外表整组接纳。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Stage=preload("res://tools/performance/r5_proxy_lab/stage_load_g.gd")
+const Plan=preload("res://tools/performance/r5_proxy_lab/pose_plan_g.gd")
+const Identity=preload("res://tools/performance/r5_proxy_lab/source_identity_g.gd")
+var _battle:=Battle.new()
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5g-boundary"))
+	Global.save_service.stop_autosave()
+	seed(20261202)
+	var game: MainGameManager=await _battle.begin(get_tree())
+	var stage:=Stage.new()
+	var work=game.zombie_manager.periodic_updates
+	work.set_atlas_budget(0)
+	assert(await stage.prepare(game))
+	if Plan.enabled():
+		assert(is_instance_valid(game.zombie_manager._pose_candidate))
+		assert(not game.zombie_manager._pose_candidate.catalog_ok)
+		assert(game.zombie_manager._pose_candidate.verified_tables==0)
+	else:
+		assert(not is_instance_valid(game.zombie_manager._pose_candidate))
+		assert(stage.report.companions==0)
+	assert(work.atlas_usage().charged_bytes==0)
+	# Independent weak ledger transaction: disallowed table group cannot partially reserve.
+	_group_boundary(work._atlas_work)
+	var actor: Zombie000Base=_battle.spawn(game,1,&"tier5")
+	await _battle.wait_frames(get_tree(),60)
+	assert(actor.get_node("Body/BodyCorrect").visible)
+	assert(game.zombie_manager.curr_zombie_num==1)
+	get_tree().current_scene=null;game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	for ref: WeakRef in stage.weak_tables:assert(ref.get_ref()==null)
+	print("R5G_BOUNDARY_PASS")
+	get_tree().quit(0)
+
+func _group_boundary(ledger: RefCounted) -> void:
+	var a: ImageTexture=ImageTexture.create_from_image(Image.create_empty(8,8,false,Image.FORMAT_RGBAF))
+	var b: ImageTexture=ImageTexture.create_from_image(Image.create_empty(8,8,false,Image.FORMAT_RGBAF))
+	var group: Array[ImageTexture]=[a,b,a]
+	ledger.set_budget(1024)
+	assert(not ledger.accept_pose_tables(group) and ledger.usage().charged_bytes==0)
+	ledger.set_budget(2048)
+	assert(ledger.accept_pose_tables(group) and ledger.usage().charged_bytes==2048)
+	assert(ledger.accept_pose_tables(group) and ledger.usage().charged_bytes==2048)
+	ledger.set_budget(0)
+	group.clear();a=null;b=null
+	assert(ledger.usage().charged_bytes==0)

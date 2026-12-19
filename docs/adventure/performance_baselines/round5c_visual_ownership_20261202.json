@@ -1,0 +1,4747 @@
+{
+  "round": "R5-C",
+  "date": "2026-12-02",
+  "disposition": "isolated verification; rejected one-way retirement as production performance strategy; no production runtime changes",
+  "source_snapshot": "c84d3ddbe0b66bea848f403ee2c838e9497e98da",
+  "r5_source_fingerprint": "2abc987259df2311f903d3503500c0edf5507419a634744ef88fb17f8c23767f",
+  "six_hook_file_hashes": {
+    "scripts/character/character_000_base.gd": {
+      "original": "826c070756c7bc9aeba17803b29f75abf1daf31cf7d287bf0db325b0496b532d",
+      "candidate": "a444d252b0a500c53f0b378a03531c7d7b948213d30a011e926c34fddd859f05"
+    },
+    "scripts/character/zombie/zombie_000_base.gd": {
+      "original": "0a474f99c226db166366e0ceb8fe3850d8ac73c84471be25c43b8d320c0190c5",
+      "candidate": "e8e458b00c619871cd476f15d5170e0787c860ee301929b31489a5497dcfdabb"
+    },
+    "scripts/character/components/hp_component/component_hp.gd": {
+      "original": "8949a8363af6d0aa2bb2440b26b463118fc7b983f03f112c01bad37a36cc0f7b",
+      "candidate": "6c1282a48305aaa6aea71094eb21c588a4f26a87d2da67cbbc9f78a9d573bcf6"
+    },
+    "scripts/character/components/hp_component/component_hp_zombie.gd": {
+      "original": "574f8b13ea24e524375adf455b6795b504ab70229d1f18d99294fafed7ae7288",
+      "candidate": "6533478125d7bf3a03076608f4e8c1122bf231af4c93bec693ea941675539780"
+    },
+    "scripts/character/components/body_character.gd": {
+      "original": "6a7a2bf1e13366279b6b18612efe1b7b22a3a93f2c7f78c2d81a253f30dd1aa3",
+      "candidate": "86e4b0bb509b1c20117ce5e23aacadaa5395936789ac7e95665d562415ffc0d2"
+    },
+    "scripts/character/components/component_move.gd": {
+      "original": "df9e83a6810c1ff6e64f87af15f468c42eb93b64b0a95fa5ac0c6643a9d52b9f",
+      "candidate": "7bc31043681fac292f17cec98ad5261b97f81b70f320c7f31dfb64df3bd6643b"
+    }
+  },
+  "visual_controls_original_sha256": {
+    "scripts/fx/snow_pea_projectile_visual.gd": "76e8d55c07329e2ad4adfdd6fb4f373a9feb2d4e5c84db1c15093d67c7272532",
+    "scripts/fx/bullet_effect/bullet_effect_snow_pea.gd": "6490578ac892abcec8254b294975b47ed9bb779c519bfd70f0f71af21deb4424"
+  },
+  "status": {
+    "r5c-dynamic-native": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-dynamic-proxy": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-two-native-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-two-proxy-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-two-native-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-two-proxy-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-six-native-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-six-proxy-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-six-native-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-final-six-proxy-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-burst-native-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-burst-proxy-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-burst-native-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-burst-proxy-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-shimmer-control-native": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-shimmer-control-proxy": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-vfx-control-native": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r5c-combat-vfx-control-proxy": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "initial_fixture_failure": {
+    "ok": false,
+    "exit": 1,
+    "failure": "script_error",
+    "errors": [
+      "SCRIPT ERROR: Trying to assign an array of type \"Array\" to a variable of type \"Array[int]\".",
+      "SCRIPT ERROR: Trying to assign an array of type \"Array\" to a variable of type \"Array[int]\"."
+    ]
+  },
+  "dynamic": {
+    "frames": [
+      {
+        "event": "bullet",
+        "label": "before",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bullet",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 5,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "armor",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 1,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "butter",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 1,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "freeze",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "before",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "stun",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 26,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "hypno",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 3,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "push",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 2,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "mask",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 2,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "immediate",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "after_0",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "after_3",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "after_11",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "after_29",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "death",
+        "label": "after_49",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 1,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_0",
+        "max_error": 1,
+        "diff_pixels": 11,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_4",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_15",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_40",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_89",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "bite",
+        "label": "bite_179",
+        "max_error": 0,
+        "diff_pixels": 0,
+        "over8": 0,
+        "logic_equal": true
+      },
+      {
+        "event": "pause_exit",
+        "label": "before",
+        "max_error": 1,
+        "diff_pixels": 1,
+        "over8": 0,
+        "logic_equal": true
+      }
+    ],
+    "native": {
+      "admissions": 0,
+      "cases": [
+        {
+          "event": "bullet",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(2.0, 2.0, 2.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(2.0, 2.0, 2.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.541998445987701,
+              "pos": [
+                792.787414550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.9333, 1.9333, 1.9333, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.695904612541199,
+              "pos": [
+                790.562438964844,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.7, 1.7, 1.7, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.06967663764954,
+              "pos": [
+                784.831604003906,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.1333, 1.1333, 1.1333, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.48742187023163,
+              "pos": [
+                780.317077636719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "armor",
+          "frames": [
+            {
+              "armor1": 14000,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 1.10845816135406,
+              "pos": [
+                777.305419921875,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 1.36482751369476,
+              "pos": [
+                772.690734863281,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 120,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.98743879795074,
+              "pos": [
+                765.675537109375,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 120,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.266628503799438,
+              "pos": [
+                756.586181640625,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 8
+        },
+        {
+          "event": "butter",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(767.285, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(767.285, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "freeze",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "stun",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "hypno",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "immediate",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_0",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_3",
+              "phase": 0.524992644786835,
+              "pos": [
+                793.132446289063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_11",
+              "phase": 0.678300559520721,
+              "pos": [
+                795.611694335938,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_29",
+              "phase": 1.05061984062195,
+              "pos": [
+                801.759887695313,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_49",
+              "phase": 1.46674144268036,
+              "pos": [
+                805.051818847656,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "push",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.0716524124145508,
+              "pos": [
+                800.20166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.0716524124145508,
+              "pos": [
+                800.20166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.0716524124145508,
+              "pos": [
+                801.534973144531,
+                362.791656494141
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.0716524124145508,
+              "pos": [
+                805.534912109375,
+                362.166625976563
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.0716524124145508,
+              "pos": [
+                816.201416015625,
+                360.499877929688
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.254128366708755,
+              "pos": [
+                829.748657226563,
+                357.999755859375
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.947537004947662,
+              "pos": [
+                818.006164550781,
+                357.999755859375
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "mask",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.58451646566391,
+              "pos": [
+                791.291320800781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.727027714252472,
+              "pos": [
+                788.920166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.07312655448914,
+              "pos": [
+                783.385620117188,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.45994281768799,
+              "pos": [
+                780.337158203125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "event": "death",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.751171231269836,
+              "pos": [
+                789.96484375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.89905846118927,
+              "pos": [
+                787.7578125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.25821316242218,
+              "pos": [
+                782.239501953125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.65962135791779,
+              "pos": [
+                780.487365722656,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "species": 1
+        },
+        {
+          "bite_count": 22,
+          "event": "bite",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.777335107326508,
+              "pos": [
+                787.942993164063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_0",
+              "phase": 0.777335107326508,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "Walk",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_4",
+              "phase": 0.0430903546512127,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_15",
+              "phase": 0.473993927240372,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_40",
+              "phase": 1.50816249847412,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_89",
+              "phase": 0.326499551534653,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_179",
+              "phase": 0.911541223526001,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "plant_hp": 2438,
+          "species": 1
+        },
+        {
+          "event": "pause_exit",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.450892567634583,
+              "pos": [
+                794.089477539063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "released": true,
+          "species": 1
+        }
+      ],
+      "invalid": 0,
+      "receipts": 0
+    },
+    "proxy": {
+      "admissions": 11,
+      "cases": [
+        {
+          "event": "bullet",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(2.0, 2.0, 2.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.498025298118591,
+              "pos": [
+                793.449401855469,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(2.0, 2.0, 2.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.541998445987701,
+              "pos": [
+                792.787414550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.9333, 1.9333, 1.9333, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.695904612541199,
+              "pos": [
+                790.562438964844,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.7, 1.7, 1.7, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.06967663764954,
+              "pos": [
+                784.831604003906,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.1333, 1.1333, 1.1333, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2660,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.48742187023163,
+              "pos": [
+                780.317077636719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "bullet_hit",
+          "species": 1
+        },
+        {
+          "event": "armor",
+          "frames": [
+            {
+              "armor1": 14000,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 1.03520977497101,
+              "pos": [
+                778.602905273438,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 1.10845816135406,
+              "pos": [
+                777.305419921875,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 60,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 1.36482751369476,
+              "pos": [
+                772.690734863281,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 120,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.98743879795074,
+              "pos": [
+                765.675537109375,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 120,
+              "clip": "Zombie_football_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.266628503799438,
+              "pos": [
+                756.586181640625,
+                363.0
+              ],
+              "state": "Zombie_football_walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "armor_hp",
+          "species": 8
+        },
+        {
+          "event": "butter",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(767.285, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(767.285, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.288309305906296,
+              "pos": [
+                796.340942382813,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "butter_pos": "(766.5919, 258.7194)",
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.288309305906296,
+              "pos": [
+                795.647827148438,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "butter_head",
+          "species": 1
+        },
+        {
+          "event": "freeze",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.395954817533493,
+              "pos": [
+                794.170166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": true,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.395954817533493,
+              "pos": [
+                793.506164550781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(0.5, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "hard_control",
+          "species": 1
+        },
+        {
+          "event": "stun",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.491217613220215,
+              "pos": [
+                793.467468261719,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": true,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "hard_control",
+          "species": 1
+        },
+        {
+          "event": "hypno",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "immediate",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_0",
+              "phase": 0.481190383434296,
+              "pos": [
+                792.768188476563,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_3",
+              "phase": 0.524992644786835,
+              "pos": [
+                793.132446289063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_11",
+              "phase": 0.678300559520721,
+              "pos": [
+                795.611694335938,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_29",
+              "phase": 1.05061984062195,
+              "pos": [
+                801.759887695313,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": true,
+              "label": "after_49",
+              "phase": 1.46674144268036,
+              "pos": [
+                805.051818847656,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 0.5, 1.0, 1.0)"
+            }
+          ],
+          "reason": "hypno",
+          "species": 1
+        },
+        {
+          "event": "push",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.0716524124145508,
+              "pos": [
+                800.20166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.0716524124145508,
+              "pos": [
+                800.20166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.0716524124145508,
+              "pos": [
+                801.534973144531,
+                362.791656494141
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.0716524124145508,
+              "pos": [
+                805.534912109375,
+                362.166625976563
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.0716524124145508,
+              "pos": [
+                816.201416015625,
+                360.499877929688
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 0.254128366708755,
+              "pos": [
+                829.748657226563,
+                357.999755859375
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 0.947537004947662,
+              "pos": [
+                818.006164550781,
+                357.999755859375
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "forced_motion",
+          "species": 1
+        },
+        {
+          "event": "mask",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.523440182209015,
+              "pos": [
+                792.582458496094,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.58451646566391,
+              "pos": [
+                791.291320800781,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.727027714252472,
+              "pos": [
+                788.920166015625,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.07312655448914,
+              "pos": [
+                783.385620117188,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.45994281768799,
+              "pos": [
+                780.337158203125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "mask",
+          "species": 1
+        },
+        {
+          "event": "death",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "immediate",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_0",
+              "phase": 0.687790989875793,
+              "pos": [
+                790.6240234375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_3",
+              "phase": 0.751171231269836,
+              "pos": [
+                789.96484375,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_11",
+              "phase": 0.89905846118927,
+              "pos": [
+                787.7578125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_29",
+              "phase": 1.25821316242218,
+              "pos": [
+                782.239501953125,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 0,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": true,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "after_49",
+              "phase": 1.65962135791779,
+              "pos": [
+                780.487365722656,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "reason": "resolved_hit",
+          "species": 1
+        },
+        {
+          "bite_count": 22,
+          "event": "bite",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.777335107326508,
+              "pos": [
+                787.942993164063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_0",
+              "phase": 0.777335107326508,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "Walk",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_4",
+              "phase": 0.0430903546512127,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_15",
+              "phase": 0.473993927240372,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_40",
+              "phase": 1.50816249847412,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_89",
+              "phase": 0.326499551534653,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            },
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": true,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "eat",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "bite_179",
+              "phase": 0.911541223526001,
+              "pos": [
+                753.0,
+                363.0
+              ],
+              "state": "eat",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "plant_hp": 2438,
+          "reason": "attack",
+          "species": 1
+        },
+        {
+          "event": "pause_exit",
+          "frames": [
+            {
+              "armor1": 0,
+              "armor2": 0,
+              "attack": false,
+              "body": 2700,
+              "bonus": 0,
+              "clip": "Zombie_walk2",
+              "dead": false,
+              "fading": "",
+              "frozen": false,
+              "hypno": false,
+              "label": "before",
+              "phase": 0.450892567634583,
+              "pos": [
+                794.089477539063,
+                363.0
+              ],
+              "state": "Walk",
+              "stunned": false,
+              "tint": "(1.0, 1.0, 1.0, 1.0)"
+            }
+          ],
+          "released": true,
+          "species": 1
+        }
+      ],
+      "invalid": 0,
+      "receipts": 10
+    }
+  },
+  "combat": {
+    "pairs": [
+      {
+        "cohort": "two",
+        "repeat": 1,
+        "events_equal": true,
+        "event_count": 1661,
+        "admitted": 150,
+        "handoffs": 131,
+        "windows": [
+          {
+            "window": 0,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 33.4,
+            "proxy_ms": 20.148,
+            "proxies": 139,
+            "handoffs": 11,
+            "hits": 3,
+            "bites": 21,
+            "bullets": 49
+          },
+          {
+            "window": 1,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.385,
+            "proxy_ms": 24.494,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 308,
+            "bites": 170,
+            "bullets": 76
+          },
+          {
+            "window": 2,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.389,
+            "proxy_ms": 20.833,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 339,
+            "bites": 248,
+            "bullets": 100
+          },
+          {
+            "window": 3,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 21.826,
+            "proxy_ms": 20.636,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 369,
+            "bites": 248,
+            "bullets": 142
+          },
+          {
+            "window": 4,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.341,
+            "proxy_ms": 23.572,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 735,
+            "bites": 249,
+            "bullets": 169
+          },
+          {
+            "window": 5,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.11,
+            "proxy_ms": 21.869,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 766,
+            "bites": 423,
+            "bullets": 199
+          },
+          {
+            "window": 6,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.004,
+            "proxy_ms": 20.672,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 791,
+            "bites": 459,
+            "bullets": 227
+          },
+          {
+            "window": 7,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.523,
+            "proxy_ms": 23.43,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1123,
+            "bites": 459,
+            "bullets": 263
+          },
+          {
+            "window": 8,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 21.961,
+            "proxy_ms": 21.248,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1157,
+            "bites": 474,
+            "bullets": 295
+          },
+          {
+            "window": 9,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 21.765,
+            "proxy_ms": 21.667,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1183,
+            "bites": 478,
+            "bullets": 321
+          }
+        ],
+        "pixels": [
+          {
+            "window": 0,
+            "max_error": 29,
+            "over8": 26,
+            "diff_pixels": 452
+          },
+          {
+            "window": 2,
+            "max_error": 19,
+            "over8": 22,
+            "diff_pixels": 168
+          },
+          {
+            "window": 5,
+            "max_error": 30,
+            "over8": 17,
+            "diff_pixels": 69
+          },
+          {
+            "window": 9,
+            "max_error": 9,
+            "over8": 2,
+            "diff_pixels": 82
+          }
+        ]
+      },
+      {
+        "cohort": "two",
+        "repeat": 2,
+        "events_equal": true,
+        "event_count": 1661,
+        "admitted": 150,
+        "handoffs": 131,
+        "windows": [
+          {
+            "window": 0,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 27.31,
+            "proxy_ms": 20.399,
+            "proxies": 139,
+            "handoffs": 11,
+            "hits": 3,
+            "bites": 21,
+            "bullets": 49
+          },
+          {
+            "window": 1,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.83,
+            "proxy_ms": 24.556,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 308,
+            "bites": 170,
+            "bullets": 76
+          },
+          {
+            "window": 2,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.539,
+            "proxy_ms": 21.142,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 339,
+            "bites": 248,
+            "bullets": 100
+          },
+          {
+            "window": 3,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 21.876,
+            "proxy_ms": 21.036,
+            "proxies": 40,
+            "handoffs": 110,
+            "hits": 369,
+            "bites": 248,
+            "bullets": 142
+          },
+          {
+            "window": 4,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.67,
+            "proxy_ms": 24.764,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 735,
+            "bites": 249,
+            "bullets": 169
+          },
+          {
+            "window": 5,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.071,
+            "proxy_ms": 22.693,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 766,
+            "bites": 423,
+            "bullets": 199
+          },
+          {
+            "window": 6,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.084,
+            "proxy_ms": 21.725,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 791,
+            "bites": 459,
+            "bullets": 227
+          },
+          {
+            "window": 7,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.739,
+            "proxy_ms": 23.185,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1123,
+            "bites": 459,
+            "bullets": 263
+          },
+          {
+            "window": 8,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 22.534,
+            "proxy_ms": 21.349,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1157,
+            "bites": 474,
+            "bullets": 295
+          },
+          {
+            "window": 9,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 21.487,
+            "proxy_ms": 20.819,
+            "proxies": 19,
+            "handoffs": 131,
+            "hits": 1183,
+            "bites": 478,
+            "bullets": 321
+          }
+        ],
+        "pixels": [
+          {
+            "window": 0,
+            "max_error": 29,
+            "over8": 26,
+            "diff_pixels": 452
+          },
+          {
+            "window": 2,
+            "max_error": 16,
+            "over8": 13,
+            "diff_pixels": 161
+          },
+          {
+            "window": 5,
+            "max_error": 39,
+            "over8": 20,
+            "diff_pixels": 70
+          },
+          {
+            "window": 9,
+            "max_error": 38,
+            "over8": 22,
+            "diff_pixels": 94
+          }
+        ]
+      },
+      {
+        "cohort": "six",
+        "repeat": 1,
+        "events_equal": true,
+        "event_count": 1646,
+        "admitted": 50,
+        "handoffs": 46,
+        "windows": [
+          {
+            "window": 0,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 28.995,
+            "proxy_ms": 26.718,
+            "proxies": 46,
+            "handoffs": 4,
+            "hits": 6,
+            "bites": 18,
+            "bullets": 50
+          },
+          {
+            "window": 1,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 26.458,
+            "proxy_ms": 27.116,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 281,
+            "bites": 117,
+            "bullets": 87
+          },
+          {
+            "window": 2,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.494,
+            "proxy_ms": 24.046,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 318,
+            "bites": 198,
+            "bullets": 98
+          },
+          {
+            "window": 3,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.076,
+            "proxy_ms": 23.849,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 350,
+            "bites": 198,
+            "bullets": 144
+          },
+          {
+            "window": 4,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 25.562,
+            "proxy_ms": 25.775,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 670,
+            "bites": 200,
+            "bullets": 178
+          },
+          {
+            "window": 5,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.62,
+            "proxy_ms": 25.049,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 702,
+            "bites": 263,
+            "bullets": 194
+          },
+          {
+            "window": 6,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.023,
+            "proxy_ms": 24.438,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 731,
+            "bites": 385,
+            "bullets": 237
+          },
+          {
+            "window": 7,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 27.834,
+            "proxy_ms": 28.293,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1082,
+            "bites": 385,
+            "bullets": 267
+          },
+          {
+            "window": 8,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 25.053,
+            "proxy_ms": 24.369,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1117,
+            "bites": 385,
+            "bullets": 295
+          },
+          {
+            "window": 9,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 25.09,
+            "proxy_ms": 25.113,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1244,
+            "bites": 402,
+            "bullets": 331
+          }
+        ],
+        "pixels": [
+          {
+            "window": 0,
+            "max_error": 56,
+            "over8": 102,
+            "diff_pixels": 560
+          },
+          {
+            "window": 2,
+            "max_error": 14,
+            "over8": 9,
+            "diff_pixels": 123
+          },
+          {
+            "window": 5,
+            "max_error": 31,
+            "over8": 27,
+            "diff_pixels": 49
+          },
+          {
+            "window": 9,
+            "max_error": 36,
+            "over8": 45,
+            "diff_pixels": 90
+          }
+        ]
+      },
+      {
+        "cohort": "six",
+        "repeat": 2,
+        "events_equal": true,
+        "event_count": 1646,
+        "admitted": 50,
+        "handoffs": 46,
+        "windows": [
+          {
+            "window": 0,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 30.014,
+            "proxy_ms": 27.569,
+            "proxies": 46,
+            "handoffs": 4,
+            "hits": 6,
+            "bites": 18,
+            "bullets": 50
+          },
+          {
+            "window": 1,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 26.23,
+            "proxy_ms": 26.264,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 281,
+            "bites": 117,
+            "bullets": 87
+          },
+          {
+            "window": 2,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.899,
+            "proxy_ms": 23.794,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 318,
+            "bites": 198,
+            "bullets": 98
+          },
+          {
+            "window": 3,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 23.805,
+            "proxy_ms": 23.606,
+            "proxies": 12,
+            "handoffs": 38,
+            "hits": 350,
+            "bites": 198,
+            "bullets": 144
+          },
+          {
+            "window": 4,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 26.239,
+            "proxy_ms": 27.011,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 670,
+            "bites": 200,
+            "bullets": 178
+          },
+          {
+            "window": 5,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.694,
+            "proxy_ms": 24.482,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 702,
+            "bites": 263,
+            "bullets": 194
+          },
+          {
+            "window": 6,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.22,
+            "proxy_ms": 24.165,
+            "proxies": 6,
+            "handoffs": 44,
+            "hits": 731,
+            "bites": 385,
+            "bullets": 237
+          },
+          {
+            "window": 7,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 28.162,
+            "proxy_ms": 26.68,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1082,
+            "bites": 385,
+            "bullets": 267
+          },
+          {
+            "window": 8,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 24.597,
+            "proxy_ms": 24.229,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1117,
+            "bites": 385,
+            "bullets": 295
+          },
+          {
+            "window": 9,
+            "logic_equal": true,
+            "fields_different": [],
+            "native_ms": 25.507,
+            "proxy_ms": 24.36,
+            "proxies": 4,
+            "handoffs": 46,
+            "hits": 1244,
+            "bites": 402,
+            "bullets": 331
+          }
+        ],
+        "pixels": [
+          {
+            "window": 0,
+            "max_error": 53,
+            "over8": 96,
+            "diff_pixels": 579
+          },
+          {
+            "window": 2,
+            "max_error": 40,
+            "over8": 43,
+            "diff_pixels": 133
+          },
+          {
+            "window": 5,
+            "max_error": 28,
+            "over8": 32,
+            "diff_pixels": 66
+          },
+          {
+            "window": 9,
+            "max_error": 36,
+            "over8": 18,
+            "diff_pixels": 62
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "two": {
+        "admitted": 150,
+        "handoffs": 131,
+        "proxies": [
+          139,
+          40,
+          40,
+          40,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "events": 1661,
+        "hits": 1183,
+        "bites": 478,
+        "bullets": 321,
+        "early_native_ms": 30.354999999999997,
+        "early_proxy_ms": 20.2735,
+        "late_native_ms": 22.0775,
+        "late_proxy_ms": 21.696,
+        "reasons": {
+          "attack": 13,
+          "resolved_hit": 6,
+          "bullet_hit": 112
+        }
+      },
+      "six": {
+        "admitted": 50,
+        "handoffs": 46,
+        "proxies": [
+          46,
+          12,
+          12,
+          12,
+          6,
+          6,
+          6,
+          4,
+          4,
+          4
+        ],
+        "events": 1646,
+        "hits": 1244,
+        "bites": 402,
+        "bullets": 331,
+        "early_native_ms": 29.5045,
+        "early_proxy_ms": 27.1435,
+        "late_native_ms": 24.8735,
+        "late_proxy_ms": 24.46,
+        "reasons": {
+          "attack": 7,
+          "tint": 2,
+          "bullet_hit": 37
+        }
+      }
+    }
+  },
+  "burst": [
+    {
+      "repeat": 1,
+      "logic_equal": true,
+      "native_ms": 128.626,
+      "proxy_ms": 111.65,
+      "handoffs": 60,
+      "hits": 291,
+      "deaths": 21,
+      "pixels": [
+        {
+          "label": "before",
+          "max": 1,
+          "over8": 0,
+          "diff": 85
+        },
+        {
+          "label": "immediate",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_0",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_4",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_20",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_59",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_119",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "logic_equal": true,
+      "native_ms": 83.86,
+      "proxy_ms": 103.353,
+      "handoffs": 60,
+      "hits": 291,
+      "deaths": 21,
+      "pixels": [
+        {
+          "label": "before",
+          "max": 1,
+          "over8": 0,
+          "diff": 85
+        },
+        {
+          "label": "immediate",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_0",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_4",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_20",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_59",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        },
+        {
+          "label": "after_119",
+          "max": 0,
+          "over8": 0,
+          "diff": 0
+        }
+      ]
+    }
+  ],
+  "shimmer_only_control": {
+    "events_equal": true,
+    "equal_windows": 10,
+    "pixels": [
+      {
+        "window": 0,
+        "max_error": 56,
+        "over8": 48,
+        "diff_pixels": 434
+      },
+      {
+        "window": 2,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 18
+      },
+      {
+        "window": 5,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 1
+      },
+      {
+        "window": 9,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 1
+      }
+    ]
+  },
+  "both_vfx_control": {
+    "events_equal": true,
+    "equal_windows": 10,
+    "pixels": [
+      {
+        "window": 0,
+        "max_error": 2,
+        "over8": 0,
+        "diff_pixels": 339
+      },
+      {
+        "window": 2,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 18
+      },
+      {
+        "window": 5,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 1
+      },
+      {
+        "window": 9,
+        "max_error": 1,
+        "over8": 0,
+        "diff_pixels": 1
+      }
+    ]
+  },
+  "limitations": [
+    "Native baseline runs the identical six-hook candidate with no active lease; hooks are inert but this is not a separate pristine-production performance benchmark.",
+    "Stable walk gate limited to species 1/8, tier5, original auto callback, no automatic re-entry. The diagnostic late detector fails tests instead of claiming arbitrary unsupported state recovery.",
+    "Every positive hit, HP changes, and body tints trigger conservative permanent retirement; native root and all method tracks retained. This loses most sustained combat coverage.",
+    "Visual controls fix only two object-instance-ID-based effects in separate paired tests, not normal game visuals. No claim every original screenshot is byte-identical.",
+    "No Android/device test, no all-species, full R1 steady-state or all combat skills verification. Old R5-A shutdown issue unresolved."
+  ]
+}

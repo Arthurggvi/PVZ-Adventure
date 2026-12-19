@@ -27,6 +27,12 @@ func limit_collision_rows(remaining: int) -> void:
 ## 沿 [param start] 到 [param finish] 查询 [param lane] 首个迎面地形交点，无碰撞时返回原终点。
 ## [param include_roof] 为真时旧屋顶表面也遮挡；普通飞弹按碰撞层只阻挡实体坡。
 func first_projectile_contact(start: Vector2, finish: Vector2, lane: int, include_roof: bool = false) -> Vector2:
+	var contact: Vector2 = first_terrain_contact(start, finish, lane, include_roof)
+	return contact if contact.is_finite() else finish
+
+## 与旧终点接口共享同一几何。无接触返回 INF，精确落在终点仍算接触。
+func first_terrain_contact(start: Vector2, finish: Vector2, lane: int, include_roof: bool = false) -> Vector2:
+	var found: bool = false # 区分真实终点接触与无阻挡。
 	var first: Vector2 = finish # 路径缩短后继续查询，处理多坡或不按距离编排的几何。
 	for part: Slope in all_slopes: # 使用原生每行碰撞线，不从贴图或格宽猜碰撞。
 		if not is_instance_valid(part) or (not include_roof and not part.solid_for_projectiles) \
@@ -43,7 +49,8 @@ func first_projectile_contact(start: Vector2, finish: Vector2, lane: int, includ
 		var contact: Variant = Geometry2D.segment_intersects_segment(start, first, a, b) # 朝地面进入才裁切。
 		if contact is Vector2:
 			first = contact
-	return first
+			found = true
+	return first if found else Vector2.INF
 
 ## 返回 [param global_x] 对应的坡面相对高度；没有斜面时为零。
 ## 精确端点归入斜面本身；分离斜面的间隙延续前坡末端，左右外侧延续最近端点。

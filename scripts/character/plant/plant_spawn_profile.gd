@@ -79,3 +79,8 @@ func apply(plant: Plant000Base, plant_type: int) -> bool:
 		return false
 	plant.spawn_attributes_applied = true
 	return true
+
+## [param plant] 真正完成放置与状态恢复的原生实体。
+func placement_committed(plant: Plant000Base) -> void:
+	if is_valid_profile() and is_instance_valid(plant):
+		_modifier.placement_committed(plant,_snapshot.duplicate(true))

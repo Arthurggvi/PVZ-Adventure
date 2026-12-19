@@ -47,5 +47,6 @@ func _run() -> void:
 	for consumed: String in ["recipe_p050", "aquatic_fiber", "charge_crystal"]:
 		assert(inventory.get_item_count(consumed) == 0)
 	assert(not service.execute("craft", order).ok)
+	wallet.free() # 独立构造的钱包没有挂入场景树，退出前主动释放。
 	print("LIGHTNING_REED_CRAFT_PASS: art + recipe + transaction + zero-star card")
 	get_tree().quit(0)

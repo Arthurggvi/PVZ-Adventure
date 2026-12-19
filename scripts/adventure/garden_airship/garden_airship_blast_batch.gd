@@ -12,13 +12,13 @@ const GLOW_Z: int = -2
 ## 暖光只用于完整主爆，超过此并发只省略补光。
 const GLOW_CAPACITY: int = 12
 ## 现有正片和烟图均是旧演出已使用的资源。
-const CORE := preload("res://assets/image/particles/BossExplosion1.png")
+const CORE_PATH := "res://assets/image/particles/BossExplosion1.png"
 ## 透明边缘带锯齿手绘轮廓的白色火团。
-const FLAME := preload("res://assets/image/particles/BossExplosion2.png")
+const FLAME_PATH := "res://assets/image/particles/BossExplosion2.png"
 ## 爆开瞬间的不规则射线。
-const RAYS := preload("res://assets/image/particles/BossExplosion3.png")
+const RAYS_PATH := "res://assets/image/particles/BossExplosion3.png"
 ## 原仲裁者 4×2 烟图。
-const SMOKE := preload("res://assets/adventure/zombies/arbiter_x/smoke_atlas.png")
+const SMOKE_PATH := "res://assets/adventure/zombies/arbiter_x/smoke_atlas.png"
 ## 主批次与局部补光共享的一个兼容渲染材质。
 const SHADER := preload("res://shaders/adventure/wonderland/garden_airship_blast_particles.gdshader")
 
@@ -42,10 +42,11 @@ func bind(parent: Node2D, capacity: int) -> void:
 	quad.size = Vector2.ONE
 	var material := ShaderMaterial.new() # 只建一次，不按粒子生成或复制。
 	material.shader = SHADER
-	material.set_shader_parameter(&"hot_core", CORE)
-	material.set_shader_parameter(&"flame_lobe", FLAME)
-	material.set_shader_parameter(&"rays", RAYS)
-	material.set_shader_parameter(&"smoke_atlas", SMOKE)
+	# 仅实际建立爆炸批次时取资源，由两组网格共享材质持有；不让关卡脚本常驻这些贴图。
+	material.set_shader_parameter(&"hot_core", load(CORE_PATH))
+	material.set_shader_parameter(&"flame_lobe", load(FLAME_PATH))
+	material.set_shader_parameter(&"rays", load(RAYS_PATH))
+	material.set_shader_parameter(&"smoke_atlas", load(SMOKE_PATH))
 	_products = _add_batch(parent, quad, material, capacity, PRODUCT_Z, &"BlastProducts")
 	_glows = _add_batch(parent, quad, material, GLOW_CAPACITY, GLOW_Z, &"BlastGlow")
 	_product_buffer.resize(capacity * STRIDE)

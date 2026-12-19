@@ -1,0 +1,604 @@
+[gd_resource type="Resource" script_class="BoardDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/board/board_definition.gd" id="board"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_lane_definition.gd" id="lane"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="terrain"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_cell_definition.gd" id="cell"]
+
+[sub_resource type="Resource" id="Ground"]
+script = ExtResource("surface")
+
+[sub_resource type="Resource" id="DryLand"]
+script = ExtResource("terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[sub_resource type="Resource" id="Lane_0"]
+script = ExtResource("lane")
+lane_id = &"lane_0"
+spawn_position = Vector2(1260, 280.977)
+mower_position = Vector2(24.13, 280.977)
+
+[sub_resource type="Resource" id="Cell_0_0"]
+script = ExtResource("cell")
+cell_id = &"cell_0_0"
+address = Vector2i(0, 0)
+position = Vector2(54.028, 213.326)
+size = Vector2(104.233, 84.65)
+hit_polygon = PackedVector2Array(10.205, 0, 104.233, 0, 96.215, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_1"]
+script = ExtResource("cell")
+cell_id = &"cell_0_1"
+address = Vector2i(0, 1)
+position = Vector2(150.243, 213.326)
+size = Vector2(104.233, 84.65)
+hit_polygon = PackedVector2Array(8.018, 0, 104.233, 0, 96.944, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_2"]
+script = ExtResource("cell")
+cell_id = &"cell_0_2"
+address = Vector2i(0, 2)
+position = Vector2(247.187, 213.326)
+size = Vector2(102.775, 84.65)
+hit_polygon = PackedVector2Array(7.289, 0, 102.775, 0, 99.859, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_3"]
+script = ExtResource("cell")
+cell_id = &"cell_0_3"
+address = Vector2i(0, 3)
+position = Vector2(347.046, 213.326)
+size = Vector2(97.673, 84.65)
+hit_polygon = PackedVector2Array(2.916, 0, 97.673, 0, 97.673, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_4"]
+script = ExtResource("cell")
+cell_id = &"cell_0_4"
+address = Vector2i(0, 4)
+position = Vector2(444.719, 213.326)
+size = Vector2(97.673, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 97.673, 0, 96.944, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_5"]
+script = ExtResource("cell")
+cell_id = &"cell_0_5"
+address = Vector2i(0, 5)
+position = Vector2(541.663, 213.326)
+size = Vector2(98.402, 84.65)
+hit_polygon = PackedVector2Array(0.729, 0, 96.944, 0, 98.402, 84.65, 0, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_6"]
+script = ExtResource("cell")
+cell_id = &"cell_0_6"
+address = Vector2i(0, 6)
+position = Vector2(638.606, 213.326)
+size = Vector2(99.13, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 96.215, 0, 99.13, 84.65, 1.458, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_7"]
+script = ExtResource("cell")
+cell_id = &"cell_0_7"
+address = Vector2i(0, 7)
+position = Vector2(734.821, 213.326)
+size = Vector2(100.588, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 96.215, 0, 100.588, 84.65, 2.916, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_8"]
+script = ExtResource("cell")
+cell_id = &"cell_0_8"
+address = Vector2i(0, 8)
+position = Vector2(831.036, 213.326)
+size = Vector2(99.859, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 94.757, 0, 99.859, 84.65, 4.373, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_9"]
+script = ExtResource("cell")
+cell_id = &"cell_0_9"
+address = Vector2i(0, 9)
+position = Vector2(925.793, 213.326)
+size = Vector2(101.317, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 94.757, 0, 101.317, 84.65, 5.102, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_0_10"]
+script = ExtResource("cell")
+cell_id = &"cell_0_10"
+address = Vector2i(0, 10)
+position = Vector2(1020.55, 213.326)
+size = Vector2(107.148, 84.65)
+hit_polygon = PackedVector2Array(0, 0, 97.673, 0, 107.148, 84.65, 6.56, 84.65)
+ground_anchor_y = 67.65
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Lane_1"]
+script = ExtResource("lane")
+lane_id = &"lane_1"
+spawn_position = Vector2(1260, 364.897)
+mower_position = Vector2(14.29, 364.897)
+
+[sub_resource type="Resource" id="Cell_1_0"]
+script = ExtResource("cell")
+cell_id = &"cell_1_0"
+address = Vector2i(1, 0)
+position = Vector2(44.552, 297.977)
+size = Vector2(105.691, 83.921)
+hit_polygon = PackedVector2Array(9.476, 0, 105.691, 0, 97.673, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_1"]
+script = ExtResource("cell")
+cell_id = &"cell_1_1"
+address = Vector2i(1, 1)
+position = Vector2(142.225, 297.977)
+size = Vector2(104.962, 83.921)
+hit_polygon = PackedVector2Array(8.018, 0, 104.962, 0, 101.317, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_2"]
+script = ExtResource("cell")
+cell_id = &"cell_1_2"
+address = Vector2i(1, 2)
+position = Vector2(243.542, 297.977)
+size = Vector2(103.504, 83.921)
+hit_polygon = PackedVector2Array(3.645, 0, 103.504, 0, 97.673, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_3"]
+script = ExtResource("cell")
+cell_id = &"cell_1_3"
+address = Vector2i(1, 3)
+position = Vector2(341.215, 297.977)
+size = Vector2(103.504, 83.921)
+hit_polygon = PackedVector2Array(5.831, 0, 103.504, 0, 100.588, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_4"]
+script = ExtResource("cell")
+cell_id = &"cell_1_4"
+address = Vector2i(1, 4)
+position = Vector2(441.803, 297.977)
+size = Vector2(99.859, 83.921)
+hit_polygon = PackedVector2Array(2.916, 0, 99.859, 0, 99.13, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_5"]
+script = ExtResource("cell")
+cell_id = &"cell_1_5"
+address = Vector2i(1, 5)
+position = Vector2(540.934, 297.977)
+size = Vector2(99.859, 83.921)
+hit_polygon = PackedVector2Array(0.729, 0, 99.13, 0, 99.859, 83.921, 0, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_6"]
+script = ExtResource("cell")
+cell_id = &"cell_1_6"
+address = Vector2i(1, 6)
+position = Vector2(640.064, 297.977)
+size = Vector2(101.317, 83.921)
+hit_polygon = PackedVector2Array(0, 0, 97.673, 0, 101.317, 83.921, 0.729, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_7"]
+script = ExtResource("cell")
+cell_id = &"cell_1_7"
+address = Vector2i(1, 7)
+position = Vector2(737.737, 297.977)
+size = Vector2(102.775, 83.921)
+hit_polygon = PackedVector2Array(0, 0, 97.673, 0, 102.775, 83.921, 3.645, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_8"]
+script = ExtResource("cell")
+cell_id = &"cell_1_8"
+address = Vector2i(1, 8)
+position = Vector2(835.409, 297.977)
+size = Vector2(102.046, 83.921)
+hit_polygon = PackedVector2Array(0, 0, 95.486, 0, 102.046, 83.921, 5.102, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_9"]
+script = ExtResource("cell")
+cell_id = &"cell_1_9"
+address = Vector2i(1, 9)
+position = Vector2(930.895, 297.977)
+size = Vector2(106.419, 83.921)
+hit_polygon = PackedVector2Array(0, 0, 96.215, 0, 106.419, 83.921, 6.56, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_1_10"]
+script = ExtResource("cell")
+cell_id = &"cell_1_10"
+address = Vector2i(1, 10)
+position = Vector2(1027.11, 297.977)
+size = Vector2(110.064, 83.921)
+hit_polygon = PackedVector2Array(0, 0, 100.588, 0, 110.064, 83.921, 10.205, 83.921)
+ground_anchor_y = 66.921
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Lane_2"]
+script = ExtResource("lane")
+lane_id = &"lane_2"
+spawn_position = Vector2(1260, 453.926)
+mower_position = Vector2(4.086, 453.926)
+
+[sub_resource type="Resource" id="Cell_2_0"]
+script = ExtResource("cell")
+cell_id = &"cell_2_0"
+address = Vector2i(2, 0)
+position = Vector2(33.619, 381.897)
+size = Vector2(108.606, 89.029)
+hit_polygon = PackedVector2Array(10.934, 0, 108.606, 0, 101.317, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_1"]
+script = ExtResource("cell")
+cell_id = &"cell_2_1"
+address = Vector2i(2, 1)
+position = Vector2(134.936, 381.897)
+size = Vector2(108.606, 89.029)
+hit_polygon = PackedVector2Array(7.289, 0, 108.606, 0, 101.317, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_2"]
+script = ExtResource("cell")
+cell_id = &"cell_2_2"
+address = Vector2i(2, 2)
+position = Vector2(236.253, 381.897)
+size = Vector2(104.962, 89.029)
+hit_polygon = PackedVector2Array(7.289, 0, 104.962, 0, 100.588, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_3"]
+script = ExtResource("cell")
+cell_id = &"cell_2_3"
+address = Vector2i(2, 3)
+position = Vector2(336.842, 381.897)
+size = Vector2(104.962, 89.029)
+hit_polygon = PackedVector2Array(4.373, 0, 104.962, 0, 101.317, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_4"]
+script = ExtResource("cell")
+cell_id = &"cell_2_4"
+address = Vector2i(2, 4)
+position = Vector2(438.159, 381.897)
+size = Vector2(102.775, 89.029)
+hit_polygon = PackedVector2Array(3.645, 0, 102.775, 0, 102.775, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_5"]
+script = ExtResource("cell")
+cell_id = &"cell_2_5"
+address = Vector2i(2, 5)
+position = Vector2(540.934, 381.897)
+size = Vector2(101.317, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 99.859, 0, 101.317, 89.029, 0, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_6"]
+script = ExtResource("cell")
+cell_id = &"cell_2_6"
+address = Vector2i(2, 6)
+position = Vector2(640.793, 381.897)
+size = Vector2(104.233, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 100.588, 0, 104.233, 89.029, 1.458, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_7"]
+script = ExtResource("cell")
+cell_id = &"cell_2_7"
+address = Vector2i(2, 7)
+position = Vector2(741.381, 381.897)
+size = Vector2(105.691, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 99.13, 0, 105.691, 89.029, 3.645, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_8"]
+script = ExtResource("cell")
+cell_id = &"cell_2_8"
+address = Vector2i(2, 8)
+position = Vector2(840.512, 381.897)
+size = Vector2(104.962, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 96.944, 0, 104.962, 89.029, 6.56, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_9"]
+script = ExtResource("cell")
+cell_id = &"cell_2_9"
+address = Vector2i(2, 9)
+position = Vector2(937.456, 381.897)
+size = Vector2(109.335, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 99.859, 0, 109.335, 89.029, 8.018, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_2_10"]
+script = ExtResource("cell")
+cell_id = &"cell_2_10"
+address = Vector2i(2, 10)
+position = Vector2(1037.315, 381.897)
+size = Vector2(109.335, 89.029)
+hit_polygon = PackedVector2Array(0, 0, 99.859, 0, 109.335, 89.029, 9.476, 89.029)
+ground_anchor_y = 72.029
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Lane_3"]
+script = ExtResource("lane")
+lane_id = &"lane_3"
+spawn_position = Vector2(1260, 542.226)
+mower_position = Vector2(-6.848, 542.226)
+
+[sub_resource type="Resource" id="Cell_3_0"]
+script = ExtResource("cell")
+cell_id = &"cell_3_0"
+address = Vector2i(3, 0)
+position = Vector2(22.685, 470.926)
+size = Vector2(112.251, 88.299)
+hit_polygon = PackedVector2Array(10.934, 0, 112.251, 0, 103.504, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_1"]
+script = ExtResource("cell")
+cell_id = &"cell_3_1"
+address = Vector2i(3, 1)
+position = Vector2(126.189, 470.926)
+size = Vector2(110.064, 88.299)
+hit_polygon = PackedVector2Array(8.747, 0, 110.064, 0, 102.046, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_2"]
+script = ExtResource("cell")
+cell_id = &"cell_3_2"
+address = Vector2i(3, 2)
+position = Vector2(228.235, 470.926)
+size = Vector2(108.606, 88.299)
+hit_polygon = PackedVector2Array(8.018, 0, 108.606, 0, 104.233, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_3"]
+script = ExtResource("cell")
+cell_id = &"cell_3_3"
+address = Vector2i(3, 3)
+position = Vector2(332.468, 470.926)
+size = Vector2(105.691, 88.299)
+hit_polygon = PackedVector2Array(4.373, 0, 105.691, 0, 103.504, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_4"]
+script = ExtResource("cell")
+cell_id = &"cell_3_4"
+address = Vector2i(3, 4)
+position = Vector2(435.972, 470.926)
+size = Vector2(104.962, 88.299)
+hit_polygon = PackedVector2Array(2.187, 0, 104.962, 0, 103.504, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_5"]
+script = ExtResource("cell")
+cell_id = &"cell_3_5"
+address = Vector2i(3, 5)
+position = Vector2(539.476, 470.926)
+size = Vector2(102.775, 88.299)
+hit_polygon = PackedVector2Array(1.458, 0, 102.775, 0, 102.775, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_6"]
+script = ExtResource("cell")
+cell_id = &"cell_3_6"
+address = Vector2i(3, 6)
+position = Vector2(642.251, 470.926)
+size = Vector2(104.962, 88.299)
+hit_polygon = PackedVector2Array(0, 0, 102.775, 0, 104.962, 88.299, 0, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_7"]
+script = ExtResource("cell")
+cell_id = &"cell_3_7"
+address = Vector2i(3, 7)
+position = Vector2(745.026, 470.926)
+size = Vector2(106.419, 88.299)
+hit_polygon = PackedVector2Array(0, 0, 102.046, 0, 106.419, 88.299, 2.187, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_8"]
+script = ExtResource("cell")
+cell_id = &"cell_3_8"
+address = Vector2i(3, 8)
+position = Vector2(847.072, 470.926)
+size = Vector2(107.148, 88.299)
+hit_polygon = PackedVector2Array(0, 0, 98.402, 0, 107.148, 88.299, 4.373, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_9"]
+script = ExtResource("cell")
+cell_id = &"cell_3_9"
+address = Vector2i(3, 9)
+position = Vector2(945.473, 470.926)
+size = Vector2(110.793, 88.299)
+hit_polygon = PackedVector2Array(0, 0, 101.317, 0, 110.793, 88.299, 8.747, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_3_10"]
+script = ExtResource("cell")
+cell_id = &"cell_3_10"
+address = Vector2i(3, 10)
+position = Vector2(1046.791, 470.926)
+size = Vector2(108.606, 88.299)
+hit_polygon = PackedVector2Array(0, 0, 99.859, 0, 108.606, 88.299, 9.476, 88.299)
+ground_anchor_y = 71.299
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Lane_4"]
+script = ExtResource("lane")
+lane_id = &"lane_4"
+spawn_position = Vector2(1260, 638.552)
+mower_position = Vector2(-17.052, 638.552)
+
+[sub_resource type="Resource" id="Cell_4_0"]
+script = ExtResource("cell")
+cell_id = &"cell_4_0"
+address = Vector2i(4, 0)
+position = Vector2(13.21, 559.226)
+size = Vector2(112.98, 96.326)
+hit_polygon = PackedVector2Array(9.476, 0, 112.98, 0, 106.419, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_1"]
+script = ExtResource("cell")
+cell_id = &"cell_4_1"
+address = Vector2i(4, 1)
+position = Vector2(119.629, 559.226)
+size = Vector2(108.606, 96.326)
+hit_polygon = PackedVector2Array(6.56, 0, 108.606, 0, 103.504, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_2"]
+script = ExtResource("cell")
+cell_id = &"cell_4_2"
+address = Vector2i(4, 2)
+position = Vector2(223.133, 559.226)
+size = Vector2(109.335, 96.326)
+hit_polygon = PackedVector2Array(5.102, 0, 109.335, 0, 106.419, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_3"]
+script = ExtResource("cell")
+cell_id = &"cell_4_3"
+address = Vector2i(4, 3)
+position = Vector2(329.553, 559.226)
+size = Vector2(106.419, 96.326)
+hit_polygon = PackedVector2Array(2.916, 0, 106.419, 0, 104.233, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_4"]
+script = ExtResource("cell")
+cell_id = &"cell_4_4"
+address = Vector2i(4, 4)
+position = Vector2(433.785, 559.226)
+size = Vector2(105.691, 96.326)
+hit_polygon = PackedVector2Array(2.187, 0, 105.691, 0, 105.691, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_5"]
+script = ExtResource("cell")
+cell_id = &"cell_4_5"
+address = Vector2i(4, 5)
+position = Vector2(539.476, 559.226)
+size = Vector2(104.962, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 102.775, 0, 104.962, 96.326, 0, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_6"]
+script = ExtResource("cell")
+cell_id = &"cell_4_6"
+address = Vector2i(4, 6)
+position = Vector2(642.251, 559.226)
+size = Vector2(108.606, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 104.962, 0, 108.606, 96.326, 2.187, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_7"]
+script = ExtResource("cell")
+cell_id = &"cell_4_7"
+address = Vector2i(4, 7)
+position = Vector2(747.212, 559.226)
+size = Vector2(110.064, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 104.233, 0, 110.064, 96.326, 3.645, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_8"]
+script = ExtResource("cell")
+cell_id = &"cell_4_8"
+address = Vector2i(4, 8)
+position = Vector2(851.445, 559.226)
+size = Vector2(110.064, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 102.775, 0, 110.064, 96.326, 5.831, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_9"]
+script = ExtResource("cell")
+cell_id = &"cell_4_9"
+address = Vector2i(4, 9)
+position = Vector2(954.22, 559.226)
+size = Vector2(112.98, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 102.046, 0, 112.98, 96.326, 7.289, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[sub_resource type="Resource" id="Cell_4_10"]
+script = ExtResource("cell")
+cell_id = &"cell_4_10"
+address = Vector2i(4, 10)
+position = Vector2(1056.266, 559.226)
+size = Vector2(109.335, 96.326)
+hit_polygon = PackedVector2Array(0, 0, 99.13, 0, 109.335, 96.326, 10.934, 96.326)
+ground_anchor_y = 79.326
+terrain_id = &"grass"
+
+[resource]
+script = ExtResource("board")
+board_id = &"wonderland.badlands"
+accelerate_entry_from_last_column = true
+lanes = Array[ExtResource("lane")]([SubResource("Lane_0"), SubResource("Lane_1"), SubResource("Lane_2"), SubResource("Lane_3"), SubResource("Lane_4")])
+surfaces = Array[ExtResource("surface")]([SubResource("Ground")])
+terrains = Array[ExtResource("terrain")]([SubResource("DryLand")])
+cells = Array[ExtResource("cell")]([SubResource("Cell_0_0"), SubResource("Cell_0_1"), SubResource("Cell_0_2"), SubResource("Cell_0_3"), SubResource("Cell_0_4"), SubResource("Cell_0_5"), SubResource("Cell_0_6"), SubResource("Cell_0_7"), SubResource("Cell_0_8"), SubResource("Cell_0_9"), SubResource("Cell_0_10"), SubResource("Cell_1_0"), SubResource("Cell_1_1"), SubResource("Cell_1_2"), SubResource("Cell_1_3"), SubResource("Cell_1_4"), SubResource("Cell_1_5"), SubResource("Cell_1_6"), SubResource("Cell_1_7"), SubResource("Cell_1_8"), SubResource("Cell_1_9"), SubResource("Cell_1_10"), SubResource("Cell_2_0"), SubResource("Cell_2_1"), SubResource("Cell_2_2"), SubResource("Cell_2_3"), SubResource("Cell_2_4"), SubResource("Cell_2_5"), SubResource("Cell_2_6"), SubResource("Cell_2_7"), SubResource("Cell_2_8"), SubResource("Cell_2_9"), SubResource("Cell_2_10"), SubResource("Cell_3_0"), SubResource("Cell_3_1"), SubResource("Cell_3_2"), SubResource("Cell_3_3"), SubResource("Cell_3_4"), SubResource("Cell_3_5"), SubResource("Cell_3_6"), SubResource("Cell_3_7"), SubResource("Cell_3_8"), SubResource("Cell_3_9"), SubResource("Cell_3_10"), SubResource("Cell_4_0"), SubResource("Cell_4_1"), SubResource("Cell_4_2"), SubResource("Cell_4_3"), SubResource("Cell_4_4"), SubResource("Cell_4_5"), SubResource("Cell_4_6"), SubResource("Cell_4_7"), SubResource("Cell_4_8"), SubResource("Cell_4_9"), SubResource("Cell_4_10")])

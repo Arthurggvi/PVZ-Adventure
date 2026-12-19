@@ -17,6 +17,8 @@ const DESIGN_SIZE := Vector2(1920, 1080)
 const PANEL_SIZE := Vector2(640, 740)
 ## 尚未解锁情报时保持原问号小框。
 const SEALED_SIZE := Vector2(64, 64)
+## 未开放提示留出四个汉字及两侧边距，单位为设计像素。
+const UNAVAILABLE_SIZE := Vector2(200, 64)
 ## 地区短介绍的固定尺寸。
 const REGION_SIZE := Vector2(640, 300)
 ## 面板与关卡节点的设计像素间距。
@@ -32,8 +34,8 @@ const HIDE_DELAY := 0.35
 
 ## 只负责内容显示的子控件。
 var _view: Control
-## 未解锁时显示的唯一文字。
-var _sealed_label: Label
+## 首通前的问号或未开放地标的状态提示。
+var _compact_label: Label
 ## 延迟显示计时器，离开尚未显示的节点时取消。
 var _delay: Timer
 ## 最后一次请求的展示字典。
@@ -59,7 +61,7 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", UI.panel_style(Color("12211cee")))
 	_view = View.new()
 	add_child(_view)
-	_sealed_label = Art.text(self, "？", Rect2(Vector2.ZERO, SEALED_SIZE), 40,
+	_compact_label = Art.text(self, "？", Rect2(Vector2.ZERO, SEALED_SIZE), 40,
 		Color("ffe8b0"), HORIZONTAL_ALIGNMENT_CENTER)
 	_delay = Timer.new()
 	_delay.one_shot = true
@@ -80,11 +82,11 @@ func request(data: Dictionary, anchor: Rect2) -> void:
 	_leaving = false
 	_delay.start()
 
-## 节点移出仅启动关闭宽限；面板和原节点内继续阅读，触屏由地图显式关闭。
+## 节点移出立即关闭简短提示，长情报在关闭宽限内可继续阅读，触屏由地图显式关闭。
 func release_hover() -> void:
-	if OS.has_feature("android"):
+	if Global.mobile.enabled:
 		return
-	if not visible or _sealed_label.visible:
+	if not visible or _compact_label.visible:
 		cancel()
 		return
 	_pending_data = {}
@@ -103,6 +105,7 @@ func cancel() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	if was_active:
+		_view.clear_content()
 		dismissed.emit()
 
 ## 返回指针是否位于面板内；地图据此保留当前情报，避免旧键盘焦点切换内容。
@@ -124,7 +127,7 @@ func _process(delta: float) -> void:
 	if _leave_remaining <= 0.0:
 		cancel()
 
-## 提交最后一次展示请求，问号、地区介绍和正式情报共用定位与淡入。
+## 提交最后一次展示请求，简短提示和正文共用定位与淡入。
 func _apply_pending() -> void:
 	if _pending_data.is_empty():
 		return
@@ -132,17 +135,23 @@ func _apply_pending() -> void:
 	_pending_data = {}
 	_active_data = data
 	_anchor = _pending_anchor
-	var sealed: bool = data.get("state") == "sealed" # 维持首通前的情报封锁。
-	var region: bool = data.get("state") == "region" # 未开放地区只显示介绍。
-	size = SEALED_SIZE if sealed else (REGION_SIZE if region else PANEL_SIZE)
-	_view.visible = not sealed
-	_sealed_label.visible = sealed
-	mouse_filter = Control.MOUSE_FILTER_IGNORE if sealed else Control.MOUSE_FILTER_STOP
-	if not sealed:
+	var state: String = data.get("state", "") # 展示种类由地图提供。
+	var unavailable: bool = state == "unavailable" # 未登记战斗的地标显示状态文案。
+	var compact: bool = unavailable or state == "sealed" # 仅显示一行文字，无正文或滚动区。
+	_view.visible = not compact
+	_compact_label.visible = compact
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if compact else Control.MOUSE_FILTER_STOP
+	if compact:
+		size = UNAVAILABLE_SIZE if unavailable else SEALED_SIZE
+		_compact_label.text = Global.localization.revision_text("ui.adventure.ui.stage_preview_panel._apply_pending", "暂未开放") if unavailable else "？"
+		_compact_label.size = size
+		_view.clear_content()
+	else:
+		size = REGION_SIZE if state == "region" else PANEL_SIZE
 		_view.show_data(data, size)
 	_place(_anchor)
 	visible = true
-	set_process(not OS.has_feature("android")) # 触摸选择与关闭仍由地图独占，避免选择状态失配。
+	set_process(not Global.mobile.enabled) # 触摸选择与关闭仍由地图独占，避免选择状态失配。
 	modulate.a = 0.0
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
@@ -151,6 +160,16 @@ func _apply_pending() -> void:
 
 ## 优先位于 [param anchor] 右侧；空间不足时翻到左侧，并限制在地图安全区。
 func _place(anchor: Rect2) -> void:
+	if Global.mobile.enabled:
+		var parent_space := get_parent_control().get_global_transform_with_canvas() # 兼容原岛屿画布和世界地图的移动投影。
+		if not is_zero_approx(parent_space.determinant()):
+			var region: Rect2 = parent_space.affine_inverse() * Global.mobile.safe_rect(14.0) # 换回节点所在的设计空间。
+			var factor := minf(1.24 * Global.mobile.ui_scale, minf(region.size.x / size.x, region.size.y / size.y)) # 短预览不会溢出屏幕。
+			scale = Vector2.ONE * factor
+			var extent := size * factor # 放大后的面板仍避开被选关卡，便于二次确认。
+			var left := anchor.end.x + GAP if anchor.get_center().x < region.get_center().x else anchor.position.x - GAP - extent.x # 优先空间充足的一侧。
+			position = Vector2(left, anchor.get_center().y - extent.y * 0.5).clamp(region.position, region.end - extent)
+			return
 	var x: float = anchor.end.x + GAP # 面板左缘在设计画布上的横坐标。
 	if x + size.x > DESIGN_SIZE.x - 32.0:
 		x = anchor.position.x - GAP - size.x

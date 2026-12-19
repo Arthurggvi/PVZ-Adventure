@@ -10,9 +10,11 @@ uniform float wind_travel = 0.0;
 uniform float presence = 1.0;
 uniform float glow = 0.0;
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec2 crosswind = vec2(wind_axis.y, -wind_axis.x); // 和镜头雾相同的侧风轴。
-	vec2 offset_px = SCREEN_UV * viewport_size - focus_px;
+	vec2 offset_px = game_uv(SCREEN_UV) * viewport_size - focus_px;
 	vec2 air = vec2(dot(offset_px, wind_axis), dot(offset_px, crosswind)) / fog_radius;
 	float flow = air.x - wind_travel / fog_radius.x;
 	// 交错的软边让披风、头巾与手杖在不同雾层中显隐。

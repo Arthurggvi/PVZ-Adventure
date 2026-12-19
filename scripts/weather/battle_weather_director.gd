@@ -31,6 +31,12 @@ var _rain_visual_profile: RainVisualProfile
 var _rain_audio_profile: RainAudioProfile
 ## 按需实例化的原版雨景。
 var _rain: MainGameRain
+## 场景可在入树前接管雨与湿镜头的表现；时间轴仍由本导演唯一维护。
+var _rain_presentation: Callable
+
+func bind_rain_presentation(presentation: Callable) -> void:
+    assert(not is_inside_tree(), "Bind rain presentation before weather initialization")
+    _rain_presentation = presentation
 ## 按需实例化的湿镜头。
 var _lens: WeatherLensController
 ## 独立风沙通道的当前强度，保留既有雨景 Vector2 接口。
@@ -166,6 +172,9 @@ func _apply_channels(values: Vector3) -> void:
 ## [param values] x 为雨强度、y 为镜头强度。
 func _apply_strength(values: Vector2) -> void:
     _strength = Vector2(clampf(values.x, 0.0, 1.0), clampf(values.y, 0.0, 1.0))
+    if _rain_presentation.is_valid():
+        _rain_presentation.call(_strength)
+        return
     if _strength.x > 0.001 and _rain == null:
         _rain = RAIN_SCENE.instantiate() as MainGameRain
         _rain.peak_particle_ratio = _peak_particle_ratio

@@ -6,6 +6,10 @@ class_name Plant019ThreePeater
 const Books = preload("res://scripts/adventure/research/research_threepeater_promotion_books.gd")
 ## 补种后的原株净化表现，无需加载外部图像。
 const ReinforceFx = preload("res://scripts/fx/three_pea_reinforce_fx.gd")
+## Shared crest atlas: ordinary and capped appearances retain the exact paid stack count.
+const FLOOD_CREST_PATH: String = "res://assets/adventure/plants/threepeater/flood_stack_crest.png"
+## 战场、卡面与图鉴使用同一套逐转头饰。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_threepeater_promotion_art.gd")
 ## 兼容读档及复生的洪流字段。
 const FLOOD_SAVE_KEY: String = "threepeater_flood"
 
@@ -21,6 +25,16 @@ var _base_max_health: int = 0
 var _bonus_shots: int = 0
 ## 单株复用的补种效果，只有播放时更新。
 var _reinforce_fx: Node2D
+## One lazily mounted sprite; never an independent combat or UI state.
+var _flood_marker: Sprite2D
+
+## 从出战快照读取转数，在三个原生脸部就绪时装配头饰。
+func _ready() -> void:
+	if plant_spawn_profile != null:
+		var rank: int = plant_spawn_profile.promotion_tier() # 外观按转数选择，与技能书分支无关。
+		if rank > 0:
+			PromotionArt.apply_to_body($Body/BodyCorrect, rank)
+	super()
 
 ## 初始化正常出战角色信号连接。
 func ready_norm_signal_connect():
@@ -48,6 +62,10 @@ func configure_promotions(card_uid: String, events: Array[Dictionary]) -> void:
 func shots_per_ray() -> int:
 	return mini(Books.MAX_SHOTS_PER_RAY, 1 + _bonus_shots + _flood_stacks)
 
+## 每路已付费的全伤洪流弹数；齐射开始时读取一次，不改变已经开始的序列。
+func flood_shots_per_ray() -> int:
+	return _flood_stacks
+
 ## 验证 [param card_uid] 对应的原株仍可强化；禁种等地形要求由种植条件检查。
 func can_reinforce(card_uid: String) -> bool:
 	return not _flood_uid.is_empty() and _flood_uid == card_uid and is_node_ready() and is_inside_tree() \
@@ -68,7 +86,34 @@ func reinforce(card_uid: String) -> bool:
 		_reinforce_fx = ReinforceFx.new()
 		body.add_child(_reinforce_fx)
 	_reinforce_fx.pulse()
+	_refresh_flood_marker()
 	return true
+
+## Render paid stacks only. The texture frame is derived from the saved combat count.
+func _refresh_flood_marker() -> void:
+	if _flood_stacks <= 0:
+		if is_instance_valid(_flood_marker):
+			_flood_marker.hide()
+		return
+	if not is_instance_valid(_flood_marker):
+		_flood_marker = Sprite2D.new()
+		_flood_marker.name = &"FloodStackMarker"
+		_flood_marker.texture = load(FLOOD_CREST_PATH) as Texture2D
+		_flood_marker.vframes = 2 * (Books.MAX_SHOTS_PER_RAY - 1)
+		_flood_marker.frame = _flood_crest_frame()
+		_flood_marker.position = Vector2(-25, -24)
+		_flood_marker.z_index = 6
+		body.add_child(_flood_marker)
+		# Bind the native school surface immediately, before its next rendered frame.
+		body.render_surface_changed.emit()
+		signal_character_death.connect(_flood_marker.hide, CONNECT_ONE_SHOT)
+	_flood_marker.frame = _flood_crest_frame()
+	_flood_marker.show()
+
+## Derive the completion crown from the real shot cap, including later promotion bonuses.
+func _flood_crest_frame() -> int:
+	var bank: int = Books.MAX_SHOTS_PER_RAY - 1 if shots_per_ray() >= Books.MAX_SHOTS_PER_RAY else 0
+	return bank + _flood_stacks - 1
 
 ## 用 [param base] 和 [param stacks] 计算线性增长后的生命上限。
 static func _flood_max_health(base: int, stacks: int) -> int:
@@ -111,3 +156,4 @@ func load_game_data_plant(state: Dictionary):
 		if reviving:
 			restored["curr_hp"] = hp_component.max_hp
 	super(restored)
+	_refresh_flood_marker()

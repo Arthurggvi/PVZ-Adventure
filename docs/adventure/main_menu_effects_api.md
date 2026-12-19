@@ -25,6 +25,8 @@
 
 新算法另写一个菜单shader，并保持四项输入契约：`entry_mask: sampler2D`（R可见范围/G既有内边）、`strength: float`、`accent: vec3`、`effect_seconds: float`。其余公开uniform经parameters指定；不允许效果配置覆盖上述输入状态。以Shader实际声明校验拼写和类型，不接收未声明参数。
 
+自定义高亮仍可用母图 UV 直接采样 `entry_mask`。首次安装时宿主按原像素位置补齐四张局部 RG8 蒙版，港口直接使用全幅原图。切回内置高亮或扫光后释放补齐的纹理。内置效果的 `entry_mask_rect` 由发布清单绑定。
+
 不需要改 `building_entry_layer.gd` 或窗口管理。颜色、渐入/渐出时长仍由 entries.style 管；内边宽度等由蒙版生成决定，不能假装仅改shader数值就能重建轮廓。parameters当前支持有限数值、布尔及2/3/4维向量；额外纹理、矩阵等复杂输入需要显式扩展绑定契约，不静默接受。
 
 ### 光源呼吸／闪烁

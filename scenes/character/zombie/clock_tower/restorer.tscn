@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+
+[node name="ZombieRestorer" instance=ExtResource("base")]
+zombie_type = 63
+init_sprite_random = []
+
+[node name="BodyCorrect" parent="Body" index="0"]
+position = Vector2(-53.2, -92.8)
+scale = Vector2(0.95, 0.8)
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([513, 0])
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 2100
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

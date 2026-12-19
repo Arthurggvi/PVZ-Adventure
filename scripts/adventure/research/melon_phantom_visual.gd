@@ -21,6 +21,7 @@ static func core_material() -> ShaderMaterial:
 		shader.code = """
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/adventure/torchwood_heat.gdshaderinc"
 void fragment() {
 	vec4 sample_color = texture(TEXTURE, UV);
 	float luminance = dot(sample_color.rgb, vec3(0.28, 0.65, 0.07));
@@ -28,7 +29,7 @@ void fragment() {
 	vec3 rind = vec3(0.66, 0.47, 1.0);
 	vec3 light = vec3(0.84, 0.96, 1.0);
 	vec3 palette = mix(shadow, rind, smoothstep(0.06, 0.68, luminance));
-	COLOR = vec4(mix(palette, light, 0.7 * smoothstep(0.67, 0.91, luminance)), COLOR.a * 0.97);
+	COLOR = torchwood_surface_heat(vec4(mix(palette, light, 0.7 * smoothstep(0.67, 0.91, luminance)), COLOR.a * 0.97), FRAGCOORD.xy, TIME);
 }
 """
 		_core_material = ShaderMaterial.new()

@@ -9,11 +9,21 @@ class_name CharacterSkillControlGateway
 static func apply_deep_cold(context: CharacterSkillContext, target: Zombie000Base,
 		freeze_seconds: float, followup_seconds: float = 0.0) -> bool:
 	if not is_finite(freeze_seconds) or freeze_seconds <= 0.0 \
-			or not is_finite(followup_seconds) or followup_seconds < 0.0 \
-			or not CharacterSkillTargetQuery.can_receive_cold(context, target, false):
+			or not is_finite(followup_seconds) or followup_seconds < 0.0:
+		return false
+	return _apply(context, target, freeze_seconds + followup_seconds, freeze_seconds, true)
+
+## 对 [param context] 的 [param target] 施加 [param seconds] 游戏秒的特殊减速。
+## 与深寒共享资格与状态合并，仅实际延长控制时进入技能冷却。
+static func apply_slow(context: CharacterSkillContext, target: Zombie000Base, seconds: float) -> bool:
+	return _apply(context, target, seconds, 0.0, true)
+
+## 在 [param context] 核验 [param target] 并提交 [param slow] 和 [param freeze] 游戏秒。
+## [param require_extension] 决定已有更长控制时是否拒绝本次提交。
+static func _apply(context: CharacterSkillContext, target: Zombie000Base, slow: float, freeze: float,
+		require_extension: bool = false) -> bool:
+	if not CharacterSkillTargetQuery.can_receive_cold(context, target, false):
 		return false
 	var source: RepeaterShotContext = context.state_source() # 状态本身持有阶段身份，旧阶段自动失效。
-	if source == null:
-		return false
-	return AdventureDeepCold.apply_to(target, source, freeze_seconds + followup_seconds,
-		freeze_seconds, AdventureIceShroomCast.ALL_ZOMBIE_STATUSES)
+	return source != null and AdventureDeepCold.apply_to(target, source, slow, freeze,
+		AdventureIceShroomCast.ALL_ZOMBIE_STATUSES, require_extension)

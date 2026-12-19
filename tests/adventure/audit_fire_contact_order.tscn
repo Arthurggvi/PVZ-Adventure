@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/audit_fire_contact_order.gd" id="1"]
+
+[node name="FireContactOrderAudit" type="Node"]
+script = ExtResource("1")

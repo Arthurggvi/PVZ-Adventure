@@ -4,10 +4,10 @@ class_name Zombie027Explorer
 
 ## 原版 MaxTorchReach，限制点燃火把时攻击框向前偏移的像素数。
 const MAX_TORCH_REACH := 37.0
-## 原版 Play_Zomb_Egypt_Explorer_Mvmt_Burn 的音频。
-const TORCH_BURN_SFX := preload("res://assets/adventure/zombies/explorer/explorer_torch_burn.wav")
-## 被火把烧掉的植物位置上播放的一次性原版动效。
-const PLANT_BURN := preload("res://scenes/character/zombie/explorer_plant_burn.tscn")
+## 探险家场景随物种预热的原版火把燃烧音效。
+@export var torch_burn_sfx: AudioStream
+## 探险家场景持有的一次性植物燃烧动效，命中时直接实例化。
+@export var plant_burn_scene: PackedScene
 
 ## 播放原版 PAM 中的动作和啃食接触帧。
 @onready var _visual_animation: AnimationPlayer = $AnimationPlayer
@@ -110,22 +110,16 @@ func _burn_plant(target: Plant000Base) -> void:
 	var burn_z_index := target.z_index + 1 # 在目标所在图层上方播放燃烧。
 	target.be_hit_instantly(CombatHitScope.for_plant_attack(self), true)
 	# 使用战场节点承载一次性燃烧动画，不受植物或僵尸后续移除影响。
-	var effect := PLANT_BURN.instantiate() as Node2D
+	var effect := plant_burn_scene.instantiate() as Node2D
 	Global.main_game.bullets.add_child(effect)
 	effect.global_position = burn_position
 	effect.z_index = burn_z_index
 	# Wwise 原始事件为同一个样本随机调音，数值单位为音分。
 	var pitch := pow(2.0, randf_range(-251.0, 347.0) / 1200.0)
-	SoundManager.play_sfx_with_pool(TORCH_BURN_SFX, 0.0, pitch, false)
+	SoundManager.play_sfx_with_pool(torch_burn_sfx, 0.0, pitch, false)
 
 
-## [param time] 受寒冷效果减速的时间，单位为秒。
-func be_ice_decelerate(time: float) -> void:
-	_set_torch_lit(false)
-	super(time)
-
-
-## 普通冻结和深寒共用熄灭火把的物种入口。
+## 实际写入普通寒冷或深寒时熄灭火把。
 func on_cold_control() -> void:
 	_set_torch_lit(false)
 

@@ -3,6 +3,7 @@ extends AttackComponentBase
 class_name AttackComponentZombieZamboni
 
 ## 原版在爆炸植物和主动触发的倭瓜面前继续行驶。
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
 const CRUSH_EXEMPT := [
 	CharacterRegistry.PlantType.P003CherryBomb, CharacterRegistry.PlantType.P018Squash,
 	CharacterRegistry.PlantType.P020TangleKelp, CharacterRegistry.PlantType.P021Jalapeno,
@@ -47,19 +48,27 @@ func _physics_process(delta: float) -> void:
 				target.be_zombie_eat(BARRIER_IMPACT_DAMAGE, owner)
 			return
 	_set_wall(null)
-	# target 是一次重叠查询得到的候选。
-	for target: Character000Base in targets:
-		if target is Plant022Caltrop or target is Plant047SpikeRock:
-			target.be_flattened_from_enemy(owner)
-			return
+	# 初代轮式车辆跳过地刺的普通碾压；地刺主动命中时负责爆胎和自身耐久。
 	# target 为本次撞到的角色，植物的外层和底座随格一起压扁。
 	for target: Character000Base in targets:
 		if owner.is_death:
 			return
-		if is_instance_valid(target) and not target.is_death and target is Plant000Base \
-				and not target.is_queued_for_deletion() and _can_crush(target):
+		if not FactionRules.can_target(owner, target):
+			continue
+		if target is Plant000Base and _can_crush(target):
 			_crush_cell(target.plant_cell)
-	if is_instance_valid(detect_component.brain) and not detect_component.brain.is_death:
+		elif target is Zombie000Base:
+			var identity: int = target.get_instance_id()
+			if _crush_contacts.has(identity):
+				continue
+			_crush_contacts[identity] = true
+			if not _previous_crush_contacts.has(identity):
+				if owner.is_hypno:
+					(owner as Zombie000Base).hit_as_hypnotized(target, BARRIER_IMPACT_DAMAGE, true, true)
+				else:
+					target.be_attacked_bullet(BARRIER_IMPACT_DAMAGE, BulletRegistry.AttackMode.Penetration,
+						true, true, 0, -1, null, CombatHitScope.for_plant_attack(owner))
+	if not owner.is_hypno and is_instance_valid(detect_component.brain) and not detect_component.brain.is_death:
 		detect_component.brain.be_flattened()
 
 ## [param wall] 是此刻真正挡在车头的路障；传空时恢复这一来源的位移。
@@ -73,6 +82,8 @@ func _set_wall(wall: FriendlyBattleBarrier) -> void:
 
 ## [param plant] 为车头覆盖的植物，休眠的冰菇和毁灭菇也可被压扁。
 func _can_crush(plant: Plant000Base) -> bool:
+	if plant is Plant022Caltrop or plant is Plant047SpikeRock:
+		return false
 	if plant.plant_type in [CharacterRegistry.PlantType.P015IceShroom, CharacterRegistry.PlantType.P016DoomShroom]:
 		return plant.is_sleeping
 	return plant.plant_type not in CRUSH_EXEMPT
@@ -85,7 +96,9 @@ func _crush_cell(cell: PlantCell) -> void:
 	for plant: Plant000Base in cell.living_plants():
 		if owner.is_death:
 			return
-		if not is_instance_valid(plant) or plant.is_death or plant.is_queued_for_deletion() or plant.is_cold_frozen():
+		if not FactionRules.can_target(owner, plant) or plant.is_cold_frozen():
+			continue
+		if plant is Plant022Caltrop or plant is Plant047SpikeRock:
 			continue
 		var identity: int = plant.get_instance_id() # 每次重叠按实际植株去重，不受多层受击盒影响。
 		if _crush_contacts.has(identity):
@@ -109,3 +122,9 @@ func attack_end() -> void:
 ## [param _speed_product] 为角色速度倍率，车轮重叠判定本身没有攻击间隔。
 func owner_update_speed(_speed_product: float) -> void:
 	pass
+
+func apply_owner_faction() -> void:
+	_set_wall(null)
+	_previous_crush_contacts.clear()
+	_crush_contacts.clear()
+	super()

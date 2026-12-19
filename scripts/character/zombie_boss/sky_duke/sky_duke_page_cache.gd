@@ -6,6 +6,8 @@ const Batch = preload("res://scripts/ui/transitions/resource_load_batch.gd")
 
 ## 仍在播放窗口中的页纹理；移出窗口即交还引用。
 var _textures: Dictionary[String, Texture2D] = {}
+## One-shot blue entrance lease. Each requested page moves into the normal window.
+var _entry_reserve: Dictionary[String, Texture2D] = {}
 ## 本场已失败的路径，避免每渲染帧重复提交同一缺失资源。
 var _failed: Dictionary[String, bool] = {}
 ## 正在读取的单页批次；任一时刻至多推进一次分帧读取。
@@ -15,10 +17,22 @@ var _loading_path := ""
 
 
 ## 每帧更新 [param wanted] 内的页；列表前项优先，已失效的结果不会交给播放器。
+func adopt_prepared_entrance(pages: Dictionary[String, Texture2D]) -> void:
+	_entry_reserve.assign(pages)
+
+
+func release_prepared_entrance() -> void:
+	_entry_reserve.clear()
+
+
 func update(wanted: Array[String]) -> void:
 	for path: String in _textures.keys(): # 已离开播放窗口的页可立即放手。
 		if not wanted.has(path):
 			_textures.erase(path)
+	for path: String in wanted:
+		if _entry_reserve.has(path):
+			_textures[path] = _entry_reserve[path]
+			_entry_reserve.erase(path)
 	if _batch != null:
 		if wanted.has(_loading_path):
 			var status: int = _batch.poll() # Android 本帧至多在这里解码一页。
@@ -68,6 +82,7 @@ func is_ready(paths: Array[String]) -> bool:
 func clear() -> void:
 	_cancel_request()
 	_textures.clear()
+	release_prepared_entrance()
 
 
 ## [param path] 为无法加载的图集页。每页只记录一次失败。

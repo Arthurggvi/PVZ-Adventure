@@ -4,6 +4,8 @@ class_name Plant010SunShroom
 
 ## 基因突破后每轮额外生产的阳光总值，独立于单份阳光倍率。
 const GENE_BREAKTHROUGH_SUN: int = 75
+## 菌盖和自产阳光均按冻结转职次数配色。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_sun_shroom_promotion_art.gd")
 
 ## 本株产阳光组件，接收各成长阶段的单份基础价值及额外产值。
 @onready var create_sun_component: CreateSunComponent = $CreateSunComponent
@@ -30,6 +32,15 @@ var _reviving: bool = false
 
 ## 本株每次自然成长后发出；成年与突破均在更新生命和产值之后通知。
 signal signal_matured()
+
+## 应用冻结转职的菌盖和阳光配色，未转职及无配方的展示实例保留当前外观。
+func _ready() -> void:
+	super()
+	if plant_spawn_profile == null:
+		return
+	var rank: int = plant_spawn_profile.promotion_tier() # 星级和成长阶段不参与配色。
+	if rank > 0 and PromotionArt.apply_to_body($Body/BodyCorrect, rank):
+		create_sun_component.sun_visual_material = PromotionArt.SunflowerArt.sun_material_for_tier(rank)
 
 ## 初始化正常出战本株，从当前阶段继续处理成长计时与产值。
 func ready_norm() -> void:

@@ -1,24 +1,40 @@
-extends Node
+## 等阶能力只允许在正式战场中安装；复用真实泳池测试夹具。
+extends "res://tests/adventure/test_squash_promotions.gd"
 
-const SNORKEL := preload("res://scenes/character/zombie/zombie_012_snorkle.tscn")
-const ZAMBONI := preload("res://scenes/character/zombie/zombie_013_zamboni.tscn")
-const BOBSLED := preload("res://scenes/character/zombie/zombie_014_bobsled.tscn")
-const DOLPHIN := preload("res://scenes/character/zombie/zombie_015_dolphinrider.tscn")
-const MEMBER := preload("res://scenes/character/zombie/zombie_1001_bobsled_signle.tscn")
-
+const Z := CharacterRegistry.ZombieType
+const SnorkelCases := preload("res://tests/adventure/water_tier_snorkel_cases.gd")
 var failed := false
+var checks: int = 0
 
-func _ready() -> void:
-    call_deferred("_test")
+func _run() -> void:
+    if not OS.get_user_data_dir().contains("water-tier-audit"):
+        get_tree().quit(2)
+        return
+    Global.save_service.stop_autosave()
+    seed(12037)
+    if not await _open_board():
+        get_tree().quit(2)
+        return
+    await _test()
 
-func spawn(scene: PackedScene, tier: StringName) -> Zombie000Base:
-    var zombie: Zombie000Base = scene.instantiate() as Zombie000Base
-    zombie.character_init_type = Character000Base.E_CharacterInitType.IsShow
-    check(AdventureZombieTierBinding.new(tier).apply(zombie), "tier bound")
-    add_child(zombie)
+## 真实工厂在入树前应用等阶，入树后由当前战场能力安装器完成绑定。
+func spawn(species: CharacterRegistry.ZombieType, tier: StringName, row: int, col: int = 6) -> Zombie000Base:
+    var cell: PlantCell = _at(row,col)
+    var manager: ZombieManager = _game.zombie_manager
+    var zombie: Zombie000Base = manager.create_norm_zombie(species,manager.all_zombie_rows[row],{
+        Zombie000Base.E_ZInitAttr.Lane:row,
+        Zombie000Base.E_ZInitAttr.CurrZombieRowType:cell.get_spawn_terrain_type(),
+        Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh:false,
+    },cell.get_spawn_global_position(),Callable(),AdventureZombieTierBinding.new(tier))
+    check(is_instance_valid(zombie) and zombie.adventure_tier_id==tier and manager.all_zombies_1d.has(zombie), "native tier spawn "+str(species)+"/"+str(tier))
+    if is_instance_valid(zombie):
+        zombie.move_component.update_move_factor(true,MoveComponent.E_MoveFactor.IsDisable)
+        zombie.attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+        zombie.drop_item_component.disable_component(ComponentNormBase.E_IsEnableFactor.Death)
     return zombie
 
 func check(ok: bool, reason: String) -> void:
+    checks += 1
     if not ok:
         failed = true
         push_error("ZOMBIE_WATER_VEHICLE_FAIL: " + reason)
@@ -56,36 +72,21 @@ func _test() -> void:
                 float(rules[0].get(contract[0], -999.0)), float(contract[1])),
                 "catalog species/tier boundary: " + str(species) + "/" + str(tier))
 
-    var snorkel: Zombie012Snorkle = spawn(SNORKEL, &"tier5") as Zombie012Snorkle
-    var car: Zombie013Zamboni = spawn(ZAMBONI, &"tier5") as Zombie013Zamboni
-    var sled: Zombie014Bobsled = spawn(BOBSLED, &"tier4") as Zombie014Bobsled
-    var rider: Zombie015Dolphinrider = spawn(DOLPHIN, &"tier5") as Zombie015Dolphinrider
-    var member: Zombie000Base = spawn(MEMBER, &"elite")
-    await get_tree().process_frame
-    await get_tree().process_frame
+    var snorkel: Zombie012Snorkle = spawn(Z.Z012Snorkle,&"tier5",2) as Zombie012Snorkle
+    if not is_instance_valid(snorkel):
+        get_tree().quit(1)
+        return
+    await SnorkelCases.verify_dive(self,snorkel)
+    await _clear()
 
-    var dive: AdventureZombieSnorkelDive
-    for child: Node in snorkel.get_children():
-        if child is AdventureZombieSnorkelDive:
-            dive = child
-    check(dive != null, "snorkel typed behavior attached")
-    if dive != null:
-        dive.set_process(false)
-        snorkel.is_swimming = true
-        snorkel.curr_be_attack_status = Zombie000Base.E_BeAttackStatusZombie.IsDownPool
-        dive._process(1.1)
-        check((snorkel.hp_component as HpComponentZombie).bonus_armor == 200,
-            "fifth snorkel receives +200 armor per underwater second")
-        check(is_equal_approx(float(snorkel.influence_speed_factors.get(
-                Character000Base.E_Influence_Speed_Factor.AdventureTierStance, 1.0)), 1.5),
-            "fifth snorkel moves 50 percent faster underwater")
-        snorkel.curr_be_attack_status = Zombie000Base.E_BeAttackStatusZombie.IsNorm
-        dive._process(1.1)
-        check((snorkel.hp_component as HpComponentZombie).bonus_armor == 200,
-            "snorkel never gains armor while surfaced")
-        check(is_equal_approx(float(snorkel.influence_speed_factors.get(
-                Character000Base.E_Influence_Speed_Factor.AdventureTierStance, 1.0)), 1.0),
-            "snorkel surface resets underwater movement")
+    var car: Zombie013Zamboni = spawn(Z.Z013Zamboni,&"tier5",0) as Zombie013Zamboni
+    var sled: Zombie014Bobsled = spawn(Z.Z014Bobsled,&"tier4",1) as Zombie014Bobsled
+    var rider: Zombie015Dolphinrider = spawn(Z.Z015Dolphinrider,&"tier5",3) as Zombie015Dolphinrider
+    var member: Zombie000Base = spawn(Z.Z1001BobsledSingle,&"elite",5)
+    if not is_instance_valid(car) or not is_instance_valid(sled) or not is_instance_valid(rider) or not is_instance_valid(member):
+        get_tree().quit(1)
+        return
+    await _frames(4)
 
     var pressure: AdventureZombieZamboniPressure
     for child: Node in car.get_children():
@@ -119,9 +120,11 @@ func _test() -> void:
     check(is_equal_approx(float(sled.influence_speed_factors.get(
         Character000Base.E_Influence_Speed_Factor.AdventureTierStance, 1.0)), 1.1),
         "sled gains ten percent speed")
-    var sledge5: Zombie014Bobsled = spawn(BOBSLED, &"tier5") as Zombie014Bobsled
-    await get_tree().process_frame
-    await get_tree().process_frame
+    var sledge5: Zombie014Bobsled = spawn(Z.Z014Bobsled,&"tier5",4) as Zombie014Bobsled
+    if not is_instance_valid(sledge5):
+        get_tree().quit(1)
+        return
+    await _frames(4)
     check(is_zero_approx(sledge5.ice_absence_lifespan_multiplier),
         "fifth sled ignores missing-ice decay")
     check(is_equal_approx(float(member.influence_speed_factors.get(
@@ -155,6 +158,8 @@ func _test() -> void:
         check(not AdventureZombieTierTraits.description_for(species, &"tier5").is_empty(),
             "Almanac entry for vehicle/water tiers")
 
+    await _clear()
+    print("ZOMBIE_WATER_VEHICLE_RESULT checks=",checks," status=","FAIL" if failed else "PASS")
     if not failed:
         print("ZOMBIE_WATER_VEHICLE_PASS")
     get_tree().quit(1 if failed else 0)

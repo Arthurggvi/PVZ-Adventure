@@ -1,0 +1,94 @@
+## 隔离诊断：真实出生、遮挡顺序及安全批次上限。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_e.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+var _battle:=Battle.new()
+var _lease: Node
+var _game: MainGameManager
+var _actors: Array[Zombie000Base]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5f-order"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261202)
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	assert(_lease.open_catalog())
+	for i: int in 150:
+		var actor: Zombie000Base=_battle.spawn(_game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	for actor: Zombie000Base in _actors:_lease.prepare(actor)
+	_lease.seal()
+	var report: Dictionary={"rows":[],"proxies":_lease.count(),"examples":{},"exceptions":{}}
+	for row: ZombieRow in _game.zombie_manager.all_zombie_rows:
+		var runs: Array[int]=[]
+		var compatible_runs: Array[int]=[]
+		var n: int=0;var same: int=0
+		var previous: String=""
+		var blocked: int=0
+		var sequence: Array=[]
+		for child: Node in row.get_children():
+			if not child is Zombie000Base or not _lease.is_active(child):
+				if n>0:runs.append(n);n=0
+				if same>0:compatible_runs.append(same);same=0
+				previous=""
+				sequence.append("native:"+str(child.name))
+				continue
+			var actor: Zombie000Base=child
+			var proxy: MultiMeshInstance2D=_lease._active[actor.get_instance_id()].proxy
+			var draws: Array[CanvasItem]=[]
+			_collect(actor,draws)
+			var extra: Array[String]=[]
+			for item: CanvasItem in draws:
+				if item!=proxy and item!=actor.get_node("Shadow"):
+					extra.append(str(actor.get_path_to(item)))
+			if not extra.is_empty():
+				blocked+=1
+				report.exceptions[str(actor.zombie_type)]=extra
+				if n>0:runs.append(n);n=0
+				if same>0:compatible_runs.append(same);same=0
+				previous=""
+				continue
+			n+=1
+			var key: String="%d:%d:%d"%[proxy.material.get_instance_id(),proxy.multimesh.mesh.get_instance_id(),proxy.texture.get_instance_id()]
+			if key!=previous:
+				if same>0:compatible_runs.append(same)
+				same=1;previous=key
+			else:same+=1
+			var body: Node2D=actor.get_node("Body")
+			var shadow: Sprite2D=actor.get_node("Shadow")
+			sequence.append([int(actor.zombie_type),str(_lease._active[actor.get_instance_id()].clip),str(shadow.visible)])
+			if not report.examples.has(str(actor.zombie_type)):
+				report.examples[str(actor.zombie_type)]={"body":str(body.transform),"body_modulate":str(body.modulate),"body_self":str(body.self_modulate),"root":str(actor.transform),"root_modulate":str(actor.modulate),"shadow_transform":str(shadow.transform),"shadow_rect":str(shadow.get_rect()),"shadow_visible":shadow.visible,"shadow_z":shadow.z_index,"proxy_z":proxy.z_index,"draw_paths":draws.map(func(x):return str(actor.get_path_to(x))),"row_z":row.z_index,"row_y_sort":row.y_sort_enabled,"shadow_color":str(shadow.modulate*shadow.self_modulate),"shadow_texture":shadow.texture.resource_path}
+		if n>0:runs.append(n)
+		if same>0:compatible_runs.append(same)
+		report.rows.append({"runs":runs,"compatible_runs":compatible_runs,"blocked":blocked,"sequence":sequence})
+	var file: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(report));file.close()
+	get_tree().current_scene=null
+	_actors.clear();_game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	print("R5F_ORDER_AUDIT_PASS")
+	get_tree().quit(0)
+
+func _collect(node: Node,draws: Array[CanvasItem]) -> void:
+	if node is CanvasItem and not node.is_visible_in_tree():return
+	if (node is Sprite2D and node.texture!=null) or node is MultiMeshInstance2D or node is MeshInstance2D or node is Polygon2D or node is GPUParticles2D or node is CPUParticles2D or node is AnimatedSprite2D or node is Line2D or node is Control:
+		draws.append(node)
+	for child: Node in node.get_children():_collect(child,draws)

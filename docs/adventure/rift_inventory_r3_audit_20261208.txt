@@ -1,0 +1,60 @@
+时空乱流局内背包第三轮严审 2026-12-08
+
+基线：45b77135 + 两轮背包工作区重构。未修改生产逻辑。
+验证：Godot 4.7.2 headless；复用上一轮独立工程快照，
+相关20个生产脚本与工作区 SHA-256 完全相同。并发弹体重构未纳入独立快照。
+新增永久测试入口：res://tests/rift/test_inventory_r3_audit.tscn
+独立 APPDATA/LOCALAPPDATA 路径须包含 pvz-rift-inventory-r3-audit。
+普通入口执行交互和版本旁路测试；使用 -- --close-only 单独执行崩溃探针；
+-- --close-only --early-detach 可复现收合期间强制卸载。
+崩溃探针隔离进程，防止遮挡其他测试结果。不要使用正式玩家目录。
+
+P0：原生拖拽关闭/离树重入
+rift_satchel_view.gd dismiss() 只锁输入，未撤销手势或 Viewport 拖拽。
+rift_inventory_view.gd:174 _exit_tree 中调用 gui_cancel_drag，节点树已在拆除。
+两个独立探针：提前卸载与正常 closed 回调释放均发生
+Parent node is busy adding/removing children、Condition data.parent is true；
+Godot 进程退出 -1073740940（0xC0000374）。原生 force_drag 测试，未模拟真实安卓手指。
+修复要求：在可控的关闭/切场开始时主动解除手势与引擎拖拽；
+退出树只撤销数据身份，不得同步执行可能重入树的 GUI 操作；
+对父场景强制拆除的路径也必须有安全策略。不得单纯删除错误日志或绕过测试。
+
+P1：迟到的右栏装配操作作用于错误基座
+rift_assembly_inspector.gd show_preview 使用 _equip.bind(slot,ammo)，
+不绑定原基座与快照/交互世代，也不拒绝已移除的按钮。
+生成 B1/P2 预览后切至 B2，手工触发已离树旧按钮 pressed；
+两布局均实际发出 {base:B2,slot:0,ammo:P2}。
+测试只记录意图，没有提交错误装配或修改正式存档。
+修复要求：装配意图冻结 base/slot/ammo 与来源有效性；
+最终事务仍由原业务仓库校验；不能拿当前选中基座替代原报价目标。
+
+P1：遭遇页状态旁路
+rift_progress_view.gd:578 show_encounter 直接 _state=state；
+对同一真实房间先交付新修订再注入旧修订，宿主状态回退。
+多个演出交接入口（complete_commerce、_land_desk_choice 等）也有直接赋值，
+尚未逐个运行证实；正常控制器具有输入锁，不能断言玩家必然触发。
+修复要求：将版本接纳/发布贯穿正式交接入口，而不是只守 render。
+
+P2：隐藏预览和离树详情数据
+rift_assembly_preview_view.gd update 隐藏时直接 return，未清除 _info 的旧 quote。
+rift_assembly_hover.gd pin/_show 未检查目标是否在有效树/属于当前展示；
+离树的书详情按钮迟到 pressed 可生成幽灵浮层。
+两布局复现。修复要求：清除失效数据，交互入口校验有效宿主和节点。
+
+P2：跨分类切换基座时选中项与可见页不一致
+rift_assembly_collection.gd update 在 changed_category 时强制第0页且禁止定位选中。
+先选旧基座 B1，切到弹药，再使用下一株按钮，台面选中 B2，
+桌面列表 B17..B13，紧凑列表 B17..B14，选中基座不可见。
+该流程不依赖伪造快照或旧回调。保留普通打开分类最新优先，
+显式上一株/下一株导航必须定位当前选择，不要混为同一展示意图。
+
+结果：普通入口 8 PASS / 9 FAIL；正常收合与提前拆除均进程异常退出，
+因此崩溃探针没有完整断言汇总。不能计为通过。
+未发现本轮新增的实际入账或持久化丢失证据；本轮主要为 UI 交互生命周期。
+日志：
+D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/pvz-rift-inventory-r3-audit-93dba29680ba4e88aa81aa0449c662e6/engine.log
+D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/pvz-rift-inventory-r3-audit-split-66a296366f65412f98755d9f4bac6e64/handoff.log
+D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/pvz-rift-inventory-r3-audit-split-66a296366f65412f98755d9f4bac6e64/close.log
+
+验收不合格。保留上述红线，并追加真实输入路径验证、当前整合工程编译、
+安卓真机触控与场景退出验收。未提交 Git。

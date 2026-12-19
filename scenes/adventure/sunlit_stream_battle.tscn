@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="battle"]
+[ext_resource type="PackedScene" path="res://scenes/adventure/sunlit_stream.tscn" id="stream"]
+[ext_resource type="Script" path="res://scripts/adventure/sunlit_stream/battle.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/adventure/sunlit_stream/waterline.gd" id="waterline"]
+
+[ext_resource type="Script" path="res://scripts/adventure/sunlit_stream/pause.gd" id="pause"]
+
+[sub_resource type="RectangleShape2D" id="Breach"]
+size = Vector2(110, 740)
+
+[node name="SunlitStreamBattle" node_paths=PackedStringArray("phase_presentation") instance=ExtResource("battle")]
+script = ExtResource("script")
+phase_presentation = NodePath("SunlitStream")
+
+[node name="Background" parent="CanvasLayerBG" parent_id_path=PackedInt32Array(710587300) index="0" unique_id=518558670]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome" parent_id_path=PackedInt32Array(118183924) index="0" unique_id=2000876210]
+position = Vector2(-68, 305)
+shape = SubResource("Breach")
+
+[node name="CanvasLayerCardSlot" parent="."]
+battle_layer = 8
+raised_layer = 10
+
+[node name="BattlePauseMenu" parent="CanvasLayerUI/All_UI" parent_id_path=PackedInt32Array(36035342)]
+script = ExtResource("pause")
+
+[node name="SunlitStream" parent="." instance=ExtResource("stream")]
+
+[node name="Waterline" type="Node2D" parent="."]
+script = ExtResource("waterline")

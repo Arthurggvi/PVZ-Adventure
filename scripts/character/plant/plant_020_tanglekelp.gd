@@ -1,6 +1,8 @@
 extends Plant000Base
 class_name Plant020Tanglekelp
 
+## 战场、卡面与图鉴共用的眼睛配色。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_tanglekelp_promotion_art.gd")
 ## 从抓取开始到植物格冒水花的初代时点，单位秒。
 const PLANT_SPLASH_AT: float = 0.8
 ## 原生检测区内尚无合法水格目标时，按此间隔复核脚点，单位秒。
@@ -22,6 +24,14 @@ var _placement_prepared: bool = false
 var _parasite_host: WeakRef
 ## 已安排一次水域复核；同一重叠期间不会重复创建计时器。
 var _water_entry_recheck_pending: bool = false
+
+## 按入树时的冻结转数设置原生眼部的颜色，随后进入正常角色初始化。
+func _ready() -> void:
+	if plant_spawn_profile != null:
+		var rank: int = plant_spawn_profile.promotion_tier() # 眼色由转数决定，与所选技能分支无关。
+		if rank > 0:
+			PromotionArt.apply_to_body($Body/BodyCorrect, rank)
+	super()
 
 ## [param events] 来自已经验证的本株转职路线；入树前冻结后不再读取库存。
 func configure_promotions(events: Array[Dictionary]) -> void:
@@ -100,7 +110,7 @@ func start_grap_zombie() -> void:
 	if enemy is Zombie000Base and enemy.curr_be_attack_status == Zombie000Base.E_BeAttackStatusZombie.IsDraggedUnder:
 		return
 	var grabs: AdventureTanglekelpGrabs = null # 失效转职和原版海草仍用原生单体抓取。
-	if not _promotions.is_empty() and not has_node(NodePath(AdventurePlantNullification.NODE_NAME)):
+	if not _promotions.is_empty() and not is_activity_blocked():
 		grabs = AdventureTanglekelpGrabs.capture(self, _promotions)
 	var targets: Array[Zombie000Base] = [] # 同一攻击时点冻结真实目标，不因死亡等信号回头找其他敌人。
 	if grabs != null and _promotions.has("tanglekelp_evil_spirit"):

@@ -38,11 +38,19 @@ var _burn_until: float = 0.0
 ## 由原生引信调用。[param plant] 提供出战快照，[param statuses] 为原生爆炸受击位。
 ## 成功接管返回 true；缺少正式战场或种植点时交还原生路径。
 static func try_detonate(plant: Plant021Jalapeno, statuses: int) -> bool:
+	var blast: AdventureJalapenoBlast = prepare(plant, statuses)
+	if blast == null:
+		return false
+	blast._detonate(plant.bomb_component.boss_blast_damage_cap())
+	return true
+
+## 先冻结地格、伤害和词条，再由胶片或普通原生引信启动。
+static func prepare(plant: Plant021Jalapeno, statuses: int) -> AdventureJalapenoBlast:
 	var game: MainGameManager = Global.main_game # 只接管当前实际战场。
 	if not is_instance_valid(game) or not game.is_ancestor_of(plant) or not is_instance_valid(plant.plant_cell) \
 			or game.board == null or plant.plant_cell.board != game.board \
 			or game.main_game_progress != MainGameManager.E_MainGameProgress.MAIN_GAME:
-		return false
+		return null
 	var blast := AdventureJalapenoBlast.new() # 母株消费后，战场仍持有本次效果。
 	blast._game = game
 	blast._board = game.board
@@ -52,18 +60,20 @@ static func try_detonate(plant: Plant021Jalapeno, statuses: int) -> bool:
 	blast._rules = plant.promotion_rules.duplicate()
 	blast._damage = plant.resolve_fire_damage() if plant.death_fire_damage.is_empty() else plant.death_fire_damage
 	blast._statuses = statuses
-	blast._footprint.configure(plant.plant_cell, blast._rules.has("jalapeno_wildfire"), blast._rules.has("jalapeno_fire_tongue"))
+	blast._footprint.configure(plant.plant_cell, blast._rules.has("jalapeno_wildfire"),
+		blast._rules.has("jalapeno_fire_tongue"), plant.promotion_visual_rank())
 	game.bombs.add_child(blast)
-	blast._detonate(plant.bomb_component.boss_blast_damage_cap())
-	return true
+	blast.set_physics_process(false)
+	return blast
 
 ## 直接复用普通灰烬爆炸、设施穿透及僵王辣椒入口，然后执行选中的后续效果。
 ## [param boss_damage_cap] 仅限制本次主爆对僵王的伤害。
 func _detonate(boss_damage_cap: int) -> void:
+	set_physics_process(true)
 	TreePauseManager.pause_factors_changed.connect(_check_boundary)
 	EventBus.subscribe("main_game_progress_update", _on_progress)
 	_footprint.display(_rules.has("jalapeno_combustion"))
-	var scope := CombatHitScope.new() # 原生转伤之后才消费同一爆炸的受击资格。
+	var scope := CombatHitScope.for_plant_bomb() # 原生转伤之后才消费同一爆炸的受击资格。
 	scope.before_death = _remember_death_point
 	for target: Character000Base in _footprint.enemies(_game, true): # 同时纳入普通僵尸、僵王和设施。
 		if not _active():
@@ -72,7 +82,7 @@ func _detonate(boss_damage_cap: int) -> void:
 			continue
 		if target is ZB000Base:
 			_remember_death_point(target)
-			target.be_jalapeno(_damage[0], boss_damage_cap)
+			target.be_jalapeno(_damage[0], boss_damage_cap, scope)
 			if target.is_death:
 				_on_kill(target)
 		elif _footprint.touches(target) and (_footprint.rows.has(target.lane) or not target is Zombie000Base or (target.curr_be_attack_status & _statuses) != 0):
@@ -80,6 +90,7 @@ func _detonate(boss_damage_cap: int) -> void:
 				_on_kill(target.be_bomb(_damage[0], true, 1.0, scope))
 			else:
 				target.be_attacked_bullet(_damage[0], BulletRegistry.AttackMode.Penetration, false, false)
+	scope.finish_plant_bomb()
 	_death_points.clear()
 	if _active() and _rules.has("jalapeno_nirvana"):
 		AdventureJalapenoNirvana.apply(_footprint.cells, _damage[0], get_instance_id(), _protected, _active)
@@ -108,10 +119,16 @@ func _on_kill(casualty: Character000Base) -> void:
 		if is_instance_valid(card):
 			card.adventure_adjust_remaining_cooldown(-1.0)
 
+## 涅槃的限时保护可由时光回溯接续，独立于后续的燃烧传播。
+func rewind_immunity_seconds() -> float:
+	return maxf(0.0, 2.0 - _elapsed) if not _protected.is_empty() else 0.0
+
 ## [param delta] 为战斗秒数；每帧排空已去重的死亡队列，传播只加状态，不同步扣血。
 func _physics_process(delta: float) -> void:
 	if not _active():
 		_finish()
+		return
+	if not BattlePhasePolicy.execution_open(_game):
 		return
 	_elapsed += delta
 	if _elapsed >= 2.0 and not _protected.is_empty():
@@ -128,6 +145,7 @@ func _physics_process(delta: float) -> void:
 ## 地火每半秒从接触者读取现有受击资格，以普通伤害经过护甲及保护者。
 func _burn_ground() -> void:
 	var scope := CombatHitScope.for_cause(CombatHitScope.DeathCause.FIRE) # 同一跳只伤实际承伤者一次，并携带地火死因。
+	scope.hit_tags = CombatHitScope.HitTag.BURN
 	scope.before_death = _remember_death_point
 	for target: Character000Base in _footprint.enemies(_game): # 接触范围按此刻平台世界位置重新判断。
 		if not _active():
@@ -141,7 +159,7 @@ func _burn_ground() -> void:
 			_on_kill((target.hp_component as HpComponentZombie).apply_hit(_damage[1], BulletRegistry.AttackMode.Norm, true, false, true, 1.0, 0, -1, null, scope))
 		else:
 			_remember_death_point(target)
-			target.be_attacked_bullet(_damage[1], BulletRegistry.AttackMode.Norm, true, false)
+			target.be_attacked_bullet(_damage[1], BulletRegistry.AttackMode.Norm, true, false, 0, -1, null, scope)
 			if target.is_death:
 				_on_kill(target)
 		if _footprint.can_hit(target, _game) and _active():

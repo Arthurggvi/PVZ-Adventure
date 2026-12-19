@@ -4,6 +4,8 @@ class_name AdventureBossDirector
 
 ## 一次遭遇结束，报告该遭遇的 ID 和离场原因。
 signal exited(encounter_id: StringName, reason: int)
+## 本遭遇全部成员真实死亡，演出可继续。
+signal defeated(encounter_id: StringName)
 ## 某个活动遭遇的 Boss 血量变化。
 signal hp_changed(encounter_id: StringName, ratio: float)
 ## 所有排队及活动遭遇均已结束。
@@ -99,11 +101,17 @@ func _spawn_next_group() -> void:
 			break # 超出战场最大容量的遭遇交给正常失败结算。
 		await get_tree().process_frame
 	_queue.pop_front()
+	if AdventureSession.owns_battle(zombies.game_para):
+		var zombie_damage_factor: float = 1.0 # 本遭遇组统一替换旧组易伤，两个成员不会叠乘。
+		for encounter: BossEncounterDefinition in group: # 在任一成员释放入场援军之前完成全场设定。
+			zombie_damage_factor = maxf(zombie_damage_factor, encounter.mainline_zombie_damage_taken_factor)
+		zombies.set_encounter_zombie_damage_factor(zombie_damage_factor)
 	for encounter: BossEncounterDefinition in group: # 每个成员均走统一登记入口。
 		var controller := AdventureBossEncounter.new() # 持有单一 Boss 及其援军计时。
 		add_child(controller)
 		_active.append(controller)
 		controller.encounter_exited.connect(_on_exit.bind(controller))
+		controller.encounter_defeated.connect(func(id: StringName) -> void: defeated.emit(id))
 		controller.health_changed.connect(_on_hp_changed.bind(controller))
 		if not controller.begin(encounter, waves, zombies, AdventureStageCatalog.tier_ids(), false):
 			_active.erase(controller)

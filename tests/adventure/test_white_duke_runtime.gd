@@ -11,7 +11,7 @@ func _run() -> void:
 	boss.character_init_type = Character000Base.E_CharacterInitType.IsShow
 	add_child(boss)
 	await get_tree().process_frame
-	assert(boss.hp_component.max_hp == 90000)
+	assert(boss.hp_component.max_hp == 75000)
 	assert(not boss.phase_two_threshold_inclusive)
 	assert(boss.config.action_interval_phase1==5.0)
 	assert(boss.config.action_interval_phase2==4.0)

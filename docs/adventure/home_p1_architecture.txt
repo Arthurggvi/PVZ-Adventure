@@ -1,0 +1,35 @@
+家园系统 P1：基础架构与三维模型导入交接
+日期：2026-12-04
+
+范围
+- 本轮仅建立可运行的家园技术原型。正式美术、金盏花种植/采收经济、角色自主行为与持有资格接入、家具编辑和任务解锁仍属后续阶段。
+- 主城现有房屋热点 home 通过 AdventureToolbar.feature_status/request_feature 进入；不新增工具栏按钮、Autoload 或加载器。P1 暂以有效档案作为进入资格，正式任务解锁尚未确定。
+- HomeEntry 只接受正式海滨主城来源，往返沿用 SceneTransition。家园资产仅为家园场景依赖；退出释放场景持有的节点和资源引用，不清全局缓存。
+
+工程入口
+- scripts/home/home_entry.gd：导航边界。
+- scenes/home/home.tscn、scripts/home/home_root.gd：独立 Node3D 宿主、首屏就绪、返回。
+- scripts/home/camera/：正交轨道相机、手势归属与射线选取。鼠标左键/单指拖转、滚轮/双指缩放、点击物体聚焦、全景复位。Esc 或系统返回键先退全景，再返回主城。
+- scripts/home/world/：HomeAssetDefinition 保存 PackedScene、尺寸与动作语义映射；HomeInteractable 装配单个模型、简化选取体及待机动作；原型世界仅配置空间、四个种植锚点、家具和角色样本。
+- resources/home/：独立资产定义。
+- tools/home/build_reference_rig.py：纯 Python 标准库生成可复现的 15 KB 蒙皮 GLB；源资产位于 assets/home/models/reference_rig.glb。两骨骼、一个 idle 动作仅用于验证真实 glTF 生产链，不是正式角色。
+- scripts/home/persistence/：HomeCheckpoint v1 与场景私有 HomeRepository。外层主档增加 home 域，旧档缺失视为空，退役 garden_data 不恢复。第一次进入用 GameTimeService.checkpoint_unix_seconds() 取得提交时间锚，再调用既有 save_now() 原子保存。失败保留原快照；非法或未知版不重置。切档后的仓库拒绝继续提交。
+- v1 仅接受空资产数组与空驻留 ID；P2 必须扩展并校验正式资产记录、稳定 UID、迁移、经济事务与防重入，不得把原型物件当作可领取资产。
+- 本轮没有发放金币、物品或角色。全程使用现有 GL Compatibility 配置，不修改正式反作弊端口、渲染后端、启动入口或战斗业务。
+
+资产规范
+- 正式模型继续走 GLB/glTF -> Godot 导入 -> HomeAssetDefinition -> HomeInteractable；统一米制、Y 向上、模型根节点为 Node3D。
+- 资产交互代理与视觉模型分离；动作逻辑依赖语义映射，不依赖建模软件或固定骨骼名。
+- P2 建立真实家具行为锚点和角色动作调度；新增资产应独立替换定义，不往 Autoload 预加载。
+- 本轮不进行正式视觉制作；无 AI 生成图片。
+
+验证
+- Godot 4.7.2 正常导入 reference_rig.glb。
+- Windows RTX 5060 Laptop / OpenGL 3.3 Compatibility / 1066x600 图形探针通过：真实主城入口与重复请求拒绝、家园往返、四个锚点、GLB 两骨骼及 idle 动作播放、射线聚焦、轨道相机缩放、存档回滚、时钟不可用、读档往返、切换账号及金币不变。
+- 由于另一游戏进程占用正式桌面写入门，端到端探针在隔离工程脚本副本中仅替换写入门监听端口，使用独立 APPDATA/LOCALAPPDATA；正式端口未改。没有修改玩家真实存档。首次探针发现 JSON 数值类型比较问题，已规范化 HomeCheckpoint.decode 的整数值并复测通过。
+- 不将探针结果等同 Android 真机验证、正式美术验收或性能压力测试。
+- 回归验收结果见本次仓外日志 D:/Dev/PvZ/_review/home_p1_20261204/（启动、音频、切场、战斗、工具栏、图形过渡）。
+
+下一阶段
+- P2：金盏花状态及事务、真实角色所有权、驻留及自主行为调度、交互家具接口。经济数值尚待确认，不直接使用 P1 临时资产发奖。
+- P3：实际建模、动画库、空间美术、移动端兼容及性能预算验收。

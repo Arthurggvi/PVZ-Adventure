@@ -1,0 +1,183 @@
+## 隔离验证。Body 仍持有颜色/方向/位置，代理只替换 BodyCorrect。
+## 结构修订永久回退；普通动作过渡可用预热配方重新进入，不在战斗中编译。
+extends Node
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+const Signature=preload("res://tools/performance/r5_proxy_lab/appearance_signature.gd")
+const Catalog=preload("res://tools/performance/r5_proxy_lab/offline_catalog_e.gd")
+var _signature:=Signature.new()
+var _catalog:=Catalog.new()
+var rejected: Dictionary={}
+var catalog_ok:=false
+var prepare_ms: float=0.0
+var _compiler:=Compiler.new()
+var _phase:=Phase.new()
+var _active: Dictionary[int,Dictionary]={}
+var _watched: Dictionary[int,Dictionary]={}
+var _recipes: Dictionary={}
+var _libraries: Dictionary={}
+var _proxies: Array[WeakRef]=[]
+var receipts: Array[Dictionary]=[]
+var admissions: int=0
+var invalid: int=0
+var prepared_count: int=0
+var reentries: int=0
+var compile_count: int=0
+var _sealed:=false
+var admission_us: Array[int]=[]
+var revoke_us: Array[int]=[]
+
+func _ready() -> void:
+	process_priority=100
+
+func open_catalog() -> bool:
+	catalog_ok=_catalog.open()
+	return catalog_ok
+
+func count() -> int:
+	return _active.size()
+
+## [param actor] 真实当前外观；没有相同签名/动作配方则不替换其原动画。
+func prepare(actor: Zombie000Base) -> bool:
+	assert(not _sealed)
+	var id: int=actor.get_instance_id()
+	var species: int=int(actor.zombie_type)
+	if not catalog_ok or _watched.has(id) or not Phase.SPECIES.has(species) or actor.adventure_tier_id!=&"tier5":
+		return false
+	var sig: Dictionary=_signature.identify(actor)
+	var entry: Dictionary=_catalog.entries.get(sig.get("key",""),{})
+	if entry.is_empty() or entry.get("species")!=species or entry.recipes.is_empty() or not _catalog.libraries.has(species):
+		rejected[species]=int(rejected.get(species,0))+1
+		return false
+	var recipes: Dictionary=entry.recipes
+	# Loaded material/mesh/phase tables share one bundle; original art remains actor-owned.
+	for recipe: Dictionary in recipes.values():
+		if not recipe.get("mesh") is ArrayMesh or not recipe.get("table") is ImageTexture or not recipe.get("material") is ShaderMaterial or not recipe.get("times") is PackedFloat64Array:
+			return false
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	var original: AnimationLibrary=player.get_animation_library(&"")
+	var callback: Callable=_revoke.bind(id)
+	_watched[id]={"actor":actor,"recipes":recipes,"texture":sig.texture,"original":original,"logic":_catalog.libraries[species],
+		"retired":false,"ever":false,"callback":callback,"wait_frame":0}
+	actor.native_visual_required.connect(callback)
+	actor.tree_exiting.connect(_on_exit.bind(id),CONNECT_ONE_SHOT)
+	prepared_count+=1
+	return _admit(id)
+
+func catalog_report() -> Dictionary:
+	return {"verified":catalog_ok,"verify_ms":_catalog.verify_ms,"load_ms":_catalog.load_ms,
+		"readbacks":_signature.readbacks,"prepared":prepared_count,"rejected":rejected,
+		"compile_count":compile_count}
+
+func seal() -> void:
+	_sealed=true
+
+func _admit(id: int) -> bool:
+	var item: Dictionary=_watched[id]
+	var actor: Zombie000Base=item.actor
+	if item.retired or _active.has(id) or not is_instance_valid(actor) or actor.is_queued_for_deletion():
+		return false
+	var current: Dictionary=_phase.current(actor)
+	var body: Node2D=actor.get_node("Body")
+	var rig: Node2D=body.get_node("BodyCorrect")
+	if not _phase.admits(actor,current) or actor.move_component.is_forced_moving() or body.material!=null or not rig.visible or not body.visible or not item.recipes.has(current.clip):
+		return false
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	if tree.callback_mode_process==AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL or player.get_animation_library(&"")!=item.original:
+		return false
+	var started: int=Time.get_ticks_usec()
+	var ground: Node2D=rig.get_node("_ground")
+	var before: Vector2=ground.position
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"",item.logic)
+	tree.clear_caches()
+	tree.advance(0.0)
+	if _phase.current(actor)!=current or ground.position.distance_to(before)>0.0001:
+		invalid+=1
+		push_error("R5D admission changed native state")
+		return false
+	var recipe: Dictionary=item.recipes[current.clip].duplicate()
+	recipe["texture"]=item.texture
+	var proxy: MultiMeshInstance2D=_compiler.proxy(recipe)
+	proxy.z_index=rig.z_index
+	body.add_child(proxy)
+	body.move_child(proxy,rig.get_index())
+	_compiler.seek(proxy,float(current.phase))
+	rig.hide()
+	_active[id]={"proxy":proxy,"clip":current.clip}
+	_proxies.append(weakref(proxy))
+	admissions+=1
+	if item.ever:reentries+=1
+	item.ever=true
+	admission_us.append(Time.get_ticks_usec()-started)
+	return true
+
+## 非视觉事务不触发本入口。真正结构变化永久退休；动作切换暂时退回。
+func _revoke(reason: StringName,id: int) -> void:
+	if not _watched.has(id):return
+	var item: Dictionary=_watched[id]
+	var reversible: bool=reason in [&"attack",&"idle"]
+	if not reversible:item.retired=true
+	item.wait_frame=Engine.get_process_frames()+2
+	if not _active.has(id):return
+	var started: int=Time.get_ticks_usec()
+	var receipt: Dictionary=_active[id]
+	_active.erase(id)
+	var actor: Zombie000Base=item.actor
+	var current: Dictionary=_phase.current(actor)
+	if current.clip!=receipt.clip or current.fading!=&"":
+		invalid+=1
+		push_error("R5D late gate "+str(reason)+" "+str(current))
+		return
+	_hydrate(actor,item.original.get_animation(StringName(current.clip)),float(current.phase))
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"",item.original)
+	tree.clear_caches()
+	if _phase.current(actor)!=current:
+		invalid+=1
+		push_error("R5D handoff changed logical phase")
+	actor.get_node("Body/BodyCorrect").show()
+	receipt.proxy.hide()
+	receipt.proxy.queue_free()
+	revoke_us.append(Time.get_ticks_usec()-started)
+	receipts.append({"actor":id,"reason":str(reason),"frame":Engine.get_physics_frames(),"clip":str(current.clip),"permanent":not reversible})
+
+func _hydrate(actor: Zombie000Base,clip: Animation,phase: float) -> void:
+	for track: int in clip.get_track_count():
+		var path: NodePath=clip.track_get_path(track)
+		if clip.track_get_type(track)!=Animation.TYPE_VALUE or not str(path).begins_with("Body/BodyCorrect/") or str(path).begins_with("Body/BodyCorrect/_ground:"):
+			continue
+		actor.get_node(NodePath(path.get_concatenated_names())).set_indexed(NodePath(path.get_concatenated_subnames()),clip.value_track_interpolate(track,phase))
+
+func _process(_delta: float) -> void:
+	for id: int in _watched.keys():
+		var item: Dictionary=_watched[id]
+		var actor: Zombie000Base=item.actor
+		if not is_instance_valid(actor) or actor.is_queued_for_deletion():continue
+		if _active.has(id):
+			var current: Dictionary=_phase.current(actor)
+			var active: Dictionary=_active[id]
+			if not _phase.admits(actor,current) or current.clip!=active.clip:
+				invalid+=1
+				push_error("R5D state escaped gate "+str(current))
+				continue
+			_compiler.seek(active.proxy,float(current.phase))
+		elif not item.retired and _sealed and Engine.get_process_frames()>=int(item.wait_frame):
+			_admit(id)
+
+func _on_exit(id: int) -> void:
+	_active.erase(id)
+	_watched.erase(id)
+
+func is_active(actor: Zombie000Base) -> bool:
+	return _active.has(actor.get_instance_id())
+
+func finish() -> void:
+	assert(_active.is_empty() and _watched.is_empty() and invalid==0)
+	for ref: WeakRef in _proxies:assert(ref.get_ref()==null)
+	_proxies.clear();_recipes.clear();_libraries.clear()
+	_catalog.entries.clear();_catalog.libraries.clear()

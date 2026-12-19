@@ -1,0 +1,147 @@
+[
+  {
+    "name": "clank1.wav",
+    "url": "https://opengameart.org/sites/default/files/clank1.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 59436,
+    "sha256": "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f"
+  },
+  {
+    "name": "lightclunk1.wav",
+    "url": "https://opengameart.org/sites/default/files/lightclunk1.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 32812,
+    "sha256": "d5a2aa8764c02924f6ed6fbaad0c650ab2d57ec57a626cee9e6645f941dbc8fa"
+  },
+  {
+    "name": "lightclunk2.wav",
+    "url": "https://opengameart.org/sites/default/files/lightclunk2.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 26668,
+    "sha256": "987be837a5941ded9a81572c319b9bf8f57d9f89741a5781fc7104adc87d60f5"
+  },
+  {
+    "name": "rattle1.wav",
+    "url": "https://opengameart.org/sites/default/files/rattle1.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 68652,
+    "sha256": "65ae71cd800986e4e4c0c1a180221c0f240f6ffd9e306f8634c0335a5e3f039a"
+  },
+  {
+    "name": "squeakyclick1.wav",
+    "url": "https://opengameart.org/sites/default/files/squeakyclick1.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 35884,
+    "sha256": "27b9430c35123a6b2e662b4268adb2238c59fa02522b060756d47666c6b0ffe0"
+  },
+  {
+    "name": "squeakyclick2.wav",
+    "url": "https://opengameart.org/sites/default/files/squeakyclick2.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 48172,
+    "sha256": "33adab3bd231593b4d1a7d3735b869275550e469fa6656ff7f836d8c391e5f0e"
+  },
+  {
+    "name": "mechanical1.wav",
+    "url": "https://opengameart.org/sites/default/files/mechanical1.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 80940,
+    "sha256": "de520ad93fa9f4df357b31a8fdef7778d8df994574c861f9337d5241fee5db33"
+  },
+  {
+    "name": "mechanical2.wav",
+    "url": "https://opengameart.org/sites/default/files/mechanical2.wav",
+    "page": "https://opengameart.org/content/mechanical-sounds",
+    "author": "Brian MacIntosh (BMacZero)",
+    "license": "CC0-1.0",
+    "kind": "published mechanical impacts and ratchets; recording method unspecified",
+    "bytes": 53292,
+    "sha256": "27b4b6c3517c90d635295fca48fccd747950f869d680c871662f26038c3665ef"
+  },
+  {
+    "name": "zap.mp3",
+    "url": "https://cdn.freesound.org/previews/536/536741_1415754-hq.mp3",
+    "page": "https://freesound.org/people/egomassive/sounds/536741/",
+    "author": "egomassive",
+    "license": "CC0-1.0",
+    "kind": "Jacobs Ladder arc recording; edit of Parabolix CC0 recording",
+    "download_type": "public HQ preview; original requires login",
+    "bytes": 25992,
+    "sha256": "a01d011c184ed63f14b0d0f85f20a0cd436d9bf0020fee6fa59f01892aa347d9"
+  },
+  {
+    "name": "heavy_metal.mp3",
+    "url": "https://cdn.freesound.org/previews/614/614063_11537497-hq.mp3",
+    "page": "https://freesound.org/people/magnuswaker/sounds/614063/",
+    "author": "magnuswaker",
+    "license": "CC0-1.0",
+    "kind": "XY microphone bedframe hit; processed by original author",
+    "download_type": "public HQ preview; original requires login",
+    "bytes": 33360,
+    "sha256": "79efb6e40bc5d64959a3619b6d1dd2295178777f652050b70b7ff023b4aa6df0"
+  },
+  {
+    "name": "motor_struggle.mp3",
+    "url": "https://cdn.freesound.org/previews/479/479417_7367578-hq.mp3",
+    "page": "https://freesound.org/people/Janosch-JR/sounds/479417/",
+    "author": "Janosch-JR",
+    "license": "CC0-1.0",
+    "kind": "Electric motor struggling against approximately 33 Hz relay",
+    "download_type": "public HQ preview; original requires login",
+    "bytes": 803304,
+    "sha256": "4d9dec17d8bb730067532de994a5ea6d1176da15dca5c9b1aeb2fb0c660102a7"
+  },
+  {
+    "name": "motor_run.mp3",
+    "url": "https://cdn.freesound.org/previews/846/846904_5343877-hq.mp3",
+    "page": "https://freesound.org/people/onursamli/sounds/846904/",
+    "author": "onursamli",
+    "license": "CC0-1.0",
+    "kind": "Electric motor recorded with Zoom H5",
+    "download_type": "public HQ preview; original requires login",
+    "bytes": 452352,
+    "sha256": "09b1bbab779eaa2df1725c0750918f8ec3e7dd0109eca1ce905acdb6294ef700"
+  },
+  {
+    "name": "project_impact.ogg",
+    "author": "Kodack; Za-Games; project mix",
+    "page": [
+      "https://freesound.org/people/Kodack/sounds/258195/",
+      "https://freesound.org/people/Za-Games/sounds/539968/"
+    ],
+    "project_origin": "assets/adventure/zombies/arbiter_x/audio/impact_explosion.ogg",
+    "license": "CC0-1.0",
+    "bytes": 18551,
+    "sha256": "b64fe6d190bb952e27b82fcf82604cc5abf98e9353526a04444bf5f2cdb3a16d"
+  },
+  {
+    "name": "project_scrape.ogg",
+    "author": "magnuswaker; project edit",
+    "page": "https://freesound.org/people/magnuswaker/sounds/530075/",
+    "project_origin": "assets/adventure/zombies/arbiter_x/audio/touchdown_scrape.ogg",
+    "license": "CC0-1.0",
+    "bytes": 6504,
+    "sha256": "2e8e123051fbe502cc7bc979accf1ea740815a5a0ebadb56708c392a6d3d800e"
+  }
+]

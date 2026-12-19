@@ -56,7 +56,7 @@ func _on_hp_damage(amount: int) -> void:
 	_regen_elapsed = 0.0
 	if not _rules.has("wallnut_guard") or not is_instance_valid(_plant):
 		return
-	if _plant.process_mode == Node.PROCESS_MODE_DISABLED:
+	if _plant.is_activity_blocked():
 		return
 	var rule: Dictionary = _rules["wallnut_guard"]
 	var threshold: int = maxi(1, int(rule.get("health_per_trigger", 20)))
@@ -106,12 +106,12 @@ func _process(delta: float) -> void:
 			hp.grant_bonus_armor(int(growth.get("per_second", 100)),
 				int(growth.get("cap", 1000)))
 
-## “任何形式死亡”由角色既有死亡事件统一通知；直接生成原版滚动弹体。
+## 正常死亡与玩家铲除均触发；系统清场和升级替换不发放战斗收益。
 func _on_death() -> void:
 	if _bowled:
 		return
 	_bowled = true
-	if not is_instance_valid(_plant) or not _plant.is_inside_tree():
+	if not is_instance_valid(_plant) or not _plant.can_trigger_death_reward(Plant000Base.DeathRewardPolicy.ANY_REAL_DEATH):
 		return
 	var game: MainGameManager = Global.main_game
 	if not is_instance_valid(game) or not is_instance_valid(game.bullets):
@@ -129,4 +129,4 @@ func _on_death() -> void:
 		Bullet000NormBase.E_InitParasAttr.BulletLane: _plant.lane,
 		Bullet000NormBase.E_InitParasAttr.Position: game.bullets.to_local(_plant.global_position),
 	})
-	game.bullets.add_child(projectile)
+	ProjectileRuntime.attach(game.bullets, projectile)

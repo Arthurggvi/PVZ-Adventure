@@ -2,6 +2,9 @@
 extends Node
 class_name BattleEnvironmentAudio
 
+## 暂停中已经提交的声学状态；首次暂停与恢复仍按原通路提交。
+var _last_suspended_state := Vector3(-1.0,-1.0,-1.0)
+
 ## 当前环境的只读参数。
 var profile: BattleEnvironmentProfile
 ## 按近战、远声、环境声顺序记录临时总线名。
@@ -86,6 +89,10 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 func apply_state(strength: float, event_energy: float, suspended: bool) -> void:
 	if _buses.is_empty() or _disposed:
 		return
+	var state := Vector3(strength,event_energy,1.0 if suspended else 0.0) # 冻结参数值及暂停标志。
+	if suspended and state == _last_suspended_state:
+		return # 暂停中的声学参数不变，不重复写入总线和音频流。
+	_last_suspended_state = state if suspended else Vector3(-1.0,-1.0,-1.0)
 	var cutoffs := Vector3(profile.combat_cutoff_hz, profile.distant_cutoff_hz, profile.ambience_cutoff_hz) # 三类声音分别保留可辨识度。
 	for i: int in range(3): # 每类只维护一组效果，和发声对象数量无关。
 		_filters[i].cutoff_hz = exp(lerpf(log(20500.0), log(cutoffs[i] * (1.0 - event_energy * 0.10)), strength))

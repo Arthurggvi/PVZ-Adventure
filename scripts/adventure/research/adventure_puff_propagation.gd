@@ -10,31 +10,28 @@ const CROSS_OFFSETS: Array[Vector2i] = [
 	Vector2i.ZERO, Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1),
 ]
 
-## [param killed] 为本次已确认死亡的敌人；[param source_profile] 为发射时冻结的来源配置。
+## [param killed] 为已确认死亡的敌人；[param source_profile] 为发射时冻结的配置；[param lease] 与 [param ticket] 为出手时战局身份。
 ## 当场确定脚下活格子，延迟到物理提交后再种植；来源植物死亡不影响已发射孢子。
-static func infect(killed: Character000Base, source_profile: PlantSpawnProfile) -> void:
-	if not is_instance_valid(killed) or not killed.is_death \
+static func infect(killed: Character000Base, source_profile: PlantSpawnProfile, lease: PhaseBattleLease, ticket: int) -> void:
+	if lease == null or not lease.is_active(ticket) or not is_instance_valid(killed) or not killed.is_death \
 			or not _has_effect(source_profile, &"puff_infection"):
 		return
 	var game: MainGameManager = Global.main_game # 击杀所属的当前战场，拒绝跨场景回调。
 	if not _active_battle(game) or game.board == null or not game.is_ancestor_of(killed):
 		return
 	var board: BoardRuntime = game.board # 延迟提交期间不能转移到重建后的种植空间。
-	var round_index: int = game.curr_game_round # 固定击杀轮次，拒绝同场景下一轮的晚到回调。
 	var feet: Vector2 = killed.global_position # 普通僵尸的根节点就是实际地面脚点。
 	if killed is ZB000Base:
 		# 僵王素材可偏离根节点；复用其出生定位的脚底偏移契约。
 		feet = killed.to_global(Vector2(0.0, (killed as ZB000Base).get_boss_feet_offset_y()))
 	var cell: PlantCell = board.cell_at_ground_point(feet, killed.lane) # 即时脚点，不吸附空洞。
 	if cell != null:
-		_commit_infection.call_deferred(game, board, round_index, cell, source_profile)
+		_commit_infection.call_deferred(lease, ticket, cell, source_profile)
 
-## [param game]、[param board]、[param round_index] 为击杀时冻结的战场、空间及轮次。
+## [param lease] 与 [param ticket] 为实际出手时的战场、棋盘、轮次及阶段身份。
 ## [param cell] 为当时的脚下格；[param profile] 为来源配置；失效或已结束的战斗不再生成。
-static func _commit_infection(game: MainGameManager, board: BoardRuntime, round_index: int,
-		cell: PlantCell, profile: PlantSpawnProfile) -> void:
-	if not _active_battle(game) or game.curr_game_round != round_index or game.board != board \
-			or not _active_cell(cell) or cell.board != board:
+static func _commit_infection(lease: PhaseBattleLease, ticket: int, cell: PlantCell, profile: PlantSpawnProfile) -> void:
+	if not lease.is_active(ticket) or not _active_cell(cell):
 		return
 	_spawn(cell, profile)
 

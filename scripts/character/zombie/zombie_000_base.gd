@@ -11,6 +11,30 @@ class_name Zombie000Base
 
 #region 僵尸类基础属性
 @export var zombie_type:CharacterRegistry.ZombieType
+## Variant metadata is independent of tier and spawn source. Scene inheritance
+## supplies the original body; the multiplier is applied before tier binding.
+@export var variant_base_type: CharacterRegistry.ZombieType = CharacterRegistry.ZombieType.Null
+@export var variant_health_factor: float = 1.0
+var _variant_birth_prepared := false
+var variant_appearance_prepared := false
+
+func prepare_variant_birth() -> void:
+	if _variant_birth_prepared or variant_base_type == CharacterRegistry.ZombieType.Null:
+		return
+	_variant_birth_prepared = true
+	var health := get_node("HpComponent") as HpComponentZombie
+	var stages := get_node("HpStageChangeComponent") as HpStageChangeComponent
+	stages.set_spawn_max_health(maxi(1, roundi(health.max_hp * variant_health_factor)))
+
+func _enter_tree() -> void:
+	# Direct almanac/showcase scene instances also receive base variant health.
+	prepare_variant_birth()
+	if variant_base_type != CharacterRegistry.ZombieType.Null and not variant_appearance_prepared:
+		var textures: Dictionary = AdventureZombieTierArtCatalog.textures_for(int(zombie_type), &"base")
+		if not textures.is_empty():
+			AdventureZombieTierArt._apply_tree(self, textures)
+			variant_appearance_prepared = true
+
 ## 僵尸基础属性参数，_ready初始化
 @export_group("僵尸基础属性")
 ## 是否忽略梯子,即可以攻击梯子下的植物
@@ -35,10 +59,12 @@ enum IronType{
 @export var iron_type:IronType = IronType.Null
 
 ## 受弹命中产生的水平击退，方向固定背离正常植物阵地。
-## [param distance] 击退像素，非正值及死亡角色无效；重置行走基准防止动画位移抵消。
-func apply_projectile_knockback(distance: float) -> void:
-	if distance > 0.0 and is_instance_valid(move_component):
-		move_component.apply_forced_displacement(Vector2(distance, 0.0))
+## [param distance] 为世界像素，返回是否发生后移。眩晕和硬控保护期不影响此请求。
+func apply_projectile_knockback(distance: float) -> bool:
+	return distance > 0.0 and is_instance_valid(move_component) \
+		and move_component.apply_forced_displacement(Vector2(distance, 0.0))
+
+
 ## 僵尸铁器节点
 @export var iron_node:IronNode
 @export_subgroup("僵尸初始化状态")
@@ -75,12 +101,14 @@ func set_tier_suppressed(source_id: int, suppressed: bool) -> void:
 
 ## 返回等阶能力资格；基础星级生命与伤害倍率始终保留。
 func are_tier_skills_active() -> bool:
+	if is_instance_valid(hp_component) and not hp_component.death_effects_allowed():
+		return false
 	return _tier_active_at_death if _tier_death_state_set else _tier_suppressors.is_empty()
 
 ## 在任何死亡信号前记录沉默，避免负面节点的死亡清理顺序改变亡语结果。
 func _capture_tier_death_state() -> void:
 	if not _tier_death_state_set:
-		_tier_active_at_death = _tier_suppressors.is_empty()
+		_tier_active_at_death = _tier_suppressors.is_empty() and (not is_instance_valid(hp_component) or hp_component.death_effects_allowed())
 		_tier_death_state_set = true
 
 ## 返回是否仍为载具整体；散架后的单个雪橇僵尸属于普通僵尸。
@@ -114,6 +142,8 @@ var nonlethal_displacement_exile := false
 var _right_entry_end_x: float = INF
 ## 逃跑、撤退和清场沿用死亡信号清理登记；该同步退场期间不记玩家击杀。
 var retiring_from_battle := false
+## A death replacement has reserved its next entity; ordinary ash presentation must not duplicate it.
+var fungal_rebirth_queued: bool = false
 ## Original combat spawn modifier; used to derive explicit child-spawn policy.
 var combat_spawn_modifier: ZombieSpawnModifier = null
 
@@ -144,8 +174,64 @@ func contained_zombie_wave_health() -> int:
 
 ## 是否参与自然出怪的提前刷新数量统计；博士召唤及其衍生僵尸为 false，全场计数不受影响。
 var participates_natural_refresh: bool = true
+## 本个体能否产出战利品；出生时确定，复生个体及其后代继承禁掉落规则。
+var allows_loot_drops: bool = true
 ## 战场内换行会短暂离树；管理器在这次重挂期间保留原有登记。
 var is_changing_lane := false
+## 临时离场的施放实例，零表示仍可参与战斗。保留原波次、血池及派生身份。
+var _absence_source: int = 0
+## 暂停整棵角色子树前的处理模式，避免回场覆盖关卡选择的暂停策略。
+var _presence_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
+
+## [param source_id] 独占本次离场。仅锁定可移动的活体，不抢占抓取、换行或飞行的落地回调。
+func begin_temporary_absence(source_id: int) -> bool:
+	if source_id == 0 or _absence_source != 0 or not can_process() or not phase_allows_hit() \
+			or is_death or is_hypno or retiring_from_battle or is_changing_lane or is_body_up_from_ground \
+			or not is_instance_valid(attack_component) or not is_instance_valid(hurt_box_component) \
+			or not is_instance_valid(move_component) or not move_component.can_receive_forced_displacement() \
+			or move_component.has_lane_shift() or move_component.is_forced_airborne():
+		return false
+	_presence_mode = process_mode
+	# 光环和战场监听器不一定在角色子树内，单独撤销本体提供的等阶输出。
+	set_tier_suppressed(source_id, true)
+	_absence_source = source_id
+	move_component.cancel_forced_displacement()
+	attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.TemporaryAbsence)
+	hurt_box_component.disable_component(ComponentNormBase.E_IsEnableFactor.TemporaryAbsence)
+	process_mode = Node.PROCESS_MODE_DISABLED
+	return true
+
+## [param source_id] 必须是持有该活体的施放实例，旧场清理不得影响后续传送。
+func is_absent_for(source_id: int) -> bool:
+	return source_id != 0 and _absence_source == source_id
+
+## 归还 [param source_id] 暂停的原生行为。退场中的实例仍保留自己的死亡门禁。
+func end_temporary_absence(source_id: int) -> void:
+	if not is_absent_for(source_id):
+		return
+	_absence_source = 0
+	process_mode = _presence_mode
+	if not is_inside_tree() or is_queued_for_deletion() or is_death:
+		return
+	set_tier_suppressed(source_id, false)
+	# 回场期间的净化可能触发速度重算。现在重新合成仍有效的行动倍率与相位计时器。
+	refresh_phase_behavior()
+	move_component.update_previous_ground_global_x()
+	hurt_box_component.enable_component(ComponentNormBase.E_IsEnableFactor.TemporaryAbsence)
+	attack_component.enable_component(ComponentNormBase.E_IsEnableFactor.TemporaryAbsence)
+
+## 角色外部的延迟攻击也必须复核当前是否在场。
+func phase_allows_attack() -> bool:
+	return _absence_source == 0 and super()
+
+## 不让独立索敌器在离场期间建立新锁定。
+func phase_allows_aim() -> bool:
+	return _absence_source == 0 and super()
+
+## 在碰撞变更提交前立即拒绝追踪弹、周期伤害和新控制，保留原生强制清场路径。
+func phase_allows_hit() -> bool:
+	return _absence_source == 0 and super()
+
 ## 僵尸当前受击状态。抓取是终态，上浮、下潜等动画回调不能解除锁定。
 var curr_be_attack_status:E_BeAttackStatusZombie=E_BeAttackStatusZombie.IsNorm:
 	set(value):
@@ -255,14 +341,19 @@ enum E_ZInitAttr{
 	ParticipatesNaturalRefresh,
 	## 生成管理器在角色就绪后、登记前完成魅惑，使子代直接加入友军。
 	StartsHypnotized,
+	## 独立于波次、等阶和阵营的掉落资格，省略时沿用普通掉落。
+	AllowsLootDrops,
 }
 
 ## 修改初始化状态，在添加到场景树之前调用
 func init_zombie(zombie_init_para:Dictionary):
+	prepare_variant_birth()
 	self.character_init_type = zombie_init_para.get(E_ZInitAttr.CharacterInitType, E_CharacterInitType.IsNorm)
 	self.is_mini_zombie = zombie_init_para.get(E_ZInitAttr.IsMiniZombie, false)
 	# 入树前注入来源，供 ready 中的衍生生成和主场景登记使用。
 	self.participates_natural_refresh = zombie_init_para.get(E_ZInitAttr.ParticipatesNaturalRefresh, true)
+	allows_loot_drops = zombie_init_para.get(E_ZInitAttr.AllowsLootDrops, true)
+	_initial_friendly_pending = bool(zombie_init_para.get(E_ZInitAttr.StartsHypnotized, false))
 	match self.character_init_type:
 		E_CharacterInitType.IsNorm:
 			self.is_pot_zombie = zombie_init_para.get(E_ZInitAttr.IsPotZombie, false)
@@ -278,8 +369,13 @@ func init_zombie(zombie_init_para:Dictionary):
 func _ready() -> void:
 	if is_mini_zombie:
 		update_mini_zombie()
-	super()
 	if character_init_type == E_CharacterInitType.IsNorm:
+		# 等阶修饰在入树前完成。没有等阶的召唤和旧关卡只复用基础韧性，不改血量和技能。
+		var tiers: Dictionary = AdventureZombieTierCatalog.DEFINITIONS # 所有战斗僵尸只有一个韧性初始化入口。
+		configure_control_resilience(tiers.get(adventure_tier_id, tiers[&"base"]),
+			zombie_type == CharacterRegistry.ZombieType.Z024Gargantuar)
+	super()
+	if character_init_type == E_CharacterInitType.IsNorm and not _initial_friendly_pending and records_enemy_discovery():
 		Global.record_almanac_encounter("zombie", int(zombie_type))
 	##INFO: 检测是否有头节点
 	var is_have_head:=false
@@ -290,6 +386,10 @@ func _ready() -> void:
 			break
 	if not is_have_head:
 		printerr(name, "没有获取头节点")
+
+## 原生友方召唤物不是敌方图鉴发现；普通僵尸默认保留原来的记录。
+func records_enemy_discovery() -> bool:
+	return true
 
 ## 初始化正常出战角色
 func ready_norm():
@@ -356,7 +456,7 @@ func judge_battlefield_update_speed() -> void:
 		if not game.game_para.accelerate_offscreen_zombies:
 			return
 		var board: BoardRuntime = game.board # 已装配的格位提供实际世界边界。
-		if board != null and board.definition != null and board.definition.accelerate_entry_from_last_column:
+		if board != null and board.accelerates_entry():
 			var cell: PlantCell = board.cell_at(Vector2i(lane, board.extent.y - 1)) # 当前攻击行的最右列。
 			if cell != null:
 				move_component.begin_entry_acceleration(cell.get_global_rect().position.x)
@@ -419,9 +519,7 @@ func ready_norm_signal_connect():
 	anim_component.signal_animation_finished.connect(move_component._on_animation_finished)
 
 	## 被魅惑信号
-	signal_character_be_hypno.connect(hurt_box_component.owner_be_hypno)
-	signal_character_be_hypno.connect(attack_component.owner_be_hypno)
-	signal_character_be_hypno.connect(move_component._walking_start)
+	# Attack, detection and hurt-box participants register themselves.
 
 	## 游泳信号
 	swim_box_component.signal_change_is_swimming.connect(change_is_swimming)
@@ -433,8 +531,10 @@ func ready_norm_signal_connect():
 		IronType.IronArmor2:
 			hp_component.signal_armor2_death.connect(func():iron_type=IronType.Null)
 
-	# 常规死亡掉落只抽取银币、金币和钻石。
-	hp_component.signal_hp_component_death.connect(drop_item_component.drop_coin)
+	# 出生时已确定掉落资格，复生个体死亡时不抽钱币或冒险材料。
+	if allows_loot_drops:
+		hp_component.before_death.connect(drop_item_component.capture_death_geometry, CONNECT_ONE_SHOT)
+		hp_component.signal_hp_component_death.connect(drop_item_component.drop_coin)
 
 	## 移动僵尸本体y位置,修改对应检测层面节点位置
 	move_component.signal_move_body_y.connect(move_y_zombie)
@@ -532,6 +632,8 @@ func retire_from_battle(keep_body: bool = false) -> void:
 
 ## 被小推车碾压
 func be_mowered_run(lawn_mover:LawnMover):
+	if not phase_allows_hit():
+		return
 	## 取消亡语
 	is_can_death_language = false
 	## 首先死亡无掉落
@@ -596,19 +698,29 @@ func begin_pool_grab() -> void:
 signal signal_hypno_enemy_killed(victim: Zombie000Base)
 
 ## [param attack_value] 是本次啃食伤害；[param attacker] 接收生命路由确认的实际死者。
-func be_zombie_eat(attack_value: int, attacker: Zombie000Base) -> void:
-	if not is_instance_valid(attacker) or not attacker.signal_hypno_enemy_killed.has_connections():
-		super.be_zombie_eat(attack_value, attacker)
+func be_zombie_eat(attack_value: int, attacker: Zombie000Base, receipt: Variant = null) -> void:
+	HpComponent.reset_hit_receipt(receipt, self)
+	if is_instance_valid(attacker) and not Relations.can_target(attacker, self):
 		return
-	var health := hp_component as HpComponentZombie # 沿用穿透、代伤和护甲处理。
-	attacker.report_hypno_kill(health.apply_hit(attack_value, BulletRegistry.AttackMode.Penetration, true, false))
+	var scope: CombatHitScope = CombatHitScope.for_plant_attack(attacker)
+	var health := hp_component as HpComponentZombie
+	var casualty: Zombie000Base = health.apply_hit(attack_value, BulletRegistry.AttackMode.Penetration,
+		true, false, true, 1.0, 0, -1, receipt, scope)
+	if is_instance_valid(attacker) and attacker.signal_hypno_enemy_killed.has_connections():
+		attacker.report_hypno_kill(casualty)
 
 ## 以原生穿透入口伤害 [param target]。[param damage] 是原始攻击值。
 ## [param drop] 和 [param sfx] 沿用原生表现；只在有杀敌监听时构造回执。
-func hit_as_hypnotized(target: Zombie000Base, damage: int, drop: bool, sfx: bool) -> void:
+func hit_as_hypnotized(target: Zombie000Base, damage: int, drop: bool, sfx: bool, scope: CombatHitScope = null) -> void:
+	if not is_instance_valid(target) or (scope == null and not Relations.can_target(self, target)):
+		return
+	if scope == null:
+		scope = CombatHitScope.for_plant_attack(self)
+	if not scope.permits_target(target):
+		return
 	var receipt: Variant = {} if signal_hypno_enemy_killed.has_connections() else null # 不让普通群伤分配无用回执。
 	var amount: int = hp_component.outgoing_damage(damage) if hp_component.missing_health_damage_per_percent > 0.0 else damage # 普通爆炸和巨人保留原始基数。
-	target.be_attacked_bullet(amount, BulletRegistry.AttackMode.Penetration, drop, sfx, 0, -1, receipt)
+	target.be_attacked_bullet(amount, BulletRegistry.AttackMode.Penetration, drop, sfx, 0, -1, receipt, scope)
 	if receipt != null:
 		report_hypno_kill(receipt.get("casualty") as Zombie000Base)
 
@@ -622,42 +734,55 @@ func report_hypno_kill(victim: Zombie000Base) -> void:
 ## [param is_cherry_bomb] 为 true 时，普通致死爆炸使用原版灰烬演出。
 ## [param armor_multiplier] 只传递装备防具倍率，不改变灰烬、穿透与转伤行为。
 ## [param hit_scope] 可观察并去重同一爆炸的实际承伤者。
+## [param receipt] 可选实际伤害回执，保留格挡、转伤及防具的结算结果。
 func be_bomb(attack_value: int, is_cherry_bomb: bool = false, armor_multiplier: float = 1.0,
-		hit_scope: CombatHitScope = null) -> Zombie000Base:
+		hit_scope: CombatHitScope = null, receipt: Variant = null, fire_based: bool = true) -> Zombie000Base:
 	is_can_death_language = false
 	var scope: CombatHitScope = hit_scope # 灰烬爆炸明确属于烧死，代伤者也接收同一来源。
-	if scope == null and is_cherry_bomb:
-		scope = CombatHitScope.new()
+	if scope == null:
+		scope = CombatHitScope.new() # 范围伤害归因必须随实际承伤者转移。
 	var previous_cause: CombatHitScope.DeathCause = scope.death_cause if scope != null else CombatHitScope.DeathCause.NORMAL # 不污染调用方复用的群组。
-	if is_cherry_bomb:
+	var previous_tags: int = scope.hit_tags if scope != null else 0 # 爆炸标签独立于灰烬死因。
+	if scope != null:
+		scope.hit_tags |= CombatHitScope.HitTag.EXPLOSION | CombatHitScope.HitTag.AREA
+	if is_cherry_bomb and fire_based:
 		scope.death_cause = CombatHitScope.DeathCause.FIRE
 	var casualty: Zombie000Base = (hp_component as HpComponentZombie).apply_hit(
 		attack_value, BulletRegistry.AttackMode.Penetration, false, false, true, armor_multiplier,
-		0, -1, null, scope) # 可能是承受转移伤害的保护者。
+		0, -1, receipt, scope) # 可能是承受转移伤害的保护者。
 	if scope != null:
 		scope.death_cause = previous_cause
-	if is_death and not _preserves_blast_death_animation():
-		## 在在灰烬动画条件下
-		if is_cherry_bomb and (not is_swimming or not curr_be_attack_status != E_BeAttackStatusZombie.IsDownGround):
+		scope.hit_tags = previous_tags
+	finish_ash_death(is_cherry_bomb)
+	set_deferred("is_can_death_language", true)
+	return casualty
+
+## 已确认死亡后复用辣椒/樱桃灰烬演出；[param show_ash] 为是否播放焚化。
+## 保留原生菌体转化和特殊物种死亡流程，未死亡时无副作用。
+func finish_ash_death(show_ash: bool = true) -> void:
+	if is_death and not fungal_rebirth_queued and not _preserves_blast_death_animation():
+		if show_ash and (not is_swimming or curr_be_attack_status == E_BeAttackStatusZombie.IsDownGround):
 			charred_component.play_charred_anim()
 			report_death_residue(charred_component, Vector2.ZERO)
 		queue_free()
-	set_deferred("is_can_death_language", true)
-	return casualty
 
 
 ## 返回致死爆炸是否保留物种自身的死亡演出。
 func _preserves_blast_death_animation() -> bool:
 	return false
 
-## 被大嘴花吃
-func be_chomper_eat(attack_value:int):
+## 被大嘴花吞噬：直接清空生命及防具，保留正式死亡通知。
+## 不吞噬无敌、已死亡或退场目标；返回是否实际吞噬成功。
+func be_chomper_eat() -> bool:
+	if is_death or is_queued_for_deletion() or retiring_from_battle or hp_component.is_damage_immune():
+		return false
 	is_can_death_language = false
-	hp_component.Hp_loss(attack_value,BulletRegistry.AttackMode.Penetration, false, false)
+	hp_component.Hp_loss_death(false)
 	if is_death:
 		queue_free()
-	#await get_tree().process_frame
+		return true
 	set_deferred("is_can_death_language", true)
+	return false
 
 ## 承受 [param attack_value] 压砸伤害；[param armor_multiplier] 修正防具消耗，[param hit_scope] 观察真正的承伤者。
 ## 返回本次实际被压死的敌人，保护者承伤后可能与原目标不同。
@@ -676,11 +801,13 @@ func be_squash(attack_value: int = 1800, armor_multiplier: float = 1.0,
 ## 铁器被吸走
 ## 非一类防具和非二类防具需重写该函数
 func be_magnet_iron():
+	if not phase_allows_hit():
+		return
 	match iron_type:
 		IronType.IronArmor1:
-			hp_component.apply_unblocked_loss(hp_component.curr_hp_armor1, BulletRegistry.AttackMode.Norm, false, false)
+			(hp_component as HpComponentZombie).remove_magnetic_armor(true)
 		IronType.IronArmor2:
-			hp_component.apply_unblocked_loss(hp_component.curr_hp_armor2, BulletRegistry.AttackMode.Norm, false, false)
+			(hp_component as HpComponentZombie).remove_magnetic_armor(false)
 		IronType.IronItem:
 			loss_iron_item()
 
@@ -731,34 +858,35 @@ func is_blover_flying_target() -> bool:
 
 ## 原生飞行者可接管三叶草向右吹退 [param _cells] 格；[param _flying] 为本次风力判定的天空状态。
 ## 默认返回 false，由共用风服务继续执行既有地面/气球规则；不得同时建立两条位移。
-func handle_blover_wind(_cells: int, _flying: bool) -> bool:
+func handle_blover_wind(_cells: int, _flying: bool, _on_exit: Callable = Callable()) -> bool:
 	return false
 
 
-## 返回是否因水草缠绕、眩晕、恐惧或抛起暂停攻击和跳跃行为。
+## 原生免疫三叶草风力的结构可拒绝持续外力，普通角色仍由移动组件执行免控门禁。
+func accepts_blover_pressure() -> bool:
+	return true
+
+
+## 原生攻击、跳跃和特殊动作都遵守战场相位、拖拽和完整的硬控状态。
 func is_action_suspended() -> bool:
-	return curr_be_attack_status == E_BeAttackStatusZombie.IsDraggedUnder \
-			or is_stunned() or (is_instance_valid(move_component) and (
-		move_component.is_forced_airborne() or move_component.is_fleeing()))
+	return not phase_allows_attack() or curr_be_attack_status == E_BeAttackStatusZombie.IsDraggedUnder \
+		or is_hard_controlled()
 
 
-## [param duration] 为负面效果入口验证过的游戏秒数；连续命中只延长当前剩余时间。
-func be_stunned(duration: float) -> void:
-	if not can_receive_control_effects():
-		return
-	# 每个僵尸复用一个随场景暂停的计时器，由角色持有并随角色释放。
-	var timer: Timer = all_timer[E_TimerType.Stun]
-	if not is_instance_valid(timer):
-		timer = GlobalUtils.create_new_timer_once(self, _end_stun)
-		timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
-		all_timer[E_TimerType.Stun] = timer
-		# 多发眩晕复用同一个死亡清理连接。
+## 请求 [param duration] 原始游戏秒的眩晕。默认取较晚期限；[param stack] 指定续时或替换。
+## [param ceiling] 是本次可达到的总秒数，[param carry_limit] 是续时可继承的已结算秒数。
+## 返回实际写入的剩余时长；免疫、韧性拒绝及未延长时返回零，不改变其他控制。
+func be_stunned(duration: float, stack: ControlSettlement.Stack = ControlSettlement.Stack.REFRESH,
+		ceiling: float = INF, carry_limit: float = INF) -> float:
+	var applied: float = ControlSettlement.timed(self, E_TimerType.Stun, duration, _end_stun,
+		stack, ceiling, carry_limit) # 复用一个原生计时器，续时不重复发出停速信号。
+	if applied <= 0.0:
+		return 0.0
 	if not signal_character_death.is_connected(_end_stun):
 		signal_character_death.connect(_end_stun, CONNECT_ONE_SHOT)
-	if timer.time_left < duration:
-		timer.start(duration)
 	if not is_stunned():
 		update_speed_factor(0.0, E_Influence_Speed_Factor.Stun)
+	return applied
 
 
 ## 到期或死亡时解除眩晕，让其他速度因子和死亡动画继续生效。
@@ -770,24 +898,30 @@ func _end_stun() -> void:
 
 
 #region 黄油
-## 黄油糊脸
-##[butter_time:float]:黄油糊脸时间
-func be_butter(butter_time:float=4):
-	if not is_death and can_receive_control_effects():
-		## 黄油节点
-		if not is_instance_valid(butter_splat):
-			butter_splat = SceneRegistry.BUTTER_SPLAT.instantiate()
-			# 将精灵添加到当前场景中
-			add_child(butter_splat)
-		butter_splat.visible = true
-		butter_splat.global_position = head_node.to_global(Vector2(20, 10))
+## 物种可根据载具、潜地或抛飞状态拒绝黄油，通用资格由结算入口核验。
+func can_receive_butter() -> bool:
+	return true
 
-		## 更新速度
-		update_speed_factor(0.0, E_Influence_Speed_Factor.Butter)
-		if not is_instance_valid(all_timer[E_TimerType.Butter]):
-			all_timer[E_TimerType.Butter] = GlobalUtils.create_new_timer_once(self, _on_butter_timer_timeout)
+## 仅实际写入黄油时调用，供需要切换姿态的物种处理。
+func on_butter_control() -> void:
+	pass
 
-		all_timer[E_TimerType.Butter].start(butter_time)
+## [param butter_time] 为黄油秒数，[param stack] 区分新命中和已结算的快照。返回新期限或零。
+func be_butter(butter_time: float = 4.0, stack: ControlSettlement.Stack = ControlSettlement.Stack.REFRESH) -> float:
+	if not can_receive_butter() or not is_instance_valid(head_node):
+		return 0.0
+	var applied: float = ControlSettlement.timed(self, E_TimerType.Butter, butter_time,
+		_on_butter_timer_timeout, stack) # 已经更长的黄油不覆盖、不重复计费。
+	if applied <= 0.0:
+		return 0.0
+	on_butter_control()
+	if not is_instance_valid(butter_splat):
+		butter_splat = SceneRegistry.BUTTER_SPLAT.instantiate()
+		add_child(butter_splat)
+	butter_splat.visible = true
+	butter_splat.global_position = head_node.to_global(Vector2(20, 10))
+	update_speed_factor(0.0, E_Influence_Speed_Factor.Butter)
+	return applied
 
 ## 死亡时停止黄油
 func death_stop_butter():
@@ -800,22 +934,60 @@ func _on_butter_timer_timeout() -> void:
 	butter_splat.visible = false
 #endregion
 
+## [param timers] 为原生控制的已结算剩余秒数，[param after_freeze] 是冻后减速秒数。
+## [param elapsed] 扣除快照等待秒数。恢复不会重置目标韧性。
+func restore_timed_controls(timers: Dictionary, after_freeze: float, elapsed: float = 0.0) -> void:
+	var types := Character000Base.E_TimerType # 依原生计时器种类重建到期回调。
+	var freeze: float = timers.get(types.IceFreeze, 0.0) # 冻结可能在等待入场时自然到期。
+	var slow: float = float(timers.get(types.IceDecelerate, 0.0)) - elapsed # 已生效减速由旧时钟继续扣除。
+	if freeze > 0.0 and freeze <= elapsed:
+		slow = maxf(slow, freeze + after_freeze - elapsed)
+	restore_cold_clocks(slow, freeze - elapsed, after_freeze)
+	var butter: float = float(timers.get(types.Butter, 0.0)) - elapsed # 过期黄油不重新挂到头部。
+	if butter > 0.0:
+		be_butter(butter, ControlSettlement.Stack.RESTORE)
+	be_stunned(float(timers.get(types.Stun, 0.0)) - elapsed, ControlSettlement.Stack.RESTORE)
+
 #region 僵尸吃大蒜换行
-## 大蒜反应结束后，仍存活的僵尸开始换行。
+## 净化原生限时冻结、减速、眩晕和黄油；不取消物种位移、入场或换行。
+func clear_timed_controls() -> void:
+	clear_action_stops()
+	clear_cold()
+	var stun: Timer=all_timer.get(E_TimerType.Stun) as Timer # 原生眩晕。
+	if is_instance_valid(stun):
+		_end_stun()
+	var butter: Timer=all_timer.get(E_TimerType.Butter) as Timer # 原生黄油糊脸。
+	if is_instance_valid(butter):
+		butter.stop()
+		if is_instance_valid(butter_splat):
+			_on_butter_timer_timeout()
+
+## 原版厌恶节点只在真实闭颌时按需创建。
+var _garlic_reaction: Node
+
+## 重复闭颌不得重置原版厌恶时钟。
 func update_lane_on_eat_garlic():
-	if not can_receive_control_effects():
+	if has_garlic_reaction() or is_death or is_queued_for_deletion() or is_hypno or not can_receive_control_effects() or not move_component.can_receive_forced_displacement():
 		return
-	SoundManager.play_character_SFX("yuck")
-	update_speed_factor(0.0, E_Influence_Speed_Factor.EatGarlic)
-	await get_tree().create_timer(0.5, false).timeout
-	if is_death or is_queued_for_deletion() or not is_inside_tree():
+	var game: MainGameManager = Global.main_game # 拒绝展示及非战斗实例。
+	if not is_instance_valid(game) or not game.is_ancestor_of(self) or not game.zombie_manager.is_game_running():
 		return
-	update_speed_factor(1.0, E_Influence_Speed_Factor.EatGarlic)
-	update_lane()
+	var reaction_script: Script = load("res://scripts/character/zombie/garlic_classic_reaction.gd") # 按需加载。
+	_garlic_reaction = reaction_script.new()
+	add_child(_garlic_reaction)
+	_garlic_reaction.start(self)
+
+## 原版厌恶期间禁止再次啃食。
+func has_garlic_reaction() -> bool:
+	return is_instance_valid(_garlic_reaction) and _garlic_reaction.active()
+
+## 仅大蒜纵向改道服从其厌恶状态的硬控暂停。
+func garlic_motion_paused() -> bool:
+	return has_garlic_reaction() and _garlic_reaction.motion_paused()
 
 
 ## 选同类相邻行并更新战场登记。实际位移走移动组件，和击飞的斜坡修正相加。
-func update_lane() -> void:
+func update_lane(hold_garlic_gate: bool = false) -> void:
 	var game: MainGameManager = Global.main_game # 只在当前战斗的僵尸行内切换。
 	if is_death or is_queued_for_deletion() or not is_instance_valid(game) or not game.is_ancestor_of(self):
 		return
@@ -833,19 +1005,38 @@ func update_lane() -> void:
 			available.append(neighbor)
 	if available.is_empty():
 		return
-	var next_lane: int = available.pick_random() # 双侧可用时保持原有随机选择。
-	var next_row: ZombieRow = rows[next_lane] # 目标行负责渲染层和战场登记。
-	var row_offset: float = next_row.zombie_create_position.global_position.y \
-		- rows[lane].zombie_create_position.global_position.y # 只改变行距，保留当前斜坡高度。
-	lane = next_lane
-	signal_lane_update.emit()
+	var next_lane: int = available.pick_random() # 大蒜保留原有随机相邻行选择。
+	try_shift_to_lane(next_lane,1.0,ComponentNormBase.E_IsEnableFactor.Garlic,hold_garlic_gate)
 
-	# 换行时禁用攻击；移动组件完成换行后解除这一原因。
-	attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Garlic)
+## 请求确定的同地形相邻行。[param seconds] 为原生位移时间；[param gate] 负责独立攻击门禁。
+## 先接纳位移，再提交行号、管理器信号及父节点，拒绝时不会产生错误登记。
+func try_shift_to_lane(next_lane: int, seconds: float = 1.0,
+		gate: ComponentNormBase.E_IsEnableFactor = ComponentNormBase.E_IsEnableFactor.LaneShift,
+		hold_gate: bool = false) -> bool:
+	var game: MainGameManager = Global.main_game # 仅操作本实体所属的真实战场。
+	if is_death or is_queued_for_deletion() or not is_instance_valid(game) or not game.is_ancestor_of(self) or not is_instance_valid(game.zombie_manager) or not is_instance_valid(move_component) or not is_instance_valid(attack_component):
+		return false
+	if abs(next_lane-lane)!=1 or not game.zombie_manager.is_lane_open(lane) or not game.zombie_manager.is_lane_open(next_lane) or not move_component.can_receive_forced_displacement() or not is_finite(seconds) or seconds<=0.0:
+		return false
+	if gate==ComponentNormBase.E_IsEnableFactor.LaneShift and (has_garlic_reaction() or move_component.has_lane_shift()):
+		return false
+	var rows: Array[ZombieRow] = game.zombie_manager.all_zombie_rows # 与原生索引及渲染行一致。
+	var next_row: ZombieRow = rows[next_lane]
+	if next_row.zombie_row_type!=curr_zombie_row_type:
+		return false
+	var row_offset: float = next_row.zombie_create_position.global_position.y-rows[lane].zombie_create_position.global_position.y
+	if is_zero_approx(row_offset):
+		return false
+	attack_component.disable_component(gate)
+	var finish: Callable = Callable() if hold_gate else attack_component.enable_component.bind(gate)
+	if not move_component.apply_forced_displacement(Vector2(0.0,row_offset),seconds,0.0,finish):
+		if finish.is_valid():
+			finish.call()
+		return false
+	lane=next_lane
+	signal_lane_update.emit()
 	_reparent_with_action_timers(next_row)
-	var finish: Callable = attack_component.enable_component.bind(ComponentNormBase.E_IsEnableFactor.Garlic) # 恢复大蒜暂时关闭的攻击。
-	if not move_component.apply_forced_displacement(Vector2(0.0, row_offset), 1.0, 0.0, finish):
-		finish.call()
+	return true
 
 ## [param next_row] 为已验证的新行；可逆换父节点时保留动作计时器进度和手动暂停意图。
 ## SpeedTimer 的真正离树仍会停止；这里只恢复本次换行前实际在运行的计时器。
@@ -856,9 +1047,15 @@ func _reparent_with_action_timers(next_row: ZombieRow) -> void:
 		if timer != null and not timer.is_stopped():
 			saved.append({"timer": timer, "remaining": timer.get_base_time_left(),
 				"period": timer.base_wait_time, "paused": timer.manual_paused})
+	# 物理重挂会注销再注册水域碰撞；保持已发布水态，待真实重叠更新后统一提交。
+	var water: WaterContactArea = swim_box_component.water_contact_area if is_instance_valid(swim_box_component) else null
+	if is_instance_valid(water):
+		water.begin_relocation()
 	is_changing_lane = true
 	reparent(next_row)
 	is_changing_lane = false
+	if is_instance_valid(water):
+		water.end_relocation()
 	for entry: Dictionary in saved: # 只恢复这次换行亲自暂停的任务，已经停止的动作不重启。
 		var timer: SpeedTimer = entry["timer"] as SpeedTimer # 原节点仍属于本角色，不重建计时器。
 		if not is_instance_valid(timer) or not timer.is_inside_tree() or is_death:
@@ -903,3 +1100,14 @@ func update_mini_zombie():
 	hurt_box_component.scale *= 2
 
 #endregion
+
+func can_receive_hypnosis() -> bool:
+	return super() and not retiring_from_battle \
+		and curr_be_attack_status != E_BeAttackStatusZombie.IsDraggedUnder
+
+func _on_hypnotized() -> void:
+	move_component.update_previous_ground_global_x()
+	move_component._walking_start()
+
+func combat_target_active() -> bool:
+	return super() and not retiring_from_battle

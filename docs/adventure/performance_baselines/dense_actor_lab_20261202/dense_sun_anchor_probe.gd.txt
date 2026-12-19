@@ -1,0 +1,186 @@
+## 熔炉四路密集弹幕专项；独立存档、固定阵容、原生攻击和受伤。
+extends Node
+
+const Stage = preload("res://tests/adventure/joe_acceptance_stage.gd")
+const Metrics = preload("res://tools/performance/metrics.gd")
+const Audit = preload("res://tools/performance/dense_actor_audit.gd")
+const SunAudit = preload("res://tools/performance/dense_sun_anchor_audit.gd")
+var _battle: MainGameManager
+var _created := 0
+var _fire := 0
+var _hits := 0
+var _peak := 0
+var _targets: Array[Zombie000Base] = []
+var _trace: Array[Array] = []
+var _trace_start := -1
+
+func _ready() -> void:
+	get_tree().current_scene = null
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+func _profile(kind: int, stars: int, prefix: String, suffixes: Array) -> PlantSpawnProfile:
+	var record := PlantCardInstance.new()
+	record.uid = "PC%06d" % kind
+	record.plant_type = kind
+	record.stars = stars
+	for index: int in suffixes.size():
+		record.set_promotion(index + 1, "promotion_" + prefix + "_" + suffixes[index])
+	return PlantSpawnProfile.create(record.to_dict(), AdventureResearchBattleEffects.new())
+
+func _plant(row: int, col: int, kind: int, profile: PlantSpawnProfile) -> void:
+	var cell: PlantCell = _battle.board.cell_at(Vector2i(row,col))
+	var plant: Plant000Base = cell.create_plant(kind,false,false,false,false,profile,PlantCell.PlacementOrigin.LevelSetup)
+	assert(is_instance_valid(plant), "plant fixture")
+
+func _bullet(child: Node) -> void:
+	if child is Bullet000NormBase:
+		_created += 1
+		if child.bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+			_fire += 1
+
+func _hit(loss: int, fixture: int) -> void:
+	_hits += 1
+	if _trace_start>=0: _trace.append([Engine.get_physics_frames()-_trace_start,fixture,loss])
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	seed(20261202)
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_battle = await Stage.open(self,false,false,false)
+	assert(is_instance_valid(_battle))
+	get_tree().paused = true
+	for cell: PlantCell in _battle.board.cells():
+		for plant: Plant000Base in cell.living_plants():
+			plant.be_shovel_kill()
+	for zombie: Zombie000Base in _battle.zombie_manager.all_zombies_1d.duplicate():
+		zombie.retire_from_battle()
+	get_tree().paused = false
+	for frame: int in 5:
+		await get_tree().process_frame
+	var pea := _profile(29,9,"split_pea",["2","22","222"])
+	var guard := _profile(38,9,"umbrella",["reflect","no_entry","flower_guard"])
+	var torch := _profile(23,7,"torchwood",["electrocute","detonate"])
+	var sun := _profile(2,9,"sunflower",["light_conversion","synergy","resonance"])
+	for row: int in 4:
+		_plant(row,0,38,guard)
+		for col: int in range(1,5):
+			if col==4 and row in [1,2]:
+				_plant(row,col,38,guard)
+			elif row!=3 or col<=2:
+				_plant(row,col,29,pea)
+		_plant(row,5,23,torch)
+		for col: int in range(6,10 if row!=0 else 7):
+			_plant(row,col,2,sun)
+	_battle.bullets.child_entered_tree.connect(_bullet)
+	var types: Array[int] = [1,5,7,8]
+	for row: int in 4:
+		var base: float = _battle.board.cell_at(Vector2i(row,10)).get_spawn_global_position().x
+		for index: int in 12:
+			var zombie: Zombie000Base = _battle.zombie_manager.create_skill_zombie(types[index%4],row,base+float(index*8),&"tier5")
+			assert(is_instance_valid(zombie))
+			zombie.move_component.set_move_rate_source(get_instance_id(),0.0)
+			_targets.append(zombie)
+			zombie.hp_component.received_attack.connect(_hit.bind(row*12+index))
+			if index%4==3:
+				await get_tree().process_frame
+	var mode: String = "full"
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--actor-mode="): mode=argument.trim_prefix("--actor-mode=")
+	var audit := Audit.new()
+	var inventory: Dictionary = audit.inspect(_battle)
+	var removed: Dictionary = audit.remove(mode)
+	print("ACTOR_INVENTORY ",JSON.stringify({"mode":mode,"inventory":inventory,"removed":removed}))
+	print("DENSE_READY ",Stage.actor_counts(_battle))
+	for frame: int in 120:
+		await get_tree().process_frame
+	RenderingServer.render_loop_enabled=mode!="render_off"
+	for frame: int in 10:
+		await get_tree().process_frame
+	var metrics := Metrics.new()
+	var start: int = Engine.get_physics_frames()
+	_trace_start=start
+	print("ACTOR_SAMPLE_START ",OS.get_process_id())
+	var shots_before: int = _created
+	var fire_before: int = _fire
+	var hits_before: int = _hits
+	metrics.begin()
+	while Engine.get_physics_frames() - start < 240:
+		await get_tree().process_frame
+		metrics.tick()
+		_peak = maxi(_peak,_battle.bullets.get_child_count())
+	print("ACTOR_SAMPLE_END")
+	var report: Dictionary = metrics.finish()
+	report["shots"] = _created-shots_before
+	report["fire"] = _fire-fire_before
+	report["hits"] = _hits-hits_before
+	report["peak_bullets_children"] = _peak
+	report["actors"] = Stage.actor_counts(_battle)
+	report["mode"]=mode
+	report["removed"]=removed
+	var hp: Array = []
+	var positions: Array = []
+	for zombie: Zombie000Base in _targets:
+		hp.append(zombie.hp_component.get_all_hp() if is_instance_valid(zombie) else -1)
+		positions.append([zombie.position.x,zombie.position.y] if is_instance_valid(zombie) else [])
+	report["hp"]=hp
+	report["positions"]=positions
+	var trace_text: String = JSON.stringify(_trace)
+	report["trace_sha256"]=trace_text.sha256_text()
+	var evidence: FileAccess = FileAccess.open("user://actor_trace.json",FileAccess.WRITE)
+	evidence.store_string(trace_text)
+	evidence.close()
+	print("DENSE_REPORT ",JSON.stringify(report))
+	assert(_fire>10 and _hits>10,"actual combat")
+	RenderingServer.render_loop_enabled=true
+	_trace_start=-1
+	if mode=="root_probe":
+		print("ACTOR_ROOT_PROBE ",JSON.stringify(await _root_probe()))
+	if mode in ["manual_full","manual_visual"]:
+		if mode=="manual_visual":
+			print("ACTOR_MANUAL_REMOVED ",JSON.stringify(audit.remove("both_visual")))
+		print("ACTOR_ANIMATION ",JSON.stringify(audit.measure_animation(self)))
+	if mode=="sun_anchors":
+		print("ACTOR_SUN_ANCHORS ",JSON.stringify(await SunAudit.new().run(self,_battle)))
+	_targets.clear()
+	audit=null
+	get_tree().paused=false
+	await Stage.close(self,_battle)
+	print("DENSE_PASS")
+	get_tree().quit()
+
+## Paused-world root movement isolation, same actor population and original full scene graph.
+func _root_probe() -> Dictionary:
+	get_tree().paused=true
+	var initial: Array[Vector2] = []
+	for zombie: Zombie000Base in _targets:
+		assert(is_instance_valid(zombie) and not zombie.is_death)
+		initial.append(zombie.position)
+	var out: Dictionary = {}
+	for label: String in ["off_still_a","off_shift","off_still_b","draw_still_a","draw_shift","draw_still_b"]:
+		RenderingServer.render_loop_enabled=label.begins_with("draw")
+		for index: int in _targets.size():
+			_targets[index].position=initial[index]
+		for i: int in 10: await get_tree().process_frame
+		var direct: Array[float] = []
+		var m := Metrics.new()
+		m.begin()
+		for i: int in 90:
+			await get_tree().process_frame
+			m.tick()
+			var began: int = Time.get_ticks_usec()
+			if label.ends_with("shift"):
+				for index: int in _targets.size():
+					var zombie: Zombie000Base = _targets[index]
+					zombie.position=initial[index]+Vector2(0.5 if i%2==0 else 0.0,0.0)
+					# Match the ground world transform read in native _walk, no damage/physics stepping.
+					var _ground_x: float = zombie.move_component._ground.global_position.x
+			direct.append(float(Time.get_ticks_usec()-began)/1000.0)
+		var r: Dictionary=m.finish()
+		direct.sort()
+		r["direct_p95_ms"]=direct[85]
+		out[label]=r
+	RenderingServer.render_loop_enabled=true
+	for i: int in _targets.size(): _targets[i].position=initial[i]
+	return out

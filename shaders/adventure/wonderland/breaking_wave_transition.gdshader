@@ -21,9 +21,11 @@ float noise(vec2 p) {
 float fluid(vec2 p) {
     return noise(p) * 0.62 + noise(p * 2.07 + 3.1) * 0.26 + noise(p * 4.1 - 1.3) * 0.12;
 }
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
     float t = elapsed;
-    vec2 uv = SCREEN_UV;
+    vec2 uv = game_uv(SCREEN_UV);
     float advance = smoothstep(0.32, 2.0, t);
     float depth = smoothstep(1.55, 2.45, t);
     float emerge = smoothstep(2.3, duration, t);
@@ -43,7 +45,7 @@ void fragment() {
     vec2 distortion = vec2(sin(uv.y * 12.0 + t * 2.3 + swirl * 3.0), cos(uv.x * 9.0 - t * 2.1));
     vec2 screen_uv = uv + distortion * lens + vec2(0.0, roll * 0.025 * (1.0 - depth));
     screen_uv = clamp(screen_uv, vec2(0.002), vec2(0.998));
-    vec3 scene = texture(screen_texture, screen_uv).rgb;
+    vec3 scene = texture(screen_texture, game_sample(screen_uv)).rgb;
     // 原画水纹绕卷浪圆柱展开，不用纯色矩形充当水墙。
     float angle = atan(d * 7.5);
     vec2 art_uv = vec2(0.27 + uv.x * 0.63 + swirl * 0.022, 0.48 + angle * 0.13 - t * 0.045);

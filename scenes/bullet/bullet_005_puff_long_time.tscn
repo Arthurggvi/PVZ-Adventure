@@ -1,9 +1,12 @@
-[gd_scene load_steps=12 format=3 uid="uid://c3s7jbfbsys6d"]
+[gd_scene load_steps=16 format=3 uid="uid://c3s7jbfbsys6d"]
 
-[ext_resource type="PackedScene" uid="uid://cit8bsc5op7f0" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="1_0vx1j"]
+[ext_resource type="PackedScene" uid="uid://bnfv6m0ut4477" path="res://scenes/bullet/bullet_000_base.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://cyun8j164vix7" path="res://scripts/bullet/bullet_000_linear_base.gd" id="2_linear"]
 [ext_resource type="Texture2D" uid="uid://yjc7pkf5hdn2" path="res://assets/image/particles/bullet/PuffShroom_puff1.png" id="2_eod4s"]
 [ext_resource type="Script" uid="uid://b8deeas2k62vb" path="res://scripts/fx/bullet_effect/bullet_effect_001_norm.gd" id="3_nxlx4"]
 [ext_resource type="Texture2D" uid="uid://bq2t7ki1icbpq" path="res://assets/image/particles/bullet/PuffShroom_puff2.png" id="4_rtp2o"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/scaredy_spore_trail.gd" id="6_trail"]
+[ext_resource type="Shader" path="res://shaders/character/garden_burst.gdshader" id="9_burst"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_yix8j"]
 
@@ -14,13 +17,13 @@ point_count = 2
 [sub_resource type="CurveTexture" id="CurveTexture_s2srl"]
 curve = SubResource("Curve_wqrdb")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6h5r5"]
-direction = Vector3(0, 1, 0)
-spread = 180.0
-initial_velocity_min = 50.0
-initial_velocity_max = 80.0
-gravity = Vector3(0, 100, 0)
-scale_curve = SubResource("CurveTexture_s2srl")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6h5r5"]
+shader = ExtResource("9_burst")
+shader_parameter/style = 2
+shader_parameter/angle_degrees = 180.0
+shader_parameter/initial_speed = Vector2(50, 80)
+shader_parameter/gravity_y = 100.0
+shader_parameter/envelope = SubResource("CurveTexture_s2srl")
 
 [sub_resource type="Curve" id="Curve_c44kq"]
 _data = [Vector2(0, 0.52809), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -39,15 +42,33 @@ spread = 20.0
 gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("CurveTexture_hp3op")
 
-[node name="Bullet005PuffLongTime" instance=ExtResource("1_0vx1j")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_hl11l"]
+
+[node name="Bullet005PuffLongTime" instance=ExtResource("1_base")]
+script = ExtResource("2_linear")
 bullet_type = 5
+is_rotate = false
+max_attack_num = 1
+attack_value = 20
+speed = 300.0
+direction = Vector2(1, 0)
+bullet_mode = 0
+max_distance = 2000.0
+default_is_activate_lane = true
+trigger_be_attack_sfx = true
 type_bullet_SFX = 0
+can_attack_plant_status = 1
+can_attack_zombie_status = 1
+is_can_up = false
 
 [node name="BulletBody" parent="Body" index="0"]
 texture = ExtResource("2_eod4s")
 
-[node name="BulletEffect" parent="." index="2"]
+[node name="BulletEffect" type="Node2D" parent="." index="2"]
+visible = false
 script = ExtResource("3_nxlx4")
+
+[node name="AllParticles2D" type="Node2D" parent="BulletEffect"]
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="BulletEffect/AllParticles2D" index="0"]
 material = SubResource("CanvasItemMaterial_yix8j")
@@ -57,9 +78,19 @@ texture = ExtResource("4_rtp2o")
 lifetime = 0.5
 one_shot = true
 explosiveness = 1.0
-process_material = SubResource("ParticleProcessMaterial_6h5r5")
+process_material = SubResource("ShaderMaterial_6h5r5")
+
+[node name="Area2DAttack" type="Area2D" parent="." index="3"]
+collision_layer = 8
+collision_mask = 513
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("CircleShape2D_hl11l")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." index="4"]
 position = Vector2(-8, 0)
 texture = ExtResource("4_rtp2o")
 process_material = SubResource("ParticleProcessMaterial_yix8j")
+script = ExtResource("6_trail")
+
+[connection signal="area_entered" from="Area2DAttack" to="." method="_dispatch_native_area_entered"]

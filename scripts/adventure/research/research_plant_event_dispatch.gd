@@ -4,6 +4,10 @@ class_name AdventureResearchPlantEventDispatch
 
 ## 将 [param record] 的 [param events] 安装到入树前的 [param plant]；类型不符时拒绝出生。
 static func apply_events(plant: Plant000Base, record: PlantCardInstance, events: Array[Dictionary]) -> bool:
+	if plant is Plant001PeaShooterSingle:
+		AdventurePeaPromotionRuntime.install(plant, events) # 原株释放控制器随生命与阶段保留。
+	if plant is Plant029SplitPea: # 仅真实裂荚植株冻结增弹，模仿者转化后再安装。
+		(plant as Plant029SplitPea).configure_promotions(events)
 	var wallnut_events: Array[Dictionary] = [] # 坚果的防御与亡语事件按来源单株安装。
 	var potato_events: Array[Dictionary] = [] # 地雷的引信与爆炸规则交给原生植物。
 	var cherry_events: Array[Dictionary] = [] # 交给樱桃炸弹本身冻结，等原版引信结算。
@@ -30,6 +34,12 @@ static func apply_events(plant: Plant000Base, record: PlantCardInstance, events:
 	var melon_events: Array[Dictionary] = [] # 西瓜的目标、连投和命中词条由本株冻结。
 	for event: Dictionary in events: # 每本书的事件只进入对应机制，不复制运行时状态。
 		match str(event.get("kind", "")):
+			"pepperpult_trait":
+				if plant is Plant999Imitater:
+					continue # 模仿者完成变形后才安装实际投手的词条。
+				if plant.plant_type != CharacterRegistry.PlantType.P059PepperPult or not plant.has_method(&"configure_pepperpult_promotion"):
+					return false
+				plant.call(&"configure_pepperpult_promotion", int(event.trait))
 			"negative_effect_immunity":
 				plant.battle_negative_effect_immune = true
 			"tallnut_armor_growth", "tallnut_guard_rear", "tallnut_thorns", "tallnut_crush_cap", "tallnut_absorb_blasts":
@@ -96,6 +106,122 @@ static func apply_events(plant: Plant000Base, record: PlantCardInstance, events:
 					corn_events.append(event)
 				elif kind.begins_with("melon_"):
 					melon_events.append(event)
+				elif kind.begins_with("chomper_"):
+					if not plant is Plant007Chomper:
+						return false
+					(plant as Plant007Chomper).configure_promotion(event)
+				elif kind.begins_with("plantern_"):
+					if not plant is Plant026Plantern:
+						return false
+					(plant as Plant026Plantern).configure_promotion(event)
+				elif kind.begins_with("magnet_"):
+					if plant is Plant999Imitater:
+						continue # 真实转化后的磁力菇才获得吸铁词条。
+					if not plant is Plant032MagnetShroom:
+						return false
+					(plant as Plant032MagnetShroom).configure_promotion(event)
+				elif kind.begins_with("pumpkin_"):
+					if plant is Plant999Imitater:
+						continue
+					if not plant is Plant031Pumpkin:
+						return false
+					(plant as Plant031Pumpkin).configure_promotion(record.uid,event)
+				elif kind.begins_with("spike_"):
+					if plant is Plant999Imitater:
+						continue
+					if not plant is Plant022Caltrop:
+						return false
+					(plant as Plant022Caltrop).configure_promotion(event)
+				elif kind.begins_with("torchwood_"):
+					if plant is Plant999Imitater:
+						continue
+					if not plant is Plant023TorchWood:
+						return false
+					(plant as Plant023TorchWood).configure_promotion(event)
+				elif kind.begins_with("pamegranate_"):
+					if plant is Plant999Imitater:
+						continue # 实际变形后安装冻结弹药配方。
+					if plant.plant_type != CharacterRegistry.PlantType.P058Pamegranate or not plant.has_method(&"configure_pamegranate_promotion"):
+						return false
+					plant.call(&"configure_pamegranate_promotion", event)
+				elif kind.begins_with("turkeypult_"):
+					if plant is Plant999Imitater:
+						continue # 模仿结束后交给真实投手，召唤物不重复安装。
+					if plant.plant_type != CharacterRegistry.PlantType.P061TurkeyPult or not plant.has_method(&"configure_turkey_promotion"):
+						return false
+					plant.call(&"configure_turkey_promotion", event)
+				elif kind == "applemortar_gem":
+					if plant is Plant999Imitater:
+						continue # 模仿解除后按真实物种装填。
+					if plant.plant_type != CharacterRegistry.PlantType.P063AppleMortar or not plant.has_method(&"configure_apple_gem"):
+						return false
+					plant.call(&"configure_apple_gem", event)
+				elif kind.begins_with("thymewarp_"):
+					if plant is Plant999Imitater:
+						continue # 模仿解除后才将整套选择交给真实逆时草。
+					if plant.plant_type != CharacterRegistry.PlantType.P065ThymeWarp or not plant.has_method(&"configure_thymewarp_promotion"):
+						return false
+					plant.call(&"configure_thymewarp_promotion", event)
+				elif kind.begins_with("sapfling_"):
+					if plant is Plant999Imitater:
+						continue # 模仿变形后安装实际物种的地表配方。
+					if plant.plant_type != CharacterRegistry.PlantType.P062Sapfling or not plant.has_method(&"configure_sapfling_promotion"):
+						return false
+					plant.call(&"configure_sapfling_promotion",event)
+				elif kind.begins_with("citron_"):
+					if plant is Plant999Imitater:
+						continue # 实际变形后安装武器配方。
+					if plant.plant_type != CharacterRegistry.PlantType.P056Citron or not plant.has_method(&"configure_citron_promotion"):
+						return false
+					plant.call(&"configure_citron_promotion",event)
+				elif kind.begins_with("magic_"):
+					if plant is Plant999Imitater:
+						continue # 真实转化后安装原物种的冻结规则。
+					if plant.plant_type != CharacterRegistry.PlantType.P057MagicShroom or not plant.has_method(&"configure_magic_promotion"):
+						return false
+					plant.call(&"configure_magic_promotion", event)
+				elif kind.begins_with("snapdragon_"):
+					if plant is Plant999Imitater:
+						continue # 模仿者在真实物种出生时再安装。
+					if plant.plant_type != CharacterRegistry.PlantType.P055Snapdragon or not plant.has_method(&"configure_snapdragon_promotion"):
+						return false
+					plant.call(&"configure_snapdragon_promotion", event)
+				elif kind.begins_with("heath_"):
+					if plant is Plant999Imitater:
+						continue # 模仿者转化后才安装真实物种词条。
+					if plant.plant_type != CharacterRegistry.PlantType.P053HeathSeeker or not plant.has_method(&"configure_heath_promotion"):
+						return false
+					plant.call(&"configure_heath_promotion", record.uid, event)
+				elif kind.begins_with("blover_"):
+					if plant is Plant999Imitater:
+						continue # 模仿者真实转化后才冻结吹风词条。
+					if not plant is Plant028Blover:
+						return false
+					(plant as Plant028Blover).configure_promotion(event)
+				elif kind.begins_with("dandelion_"):
+					if plant is Plant999Imitater:
+						continue # 模仿者转化后由真实植株冻结词条。
+					if plant.plant_type != CharacterRegistry.PlantType.P054Dandelion or not plant.has_method(&"configure_dandelion_promotion"):
+						return false
+					plant.call(&"configure_dandelion_promotion", event)
+				elif kind.begins_with("umbrella_"):
+					if plant is Plant999Imitater:
+						continue
+					if not plant is Plant038UmbrellaLeaf:
+						return false
+					(plant as Plant038UmbrellaLeaf).configure_promotion(event)
+				elif kind.begins_with("grave_"):
+					if plant is Plant999Imitater:
+						continue
+					if not plant is Plant012GraveBuster:
+						return false
+					(plant as Plant012GraveBuster).configure_promotion(event)
+				elif kind.begins_with("garlic_"):
+					if plant is Plant999Imitater:
+						continue # 转化后的真实大蒜才获得周期和承伤规则。
+					if not plant is Plant037Garlic:
+						return false
+					(plant as Plant037Garlic).configure_promotion(event)
 	if not melon_events.is_empty():
 		var melon := plant as Plant040MelonPult # 只向普通西瓜投手安装投掷和命中词条。
 		if melon == null:
@@ -178,6 +304,7 @@ static func apply_events(plant: Plant000Base, record: PlantCardInstance, events:
 			return false
 		var repeater_controller := AdventureRepeaterPromotionEffects.new() # 入树前冻结书目，原株就绪后连接原攻击链。
 		repeater_controller.configure(plant as Plant008PeaShooterDouble, repeater_events)
+		repeater_controller.name = &"AdventureRepeaterPromotionEffects" # 私有动画方法轨使用稳定节点名。
 		plant.add_child(repeater_controller)
 	if not bloomerang_events.is_empty():
 		if not plant is Plant051Bloomerang:

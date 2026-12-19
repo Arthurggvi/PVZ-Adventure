@@ -1,0 +1,168 @@
+--- a/scripts/character/character_000_base.gd
++++ b/scripts/character/character_000_base.gd
+@@ -80 +80,5 @@
+-var is_hypno:bool = false
++var is_hypno:bool = false:
++	set(value):
++		if value != is_hypno:
++			require_native_visual(&"hypno")
++		is_hypno = value
+@@ -153 +157,5 @@
+-@export var is_death:=false
++@export var is_death:=false:
++	set(value):
++		if value != is_death:
++			require_native_visual(&"death")
++		is_death = value
+@@ -155 +163,5 @@
+-@export var is_idle := true
++@export var is_idle := true:
++	set(value):
++		if value != is_idle:
++			require_native_visual(&"idle")
++		is_idle = value
+@@ -160,0 +173,7 @@
++## R5-C 隔离验证：视觉所有权必须在原生状态修改前同步交还。
++signal native_visual_required(reason: StringName)
++
++func require_native_visual(reason: StringName) -> void:
++	if native_visual_required.has_connections():
++		native_visual_required.emit(reason)
++
+@@ -170,0 +190,2 @@
++	if direction_x != direction_x_root:
++		require_native_visual(&"direction")
+@@ -177,0 +199,2 @@
++	if direction_x != direction_x_body:
++		require_native_visual(&"body_direction")
+@@ -267,0 +291,2 @@
++	if value <= 0.0:
++		require_native_visual(&"hard_control")
+--- a/scripts/character/zombie/zombie_000_base.gd
++++ b/scripts/character/zombie/zombie_000_base.gd
+@@ -155,0 +156,2 @@
++		if value != curr_be_attack_status:
++			require_native_visual(&"attack_status")
+@@ -160 +162,5 @@
+-var curr_zombie_row_type:CharacterRegistry.ZombieRowType=CharacterRegistry.ZombieRowType.Land
++var curr_zombie_row_type:CharacterRegistry.ZombieRowType=CharacterRegistry.ZombieRowType.Land:
++	set(value):
++		if value != curr_zombie_row_type:
++			require_native_visual(&"row_type")
++		curr_zombie_row_type = value
+@@ -201,0 +208,2 @@
++		if value != is_attack:
++			require_native_visual(&"attack")
+@@ -204 +212,5 @@
+-@export var is_swimming := false
++@export var is_swimming := false:
++	set(value):
++		if value != is_swimming:
++			require_native_visual(&"swimming")
++		is_swimming = value
+@@ -212,0 +225,2 @@
++		if value != is_bomb_death:
++			require_native_visual(&"bomb_death")
+@@ -499,0 +514 @@
++	require_native_visual(&"death_capture")
+@@ -518,0 +534 @@
++	require_native_visual(&"death_capture")
+@@ -797,0 +814 @@
++		require_native_visual(&"butter_head") # before reading live head position
+--- a/scripts/character/components/hp_component/component_hp_zombie.gd
++++ b/scripts/character/components/hp_component/component_hp_zombie.gd
+@@ -150,0 +151,2 @@
++		if value == 0 and curr_hp_armor1 > 0 and is_instance_valid(owner_character):
++			owner_character.require_native_visual(&"armor_break")
+@@ -165,0 +168,2 @@
++		if value == 0 and curr_hp_armor2 > 0 and is_instance_valid(owner_character):
++			owner_character.require_native_visual(&"armor_break")
+--- a/scripts/character/components/body_character.gd
++++ b/scripts/character/components/body_character.gd
+@@ -11,0 +12,6 @@
++## R5-C 隔离验证：所有涉及原生视觉副本/身体偏移/材质的操作先交还姿态。
++func _require_original_pose(reason: StringName) -> void:
++	var actor: Character000Base=get_parent() as Character000Base
++	if is_instance_valid(actor):
++		actor.require_native_visual(reason)
++
+@@ -91,0 +98 @@
++	_require_original_pose(&"revival")
+@@ -259,0 +267 @@
++	_require_original_pose(&"material")
+@@ -286,0 +295 @@
++	_require_original_pose(&"mask")
+@@ -307,0 +317 @@
++	_require_original_pose(&"flatten")
+--- a/scripts/character/components/component_move.gd
++++ b/scripts/character/components/component_move.gd
+@@ -299,0 +300 @@
++	owner_zombie.require_native_visual(&"forced_motion")
+--- a/scripts/resources/resource_body_change.gd
++++ b/scripts/resources/resource_body_change.gd
+@@ -20,0 +21,6 @@
++	# 隔离验证：只在实际视觉资源变更前归还原生姿态。
++	var character: Node = curr_node
++	while character != null and not character is Character000Base:
++		character=character.get_parent()
++	if character != null:
++		character.require_native_visual(&"appearance_revision")
+--- a/scripts/character/components/hp_component/component_hp_stage_change.gd
++++ b/scripts/character/components/hp_component/component_hp_stage_change.gd
+@@ -104,0 +105 @@
++			owner_character.require_native_visual(&"appearance_revision")
+@@ -147,0 +149 @@
++			owner_character.require_native_visual(&"appearance_revision")
+--- a/scripts/manager/zombie_manager/zombie_atlas_work.gd
++++ b/scripts/manager/zombie_manager/zombie_atlas_work.gd
+@@ -120,0 +121,25 @@
++
++## [param texture] 为已经通过本场额度接纳的实际对象，不依赖路径或内容猜测。
++func contains_texture(texture: ImageTexture) -> bool:
++	_reap()
++	return texture!=null and _resident.has(texture.get_instance_id())
++
++## 原子接纳已准备的RGBAF姿态页。整组超额时不改变账本；表由编译器保证无mipmap。
++func accept_pose_tables(textures: Array[ImageTexture]) -> bool:
++	_reap()
++	var additions: Dictionary={}
++	var cost: int=0
++	for texture: ImageTexture in textures:
++		if texture==null or texture.get_format()!=Image.FORMAT_RGBAF:return false
++		var id: int=texture.get_instance_id()
++		var bytes: int=texture.get_width()*texture.get_height()*16
++		if bytes<=0:return false
++		if _resident.has(id):
++			if int(_resident[id].bytes)!=bytes:return false
++		elif not additions.has(id):
++			additions[id]={"ref":weakref(texture),"bytes":bytes}
++			cost+=bytes
++	if cost>maxi(0,_budget-_resident_bytes-_inflight_bytes()):return false
++	for id: int in additions:_resident[id]=additions[id]
++	_resident_bytes+=cost
++	return not textures.is_empty()
+--- a/scripts/ui/transitions/battle_resource_plan.gd
++++ b/scripts/ui/transitions/battle_resource_plan.gd
+@@ -38 +38,5 @@
+-		result.append_array(BakedPlan.paths(phase))
++		var baked_paths: PackedStringArray = BakedPlan.paths(phase)
++		result.append_array(baked_paths)
++		if OS.get_name()=="Windows" and not OS.has_feature("template") and OS.get_cmdline_user_args().has("--r5g-proxy"):
++			var pose_plan: Script=load("res://tools/performance/r5_proxy_lab/pose_plan_g.gd")
++			result.append_array(pose_plan.paths(baked_paths))
+--- a/scripts/manager/zombie_manager/zombie_manager.gd
++++ b/scripts/manager/zombie_manager/zombie_manager.gd
+@@ -1233,0 +1234,3 @@
++## 隔离候选仅在显式开发参数及有效阶段资源下创建，由本战场管理器独占。
++var _pose_candidate: Node
++
+@@ -1253,0 +1257,6 @@
++	if OS.get_name()=="Windows" and not OS.has_feature("template") and DisplayServer.get_name()!="headless" and OS.get_cmdline_user_args().has("--r5g-proxy"):
++		if not is_instance_valid(_pose_candidate):
++			var script: Script=load("res://tools/performance/r5_proxy_lab/lease_g.gd")
++			_pose_candidate=script.new()
++			add_child(_pose_candidate)
++			_pose_candidate.configure(self,resources)
+@@ -1306,0 +1316,2 @@
++		if is_instance_valid(_pose_candidate):
++			_pose_candidate.retire_source(key)

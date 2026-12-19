@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="RiftEncounterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/battle/rift_encounter_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+encounter_id = &"resting_plain.prototype.01"
+enemies = Array[Dictionary]([{"species": 1, "lane": 0, "offset": -2, "time": 0.0, "tier": "base", "affixes": ["zeal"]}, {"species": 1, "lane": 1, "offset": -1, "time": 0.0, "tier": "base", "affixes": ["sanctuary"]}, {"species": 3, "lane": 2, "offset": 0, "time": 0.0, "tier": "base", "affixes": ["hardened"]}, {"species": 1, "lane": 3, "offset": 1, "time": 0.0, "tier": "base", "affixes": ["regen"]}, {"species": 1, "lane": 4, "offset": 2, "time": 0.0, "tier": "base", "affixes": ["blink"]}, {"species": 3, "lane": 0, "offset": 1, "time": 4.0, "tier": "base", "affixes": ["breakthrough"]}, {"species": 1, "lane": 2, "offset": 2, "time": 4.0, "tier": "base", "affixes": ["vanguard"]}, {"species": 3, "lane": 4, "offset": 0, "time": 6.0, "tier": "base", "affixes": ["martyr"]}])

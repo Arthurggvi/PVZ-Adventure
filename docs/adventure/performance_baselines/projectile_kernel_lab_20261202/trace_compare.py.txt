@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,collections,hashlib
+base=Path(r"D:\Dev\PvZ\_review\projectile_kernel_runs_20261202")
+runs={}
+for label in ("refactor_native02","compact01","refactor_native03","compact02"):
+ folder=base/label
+ if not folder.exists():continue
+ files=list(folder.rglob("dense_kernel_trace.json"))
+ if not files:continue
+ rows=json.loads(files[0].read_text("utf-8"))
+ runs[label]=rows
+ print(label,len(rows), "first",rows[:8], "total",sum(r[2] for r in rows), "sha",hashlib.sha256(files[0].read_bytes()).hexdigest())
+a=runs["refactor_native02"]
+for label,b in runs.items():
+ if label=="refactor_native02":continue
+ diff=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),-1)
+ print(label,"first_diff",diff,"native",a[diff:diff+10],"other",b[diff:diff+10])
+ ac=collections.Counter(map(tuple,a));bc=collections.Counter(map(tuple,b))
+ print("multiset difference",sum((ac-bc).values()),sum((bc-ac).values()),"native sample",list((ac-bc).items())[:12],"other sample",list((bc-ac).items())[:12])
+ print("per-target damage",[(i,sum(r[2] for r in a if r[1]==i),sum(r[2] for r in b if r[1]==i)) for i in range(48) if sum(r[2] for r in a if r[1]==i)!=sum(r[2] for r in b if r[1]==i)][:16])

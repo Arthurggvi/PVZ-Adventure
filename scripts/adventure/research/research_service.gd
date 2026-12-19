@@ -7,6 +7,8 @@ const Promotions = preload("res://scripts/adventure/research/research_promotion_
 const Enhancement = preload("res://scripts/adventure/research/research_enhancement_rules.gd")
 const Transaction = preload("res://scripts/adventure/research/research_transaction.gd")
 const Operation = preload("res://scripts/adventure/research/research_operation.gd")
+## 冻结参数和计算请求摘要，不参与预览随机数。
+const Request = preload("res://scripts/adventure/research/enhancement_request.gd")
 ## 当前物种和转职阶段没有可用路线时的提示。
 const NO_PROMOTION_ROUTE := "当前没有已定义的转职路线。"
 var state: AdventureState
@@ -14,12 +16,22 @@ var inventory: AdventureInventoryService
 var wallet: GlobalGameState
 var persist: Callable
 
+## 等待己方后台写入后返回可提交的身份与提交头。
+var prepare_context: Callable
+## 仅在新强化进入实际事务前校验冻结的提交头。
+var validate_context: Callable
+
+## 绑定 [param current]、[param stock]、[param currency]、同步 [param save_callback]；
+## 强化另需 [param prepare_callback] 和 [param validate_callback]，只读预览及原合成、转职无需绑定。
 func _init(current: AdventureState, stock: AdventureInventoryService,
-		currency: GlobalGameState, save_callback: Callable) -> void:
+		currency: GlobalGameState, save_callback: Callable, prepare_callback: Callable = Callable(),
+		validate_callback: Callable = Callable()) -> void:
 	state = current
 	inventory = stock
 	wallet = currency
 	persist = save_callback
+	prepare_context = prepare_callback
+	validate_context = validate_callback
 
 ## 返回 [param mode] 的主槽候选。合成页只列出背包里持有的配方。
 func options(mode: String) -> Array[Dictionary]:
@@ -31,9 +43,8 @@ func options(mode: String) -> Array[Dictionary]:
 				definition["title"] = ItemRegistry.get_item_definition(id).get("name", id)
 				entries.append(definition)
 	elif mode == "upgrade" or mode == "promotion":
+		# 所有真实库存快照均可浏览；主卡资格仅在默认选取或玩家点击时判定。
 		entries = inventory.list_cards()
-		for card: Dictionary in entries: # 已拥有的卡均可展示，选入条件由业务规则给出。
-			card["selection_issue"] = main_card_issue(mode, str(card.uid))
 	return entries
 
 ## 返回 [param uid] 在 [param mode] 中不能放入主卡槽的原因；可放入时返回空字符串。
@@ -53,7 +64,7 @@ func main_card_issue(mode: String, uid: String) -> String:
 
 func quote(mode: String, choice: Dictionary) -> Dictionary:
 	if not AdventureQuestService.feature_unlocked(state, "research"):
-		return {"ready": false, "message": "领取「初次远征」奖励后解锁研究室。"}
+		return {"ready": false, "message": "领取「初出茅庐」奖励后解锁研究室。"}
 	match mode:
 		"craft":
 			return _craft_quote(str(choice.get("recipe_id", "")))
@@ -118,7 +129,9 @@ func _upgrade_quote(choice: Dictionary) -> Dictionary:
 		data["message"] = issue
 		return data
 	var material_instances: Array[PlantCardInstance] = []
-	for material_uid: Variant in consumed:
+	var ordered: Array = consumed.duplicate() # 浮点权重按规范 UID 顺序累加，避免同一集合因为槽位交换出现末位差异。
+	ordered.sort()
+	for material_uid: Variant in ordered: # 已由规则校验的库存卡。
 		material_instances.append(state.cards[str(material_uid)])
 	var chance: Variant = Enhancement.success_probability(main, material_instances, fertilizer, growth_agent)
 	if chance == null:
@@ -166,12 +179,33 @@ func _promotion_quote(choice: Dictionary) -> Dictionary:
 	data["message"] = "转职不影响星级，选择后不可撤销。"
 	return data
 
-## The transaction owns the only save boundary and re-quotes immediately before writing.
-func execute(mode: String, choice: Dictionary) -> Dictionary:
-	if not AdventureQuestService.feature_unlocked(state, "research"):
-		return {"ok": false, "message": "领取「初次远征」奖励后解锁研究室。"}
-	var action: AdventureResearchOperation = Operation.from_choice(mode, choice)
+## 冻结 [param choice] 的强化意图；同一选择传入 [param pending] 时直接重用原请求，不访问耗材。
+func prepare_enhancement(choice: Dictionary, pending: Dictionary = {}) -> Dictionary:
+	var action := Operation.from_choice("upgrade", choice) # 规范化独立耗材 UID，后续预览与提交一致。
+	if action == null or not prepare_context.is_valid() or not validate_context.is_valid():
+		return {"ok": false, "message": "强化请求或存档会话无效。"}
+	if not pending.is_empty() and Request.matches(action, pending, state.equipment.profile_uid):
+		return {"ok": true, "request": pending}
+	var context: Dictionary = prepare_context.call() # 先等待后台写入，再冻结当前报价。
+	if context.is_empty() or state != wallet.adventure_state or not inventory.owns_state(state) \
+			or state.equipment.profile_uid != context.get("profile_uid") or not SaveProfileIdentity.is_valid(state.integrity.rng_root):
+		return {"ok": false, "message": "当前档案未取得可提交的存档上下文。"}
+	var preview := quote("upgrade", action.choice()) # 只校验和计价，不计算样本。
+	if not preview.get("ready", false):
+		return {"ok": false, "message": str(preview.get("message", "强化条件不满足。"))}
+	var seq: int = state.cards[action.card_uid].enhance_attempt_seq # 冻结已经正式提交的次数。
+	return {"ok": true, "request": Request.freeze(action, context, seq, preview)}
+
+## 按 [param mode]、[param choice] 同步提交；已有 [param request] 直接尝试幂等回放，不重新报价或分配操作编号。
+func execute(mode: String, choice: Dictionary, request: Dictionary = {}) -> Dictionary:
+	var action := Operation.from_choice(mode, choice) # 将选择复制成事务独占的指令。
 	if action == null:
 		return {"ok": false, "message": "无效研究操作。"}
-	return Transaction.commit(state, inventory, wallet, persist, action,
-		Callable(self, "quote"))
+	if action.kind == Operation.Kind.ENHANCE:
+		if request.is_empty():
+			var prepared := prepare_enhancement(choice) # 两参数直接执行仍走完整持久上下文。
+			if not prepared.ok:
+				return prepared
+			request = prepared.request
+		action.request = request.duplicate()
+	return Transaction.commit(state, inventory, wallet, persist, action, quote, validate_context)

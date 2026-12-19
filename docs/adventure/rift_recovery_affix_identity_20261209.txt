@@ -1,0 +1,21 @@
+时空乱流恢复事务与有效附魔身份统一（2026-12-09）
+范围：上一轮专项审计的两项 P1，不修改掉率、固有弹药伤害、弹槽数或奖励规则。
+
+一、异常旅程无法废弃
+真实大厅诊断：损坏生产域 runs_by_content 时，RiftCheckpointLifecycle.prepare 可生成有效、可写、无旧活动局的候选；直接仓库处置也成功。原 UI 在入场揭幕 busy=true 时，通用切场门禁吞掉纸签确认，未进入仓库。诊断不代表已证明正式触屏能在幕布下点击；确证原生界面确认回调存在该竞态。
+SceneTransition.permits_local_commit 明确区分本场入场/恢复揭幕与实际离场。仅允许当前大厅的异常修复/废弃本地同步事务走此资格；真实离场、原生输入及切场门禁保持。仓库仍重查档案身份、快照令牌、恢复原因；继续使用原子保存、精确原档归档和失败回滚。未新增自动删档、强制写档或跳过奖励账本校验。
+新增实际确认、原始损坏快照归档与资产保护、出场拒绝本地提交、失败揭幕恢复的断言。
+最终测试：test_checkpoint_recovery 71通过、0失败、0引擎错误；确认入口 busy=true，废弃后大厅恢复 create，重载后可建新旅程。涵盖旧确认失效、保存故障回滚、相邻领域、历史、金币、道具、任务和挑战证据保护。
+日志 C:\Dev\PvZ\_review\pvz-rift-recovery-test-final-a4459edbb6a641f78ee3f37d52d34887\test.log
+
+二、复合魔典与弹槽刻印
+rift_affix_identity.gd 统一书目成员身份的申请与已解析记录合并。RiftAffixCatalog.resolve 使用同一成员规则；RiftCardInventory.socket_capacity、RiftBattleLoadouts.records_at/projectile_at 和 RiftClassicFormation.inherit_base 共用 merge_effective；周期回放读取实际有效记录而不是裸刻印。
+受体永久书目优先，普通同ID保留高品质；部分成员冲突的整本传入复合书或刻印休眠，不拆书、不改永久库存、不新增额外容量；兼容换装后重新生效。保留不同合法书目的原有叠加规则。
+原用例玉米加农炮复合重击与槽位重击：有效倍率1.4、实际弹容11（之前1.96、12）。
+新 test_affix_identity_merge 26/26，覆盖相互包含/部分重叠的复合书、同书高低品质、换槽、冲突休眠恢复、克隆、实际发射冻结值、容量和 JSON 回读。
+日志 C:\Dev\PvZ\_review\rift-affix-identity-test-9b962d7811294ea3831a636b78a8d6b1\test.log
+
+三、回归
+test_integrated_payload_audit: 44,418双附魔组合、197次离树出生、300次真实弹体发射入口、4次亡语复生；失败0，引擎错误0。
+test_magazine_third_audit 17/17；test_magazine_books 57/57；test_event_slot_integration 退出0；test_commerce_persistence_v4 29/29。全组日志 C:\Dev\PvZ\_review\rift-recovery-affix-fix-c51ab4646baf47eb92d467bce2049bf2。
+临时根因诊断夹具已删除，原生恢复回归已补入既有 test_checkpoint_recovery。git diff --check 通过。本轮未提交；并行工作区改动保留。未在真实玩家档案执行废弃、未执行Android设备长局/Vulkan压力测试，不能据此保证无其他崩溃。

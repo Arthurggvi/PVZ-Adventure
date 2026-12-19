@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BoardGridDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/carnival/rake.gd" id="Deck"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="Surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="Terrain"]
+
+[sub_resource type="Resource" id="Boards"]
+script = ExtResource("Surface")
+surface_id = &"ground"
+
+[sub_resource type="Resource" id="Floor"]
+script = ExtResource("Terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[resource]
+script = ExtResource("Deck")
+board_id = &"carnival.tonight"
+dimensions = Vector2i(5, 9)
+grid_origin = Vector2(302, 402)
+pitch = Vector2(102, 78)
+cell_size = Vector2(102, 78)
+spawn_x = 1476.0
+mower_x = 215.0
+lane_baseline_inset = 13.0
+surfaces = Array[ExtResource("Surface")]([SubResource("Boards")])
+terrains = Array[ExtResource("Terrain")]([SubResource("Floor")])
+accelerate_entry_from_last_column = true

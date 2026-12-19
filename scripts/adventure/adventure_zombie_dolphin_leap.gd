@@ -8,6 +8,7 @@ var _damage := 0
 var _start_x := 0.0
 var _impact: Dictionary[int, bool] = {}
 var _had_jump := false
+var _jump_revision: int = -1
 
 func setup(zombie: Zombie015Dolphinrider, rule: Dictionary) -> void:
     bind_tier(zombie)
@@ -36,6 +37,7 @@ func _remove_ride_protection() -> void:
 
 func _on_jump_start() -> void:
     _start_x = _rider.global_position.x
+    _jump_revision = _rider.faction_revision
     _had_jump = tier_can_trigger() # 沉默中起跳不在稍后落地时补发技能。
     _remove_ride_protection()
 
@@ -43,7 +45,7 @@ func _on_landed() -> void:
     if not _had_jump:
         return
     _had_jump = false
-    if not tier_can_trigger() or _rider.is_action_suspended() or _damage <= 0 or _rider.is_death or _rider.is_hypno:
+    if not tier_can_trigger() or _rider.is_action_suspended() or _damage <= 0 or _rider.is_death or _jump_revision != _rider.faction_revision:
         return
     if _rider.jump_component.is_jump_stop:
         return

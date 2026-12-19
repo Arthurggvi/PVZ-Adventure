@@ -1,0 +1,62 @@
+"""Isolated before/after promotion ownership acceptance."""
+from pathlib import Path
+import os,sys,subprocess,time,json,hashlib
+w=Path(r"D:\Dev\PvZ\_review")
+root=w/"plant_pose_compile_20261202"
+out=w/"plant_pose_runtime_runs_20261202"
+out.mkdir(exist_ok=True)
+exe=Path(r"C:\Users\Arthu\Desktop\Godot_v4.7.2-stable_win64.exe")
+orig=json.loads((w/"plant_pose_install_originals.json").read_text("utf-8"))
+candidate=w/"plant_pose_install_candidate.json"
+def sha(b):return hashlib.sha256(b).hexdigest()
+if not candidate.exists():
+ candidate.write_text(json.dumps({n:(root/n).read_bytes().hex() for n in orig}),"utf-8")
+new=json.loads(candidate.read_text("utf-8"))
+def switch(mode):
+ for n,value in (orig if mode=="before" else new).items():
+  p=root/n
+  if value is None:
+   if p.exists():p.unlink()
+  else:
+   b=bytes.fromhex(value);p.write_bytes(b);assert sha(p.read_bytes())==sha(b)
+def run(label,mode,scene,kind="fixed"):
+ switch(mode)
+ folder=out/label;folder.mkdir(exist_ok=False)
+ app=folder/"furnace-review-owner-appdata";local=folder/"local";app.mkdir();local.mkdir()
+ env=dict(os.environ,APPDATA=str(app),LOCALAPPDATA=str(local),XDG_DATA_HOME=str(app),XDG_CONFIG_HOME=str(local))
+ log=folder/"engine.log";console=folder/"console.log"
+ cmd=[str(exe),"--path",str(root),"--audio-driver","Dummy","--log-file",str(log)]
+ if kind=="headless":cmd+=["--headless","--fixed-fps","60"]
+ else:
+  cmd+=["--resolution","1066x600","--disable-vsync","--max-fps","0"]
+  if kind=="fixed":cmd+=["--fixed-fps","60"]
+ if scene.endswith(".gd"):cmd+=["--script","res://"+scene]
+ else:cmd+=["res://"+scene]
+ if kind=="free":cmd+=["--","--owner-free"]
+ failure=None
+ start=time.monotonic()
+ with console.open("wb") as f:
+  p=subprocess.Popen(cmd,env=env,stdout=f,stderr=subprocess.STDOUT)
+  while p.poll() is None:
+   if time.monotonic()-start>120 or any(q.exists() and q.stat().st_size>8*1024*1024 for q in (log,console)):
+    p.kill();failure="timeout or log limit";break
+   if log.exists() and log.stat().st_size>1500:
+    # Exit early on repeated parse/runtime errors; do not pollute logs.
+    l=log.read_text("utf-8",errors="replace")
+    if l.count("SCRIPT ERROR")>=6 or "Parse Error" in l:
+     p.kill();failure="script errors";break
+   time.sleep(.2)
+  rc=p.wait()
+ s=log.read_text("utf-8",errors="replace") if log.exists() else console.read_text("utf-8",errors="replace")
+ status={"label":label,"mode":mode,"exit":rc,"failure":failure,"seconds":time.monotonic()-start,"script_errors":s.count("SCRIPT ERROR"),"error_markers":s.count("ERROR:"),"leak":any(x in s for x in ("ObjectDB instances leaked","resources still in use at exit"))}
+ (folder/"status.json").write_text(json.dumps(status,indent=2),"utf-8")
+ print("OWNER_RUN",json.dumps(status),flush=True)
+ for line in s.splitlines():
+  if line.startswith(("OWNER_","DENSE_REPORT ","DENSE_PASS","SUNFLOWER_PROMOTIONS")) or "SCRIPT ERROR" in line or "ERROR:" in line or "FAIL" in line:
+   print(line[:6500],flush=True)
+ return rc==0 and not failure and not status["error_markers"] and not status["leak"]
+if __name__=="__main__":
+ try:
+  ok=run(sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4] if len(sys.argv)>4 else "fixed")
+  sys.exit(0 if ok else 1)
+ finally:switch("after")

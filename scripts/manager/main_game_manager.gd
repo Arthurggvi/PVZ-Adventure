@@ -3,12 +3,17 @@ class_name MainGameManager
 
 ## 当前战斗唯一空间索引，在子管理器 ready 之前完成装配。
 var board: BoardRuntime
+## 本战场唯一主动索敌索引；不持有跨场景目标。
+var plant_target_query := preload("res://scripts/battle/plant_target_query.gd").new()
+## 战场私有可选相位协议；普通战场为空。
+var battle_phase_policy: BattlePhasePolicy
 ## 初次展示实体分帧构造期间阻止统一遮幕提前揭开。
 var _initializing_visuals := false
 
 ## 统一过渡查询首屏构造是否完成；演出时长不计入资源准备。
 func is_visual_ready() -> bool:
-	return not _initializing_visuals
+	return not _initializing_visuals and (game_para == null or game_para.battle_policy == null \
+		or game_para.battle_policy.native_entry_visual_ready(self))
 
 ## 正式战斗内复用的战外档案头像框。
 const ProfileHud = preload("res://scripts/adventure/ui/adventure_profile_hud.gd")
@@ -16,12 +21,24 @@ const ProfileHud = preload("res://scripts/adventure/ui/adventure_profile_hud.gd"
 const CharacterSkillCutIn = preload("res://scripts/adventure/skills/character_skill_cut_in.gd")
 ## 手机双指手势仅绑定当前战斗，物理输入先于环境折射与 GUI 处理。
 const BattleTouchInput = preload("res://scripts/battle/input/battle_touch_input.gd")
+## 本局倍速的 HUD 动效，只读取已确认的快进状态。
+const BattleSpeedIndicator = preload("res://scripts/ui/main_game_ui/battle_speed_indicator.gd")
+## 战斗快进倍率；物理频率同比提高以维持每步模拟的游戏时长。
+const BATTLE_FAST_FORWARD_MULTIPLIER: int = 2
 ## 首次可操作战斗的技能入口教学，保存和暂停均复用既有服务。
 const CharacterSkillGuide = preload("res://scripts/adventure/skills/character_skill_guide.gd")
 ## 两种战斗外观共用的头像框宽度，单位为 1066×600 战斗画布的逻辑像素。
 const BATTLE_PROFILE_WIDTH: float = 168.0
-## 两种战斗外观共用的技能方框边长，热区与可见按钮一起放大。
+## 桌面技能方框边长，单位为战斗画布逻辑像素。
 const BATTLE_SKILL_WIDTH: float = 42.0
+## 安卓技能方框的目标边长，图标和触区一起缩放。
+const ANDROID_SKILL_WIDTH: float = 84.0
+## 侧沿空白不足时优先保留的触区边长，单位为逻辑像素。
+const ANDROID_SKILL_MIN_WIDTH: float = 64.0
+## 安卓技能之间及与底部状态栏的间距，包含皮肤外框的余量。
+const ANDROID_SKILL_GAP: float = 12.0
+## 安卓技能离系统安全区边缘的留白，减少误触边缘手势。
+const ANDROID_SKILL_MARGIN: float = 16.0
 ## 战斗画布左侧与顶部的留白。
 const BATTLE_HUD_MARGIN: float = 12.0
 ## 技能方框在头像下方的固定间距。
@@ -74,13 +91,15 @@ const BATTLE_CARD_BAR_GAP: float = 8.0
 @onready var level_info: LevelInfo = $CanvasLayerUI/LevelInfo
 ## 正式战斗中显示当前速度，暂停期间不接收输入。
 @onready var _battle_speed_button: Button = %BattleSpeedButton
+## 跟随当前战斗倍速开关的无输入提示层。
+@onready var _battle_speed_indicator: BattleSpeedIndicator = %BattleSpeedIndicator
 ## 出战卡栏就绪后，已购买手套的冒险战斗在铲子旁显示此入口。
 @onready var battle_glove_button: Button = %BattleGloveButton
-## 开启二倍速前的物理频率；为零时表示当前没有接管引擎速度。
+## 开启快进前的物理频率；为零时表示当前没有接管引擎速度。
 var _normal_physics_ticks: int = 0
-## 开启二倍速前的引擎倍率，保留场景自带调试设置。
+## 开启快进前的引擎倍率，保留场景自带调试设置。
 var _normal_engine_scale: float = 1.0
-## 开启二倍速前的全局倍率。
+## 开启快进前的全局倍率。
 var _normal_global_scale: float = 1.0
 
 #endregion
@@ -129,9 +148,11 @@ var is_mouse_visibel_on_hammer:bool = false
 #endregion
 
 #region bgm
+## 原生 Boss 注册或延迟入场完毕时通知模式。只在真实战斗和音乐接管期间派发。
+signal mode_music_refresh_requested
 @export_group("bgm")
 ## 选卡bgm
-var bgm_choose_card: AudioStream = preload("res://assets/audio/BGM/choose_card.mp3")
+var bgm_choose_card: AudioStream
 ## 关卡配置的原始战斗音乐，用于常规战斗及解除僵王音乐覆盖。
 var bgm_main_game: AudioStream
 ## 存活僵王入场后覆盖原始战斗音乐的曲目，不改变关卡配置。
@@ -162,7 +183,13 @@ var adventure_runtime: AdventureBattleRuntime
 ## 跨普通、噩梦、终末阶段唯一的角色主动技能运行时，随战场场景销毁。
 var character_skill_runtime: CharacterSkillRuntime
 ## 仅冒险战斗显示的主动技能按钮，完全从运行时读取状态。
-var character_skill_hud: CharacterSkillHud
+var _character_skill_huds: Array[CharacterSkillHud] = []
+## 安卓专用的技能列，战斗弹窗可一次收起全部按钮。
+var _android_skill_column: Control
+## 附加玩法将工具放在技能列对侧；未装配技能时默认给右手留位。
+var mobile_skills_on_right := true
+## 窗口、挖孔或技能数量让技能列换边后通知其他战场控件。
+signal mobile_skill_side_changed
 ## 本场战斗唯一的切入画布内容，普通、噩梦、终末阶段复用。
 var _character_skill_cut_in: CharacterSkillCutIn
 ## 仅冒险模式拥有的连续阶段调度器。
@@ -244,6 +271,10 @@ func set_game_para() -> void:
 		return
 
 func _exit_tree() -> void:
+	if game_para != null and game_para.battle_policy != null:
+		game_para.battle_policy.release_battle(self)
+		if Global.game_para == game_para:
+			Global.game_para = null
 	## 避免切场景后主游戏节点已释放，Global 仍持有野指针
 	if Global.main_game == self:
 		_reset_battle_speed()
@@ -253,6 +284,12 @@ func _exit_tree() -> void:
 		Global.main_game = null
 
 func _ready() -> void:
+	# 仅英文启动时绑定场景自带的固定文案，原版场景与动态状态保持不变。
+	if Global.localization.get_locale() != "zh_CN":
+		if get_node_or_null("CanvasLayerCardSlot/CardSlotRoot/BattleBar/BattleTools/BattleGloveButton") != null and get_node("CanvasLayerCardSlot/CardSlotRoot/BattleBar/BattleTools/BattleGloveButton").accessibility_name == "手套":
+			get_node("CanvasLayerCardSlot/CardSlotRoot/BattleBar/BattleTools/BattleGloveButton").accessibility_name = Global.localization.revision_text("scene.main.MainGame00Base.CanvasLayerCardSlot.CardSlotRoot.BattleBar.BattleTools.BattleGloveButton.accessibility_name", "手套")
+		if get_node_or_null("CanvasLayerUI/All_UI/MainGameMenuButton/Label") != null and get_node("CanvasLayerUI/All_UI/MainGameMenuButton/Label").text == "菜单":
+			get_node("CanvasLayerUI/All_UI/MainGameMenuButton/Label").text = Global.localization.revision_text("scene.main.MainGame00Base.CanvasLayerUI.All_UI.MainGameMenuButton.Label.text", "菜单")
 	if board == null or not board.configured:
 		push_error("战场空间初始化失败，未启动战斗。")
 		return
@@ -275,14 +312,22 @@ func _ready() -> void:
 			return
 	## 订阅总线事件
 	event_bus_subscribe()
+	if Global.mobile.enabled:
+		Global.mobile.layout_changed.connect(_fit_mobile_tools)
+		_fit_mobile_tools()
 	## 默认禁用全局敌人检测组件(追踪子弹调用, 放置追踪植物时启用,追踪植物死亡时,检测是否关闭)
 	detect_component_global.disable_component(ComponentNormBase.E_IsEnableFactor.Global)
 	## 正式战斗 HUD：复用战外头像框，选卡阶段不显示。
-	_setup_battle_profile_hud()
+	if game_para.battle_policy == null or game_para.battle_policy.uses_native_cards():
+		_setup_battle_profile_hud()
+	else:
+		card_slot_root.hide()
 	## 主游戏进程
 	main_game_progress = E_MainGameProgress.CHOOSE_CARD
-	## 播放选卡bgm
-	SoundManager.play_bgm(bgm_choose_card)
+	## 正式裂隙已持有模式音乐，跳过原版预热及播放。
+	if not SoundManager.owns_rift_music():
+		bgm_choose_card = load("res://assets/audio/BGM/choose_card.mp3") as AudioStream
+		SoundManager.play_bgm(bgm_choose_card)
 	## 连接子节点信号
 	signal_connect()
 	## 初始化子管理器
@@ -293,6 +338,13 @@ func _ready() -> void:
 	coin_bank_label.visible = false
 	## 初始化游戏背景音乐
 	_init_game_BGM()
+	if game_para.battle_policy != null:
+		if not game_para.battle_policy.uses_native_combat_flow():
+			main_game_progress = E_MainGameProgress.PREPARE
+			game_para.battle_policy.prepare_battle(self)
+			_initializing_visuals = false
+			return
+		game_para.battle_policy.prepare_battle(self) # 原生选卡模式保留后续准备流程。
 
 	## 若有存档
 	if is_save_game_data_on_init:
@@ -315,13 +367,22 @@ func _ready() -> void:
 
 		## 如果看展示僵尸
 		if game_para.look_show_zombie:
-			## 创建展示僵尸，等待一秒移动相机
+			## 创建展示僵尸后再开放视觉就绪。
 			await zombie_manager.create_prepare_show_zombies()
 			if not is_inside_tree():
 				return
 			_initializing_visuals = false
-			await get_tree().create_timer(1.0).timeout
+			if camera_2d.uses_trial_preview_handoff:
+				var transition: Node = get_node_or_null("SceneTransition") # 幕布释放当帧接管入场速度。
+				if transition != null and transition.busy:
+					await transition.revealed
+			else:
+				await get_tree().create_timer(1.0).timeout
+			if not is_inside_tree() or is_queued_for_deletion() or main_game_progress != E_MainGameProgress.CHOOSE_CARD:
+				return
 			await camera_2d.move_look_zombie()
+			if not is_inside_tree() or is_queued_for_deletion() or main_game_progress != E_MainGameProgress.CHOOSE_CARD:
+				return
 			## 如果可以选卡
 			if game_para.can_choosed_card:
 				card_manager.card_slot_appear_choose()
@@ -332,32 +393,75 @@ func _ready() -> void:
 			_initializing_visuals = false
 			main_game_start()
 
-## 为正式冒险战斗建立唯一主动技能控制器与表现层；无技能时 HUD 自动隐藏。
+## 为正式冒险建立唯一角色技能控制器，首槽额外绑定头像和移动端手势。
 func _setup_character_skill_runtime() -> void:
 	character_skill_runtime = CharacterSkillRuntime.new() # 不挂载在会被续战销毁的阶段运行时下。
 	character_skill_runtime.setup(self)
 	add_child(character_skill_runtime)
-	character_skill_runtime.cast_committed.connect(_play_character_skill_cut_in)
-	character_skill_hud = CharacterSkillHud.new() # 只订阅同一个运行时，输入和触摸共用施放入口。
-	character_skill_hud.setup(character_skill_runtime, _battle_hud_skin)
-	canvas_layer_ui.add_child(character_skill_hud)
-	character_skill_hud.bind_avatar(battle_profile_hud.avatar_control())
+	character_skill_runtime.cast_accepted.connect(_play_character_skill_cut_in)
+	character_skill_runtime.borrowed_cast_accepted.connect(_play_borrowed_skill_cut_in)
+	if Global.mobile.enabled:
+		_setup_android_skill_column()
+	var primary: CharacterSkillHud = _add_character_skill_hud(0) # 其他主动首次装配后才创建按钮。
+	var avatar: Control = battle_profile_hud.avatar_control() # 头像仍是所有平台的首槽入口。
+	primary.bind_avatar(avatar)
 	var pointer_idle: Callable # 手机额外等副指与残留释放结束，桌面直接使用引擎输入状态。
-	if OS.has_feature("mobile"):
+	if Global.mobile.touch:
 		var touch_input: Node = BattleTouchInput.new() # 与技能运行时共同跨阶段存活，不登记为Autoload。
 		touch_input.setup(character_skill_runtime.is_input_enabled, character_skill_runtime.try_activate)
 		add_child(touch_input)
 		pointer_idle = touch_input.is_pointer_idle
-	var skill_guide: CanvasLayer = CharacterSkillGuide.new() # 自行等待真正可操作时机，不阻塞选卡和开场动画。
-	skill_guide.setup(self, character_skill_runtime, battle_profile_hud.avatar_control(), pointer_idle)
-	add_child(skill_guide)
-	# 界面重排时仍固定两种样式的尺寸，并让技能按钮跟随头像框下缘。
-	battle_profile_hud.item_rect_changed.connect(_layout_character_skill_hud)
+	if game_para.battle_policy == null or game_para.battle_policy.allows_profile_tutorials():
+		var skill_guide: CanvasLayer = CharacterSkillGuide.new() # 正式场次才显示、提交首次教学。
+		var guide_target: Control = primary if _android_skill_column != null else avatar # 高亮本端主要施放入口。
+		skill_guide.setup(self, character_skill_runtime, guide_target, pointer_idle)
+		add_child(skill_guide)
+	if _android_skill_column == null:
+		battle_profile_hud.item_rect_changed.connect(_layout_character_skill_hud)
 	_layout_character_skill_hud()
 
-## 在 [param skill_id] 提交且战局仍可操作时播放，所有冒险战场复用此入口。
-func _play_character_skill_cut_in(skill_id: StringName) -> void:
-	if %BattlePauseMenu.visible or not CharacterSkillContext.new(self, skill_id).is_active():
+## 在菜单下方的绘制顺序创建安卓技能列，按钮间隙继续交给战场。
+func _setup_android_skill_column() -> void:
+	_android_skill_column = Control.new()
+	_android_skill_column.name = &"AndroidCharacterSkills"
+	_android_skill_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas_layer_ui.add_child(_android_skill_column)
+	var pause_menu: Control = %BattlePauseMenu # 主界面分组仍优先绘制和接收输入。
+	var dialog: Control = %Dialog # 少数原版提示显示期间不会暂停场景树。
+	canvas_layer_ui.move_child(_android_skill_column, pause_menu.get_parent().get_index())
+	pause_menu.visibility_changed.connect(_refresh_android_skill_visibility)
+	dialog.visibility_changed.connect(_refresh_android_skill_visibility)
+	# 等锚定在底部的金币栏应用新尺寸后，再换算安卓安全区。
+	Global.mobile.layout_changed.connect(_layout_character_skill_hud, CONNECT_DEFERRED)
+	_refresh_android_skill_visibility()
+
+## 给已学 [param slot] 安装同一款技能按钮，并返回控件供首槽绑定头像。
+func _add_character_skill_hud(slot: int) -> CharacterSkillHud:
+	var hud := CharacterSkillHud.new() # 每个控件只订阅自身槽位的状态。
+	hud.setup(character_skill_runtime, slot, _battle_hud_skin)
+	var parent: Node = _android_skill_column if _android_skill_column != null else canvas_layer_ui # 保留桌面原有层级。
+	parent.add_child(hud)
+	_character_skill_huds.append(hud)
+	return hud
+
+## [param _slot] 的 [param skill] 获准起手后播放切入；有准备动作的技能到接触帧再扣冷却。
+func _play_character_skill_cut_in(_slot: int, skill: CharacterSkillDefinition) -> void:
+	if %BattlePauseMenu.visible or not CharacterSkillContext.new(self, skill.id).is_active():
+		return
+	Global.mobile.confirm()
+	_show_character_skill_cut_in(skill)
+
+## [param skill] 是原生借用技能资源；[param context] 必须有实际来源并仍在本场。
+func _play_borrowed_skill_cut_in(skill: CharacterSkillDefinition, context: CharacterSkillContext) -> void:
+	if %BattlePauseMenu.visible or context == null or context.game != self or not context.is_active() or context.skill_id != skill.id:
+		return
+	Global.mobile.confirm()
+	_show_character_skill_cut_in(skill)
+
+## 统一播放 [param skill] 的正式切入，不创建第二套画布或资源缓存。
+func _show_character_skill_cut_in(skill: CharacterSkillDefinition) -> void:
+	# 仅跳过表现层；技能的提交、效果与冷却不受该偏好影响。
+	if Global.config_service.skill_cut_in_disabled:
 		return
 	if not is_instance_valid(_character_skill_cut_in):
 		var overlay := CanvasLayer.new() # 独立于摄像机和关卡灯光，仍随本场景离树。
@@ -369,15 +473,67 @@ func _play_character_skill_cut_in(skill_id: StringName) -> void:
 		overlay.add_child(_character_skill_cut_in)
 		# 菜单允许在少数 Boss 阶段开启而不暂停，此时也需要立即让出屏幕。
 		%BattlePauseMenu.visibility_changed.connect(_character_skill_cut_in.stop)
-	_character_skill_cut_in.play(character_skill_runtime.definition())
+	_character_skill_cut_in.play(skill)
 
-## 将技能按钮固定在头像下方，两种皮肤具有同一画布尺寸。
+## 只排列已经创建的技能槽。安卓靠视口侧沿，桌面跟随头像下方。
 func _layout_character_skill_hud() -> void:
-	if not is_instance_valid(character_skill_hud) or not is_instance_valid(battle_profile_hud):
+	if not is_instance_valid(battle_profile_hud):
 		return
-	var portrait: Control = battle_profile_hud as Control # 技能位置跟随档案框的画布外沿。
-	character_skill_hud.scale = Vector2.ONE * (BATTLE_SKILL_WIDTH / character_skill_hud.size.x)
-	character_skill_hud.position = portrait.position + Vector2(0.0, portrait.size.y * portrait.scale.y + BATTLE_SKILL_GAP)
+	if is_instance_valid(_android_skill_column):
+		_layout_android_skill_column()
+		return
+	var portrait: Control = battle_profile_hud as Control # 位置跟随档案框实际位置与缩放。
+	var anchor: Vector2 = portrait.position + Vector2(0.0, portrait.size.y * portrait.scale.y + BATTLE_SKILL_GAP) # 首槽保留原位置。
+	for index: int in _character_skill_huds.size(): # 显示顺序紧凑排列。
+		var hud: CharacterSkillHud = _character_skill_huds[index] # 统一显示宽度，保留皮肤原生比例。
+		hud.scale = Vector2.ONE * (BATTLE_SKILL_WIDTH / hud.size.x)
+		hud.position = anchor + Vector2(index * (BATTLE_SKILL_WIDTH + BATTLE_SKILL_GAP), 0.0)
+
+## 返回棋盘在战斗 HUD 中的占用范围。带外接操作盘的战场可合并其真实投影边界。
+func _mobile_play_area() -> Rect2:
+	return get_canvas_transform() * BoardQueries.bounds(board.cells())
+
+## 安全区内的技能从下往上排列，首槽贴近拇指，底部始终给金币和进度留空。
+func _layout_android_skill_column() -> void:
+	var count: int = _character_skill_huds.size() # 仅为已创建的主动槽分配高度。
+	if count == 0:
+		return
+	var bounds: Rect2 = Global.mobile.safe_rect(ANDROID_SKILL_MARGIN) # 与暂停、档案和卡槽使用同一处屏幕换算。
+	var bottom: float = minf(bounds.end.y, coin_bank_label.position.y - ANDROID_SKILL_GAP) # 金币栏临时出现时按钮也留在原位。
+	var top: float = bounds.position.y + 110.0 # 两侧分别给头像和倍速按钮留空，挖孔在长边时仍能放下三槽。
+	var height_fit: float = (bottom - top - (count - 1) * ANDROID_SKILL_GAP) / count # 极小安全区等比缩小按钮。
+	var width: float = minf(ANDROID_SKILL_WIDTH * Global.mobile.ui_scale, minf(bounds.size.x, height_fit)) # 所有槽位使用同样的触区。
+	if width <= 0.0:
+		return
+	var lawn: Rect2 = _mobile_play_area() # 不能盖住单元格或关卡自有操作区。
+	var right_room: float = bounds.end.x - lawn.end.x - ANDROID_SKILL_GAP # 给最后一列种植格留间距。
+	var left_room: float = lawn.position.x - bounds.position.x - ANDROID_SKILL_GAP # 宽棋盘可改用左侧屋前留白。
+	var on_right: bool = not Global.mobile.skills_left # 优先使用玩家惯用的一侧。
+	if (right_room if on_right else left_room) < width:
+		on_right = right_room >= left_room
+	if lawn.has_area():
+		width = minf(width, maxf(ANDROID_SKILL_MIN_WIDTH, right_room if on_right else left_room))
+	var x: float = bounds.end.x - width if on_right else bounds.position.x # 所有技能外框沿同一侧对齐。
+	for index: int in count: # 紧凑排列；只学首槽时位置与三槽布局相同。
+		var hud: CharacterSkillHud = _character_skill_huds[index] # 同比例缩放图标、冷却数字和原生按钮。
+		hud.scale = Vector2.ONE * (width / hud.size.x)
+		hud.position = Vector2(x, bottom - width - index * (width + ANDROID_SKILL_GAP))
+	if mobile_skills_on_right != on_right:
+		mobile_skills_on_right = on_right
+		mobile_skill_side_changed.emit()
+
+## 正式战斗中才展示安卓技能列；暂停菜单和普通弹窗立即让出点击区域。
+func _refresh_android_skill_visibility() -> void:
+	if is_instance_valid(_android_skill_column):
+		_android_skill_column.visible = main_game_progress == E_MainGameProgress.MAIN_GAME \
+			and not %BattlePauseMenu.is_visible_in_tree() and not %Dialog.is_visible_in_tree()
+
+## 安全区改变后，工具和牌槽按同一个窗口坐标系计算可用宽度。
+func _fit_mobile_tools() -> void:
+	preload("res://scripts/ui/mobile/mobile_battle.gd").fit_tools(%MainGameMenuButton, _battle_speed_button)
+	level_info.fit_mobile(coin_bank_label)
+	if is_instance_valid(battle_profile_hud):
+		card_slot_root.use_combat_layout(main_game_progress == E_MainGameProgress.MAIN_GAME)
 
 ## 按当前档案的有效徽章选择战斗头像框，共用加大的左上战斗布局。
 func _setup_battle_profile_hud() -> void:
@@ -400,10 +556,11 @@ func _refresh_battle_profile_hud_visibility() -> void:
 		var in_combat: bool = main_game_progress == E_MainGameProgress.MAIN_GAME # 选卡和准备沿用原来的卡栏起点。
 		card_slot_root.use_combat_layout(in_combat)
 		battle_profile_hud.visible = in_combat
+	_refresh_android_skill_visibility()
 
 ## 仅当前档案已购买时，允许在其冒险战斗内使用手套。
 func has_battle_glove() -> bool:
-	if not AdventureSession.owns_battle(game_para) or Global.global_game_state == null:
+	if not AdventureCombatAccess.owns_combat(game_para) or Global.global_game_state == null:
 		return false
 	var state: AdventureState = Global.global_game_state.adventure_state # 解锁状态属于当前玩家档案。
 	return state != null and state.shop != null and state.shop.glove_unlocked
@@ -413,7 +570,7 @@ func _refresh_battle_tools() -> void:
 	if not is_instance_valid(_battle_speed_button):
 		return
 	var in_combat: bool = main_game_progress == E_MainGameProgress.MAIN_GAME # 准备红字结束后才开放操作。
-	_battle_speed_button.visible = in_combat
+	_battle_speed_button.visible = in_combat and (game_para == null or game_para.battle_policy == null or game_para.battle_policy.allows_battle_speed())
 	if not in_combat:
 		battle_glove_button.hide()
 		hand_manager.cancel_glove()
@@ -429,8 +586,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if card_slot_root.handle_tool_shortcut(event):
 		return
-	if is_instance_valid(character_skill_hud) and character_skill_hud.handle_skill_shortcut(event):
-		return
+	for hud: CharacterSkillHud in _character_skill_huds: # 侧键可绑定任意已装配的技能槽。
+		if hud.handle_skill_shortcut(event):
+			return
 	_handle_battle_speed_shortcut(event)
 
 ## 将界面未消耗的键盘事件 [param event] 交给倍速快捷键处理。
@@ -443,39 +601,45 @@ func _handle_battle_speed_shortcut(event: InputEvent) -> void:
 			and not PVZCheat.is_open() and _toggle_battle_speed():
 		get_viewport().set_input_as_handled()
 
-## 切换本轮战斗速度并返回是否切换成功；开启二倍速时同步提高物理频率以保持命中检测精度。
+## 切换本轮战斗速度并返回是否切换成功；开启快进时同步提高物理频率以保持命中检测精度。
 func _toggle_battle_speed() -> bool:
+	if game_para != null and game_para.battle_policy != null and not game_para.battle_policy.allows_battle_speed():
+		return false
 	if main_game_progress != E_MainGameProgress.MAIN_GAME or get_tree().paused \
 			or get_tree().current_scene != self:
 		_battle_speed_button.set_pressed_no_signal(_normal_physics_ticks > 0)
 		return false
-	SoundManager.play_other_SFX(&"tap")
 	if _normal_physics_ticks > 0:
+		SoundManager.play_other_SFX(&"tap")
 		_reset_battle_speed()
 		return true
 	_normal_physics_ticks = Engine.physics_ticks_per_second
 	_normal_engine_scale = Engine.time_scale
 	_normal_global_scale = Global.time_scale
-	Engine.physics_ticks_per_second = _normal_physics_ticks * 2
-	Engine.time_scale = 2.0
-	Global.time_scale = 2.0
-	_battle_speed_button.text = "2×"
+	Engine.physics_ticks_per_second = _normal_physics_ticks * BATTLE_FAST_FORWARD_MULTIPLIER
+	Engine.time_scale = BATTLE_FAST_FORWARD_MULTIPLIER
+	Global.time_scale = BATTLE_FAST_FORWARD_MULTIPLIER
+	_battle_speed_button.text = "%d×" % BATTLE_FAST_FORWARD_MULTIPLIER
 	_battle_speed_button.set_pressed_no_signal(true)
+	_battle_speed_indicator.set_active(true)
+	SoundManager.play_other_SFX(&"battle_fast_forward")
 	return true
 
-## 回收本轮倍率，保留退出或重开流程已主动恢复的速度。
+## 回收本轮倍率并收起动效，保留退出或重开流程已主动恢复的速度。
 func _reset_battle_speed() -> void:
 	if _normal_physics_ticks == 0:
 		return
 	Engine.physics_ticks_per_second = _normal_physics_ticks
 	_normal_physics_ticks = 0
-	if Engine.time_scale == 2.0:
+	if Engine.time_scale == BATTLE_FAST_FORWARD_MULTIPLIER:
 		Engine.time_scale = _normal_engine_scale
-	if Global.time_scale == 2.0:
+	if Global.time_scale == BATTLE_FAST_FORWARD_MULTIPLIER:
 		Global.time_scale = _normal_global_scale
 	if is_instance_valid(_battle_speed_button):
 		_battle_speed_button.text = "1×"
 		_battle_speed_button.set_pressed_no_signal(false)
+	if is_instance_valid(_battle_speed_indicator):
+		_battle_speed_indicator.set_active(false)
 
 ## 主游戏管理器事件总线订阅
 func event_bus_subscribe():
@@ -483,14 +647,14 @@ func event_bus_subscribe():
 	EventBus.subscribe("change_is_mouse_visibel_on_hammer", change_is_mouse_visibel_on_hammer)
 	## 僵尸进家
 	EventBus.subscribe("zombie_go_home", on_zombie_go_home)
-	## 创建奖杯
-	EventBus.subscribe("create_trophy", create_trophy)
-	## 游戏胜利
-	EventBus.subscribe("win_main_game", win_main_game)
-	## 正常选卡结束后开始游戏
-	EventBus.subscribe("card_slot_norm_start_game", choosed_card_start_game)
-	## 多轮游戏触发下一轮游戏
-	EventBus.subscribe("start_next_round_game", start_next_round_game)
+	# 独立模式仅复用进家等共享事件，不接收旧卡槽、奖杯与轮间推进。
+	if game_para.battle_policy == null:
+		EventBus.subscribe("create_trophy", create_trophy)
+		EventBus.subscribe("win_main_game", win_main_game)
+		EventBus.subscribe("card_slot_norm_start_game", choosed_card_start_game)
+		EventBus.subscribe("start_next_round_game", start_next_round_game)
+	elif game_para.battle_policy.uses_native_combat_flow():
+		EventBus.subscribe("card_slot_norm_start_game", choosed_card_start_game)
 	## 更新阳光收集位置
 	EventBus.subscribe("update_marker_2d_sun_target", update_marker_2d_sun_target)
 
@@ -502,22 +666,24 @@ func update_marker_2d_sun_target(new_marker_2d_sun_target:Marker2D):
 #region 游戏关卡初始化
 ## 初始化管理器；等待选卡候选分帧构造完成后再启动依赖卡槽的子管理器。
 func init_manager():
-	await card_manager.init_manager()
+	if game_para.battle_policy == null or game_para.battle_policy.uses_native_cards():
+		await card_manager.init_manager()
 	if not is_inside_tree():
 		return
 	plant_cell_manager.init_manager()
 	game_item_manager.init_manager()
 	hand_manager.init_manager()
 	zombie_manager.init_manager()
-	if AdventureSession.owns_battle(game_para):
-		var phase: StagePhaseDefinition = AdventureSession.get_active_phase(game_para)
+	if AdventureCombatAccess.owns_combat(game_para):
+		var phase: StagePhaseDefinition = AdventureCombatAccess.phase_for(game_para)
 		if phase != null:
 			adventure_runtime = AdventureBattleRuntime.new()
 			adventure_runtime.setup(zombie_manager.zombie_wave_manager, zombie_manager, phase)
 			add_child(adventure_runtime)
-			adventure_continuation = AdventureContinuationController.new()
-			adventure_continuation.setup(self)
-			add_child(adventure_continuation)
+			if AdventureSession.owns_battle(game_para):
+				adventure_continuation = AdventureContinuationController.new() # 仅主线续战。
+				adventure_continuation.setup(self)
+				add_child(adventure_continuation)
 			_setup_character_skill_runtime() # 与阶段事件平级持有，阶段交接不得释放冷却。
 	background_manager.init_manager()
 	drop_item_manager.init_manager()
@@ -534,6 +700,7 @@ func signal_connect():
 
 ## 加载关卡配置的普通与 Boss 音乐；已配专属曲目时不额外加载原版音乐。
 func _init_game_BGM():
+	if SoundManager.owns_rift_music(): return
 	var music: BattleMusicProfile = game_para.battle_music_profile # 只随本关卡加载的可选曲目组合。
 	bgm_main_game = music.normal_music if music != null else null
 	bgm_boss = music.boss_music if music != null else null
@@ -551,6 +718,9 @@ func refresh_battle_bgm() -> void:
 	if not is_inside_tree() or is_queued_for_deletion() \
 		or get_tree().current_scene != self or main_game_progress != E_MainGameProgress.MAIN_GAME:
 		return
+	if SoundManager.owns_rift_music():
+		mode_music_refresh_requested.emit()
+		return
 	var living_bosses: Array[ZB000Base] = zombie_manager.get_living_bosses() # 死亡演出中的僵王不进入存活快照。
 	var has_boss: bool = not living_bosses.is_empty() # 决定读取当前阶段的战斗曲还是 Boss 曲。
 	if has_boss and not living_bosses.any(func(boss: ZB000Base) -> bool: return boss.is_boss_music_ready()):
@@ -567,7 +737,12 @@ func refresh_battle_bgm() -> void:
 		var phase_music: AudioStream = phase.boss_music if has_boss else phase.battle_music # 当前战况对应的阶段曲目。
 		if phase_music != null:
 			battle_bgm = phase_music
-	SoundManager.play_bgm_if_changed(battle_bgm)
+	_play_battle_bgm(battle_bgm)
+
+
+## 播放战况选定的 [param stream]。具有专属实时渲染的战场可覆盖此入口。
+func _play_battle_bgm(stream: AudioStream) -> void:
+	SoundManager.play_bgm_if_changed(stream)
 
 
 ## 不用选择卡片进行的流程
@@ -672,10 +847,14 @@ func choosed_card_start_game():
 	await card_manager.card_slot_disappear_choose()
 	## 相机移动回游戏场景
 	await camera_2d.move_back_ori()
+	if game_para.battle_policy != null and main_game_progress != E_MainGameProgress.PREPARE:
+		return # 已放弃的独立挑战不能被迟到的备战协程重新开启。
 	main_game_start()
 
 ## 选卡结束，恢复主游戏；浓雾自行决定继续三叶草等待或正常入场。
 func main_game_start():
+	if game_para.battle_policy != null and not game_para.battle_policy.uses_native_combat_flow():
+		return # 非原生选卡模式只接受自己的正式开始请求。
 	if is_pause_on_re_choose_card:
 		end_pause_on_re_choose_card_progress()
 	print("主游戏开始")
@@ -696,16 +875,32 @@ func main_game_start():
 	if game_para.init_tombstone_num > 0:
 		plant_cell_manager.create_tombstone(game_para.init_tombstone_num)
 
-	## 等待1秒红字出现
-	await get_tree().create_timer(1.0).timeout
-	await ui_remind_word.ready_set_plant()
+	## 普通开局保留红字，连续战斗直接恢复原生交战状态。
+	var show_opening: bool = game_para.battle_policy == null or game_para.battle_policy.shows_native_opening_warning()
+	# 自带倒数的演出只替代入场红字。种植、首波保护和正常开战时序仍从这里统一开始。
+	if show_opening and (not is_instance_valid(phase_presentation) or not phase_presentation.take_count_in()):
+		if is_instance_valid(character_skill_runtime):
+			character_skill_runtime.prepare_loadout()
+		await get_tree().create_timer(1.0).timeout
+		await ui_remind_word.ready_set_plant()
+	if not is_inside_tree() or is_queued_for_deletion() or main_game_progress != E_MainGameProgress.PREPARE:
+		return # 原场景已退出或本次备战已被取消。
 	# 先清除上一轮结算记录，再通知战斗阶段，避免同步事件看到旧轮锁定。
 	_round_end_claimed = false
 	_round_end_by_boss = false
 	_round_transition_pending = false
 	main_game_progress = E_MainGameProgress.MAIN_GAME
-	if is_instance_valid(character_skill_runtime):
-		character_skill_runtime.bind_skill(AdventureSession.character_skill_id_for(game_para)) # 单局只绑定一次，阶段交接保持冷却。
+	if game_para.battle_policy != null:
+		game_para.battle_policy.native_battle_started(self) # 可种植起点统一通知模式。
+	if main_game_progress != E_MainGameProgress.MAIN_GAME:
+		return
+	var ready_skills: bool = game_para.battle_policy != null and game_para.battle_policy.native_skills_ready_on_start() # 独立初始冷却策略。
+	if is_instance_valid(character_skill_runtime) and character_skill_runtime.bind_loadout(
+			AdventureSession.character_skill_loadout_for(game_para), ready_skills):
+		for slot: int in range(1, CharacterSkillRoster.ACTIVE_COUNT): # 续战沿用已经存在的按钮和独立计时。
+			if character_skill_runtime.definition(slot) != null:
+				_add_character_skill_hud(slot)
+		_layout_character_skill_hud()
 	# 僵王只有在正式战斗阶段才能恢复；先恢复实例与血量，再启用出战卡片。
 	zombie_manager.restore_saved_bosses()
 	card_manager.card_slot_update_main_game()
@@ -714,6 +909,10 @@ func main_game_start():
 	var classic_spawn_timing: bool = zombie_manager.zombie_wave_manager.uses_classic_spawn_timing()
 	if classic_spawn_timing:
 		zombie_manager.start_game()
+	elif not show_opening:
+		refresh_battle_bgm()
+		zombie_manager.start_game()
+		return
 
 	# 本次延迟所属轮次，防止旧轮协程重新播放音乐或启动下一轮刷怪。
 	var start_round: int = curr_game_round
@@ -727,6 +926,33 @@ func main_game_start():
 	if not classic_spawn_timing:
 		zombie_manager.start_game()
 
+
+## 本局是否可直接写入冒险或原版档案奖励；独立模式通过自己的最终事务发放。
+func allows_profile_battle_rewards() -> bool:
+	return game_para == null or game_para.battle_policy == null or game_para.battle_policy.allows_profile_rewards()
+
+## 独立模式已完成部署后开始正式战斗；不启动原生卡槽或自然刷怪。
+func start_mode_battle() -> bool:
+	if game_para.battle_policy == null or main_game_progress != E_MainGameProgress.PREPARE:
+		return false
+	_round_end_claimed = false
+	_round_end_by_boss = false
+	_round_transition_pending = false
+	main_game_progress = E_MainGameProgress.MAIN_GAME
+	refresh_battle_bgm()
+	return true
+
+## [param victory] 为模式申请的结果；正式战斗仅可接受一次，先锁定再通知策略。
+func finish_mode_battle(victory: bool) -> bool:
+	if game_para.battle_policy == null or main_game_progress != E_MainGameProgress.MAIN_GAME or _round_end_claimed:
+		return false
+	if victory and not game_para.battle_policy.can_accept_victory(self):
+		return false
+	_round_end_claimed = true
+	main_game_progress = E_MainGameProgress.GAME_OVER
+	zombie_manager.zombie_wave_manager.stop_wave_refresh()
+	game_para.battle_policy.finish_battle(self, victory)
+	return true
 
 #region 游戏结束
 ## 修改僵尸位置
@@ -749,31 +975,30 @@ func roof_zombie_go_home(zombie:Zombie000Base):
 
 
 
-## 僵尸进房
-func on_zombie_go_home(zombie:Zombie000Base):
+## [param zombie] 已被原生家门判定接纳；先锁定失败，再等待关卡自己的表现。
+## 模式策略继续持有自己的结算，普通战斗同一轮只接受一次失守。
+func on_zombie_go_home(zombie: Zombie000Base) -> void:
+	if game_para.battle_policy != null:
+		game_para.battle_policy.request_breach(self)
+		return
+	if main_game_progress != E_MainGameProgress.MAIN_GAME:
+		return
+	# 轮末过渡等待期间仍可失守；锁住后续胜利请求，不拒绝先前已认领的轮末失败。
+	_round_end_claimed = true
 	re_main_game()
-
 	main_game_progress = E_MainGameProgress.GAME_OVER
 	card_slot_root.visible = false
 	if AdventureSession.owns_battle(game_para):
 		AdventureSession.battle_failed = true
 
-	## 设置相机可以移动
-	camera_2d.process_mode = Node.PROCESS_MODE_ALWAYS
-	## 游戏暂停
+	# 表现可以在暂停期间推进，伤害、出生与植物操作仍由 GameOver 冻结。
 	TreePauseManager.start_tree_pause(TreePauseManager.E_PauseFactor.GameOver)
-	call_deferred("change_zombie_position", zombie)
-	## 如果有锤子
 	if game_para.is_hammer:
 		game_item_manager.gim_other.hammer.set_is_used(false)
-	await get_tree().create_timer(1).timeout
-
-	camera_2d.move_to(Vector2(-200, 0), 2)
-	SoundManager.play_other_SFX("losemusic")
-	await get_tree().create_timer(3).timeout
-	SoundManager.play_other_SFX("scream")
-	ui_remind_word.zombie_won_word_appear()
-	# 失败演出结束后回本局来源地图。
+	await _play_breach_presentation(zombie)
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	# 关卡只接管演出；失败回图和预览退出仍由唯一的通用路径负责。
 	if AdventureSession.owns_battle(game_para) or not preview_return_scene.is_empty():
 		await get_tree().create_timer(1.5).timeout
 		if is_inside_tree() and get_tree().current_scene == self:
@@ -781,6 +1006,23 @@ func on_zombie_go_home(zombie:Zombie000Base):
 				leave_battle_preview()
 			else:
 				AdventureSession.finish_defeat()
+
+
+## 默认庭院失守演出。[param zombie] 使用既有进屋展示；专属场景可覆写本方法。
+## 此方法仅负责画面与声音，不写胜负、奖励或冒险流程。
+func _play_breach_presentation(zombie: Zombie000Base) -> void:
+	camera_2d.process_mode = Node.PROCESS_MODE_ALWAYS
+	call_deferred("change_zombie_position", zombie)
+	await get_tree().create_timer(1).timeout
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	camera_2d.move_to(Vector2(-200, 0), 2)
+	SoundManager.play_other_SFX("losemusic")
+	await get_tree().create_timer(3).timeout
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	SoundManager.play_other_SFX("scream")
+	ui_remind_word.zombie_won_word_appear()
 
 
 #region 奖杯
@@ -791,6 +1033,8 @@ func try_claim_round_end(is_boss_win: bool = false) -> bool:
 
 ## [param is_boss_win] 记录胜利来源；仅修改器入口可用 [param skip_combat_checks] 跳过清场检查。
 func _claim_round_end(is_boss_win: bool, skip_combat_checks: bool) -> bool:
+	if game_para.battle_policy != null:
+		return false # 自定义模式只使用 finish_mode_battle 结算锁。
 	if not is_inside_tree() or is_queued_for_deletion() \
 		or main_game_progress != E_MainGameProgress.MAIN_GAME \
 		or _round_end_claimed or _round_transition_pending \
@@ -808,6 +1052,8 @@ func _claim_round_end(is_boss_win: bool, skip_combat_checks: bool) -> bool:
 
 ## 只在修改器打开时接受一键通关，仍占用本局唯一的胜利结算入口。
 func request_cheat_victory() -> bool:
+	if game_para.battle_policy != null:
+		return false # 独立模式结算不走原版作弊奖励路径。
 	if not PVZCheat.is_open() or not _claim_round_end(false, true):
 		return false
 	main_game_progress = E_MainGameProgress.GAME_OVER
@@ -837,9 +1083,7 @@ func _settle_cheat_adventure_victory() -> void:
 	AdventureSession.finish_victory()
 
 
-## 普通胜利请求共用一次性结算入口；[param glo_pos] 为奖杯生成的世界坐标。
-## 清场、罐子和脑子条件始终有效，与额外 Boss 胜利选项独立。
-## 事件结束战斗统一走本局唯一的胜负判定与结算链，不得绕过奖励事务。
+## 统一处理冒险事件请求的 [param result]；失败终止当前阶段并进入冒险败退流程。
 func request_adventure_event_result(result: int) -> void:
 	if not AdventureSession.owns_battle(game_para) or main_game_progress != E_MainGameProgress.MAIN_GAME:
 		return
@@ -848,7 +1092,15 @@ func request_adventure_event_result(result: int) -> void:
 		zombie_manager.zombie_wave_manager.stop_wave_refresh()
 		AdventureSession.finish_defeat()
 
+## 普通胜利请求共用一次性结算入口；[param glo_pos] 为奖杯生成的世界坐标。
+## 清场、罐子和脑子条件始终有效，与额外 Boss 胜利选项独立。
 func create_trophy(glo_pos: Vector2) -> void:
+	if is_instance_valid(character_skill_runtime) and character_skill_runtime.is_resolving_cast():
+		create_trophy.call_deferred(glo_pos) # 末击可同步报胜，先结算这次施放触发的被动。
+		return
+	if game_para.battle_policy != null:
+		finish_mode_battle(true)
+		return
 	if is_instance_valid(zombie_manager) and zombie_manager.defer_trophy_for_boss_defeat_presentation(glo_pos):
 		return
 	if not try_claim_round_end():
@@ -903,7 +1155,9 @@ func _finish_round_victory(glo_pos: Vector2) -> void:
 				TreePauseManager.end_tree_pause(TreePauseManager.E_PauseFactor.AdventureContinue)
 				if not is_inside_tree() or is_queued_for_deletion():
 					return
-		drop_item_manager.spawn_victory_floor_items(AdventureSession.take_victory_floor_items(), glo_pos)
+		drop_item_manager.spawn_victory_display_items(AdventureSession.take_victory_display_items(), glo_pos)
+	if is_instance_valid(character_skill_runtime):
+		character_skill_runtime.present_victory_easter_egg()
 	var trophy := SceneRegistry.TROPHY.instantiate() as Node2D # 本轮唯一奖杯，由已接受的胜利请求创建。
 	# 场景指定常亮画布时优先使用，位置仍按战场坐标设置。
 	var trophy_parent: CanvasLayer = trophy_layer if is_instance_valid(trophy_layer) else canvas_layer_temp
@@ -938,6 +1192,8 @@ func throw_to(node:Node2D, target_pos: Vector2, duration: float = 1.0):
 
 ## 当前关卡完成；奖杯点击的延迟回调在失败后到达时不能再登记通关。
 func win_main_game():
+	if game_para.battle_policy != null:
+		return # 旧奖杯回调不能写入独立模式的档案。
 	# 奖杯按钮等待期间仍可能进房失败，必须在清除暂停因素前拒绝晚到回调。
 	if TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.GameOver, false):
 		return
@@ -960,7 +1216,7 @@ func win_main_game():
 	## 多轮游戏，重置主游戏数据
 	if game_para.game_round != 1:
 		re_main_game()
-	get_tree().change_scene_to_file(Global.main_scene_registry.MainScenesMap.get(game_para.game_mode, Global.main_scene_registry.MainScenesMap[MainSceneRegistry.MainScenes.StartMenu]))
+	get_tree().change_scene_to_file(Global.main_scene_registry.MainScenesMap[MainSceneRegistry.MainScenes.StartMenu])
 
 ## [param restart] 为 true 时重新进入同一预览，默认返回地图。
 ## 统一切场接受目标后才释放暂停，加载失败时当前预览仍可操作。
@@ -998,6 +1254,8 @@ func change_is_mouse_visibel_on_hammer(value:bool):
 
 ## 保存轮末快照；实际由 Boss 提前结束的自然波次按已完成本轮保存，续关不补旧波。
 func save_game_main_game():
+	if Global.save_service == null or not Global.save_service.is_current_profile_loaded():
+		return # 轮间侧文件也必须属于已取得写权限的当前档案。
 	# 本轮结束后的快照，加载时直接进入下一轮。
 	var save_game_data_main_game:ResourceSaveGameMainGame = ResourceSaveGameMainGame.new()
 	save_game_data_main_game.curr_game_round = curr_game_round
@@ -1031,6 +1289,8 @@ func save_game_main_game():
 
 ## 重置当前主游戏 多轮关卡存档,多轮关卡数据
 func re_main_game():
+	if game_para.battle_policy != null:
+		return
 	# 冒险和战斗预览不访问原版轮间存档。
 	if AdventureSession.owns_battle(game_para) or not preview_return_scene.is_empty():
 		return

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/midnight_clockmaker_rewind_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/midnight_clockmaker_koro.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/koro_mainspring_rewind_cut_in_v2.svg" id="art_title"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/koro_mainspring_rewind_art.webp" id="art_icon"]
+[ext_resource type="AudioStream" path="res://assets/adventure/audio/skills/koro_reverse.ogg" id="art_cue"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"koro_mainspring_rewind"
+display_name = "TMC-507"
+description = "全场植物回到五秒前的状态，并获得0.2秒无敌。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(0.88, 0.70, 0.44, 1)
+cut_in_title = ExtResource("art_title")
+icon = ExtResource("art_icon")
+cut_in_sound = ExtResource("art_cue")
+cooldown_seconds = 200.0
+max_rank_cooldown_seconds = 140.0
+starts_on_cooldown = true
+effect = SubResource("Effect")

@@ -26,12 +26,12 @@ func request(sled: Zombie014Bobsled) -> void:
 func has_work() -> bool:
 	return not _queue.is_empty()
 
-## 按固定的微秒预算提交至多两辆完整雪橇；单车的创建与波次交接不会被中断。
-func advance() -> void:
+## [param budget_usec] 是本场剩余额度；首辆必提交，单车创建与波次交接不可中断。
+func advance(budget_usec: int = WORK_BUDGET_USEC) -> void:
 	var started: int = Time.get_ticks_usec() # 本帧已执行的雪橇事务耗时。
 	var committed: int = 0 # 已完成的完整雪橇数。
 	while not _queue.is_empty() and committed < MAX_SLEDS_PER_FRAME:
-		if committed > 0 and Time.get_ticks_usec() - started >= WORK_BUDGET_USEC:
+		if committed > 0 and Time.get_ticks_usec() - started >= clampi(budget_usec, 0, WORK_BUDGET_USEC):
 			return # 不推迟当前已开始的那辆，下一辆移至后续帧。
 		var entry: Dictionary = _queue.pop_front() # 只消耗队头，保证确定性FIFO。
 		_pending.erase(int(entry.id)) # 原实例已释放也必须清理排队身份。

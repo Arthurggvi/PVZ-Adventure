@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AdventureStageOverride" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="override"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/wonderland_frozen_tundra.tres" id="board"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/frozen_tundra/board.webp" id="art"]
+[ext_resource type="Resource" path="res://resources/weather/wonderland_frozen_tundra_normal.tres" id="normal"]
+[ext_resource type="Resource" path="res://resources/weather/wonderland_frozen_tundra_nightmare.tres" id="nightmare"]
+
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_frozen_tundra_normal.tres" id="normal_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_frozen_tundra_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/frozen_tundra/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/frozen_tundra/nightmare.tres" id="MainlineNightmareDrops"]
+
+[sub_resource type="Resource" id="TundraEnvironment"]
+script = ExtResource("environment")
+board_definition = ExtResource("board")
+background_texture = ExtResource("art")
+accelerate_offscreen_zombies = true
+background = 0
+daytime = true
+daytime_sun = true
+
+[resource]
+script = ExtResource("override")
+battle_scene = "res://scenes/adventure/frozen_tundra_battle.tscn"
+environment = SubResource("TundraEnvironment")
+normal_wave_profile = ExtResource("normal_waves")
+nightmare_wave_profile = ExtResource("nightmare_waves")
+replace_normal_bosses = true
+replace_nightmare_bosses = true
+replace_nightmare_events = true
+normal_battle_music_path = "res://assets/adventure/wonderland/audio/frozen_tundra/normal.ogg"
+nightmare_battle_music_path = "res://assets/adventure/wonderland/audio/frozen_tundra/nightmare.ogg"
+normal_weather_sequence = ExtResource("normal")
+nightmare_weather_sequence = ExtResource("nightmare")
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

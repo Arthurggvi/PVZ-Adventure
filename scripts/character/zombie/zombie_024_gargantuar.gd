@@ -15,6 +15,7 @@ var throw_imp_count := 1
 var preserve_death_animation_after_blast := false
 ## 背负的小鬼是否已经出手，与升阶下砸生成的小鬼独立。
 var is_throw_once := false
+var _throw_revision: int = -1
 
 
 ## 在正常出战时接入投掷动画的起止事件。
@@ -22,11 +23,15 @@ func ready_norm_signal_connect() -> void:
 	super()
 	$AnimationTree.animation_started.connect(_on_throw_animation_started)
 	anim_component.signal_animation_finished.connect(_on_throw_animation_finished)
+	var game: MainGameManager = Global.main_game # 展示、选卡和战外预览不申领派生单位。
+	if is_instance_valid(game) and game.is_ancestor_of(self) and is_instance_valid(game.zombie_manager) \
+			and game.zombie_manager.is_game_running() and is_instance_valid(game.zombie_manager.periodic_updates):
+		game.zombie_manager.periodic_updates.request_thrown_imp(adventure_tier_id)
 
 
 ## 动画状态机查询敌方巨人的半血投掷资格。查询不消耗随机数或投掷次数。
 func can_start_imp_throw() -> bool:
-	if is_hypno or is_throw_once or not is_instance_valid(hp_component):
+	if is_throw_once or not is_instance_valid(hp_component):
 		return false
 	@warning_ignore("integer_division")
 	var half_health: int = hp_component.max_hp / 2 # 保留整数半血门槛，精确半血时不触发。
@@ -38,6 +43,7 @@ func can_start_imp_throw() -> bool:
 ## [param anim_name] 为开始的动画。投掷全程保持原地并暂停下砸。
 func _on_throw_animation_started(anim_name: StringName) -> void:
 	if anim_name == THROW_ANIMATION and not is_death:
+		_throw_revision = faction_revision
 		move_component.update_move_factor(true, MoveComponent.E_MoveFactor.IsCharacter)
 		attack_component.update_is_attack_factors(false, AttackComponentBase.E_IsAttackFactors.Character)
 
@@ -51,7 +57,7 @@ func _on_throw_animation_finished(anim_name: StringName) -> void:
 
 ## 在半血投掷的动画释放帧复查敌方阵营；整组计划确定后才生成，失败时保留背负小鬼。
 func throw_out_imp() -> void:
-	if is_hypno or is_throw_once:
+	if is_throw_once or _throw_revision != faction_revision:
 		return
 	var plans: Array[ImpThrowPlan] = _plan_imp_volley(throw_imp_count, false) # 同组共享中心和飞行时长。
 	if plans.is_empty():
@@ -116,6 +122,7 @@ func _spawn_imp_volley(plans: Array[ImpThrowPlan]) -> int:
 		E_ZInitAttr.IsMiniZombie: is_mini_zombie,
 		E_ZInitAttr.IsPotZombie: is_pot_zombie,
 		E_ZInitAttr.ParticipatesNaturalRefresh: participates_natural_refresh,
+		E_ZInitAttr.AllowsLootDrops: allows_loot_drops,
 		E_ZInitAttr.StartsHypnotized: is_hypno,
 	}
 	var created: int = 0 # 部分创建失败也不重复派生已经登记的小鬼。

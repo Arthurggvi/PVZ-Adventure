@@ -31,9 +31,12 @@ void vertex() {
 }
 
 // 每次边缘取样都留在当前帧内，透明样本以预乘颜色送回。
-vec4 portrait_sample(sampler2D source, vec2 uv, vec2 texel) {
-	vec2 gutter = texel * 0.51; // 防止相邻动画帧串色。
-	vec4 art = texture(source, clamp(uv, frame_uv.xy + gutter, frame_uv.zw - gutter)); // 当前帧的色与覆盖率。
+vec2 portrait_uv(vec2 uv, vec2 texel) {
+	vec2 gutter = texel * 0.51;
+	return clamp(uv, frame_uv.xy + gutter, frame_uv.zw - gutter);
+}
+
+vec4 portrait_premul(vec4 art) {
 	return vec4(art.rgb * art.a, art.a);
 }
 
@@ -71,29 +74,7 @@ vec4 drifting_veil(vec2 world, float distance_to_ridge, float wall, float aurora
 	return vec4(cloud * opacity, opacity);
 }
 
-vec4 draw_portrait(sampler2D art, vec2 uv, vec2 texel, vec2 world, float gap, float wall, float aurora) {
-	vec4 portrait = portrait_sample(art, uv, texel);
-	float edge = fwidth(portrait.a); // 仅透明轮廓附近需要额外样本。
-	vec2 spread = max(fwidth(uv) * 0.92, texel * 0.85); // 以实际屏幕像素宽度重建帽缘。
-	if (edge > 0.018) {
-		vec2 horizontal = vec2(spread.x, 0.0); // 横向邻域。
-		vec2 vertical = vec2(0.0, spread.y); // 纵向邻域。
-		portrait = portrait * 0.50 + 0.125 * (portrait_sample(art, uv - horizontal, texel)
-			+ portrait_sample(art, uv + horizontal, texel)
-			+ portrait_sample(art, uv - vertical, texel)
-			+ portrait_sample(art, uv + vertical, texel));
-	}
-	float scattering = max(anger_veil, death_glow); // 白影与死亡泛光共用同一组轮廓采样。
-	float blurred = portrait.a; // 静态待机不读取大半径轮廓。
-	if (scattering > 0.001 && portrait.a < 0.997) {
-		vec2 offset = texel * (8.0 + 9.0 * scattering);
-		vec2 wind = vec2(offset.x, offset.y * -0.24);
-		vec2 lift = vec2(offset.x * 0.18, offset.y * 0.77);
-		blurred = portrait.a * 0.29 + 0.1775 * (portrait_sample(art, uv + wind, texel).a
-			+ portrait_sample(art, uv - wind, texel).a
-			+ portrait_sample(art, uv + lift, texel).a
-			+ portrait_sample(art, uv - lift, texel).a);
-	}
+vec4 compose_portrait(vec4 portrait, float blurred, float scattering, vec2 uv, vec2 texel, vec2 world, float gap, float wall, float aurora) {
 	if (max(portrait.a, blurred * scattering) <= 0.026) {
 		return vec4(0.0);
 	}
@@ -131,18 +112,45 @@ vec4 draw_portrait(sampler2D art, vec2 uv, vec2 texel, vec2 world, float gap, fl
 	return (body + vec4(vec3(0.72, 0.90, 1.0) * halo, halo) * (1.0 - coverage)) * visible;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
-	vec2 world = world_view.xy + SCREEN_UV * world_view.zw; // 同一镜头投影供雪线和中间画布使用。
+	vec2 world = world_view.xy + game_uv(SCREEN_UV) * world_view.zw; // 同一镜头投影供雪线和中间画布使用。
 	float gap = snow_has_ridge() ? snow_ridge_projection(world.x).x - world.y : 260.0; // 雪线以上的真实距离。
 	if (ridge_veil && (gap <= -53.0 || gap >= 204.0 + 82.0 * anger_veil)) {
 		discard; // 雾带外不计算雪墙或读取两次风雾贴图。
 	}
 	float wall = snow_wall_field(world, storm.y); // 原场景中推进的暴雪波形。
-	float aurora = (1.0 - smoothstep(0.16, 0.77, SCREEN_UV.x))
+	float aurora = (1.0 - smoothstep(0.16, 0.77, game_uv(SCREEN_UV).x))
 		* (0.58 + 0.42 * storm.z) * (1.0 - 0.32 * wall); // 从极光开口的一侧照向脸部。
 	if (ridge_veil) {
 		COLOR = drifting_veil(world, gap, wall, aurora) * tint.a * (1.0 - departure_dissolve);
 	} else {
-		COLOR = draw_portrait(TEXTURE, UV, TEXTURE_PIXEL_SIZE, world, gap, wall, aurora);
+		// Sample the builtin texture directly; keep composition independent of its sampler.
+		vec2 uv = UV;
+		vec2 texel = TEXTURE_PIXEL_SIZE;
+		vec4 portrait = portrait_premul(texture(TEXTURE, portrait_uv(uv, texel)));
+		float edge = fwidth(portrait.a); // 仅透明轮廓附近需要额外样本。
+		vec2 spread = max(fwidth(uv) * 0.92, texel * 0.85); // 以实际屏幕像素宽度重建帽缘。
+		if (edge > 0.018) {
+			vec2 horizontal = vec2(spread.x, 0.0); // 横向邻域。
+			vec2 vertical = vec2(0.0, spread.y); // 纵向邻域。
+			portrait = portrait * 0.50 + 0.125 * (portrait_premul(texture(TEXTURE, portrait_uv(uv - horizontal, texel)))
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv + horizontal, texel)))
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv - vertical, texel)))
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv + vertical, texel))));
+		}
+		float scattering = max(anger_veil, death_glow); // 白影与死亡泛光共用同一组轮廓采样。
+		float blurred = portrait.a; // 静态待机不读取大半径轮廓。
+		if (scattering > 0.001 && portrait.a < 0.997) {
+			vec2 offset = texel * (8.0 + 9.0 * scattering);
+			vec2 wind = vec2(offset.x, offset.y * -0.24);
+			vec2 lift = vec2(offset.x * 0.18, offset.y * 0.77);
+			blurred = portrait.a * 0.29 + 0.1775 * (portrait_premul(texture(TEXTURE, portrait_uv(uv + wind, texel))).a
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv - wind, texel))).a
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv + lift, texel))).a
+				+ portrait_premul(texture(TEXTURE, portrait_uv(uv - lift, texel))).a);
+		}
+		COLOR = compose_portrait(portrait, blurred, scattering, uv, texel, world, gap, wall, aurora);
 	}
 }

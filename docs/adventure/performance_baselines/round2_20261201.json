@@ -1,0 +1,772 @@
+{
+  "round": "R2-A",
+  "date": "2026-12-01",
+  "snapshot_head": "30677deaaabaf6099166d633b372b64f8300f276",
+  "scope": "same isolated snapshot; scoped original/candidate byte comparison, no initial full-project hash",
+  "settings": {
+    "engine": "Godot 4.7.2-stable",
+    "gpu": "RTX 5060 Laptop",
+    "renderer": "Compatibility OpenGL 3.3",
+    "resolution": "1066x600",
+    "max_fps": 60,
+    "seed": 20261201,
+    "inventory": 17,
+    "selected": 2,
+    "settle_frames": 20
+  },
+  "runs": {
+    "before": [
+      {
+        "name": "before-01",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 55482952,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1938.0,
+            "objects": 7245.0,
+            "resources": 2111.0,
+            "static_bytes": 348969636.0,
+            "texture_bytes": 85318981,
+            "video_bytes": 140801933,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 55426024,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7570.0,
+            "resources": 2101.0,
+            "static_bytes": 349857045.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 138240553,
+            "viewports": []
+          },
+          "confirm_ms": 5132.801,
+          "entry_ms": 6446.994,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 10713836,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3856.0,
+            "resources": 1610.0,
+            "static_bytes": 310226394.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 127433927,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 55447868,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3943.0,
+            "resources": 1640.0,
+            "static_bytes": 318448239.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 180224121,
+            "viewports": []
+          }
+        }
+      },
+      {
+        "name": "before-valid-02",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 32050840,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1938.0,
+            "objects": 7245.0,
+            "resources": 2111.0,
+            "static_bytes": 348968571.0,
+            "texture_bytes": 85318981,
+            "video_bytes": 117369821,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27733528,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7570.0,
+            "resources": 2101.0,
+            "static_bytes": 349853404.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 110548057,
+            "viewports": []
+          },
+          "confirm_ms": 5093.729,
+          "entry_ms": 4109.217,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 10713836,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3856.0,
+            "resources": 1610.0,
+            "static_bytes": 310226753.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 127433927,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 32015756,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3943.0,
+            "resources": 1640.0,
+            "static_bytes": 318447174.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 156792009,
+            "viewports": []
+          }
+        }
+      },
+      {
+        "name": "before-valid-03",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27790456,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1938.0,
+            "objects": 7245.0,
+            "resources": 2111.0,
+            "static_bytes": 348965995.0,
+            "texture_bytes": 85318981,
+            "video_bytes": 113109437,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27733528,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7570.0,
+            "resources": 2101.0,
+            "static_bytes": 349853404.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 110548057,
+            "viewports": []
+          },
+          "confirm_ms": 5099.214,
+          "entry_ms": 4061.154,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 21364796,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3856.0,
+            "resources": 1610.0,
+            "static_bytes": 310228193.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 138084887,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27755372,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3943.0,
+            "resources": 1640.0,
+            "static_bytes": 318444598.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 152531625,
+            "viewports": []
+          }
+        }
+      }
+    ],
+    "after": [
+      {
+        "name": "after-01",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27770588,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1392.0,
+            "objects": 6229.0,
+            "resources": 1909.0,
+            "static_bytes": 346071684.0,
+            "texture_bytes": 62700007,
+            "video_bytes": 90470595,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27733528,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7571.0,
+            "resources": 2102.0,
+            "static_bytes": 350290879.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 110548057,
+            "viewports": []
+          },
+          "confirm_ms": 5032.547,
+          "entry_ms": 4048.392,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 17104412,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3857.0,
+            "resources": 1611.0,
+            "static_bytes": 310537072.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 133824503,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27755372,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3944.0,
+            "resources": 1641.0,
+            "static_bytes": 318753501.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 152531625,
+            "viewports": []
+          }
+        }
+      },
+      {
+        "name": "after-valid-02",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 29900780,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1392.0,
+            "objects": 6229.0,
+            "resources": 1909.0,
+            "static_bytes": 346080339.0,
+            "texture_bytes": 62700007,
+            "video_bytes": 92600787,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 29863720,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7571.0,
+            "resources": 2102.0,
+            "static_bytes": 350104774.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 112678249,
+            "viewports": []
+          },
+          "confirm_ms": 5032.534,
+          "entry_ms": 4085.381,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 10713836,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3857.0,
+            "resources": 1611.0,
+            "static_bytes": 310544635.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 127433927,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 29885564,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3944.0,
+            "resources": 1641.0,
+            "static_bytes": 318762156.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 154661817,
+            "viewports": []
+          }
+        }
+      },
+      {
+        "name": "after-valid-03",
+        "data": {
+          "battle": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27770588,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 0.0,
+            "nodes": 1392.0,
+            "objects": 6229.0,
+            "resources": 1909.0,
+            "static_bytes": 346080227.0,
+            "texture_bytes": 62700007,
+            "video_bytes": 90470595,
+            "viewports": []
+          },
+          "chooser": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27733528,
+            "bullet_lease": [
+              "res://scenes/bullet/bullet_001_pea.tscn",
+              "res://scenes/bullet/bullet_002_pea_snow.tscn",
+              "res://scenes/bullet/bullet_003_puff.tscn",
+              "res://scenes/bullet/bullet_004_fume.tscn",
+              "res://scenes/bullet/bullet_005_puff_long_time.tscn",
+              "res://scenes/bullet/bullet_006_pea_fire.tscn",
+              "res://scenes/bullet/bullet_007_cactus.tscn",
+              "res://scenes/bullet/bullet_008_star.tscn",
+              "res://scenes/bullet/bullet_009_cabbage.tscn",
+              "res://scenes/bullet/bullet_010_corn.tscn",
+              "res://scenes/bullet/bullet_011_butter.tscn",
+              "res://scenes/bullet/bullet_012_melon.tscn",
+              "res://scenes/bullet/bullet_013_basketball.tscn",
+              "res://scenes/bullet/bullet_014_cattail_bullet.tscn",
+              "res://scenes/bullet/bullet_015_winter_melon.tscn",
+              "res://scenes/bullet/bullet_016_cob_cannon.tscn",
+              "res://scenes/bullet/bullet_017_boomerang.tscn"
+            ],
+            "cached_paths": [],
+            "candidate_count": 17,
+            "character_lease": [
+              "res://resources/character_resource/plant_condition/999_imitater.tres",
+              "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+              "res://resources/character_resource/plant_condition/000_common_purple.tres",
+              "res://resources/character_resource/plant_condition/048_cob_cannon.tres",
+              "res://scenes/character/zombie/zombie_001_norm.tscn",
+              "res://scenes/character/zombie/zombie_003_cone.tscn"
+            ],
+            "collision_pairs": 3.0,
+            "nodes": 2219.0,
+            "objects": 7571.0,
+            "resources": 2102.0,
+            "static_bytes": 350104662.0,
+            "texture_bytes": 82814529,
+            "video_bytes": 110548057,
+            "viewports": []
+          },
+          "confirm_ms": 5099.338,
+          "entry_ms": 4058.155,
+          "map": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 10713836,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 137.0,
+            "objects": 3857.0,
+            "resources": 1611.0,
+            "static_bytes": 310544635.0,
+            "texture_bytes": 116720091,
+            "video_bytes": 127433927,
+            "viewports": []
+          },
+          "returned": {
+            "backbuffer_copies": [],
+            "buffer_bytes": 27755372,
+            "bullet_lease": [],
+            "cached_paths": [],
+            "candidate_count": 0,
+            "character_lease": [],
+            "collision_pairs": 0.0,
+            "nodes": 139.0,
+            "objects": 3944.0,
+            "resources": 1641.0,
+            "static_bytes": 318762044.0,
+            "texture_bytes": 124776253,
+            "video_bytes": 152531625,
+            "viewports": []
+          }
+        }
+      }
+    ]
+  },
+  "modified_sha256": {
+    "scripts/ui/transitions/battle_resource_plan.gd": {
+      "before": "eebfb2dafdd5d8599dbca3f8a56dc0c626157dc7c884df9e25f36c0b30c5d376",
+      "after": "7e41c99405cb4e4ad13cbfc0acef02cc724ff995867fd7ea1f9912de8dbe0dbd"
+    },
+    "scripts/autoload/global/bullet_registry.gd": {
+      "before": "e08a39b7b20e3ba8a824e7e62c0d0897affb734648a9b98ab33d91ea5f463abe",
+      "after": "88d97ce6403b0710fb4148421accd22a72ed73f21e2bc6b254d83b5088ef1ca3"
+    },
+    "scripts/ui/card/card_slot/card_slot_norm/card_selection_motion.gd": {
+      "before": "8e7d8d2d4a438578bcc7373e77b44c428cd363aec98dca12ef06bee742df4d86",
+      "after": "3bccacb3751e28a4c418263239915c0fa603fbeb863c527a41c251a30338ded7"
+    },
+    "scripts/ui/card/card_slot/card_slot_norm/card_slot_candidate.gd": {
+      "before": "9a296e276fa4b0381e35b64a8a24f7c5bb388cb2a3af925792fb48e3dd04ae98",
+      "after": "e7332a2a77fdaa9e09f2e0ffaf5686da39c79b19e055a0254e3a814b1a2b754d"
+    },
+    "scripts/ui/card/card_slot/card_slot_norm/card_slot_norm.gd": {
+      "before": "57a2d286c38fd3bddf7ee71892712f9027623b259c2d0c57b0251a2b408ef586",
+      "after": "4a6eda170036498a71514342f9463dec647e8b11a67220dd6de7669e2fe8f75c"
+    },
+    "scripts/rift/battle/rift_battle_resources.gd": {
+      "before": "fb933d5a1206e39817b77297311b76fdcac4c76e3057aa8518c6aefb0f18ebdd",
+      "after": "955b47950e5bcdcd5a2b01ff0b027150009c72bdc9593cd95be1ee91c2209d48"
+    },
+    "scripts/autoload/global/character_registry.gd": {
+      "before": "23ca9c63668479e502dbe84758c93121ddc1d9522183ecc5818de6a429fc023a",
+      "after": "d53471187457a35d9e47a741bae90c82a7e084246d254644ebf0f33afd2bf614"
+    },
+    "scripts/adventure/adventure_continuation_controller.gd": {
+      "before": "ce5866dce9e750a65551e4bdd3cf5f45cca72d3dd029f06b096255e6170a7830",
+      "after": "7fa14634ca32d0995ab6e3648ddfc62579a760951d1d48037c9e6d3ee20e9e11"
+    },
+    "tests/adventure/test_threaded_battle_route.gd": {
+      "before": "af35f690d2f25d82b3c771964f7f23b779bc9384155843112be7b9432460ba23",
+      "after": "ae2a423b446c6062271da1e75735ac47d454aec4fbc44eb89a55865c77023b69"
+    },
+    "scripts/ui/transitions/battle_projectile_plan.gd": {
+      "after": "0efdc104281b0910d122dc1065bc9e5dcd55d49b6f58ee8513bfe6a3d0a56727"
+    },
+    "tests/adventure/test_resource_dependency_closure.gd": {
+      "after": "9dd4d33adf7798ecefaa52da54e815ab755115231ec27d28d9f52c461a572ee7"
+    },
+    "tests/adventure/test_resource_dependency_closure.tscn": {
+      "after": "802c582b04ca6a7614f4ca3b5a8a673c15e16189d6edfb58c01523cf15ab58b5"
+    },
+    "tests/adventure/test_r2_phase_handoff.gd": {
+      "after": "67827377f24bbf47caa4eb277e794e1cc4b0804b5ddf7958a760e57c03d2a00f"
+    },
+    "tests/adventure/test_r2_phase_handoff.tscn": {
+      "after": "c7b1092f478b10ee5bd7632588748dfbe898d0c5a56aab98683255e4ea2d7c06"
+    },
+    "tools/performance/resource_scope_probe.gd": {
+      "after": "04df8ca2c1ea7f03440a212bf0a9b8022f670021e6f763588815b0be2cf97493"
+    },
+    "tools/performance/resource_scope_probe.tscn": {
+      "after": "764b4e4fffeb72d7dde224664424b45e8237460c6aa36220248649c97eb2bea3"
+    }
+  },
+  "regressions": {
+    "closure-final": "RESOURCE_DEPENDENCY_PASS: 50 native plants",
+    "native-residency-final": "NATIVE_RESIDENCY_PASS",
+    "startup-battle-test-placement": "PASS: threaded map",
+    "rift-event-audit-final": "NATIVE_AUDIT passed=14 failures=0",
+    "r2-phase-handoff-final": "R2_PHASE_HANDOFF_PASS"
+  },
+  "known_blocker": "test_p3_nightmare_events: obsolete coastal_menu.user access reproduced in original and modified snapshot",
+  "remaining": "stage appearance/atlas owners, advanced promotion dependency metadata, full real-wave and Android/ladder gameplay coverage"
+}

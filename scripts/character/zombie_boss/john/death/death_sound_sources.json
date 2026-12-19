@@ -1,0 +1,31 @@
+{
+  "license": "CC0-1.0",
+  "author": "Brian MacIntosh (BMacZero)",
+  "sources": [
+    {
+      "title": "Metal Impact Sounds",
+      "url": "https://opengameart.org/content/metal-impact-sounds",
+      "files": {
+        "bong1.wav": "a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d",
+        "clink1.wav": "0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd",
+        "thud2.wav": "5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af"
+      }
+    },
+    {
+      "title": "Mechanical Sounds",
+      "url": "https://opengameart.org/content/mechanical-sounds",
+      "files": {
+        "clank1.wav": "899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f",
+        "rattle1.wav": "65ae71cd800986e4e4c0c1a180221c0f240f6ffd9e306f8634c0335a5e3f039a"
+      }
+    }
+  ],
+  "project_layers": [
+    "backfire.ogg",
+    "scrape.ogg",
+    "shear.ogg",
+    "steel.ogg",
+    "idle_vent_r.ogg"
+  ],
+  "mix": "48 kHz stereo. Original knee at 2.28s. Fresh bridge friction, pressure resonance and actuator recordings cross the stereo field as the brace cuts the inflow at 7.20s, the shoulder gives at 9.85s and its last support fails at 12.40s. The final beating overtones converge at 14.85s; the preserved impact and tails begin at 15.65s and the reactor latches at 20.05s."
+}

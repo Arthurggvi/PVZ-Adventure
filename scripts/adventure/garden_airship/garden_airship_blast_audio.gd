@@ -1,8 +1,18 @@
 ## 载具击毁音效使用本局 R5 声场，固定冲击和移动尾声各有生命周期。
 extends RefCounted
 
-## 原击毁音的短瞬态派生，固定爆心仅保留一次瞬态冲击。
+## 较重载具沿用原固定爆心瞬态。
 const IMPACT: AudioStream = preload("res://assets/adventure/wonderland/battle/garden_airship/audio/burst_impact_r7.ogg")
+## 仲裁者的主爆与普通战场共用瞬态和重低频主体。
+const ARBITER_BLAST: AudioStream = preload("res://assets/adventure/zombies/arbiter_x/audio/heavy_impact.ogg")
+## 战机自己的甲板撞击声，含起爆、冲击主体及渐弱的低频反射。
+const FIGHTER_BLAST: AudioStream = preload("res://assets/adventure/wonderland/battle/garden_airship/audio/fighter_deck_blast.ogg")
+## 标准体型战机单独爆炸时的定位源增益，单位为 dB。
+const FIGHTER_GAIN_DB := -1.4
+## 近邻起音间的最大让位量，单位为 dB，给已有余响和后续冲击留下峰值余量。
+const FIGHTER_OVERLAP_TRIM_DB := 5.4
+## 用真实播放时间恢复独立起爆响度，让位时长不随战斗倍速伸缩。
+const FIGHTER_RECOVERY_USEC := 255000
 ## 独立机械断裂及较弱余爆的短音。
 const FOLLOWUP: AudioStream = preload("res://assets/adventure/zombies/arbiter_x/audio/impact_followup.ogg")
 ## 仲裁者第一下机鼻触地的短擦碰。
@@ -19,9 +29,8 @@ const TAIL_EDGE: float = 1.12
 const TOKEN_BASE: int = -1000000
 ## 每种机体的主爆音量基准和听觉尺度。
 const PRIMARY_MIX := {
-	&"fighter": Vector2(-7.5, 1.16),
 	&"turret": Vector2(-5.0, 0.93),
-	&"arbiter": Vector2(-4.4, 0.91),
+	&"arbiter": Vector2(1.0, 1.0),
 	&"transport": Vector2(-5.1, 0.85),
 }
 ## 燃烧源早期的余火强度、音高和声音空间纵深。
@@ -35,11 +44,14 @@ const TAIL_MIX := {
 
 ## R5 实际播放和位置跟踪由关卡显式注入。
 var _spatial: GardenAirshipSpatialAudio
+## 最近一次战机主爆的真实播放时刻，负值表示本局尚未响过。
+var _last_fighter_usec := -1
 
 
 ## [param spatial] 持有本局真实听者与兼容的移动及短声部池。
 func setup(spatial: GardenAirshipSpatialAudio) -> void:
 	_spatial = spatial
+	_last_fighter_usec = -1
 
 
 ## 主爆冲击在 [param origin] 即刻进入瞬态保留槽。[param kind] 与 [param size] 区分体型。
@@ -50,12 +62,28 @@ func primary(kind: StringName, origin: Vector2, size: float, full: bool) -> void
 	if kind == &"rocket":
 		_spatial.play_at(FOLLOWUP, origin, -20.6, 1.35, &"rocket_exhaust_cut", 0.35, 1)
 		return
-	var mix: Vector2 = PRIMARY_MIX[kind] # 强主爆独立于邻近次爆、淡出声和装饰短声。
 	var scale_db: float = clampf(linear_to_db(maxf(size, 0.20) / 0.55), -8.0, 3.0) # 小僵尸的源增益有界。
-	_spatial.play_at(IMPACT, origin, mix.x + scale_db - (0.0 if full else 3.0),
+	if kind == &"fighter":
+		_play_fighter_blast(origin, scale_db)
+		return
+	var mix: Vector2 = PRIMARY_MIX[kind] # 强主爆独立于邻近次爆、淡出声和装饰短声。
+	var stream: AudioStream = ARBITER_BLAST if kind == &"arbiter" else IMPACT # 仲裁者的低频余响随主爆一次起声。
+	_spatial.play_at(stream, origin, mix.x + scale_db - (0.0 if full else 3.0),
 		mix.y, &"vehicle_burst", 0.18, 3)
 	if kind == &"transport" and full:
 		_spatial.play_at(FRACTURE, origin, -9.8, 0.90, &"transport_fracture", 0.27, 1)
+
+
+## [param origin] 和 [param scale_db] 取真实撞击点及体型增益。
+## 每次保留定位起音，间隔很短时仅让出少量响度，已有余响继续自然衰减。
+func _play_fighter_blast(origin: Vector2, scale_db: float) -> void:
+	var now := Time.get_ticks_usec() # 使用音效播放时钟，暂停和倍速不叠加额外音量。
+	var recovery: float = 1.0 if _last_fighter_usec < 0 else smoothstep(
+		0.0, float(FIGHTER_RECOVERY_USEC), float(now - _last_fighter_usec)) # 孤立炸点可恢复完整响度。
+	_last_fighter_usec = now
+	var gain: float = FIGHTER_GAIN_DB + scale_db - FIGHTER_OVERLAP_TRIM_DB * (1.0 - recovery) # 图形预算不影响主爆声。
+	var pitch: float = 1.0 + 0.038 * sin(origin.x * 0.091 + origin.y * 0.063) # 轻错开不同位置的尾部音色。
+	_spatial.play_at(FIGHTER_BLAST, origin, gain, pitch, &"fighter_burst", 0.1, 3)
 
 
 ## 代表机体的次爆在 [param origin] 当帧发声。[param kind] 与 [param index] 区分结构和后段余爆。
@@ -64,7 +92,8 @@ func secondary(kind: StringName, origin: Vector2, index: int) -> void:
 		return
 	var pitch: float = 1.12 if kind == &"fighter" else 0.88 # 小载具的金属碎裂短促偏高。
 	var stream: AudioStream = FRACTURE if kind == &"arbiter" and index == 0 else FOLLOWUP # 大翼片一次真实撕裂。
-	_spatial.play_at(stream, origin, -12.3 - float(index) * 2.8,
+	var gain_db: float = -8.9 if kind == &"arbiter" else -12.3 # 仲裁者的翼片撕裂和余爆在主爆尾音中仍可听辨。
+	_spatial.play_at(stream, origin, gain_db - float(index) * 2.8,
 		pitch + float(index) * 0.035, &"vehicle_followup", 0.3, 0)
 
 

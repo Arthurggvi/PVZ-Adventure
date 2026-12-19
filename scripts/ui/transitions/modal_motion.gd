@@ -31,6 +31,12 @@ var _rest_scale := Vector2.ONE
 var _rest_alpha := 1.0
 ## 遮罩原始透明度，保留美术定义的遮光强度。
 var _backdrop_alpha := 1.0
+## 界面可自带同一条正反向取景。常规模态继续使用自己的容器姿态。
+var _track: Callable
+## 当前已呈现的取景进度，中断时直接从这里返回。
+var _track_position := 0.0
+## 自定义取景的完整入场和退场秒数，为零时保留同一生命周期的直接交接。
+var _track_seconds := Vector2.ZERO
 
 ## 记录表现容器的正常姿态，窗口变化只更新缩放中心。
 func _ready() -> void:
@@ -46,6 +52,9 @@ func _ready() -> void:
 func play_open() -> void:
 	_stop_tween()
 	phase = Phase.OPENING
+	if _track.is_valid():
+		_move_track(1.0, _track_seconds.x, _finish_open)
+		return
 	target.position = _rest_position + hidden_offset
 	target.scale = _rest_scale * hidden_scale
 	target.modulate.a = 0.0
@@ -65,6 +74,9 @@ func play_close() -> void:
 		return
 	_stop_tween()
 	phase = Phase.CLOSING
+	if _track.is_valid():
+		_move_track(0.0, _track_seconds.y, _finish_close)
+		return
 	_tween = _make_tween(Tween.EASE_IN)
 	_tween.tween_property(target, "position", _rest_position + hidden_offset * 0.6, close_seconds)
 	_tween.tween_property(target, "scale", _rest_scale * hidden_scale, close_seconds)
@@ -76,6 +88,28 @@ func play_close() -> void:
 ## 返回是否还在过渡，供宿主屏蔽重复输入。
 func is_animating() -> bool:
 	return phase == Phase.OPENING or phase == Phase.CLOSING
+
+## [param paint] 接收 0 到 1 的取景位置。[param seconds] 分别是完整开合的真实秒数。
+func follow_track(paint: Callable, seconds: Vector2) -> void:
+	_track = paint
+	_track_seconds = seconds
+
+## 沿同一条取景走到 [param goal]。[param seconds] 按未走完的行程折算，[param finish] 提交阶段。
+func _move_track(goal: float, seconds: float, finish: Callable) -> void:
+	_paint_track(_track_position)
+	var travel: float = absf(goal - _track_position) # 早关时收回已经走过的距离。
+	if seconds <= 0.0 or travel < 0.001:
+		_paint_track(goal)
+		finish.call()
+		return
+	_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	_tween.tween_method(_paint_track, _track_position, goal, seconds * travel)
+	_tween.tween_callback(finish)
+
+## 记录这一帧真实呈现的 [param value]，供反向取景使用。
+func _paint_track(value: float) -> void:
+	_track_position = value
+	_track.call(value)
 
 ## [param easing] 为方向；所有 Tween 绑定本组件且不受暂停、游戏时间倍率影响。
 func _make_tween(easing: Tween.EaseType) -> Tween:

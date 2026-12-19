@@ -1,0 +1,158 @@
+## Matched real full board, actual attacks, six-species or two-species roster.
+## No damage, target, or HP coefficients modified. Experimental lease is the only difference.
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_d.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_d.gd")
+const TYPES: Array[int]=[1,6,8,19,33,40]
+var _battle:=Battle.new()
+var _phase:=Phase.new()
+var _lease: Node
+var _game: MainGameManager
+var _actors: Array[Zombie000Base]=[]
+var _plants: Array[Plant000Base]=[]
+var _hits: int=0
+var _bites: int=0
+var _bullets: int=0
+var _candidate: bool
+var _report: Dictionary={}
+var _path: String
+var _events: Array[Array]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5d-combat"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==3)
+	_path=args[0]
+	_candidate=args[1]=="proxy"
+	var species: Array=[1,8] if args[2]=="two" else [1,3,5,7,8,6]
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	for i: int in 150:
+		var actor: Zombie000Base=_battle.spawn(_game,species[i%species.size()],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		actor.hp_component.received_attack.connect(_on_hit.bind(i))
+		if actor.attack_component is AttackComponentZombieNorm:
+			actor.attack_component.bite_landed.connect(_on_bite.bind(i))
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	var prepare_start: int=Time.get_ticks_usec()
+	var eligible: int=0
+	for i: int in _actors.size():
+		var actor: Zombie000Base=_actors[i]
+		actor.global_position.x=800.0+float((i*19)%160)
+		actor.move_component.update_previous_ground_global_x()
+		if int(actor.zombie_type) in [1,8]:
+			eligible+=1
+			if _candidate:assert(_lease.prepare(actor),"admission "+str(i))
+	_report["prepare_ms"]=float(Time.get_ticks_usec()-prepare_start)/1000.0
+	_lease.seal()
+	_report["compiled_before"]=_lease.compile_count
+	_report["eligible"]=eligible
+	_report["admissions"]=_lease.admissions
+	assert(not _candidate or _lease.admissions==eligible)
+	for row: int in 5:
+		for col: int in 9:
+			var cell: PlantCell=_game.board.cell_at(Vector2i(row,col))
+			assert(is_instance_valid(cell))
+			var plant: Plant000Base=cell.create_plant(4 if col>=7 else TYPES[(row+col)%6],false,false)
+			assert(is_instance_valid(plant))
+			_plants.append(plant)
+	_game.bullets.child_entered_tree.connect(_on_bullet)
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),15)
+	_report["windows"]=[]
+	# 600 logical ticks. Sample 60 frame windows to expose the price and coverage of handoff.
+	var initial_physics: int=Engine.get_physics_frames()
+	for window: int in 10:
+		var samples: Array[float]=[]
+		var peak_proxies: int=_lease.count()
+		var before: int=Time.get_ticks_usec()
+		var prev: int=before
+		for frame: int in 60:
+			await get_tree().process_frame
+			var now: int=Time.get_ticks_usec()
+			samples.append(float(now-prev)/1000.0)
+			prev=now
+		samples.sort()
+		var state: Dictionary=_state()
+		state["window"]=window
+		state["p50_ms"]=samples[30]
+		state["p95_ms"]=samples[56]
+		state["p99_ms"]=samples[59]
+		state["peak_proxies"]=peak_proxies
+		state["proxies"]=_lease.count()
+		state["handoffs"]=_lease.receipts.size()
+		state["reentries"]=_lease.reentries
+		state["physics_steps"]=Engine.get_physics_frames()-initial_physics
+		state["nodes"]=Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+		state["draw_calls"]=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		state["collision_pairs"]=Performance.get_monitor(Performance.PHYSICS_2D_COLLISION_PAIRS)
+		_report.windows.append(state)
+		# Freeze the current evaluated frame for screenshot, do not alter game-step count.
+		if window in [0,2,5,9]:
+			get_tree().paused=true
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var image: Image=get_viewport().get_texture().get_image()
+			assert(image.save_png(_path.get_base_dir().path_join("combat_%02d.png"%window))==OK)
+			get_tree().paused=false
+		print("R5D_COMBAT window=",window," hits=",_hits," bites=",_bites," bullets=",_bullets," proxies=",_lease.count()," P95=",state.p95_ms)
+	assert(_hits>100 and _bites>0 and _bullets>30)
+	assert(_lease.invalid==0)
+	assert(_report.compiled_before==_lease.compile_count)
+	_report["reentries"]=_lease.reentries
+	_report["admission_us"]=_lease.admission_us
+	_report["revoke_us"]=_lease.revoke_us
+	_report["events"]=_events
+	_report["handoffs"]=_lease.receipts
+	_report["invalid"]=_lease.invalid
+	_game.bullets.child_entered_tree.disconnect(_on_bullet)
+	_actors.clear();_plants.clear()
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	assert(not is_instance_valid(_game))
+	var f: FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify(_report));f.close()
+	print("R5D_COMBAT_COMPLETE")
+	get_tree().quit(0)
+
+func _state() -> Dictionary:
+	var states: Array=[]
+	for actor: Zombie000Base in _actors:
+		if not is_instance_valid(actor):
+			states.append(null);continue
+		var hp: HpComponentZombie=actor.hp_component
+		states.append([actor.global_position.x,actor.global_position.y,hp.curr_hp,hp.curr_hp_armor1,
+			hp.curr_hp_armor2,hp.bonus_armor,actor.is_death,actor.is_attack,actor.is_hypno,actor.is_cold_frozen(),actor.is_stunned()])
+	var plants: Array=[]
+	for plant: Plant000Base in _plants:
+		plants.append([plant.hp_component.curr_hp,plant.is_death] if is_instance_valid(plant) else null)
+	return {"actors":states,"plants":plants,"hits":_hits,"bites":_bites,"bullets":_bullets,
+		"zombies":_game.zombie_manager.curr_zombie_num}
+
+func _on_hit(amount: int,index: int) -> void:
+	_hits+=1
+	_events.append([Engine.get_physics_frames(),"hit",index,amount])
+
+func _on_bite(_target: Node,amount: int,index: int) -> void:
+	_bites+=1
+	_events.append([Engine.get_physics_frames(),"bite",index,amount])
+
+func _on_bullet(child: Node) -> void:
+	if child is Bullet000Base:_bullets+=1

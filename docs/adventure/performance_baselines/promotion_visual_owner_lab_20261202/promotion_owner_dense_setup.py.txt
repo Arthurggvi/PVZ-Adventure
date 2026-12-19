@@ -1,0 +1,47 @@
+from pathlib import Path
+root=Path(r"D:\Dev\PvZ\_review\promotion_visual_owner_20261202")
+p=root/"tools/performance/dense_barrage_probe.gd"
+s=p.read_text("utf-8")
+s=s.replace("var _peak := 0","var _peak := 0\nvar _targets: Array[Zombie000Base] = []\nvar _trace: Array[Array] = []\nvar _trace_start := -1")
+s=s.replace("func _hit(_loss: int) -> void:\n\t_hits += 1","func _hit(loss: int, fixture: int) -> void:\n\t_hits += 1\n\tif _trace_start>=0: _trace.append([Engine.get_physics_frames()-_trace_start,fixture,loss])")
+s=s.replace("zombie.hp_component.received_attack.connect(_hit)","_targets.append(zombie)\n\t\t\tzombie.hp_component.received_attack.connect(_hit.bind(row*12+index))")
+s=s.replace("\tfor frame: int in 120:\n\t\tawait get_tree().process_frame",'''	var free: bool = "--owner-free" in OS.get_cmdline_user_args()
+	var warm_start: int = Engine.get_physics_frames()
+	while Engine.get_physics_frames()-warm_start<130:
+		await get_tree().process_frame''')
+s=s.replace("\tvar start: int = Engine.get_physics_frames()","\tvar start: int = Engine.get_physics_frames()\n\t_trace_start=start\n\tvar wall_start: int=Time.get_ticks_usec()")
+s=s.replace("while Engine.get_physics_frames() - start < 360:","while (Time.get_ticks_usec()-wall_start<5000000) if free else (Engine.get_physics_frames()-start<240):")
+s=s.replace('report["actors"] = Stage.actor_counts(_battle)','''report["actors"] = Stage.actor_counts(_battle)
+	report["physics_steps"]=Engine.get_physics_frames()-start
+	report["wall_seconds"]=float(Time.get_ticks_usec()-wall_start)/1000000.0
+	report["mode"]="free" if free else "fixed"
+	var hp: Array=[]
+	var points: Array=[]
+	for zombie: Zombie000Base in _targets:
+		hp.append(zombie.hp_component.get_all_hp() if is_instance_valid(zombie) else -1)
+		points.append([zombie.position.x,zombie.position.y] if is_instance_valid(zombie) else [])
+	report["hp"]=hp
+	report["positions"]=points
+	var trace_text: String=JSON.stringify(_trace)
+	report["trace_sha256"]=trace_text.sha256_text()
+	var file:=FileAccess.open("user://owner_battle_trace.json",FileAccess.WRITE)
+	file.store_string(trace_text)
+	file.close()
+	var anchor_count:=0
+	var anchor_draws:=0
+	var nonzero_sun:=0
+	var sun_count:=0
+	for cell: PlantCell in _battle.board.cells():
+		for plant: Plant000Base in cell.living_plants(true):
+			if not plant is Plant002SunFlower: continue
+			sun_count+=1
+			for child: Node in plant.body.find_children("*","Sprite2D",true,false):
+				var sprite:=child as Sprite2D
+				if sprite.has_node(^"PromotionPetal") or sprite.has_node(^"PromotionFace"):
+					anchor_count+=1
+					if sprite.texture!=null: anchor_draws+=1
+				if sprite.is_visible_in_tree() and sprite.texture!=null and sprite.self_modulate.a>0.0: nonzero_sun+=1
+	report["sunflower"]={"count":sun_count,"pose_anchors":anchor_count,"drawing_anchors":anchor_draws,"visible_nonzero_sprites":nonzero_sun}''')
+s=s.replace("\tawait Stage.close(self,_battle)","\t_trace_start=-1\n\t_targets.clear()\n\tawait Stage.close(self,_battle)")
+p.write_text(s,"utf-8",newline="\n")
+print("DENSE_OWNER_FIXTURE",len(s.splitlines()))

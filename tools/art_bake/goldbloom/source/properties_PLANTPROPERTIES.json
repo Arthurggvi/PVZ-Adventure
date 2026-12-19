@@ -1,0 +1,60 @@
+[
+  {
+    "objclass": "GoldbloomProps",
+    "aliases": [
+      "GoldbloomDefault"
+    ],
+    "objdata": {
+      "Cost": 0,
+      "Hitpoints": 100.0,
+      "PacketCooldown": 75.0,
+      "StartingCooldown": 0.05,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "PlantFoodActivationSound": "Play_Plant_PowerLilly_Nitro",
+      "Powers": {
+        "List": [
+          {
+            "Type": "SunProducer",
+            "Props": "SunProducer125"
+          }
+        ]
+      },
+      "Actions": [
+        {
+          "Type": "sun",
+          "CooldownTimeMin": 0.0,
+          "CooldownTimeMax": 0.0,
+          "SpawnOffset": {
+            "x": 0.0,
+            "y": -60.0
+          }
+        }
+      ],
+      "ArtCenter": {
+        "x": 99,
+        "y": 115
+      },
+      "PlantStats": [
+        {
+          "Type": "armor",
+          "Value": "armor0"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge0"
+        }
+      ],
+      "ZenGardenSproutWeight": 0,
+      "ZenGardenBoostCost": 12,
+      "ZenGardenSmallDurationOverrideSeconds": 3600,
+      "ZenGardenPlantDurationOverrideSeconds": 14400,
+      "IsConsumable": true,
+      "SuggestionAlts": [
+        "toadstool",
+        "sunbean",
+        "sunflower"
+      ]
+    }
+  }
+]

@@ -2,6 +2,9 @@
 extends ZB001DoctorSkillBase
 class_name ZB001DoctorSkillIceFireBall
 
+## 球完成挂载并成功开始成形后发送，供局部表现绑定真实的 [param ball]。
+signal ball_launched(ball: ZB001DoctorBallBase)
+
 ## 本轮锁定行号；取消后为 -1，博士本身仍无行归属。
 var target_lane: int = -1
 ## 本轮锁定冰火类型；准备后直到结束均不重新抽取。
@@ -132,13 +135,18 @@ func _release_action() -> void:
 		push_error("IceFireBallSkill：冰火球场景必须绑定类型匹配的球子类脚本。")
 		instance.free()
 		return
+	# 仅为本次新建球实例调整滚动位移与对应动画速度；成形动画和原场景资源不变。
+	var speed_factor: float = (owner as ZB001Doctor).skill_float("ball_speed_factor", 1.0) # 本遭遇配置，其他场景回退一倍。
+	ball.move_speed *= speed_factor
+	ball.roll_animation_speed_scale *= speed_factor
 	# 初始出生点仍沿用嘴部 X 和目标行地面 Y，挂在 Items 下不再跟随嘴部移动。
 	var spawn_x: float = spawn_marker.global_position.x
-	game.items.add_child(ball)
+	ProjectileRuntime.attach(game.items, ball)
 	if not ball.launch(game, released_lane, spawn_x, owner as ZB000Base):
 		ball.queue_free()
 		return
 	_play_spit_particles(released_type)
+	ball_launched.emit(ball)
 
 
 ## 与创建球共用头部攻击动画的 1.25 秒释放事件；失败或死亡取消的释放不会喷出粒子。[br]

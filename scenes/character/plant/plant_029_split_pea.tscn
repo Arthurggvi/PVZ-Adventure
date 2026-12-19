@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3 uid="uid://d3143vebwme2l"]
+[gd_scene load_steps=46 format=3 uid="uid://d3143vebwme2l"]
 
 [ext_resource type="Script" uid="uid://biw3o2t4rr2yr" path="res://scripts/util/speed_timer.gd" id="speed_timer"]
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_f1mwv"]
@@ -86,6 +86,11 @@ graph_offset = Vector2(56, -4)
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_tibmi"]
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rear_single"]
+animation = &"SplitPea_splitpea_shooting"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_rear_mode"]
+
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_2oth2"]
 graph_offset = Vector2(-560.219, -86.7227)
 nodes/output/position = Vector2(680, 180)
@@ -105,6 +110,10 @@ nodes/OneShot/node = SubResource("AnimationNodeOneShot_8jypp")
 nodes/OneShot/position = Vector2(-420, -200)
 "nodes/OneShot 2/node" = SubResource("AnimationNodeOneShot_77wf1")
 "nodes/OneShot 2/position" = Vector2(-420, 300)
+nodes/RearSingle/node = SubResource("AnimationNodeAnimation_rear_single")
+nodes/RearSingle/position = Vector2(-960, 780)
+nodes/RearMode/node = SubResource("AnimationNodeBlend2_rear_mode")
+nodes/RearMode/position = Vector2(-780, 460)
 nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_5ty33")
 nodes/StateMachine/position = Vector2(-960, 560)
 nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_tibmi")
@@ -113,7 +122,7 @@ nodes/TimeScale/position = Vector2(440, 140)
 "nodes/TimeScale 2/position" = Vector2(-660, 20)
 "nodes/TimeScale 3/node" = SubResource("AnimationNodeTimeScale_ueddu")
 "nodes/TimeScale 3/position" = Vector2(-600, 460)
-node_connections = [&"output", 0, &"TimeScale", &"Add2", 0, &"Add2 2", &"Add2", 1, &"Animation", &"Add2 2", 0, &"OneShot", &"Add2 2", 1, &"OneShot 2", &"OneShot", 0, &"Animation 2", &"OneShot", 1, &"TimeScale 2", &"OneShot 2", 0, &"Animation 3", &"OneShot 2", 1, &"TimeScale 3", &"TimeScale", 0, &"Add2", &"TimeScale 2", 0, &"Animation 4", &"TimeScale 3", 0, &"StateMachine"]
+node_connections = [&"output", 0, &"TimeScale", &"Add2", 0, &"Add2 2", &"Add2", 1, &"Animation", &"Add2 2", 0, &"OneShot", &"Add2 2", 1, &"OneShot 2", &"OneShot", 0, &"Animation 2", &"OneShot", 1, &"TimeScale 2", &"OneShot 2", 0, &"Animation 3", &"OneShot 2", 1, &"TimeScale 3", &"TimeScale", 0, &"Add2", &"TimeScale 2", 0, &"Animation 4", &"TimeScale 3", 0, &"RearMode", &"RearMode", 0, &"RearSingle", &"RearMode", 1, &"StateMachine"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ik77"]
 size = Vector2(1000, 5)
@@ -275,12 +284,12 @@ scale = Vector2(0.5, 0.592593)
 position = Vector2(-1.5722914, 27.571093)
 scale = Vector2(0.25, 0.351166)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_7b08x")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_2oth2")
 advance_expression_base_node = NodePath("..")
@@ -296,9 +305,12 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 3.0
 "parameters/TimeScale 3/scale" = 3.0
+parameters/RearMode/blend_amount = 0.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("20_rervr")
+align_dynamic_lane_shots = true
+allow_reverse_reflection = true
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Anim_idle/stem_correct/Marker2DBullet"), NodePath("../Body/BodyCorrect/Anim_idle/stem_correct/Marker2DBullet2")]
 
 [node name="BulletAttackCdTimer" type="Timer" parent="AttackComponent" index="0"]
@@ -306,6 +318,7 @@ script = ExtResource("speed_timer")
 
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1"]
 script = ExtResource("22_jewiy")
+active_scope = 4
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)

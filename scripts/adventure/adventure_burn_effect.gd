@@ -15,12 +15,28 @@ var _animation: AnimationPlayer
 func _damage_cause() -> CombatHitScope.DeathCause:
 	return CombatHitScope.DeathCause.FIRE
 
+## 将原生灼烧及其定额变体与火焰直击、爆炸区分开。
+func _tick_hit_tags() -> int:
+	return CombatHitScope.HitTag.BURN
+
 ## 为 [param target] 授予 [param duration] 秒灼烧；[param on_kill] 为可选真实击杀回调。
 ## [param source] 可为最新来源提供伤害末乘与死亡前观察。
-## 重施只续时，不重复创建表现或额外伤害节拍。
+## [param allow_hypno] 为 true 时可让双阵营光束命中已魅惑的对象。
+## 默认重施只续至较长时间；显式 add_duration 叠加秒数，不创建额外伤害节拍。
 static func apply_to(target: Character000Base, duration: float,
-		on_kill: Callable = Callable(), source: Dictionary = {}) -> bool:
-	return AdventurePeriodicDamageEffect.grant(target, duration, on_kill, NODE_NAME, AdventureBurnEffect, false, source)
+		on_kill: Callable = Callable(), source: Dictionary = {}, allow_hypno: bool = false) -> bool:
+	return AdventurePeriodicDamageEffect.grant(target, duration, on_kill, NODE_NAME, AdventureBurnEffect,
+		false, source, allow_hypno)
+
+## 只有植物支持光环抑制；僵尸不增加额外轮询。
+func _ready() -> void:
+	super._ready()
+	if _target is Plant000Base:
+		_target.negative_effect_suppression_changed.connect(_refresh_suppression)
+
+func _refresh_suppression(suppressed: bool) -> void:
+	if is_instance_valid(_visual):
+		_visual.visible=not suppressed
 
 ## 状态首次开始时挂载纯视觉，并对齐目标的受击位置。
 func _on_effect_started() -> void:
@@ -31,6 +47,7 @@ func _on_effect_started() -> void:
 	_animation = _visual.get_node(^"AnimationPlayer") as AnimationPlayer
 	_animation.animation_finished.connect(_on_visual_finished)
 	_animation.play(&"fire_done")
+	_refresh_suppression(_target.negative_effects_suppressed())
 
 ## [param _animation_name] 为刚播放完的原生动画；同一实例循环，不逐跳堆积新节点。
 func _on_visual_finished(_animation_name: StringName) -> void:
@@ -43,3 +60,8 @@ func _on_effect_cleared() -> void:
 		_visual.queue_free()
 	_visual = null
 	_animation = null
+
+
+## [param max_hp] 为目标本体生命上限；高血量单位每跳基础伤害最多40，来源倍率与承伤修正仍正常结算。
+func _base_tick_damage(max_hp: int) -> int:
+	return mini(STANDARD_DOT_TICK_CAP, super(max_hp))

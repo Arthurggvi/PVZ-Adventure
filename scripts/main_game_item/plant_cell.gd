@@ -38,8 +38,8 @@ signal signal_cell_delete_tombstone(plant_cell:PlantCell, tombstone:TombStone)
 @onready var plant_area_2d_position: Control = $PlantArea2dPosition
 ## 场景默认普通植物锚点到格子底边的距离，单位像素。
 @onready var _default_plant_inset: float = -$PlantNormContainer.offset_top
-## 当前应用到各层锚点的纵向位移，阶段调整时据此只移动差量。
-var _ground_anchor_shift: float = 0.0
+## 当前应用到各层锚点的二维位移，单位像素；阶段调整时只移动差量，避免重复累加。
+var _ground_anchor_shift: Vector2 = Vector2.ZERO
 
 ## 植物格子类型
 enum PlantCellType{
@@ -140,6 +140,13 @@ var ladder:Ladder
 signal signal_plant_create(plant_cell:PlantCell, plant_type:CharacterRegistry.PlantType)
 signal signal_plant_free(plant_cell:PlantCell, plant_type:CharacterRegistry.PlantType)
 
+## [param what] 为原生画布通知。只有平面行索引实际采样过本格时才开启局部变换通知。
+## 缩放或旋转不一定改变布局矩形，同一步内的下一颗弹仍需使用新的格心。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED and board != null:
+		board.invalidate_flat_lane_geometry()
+
+
 #region 植物格子初始化
 func _ready() -> void:
 	## 隐藏按钮样式
@@ -189,10 +196,10 @@ func plant_be_flattened():
 #region 植物(僵尸)种植(死亡)
 ## 模仿者创建植物
 func imitater_create_plant(plant_type:CharacterRegistry.PlantType, is_plant_start_effect:=true,
-		spawn_profile: PlantSpawnProfile = null):
+		spawn_profile: PlantSpawnProfile = null, use_context: PlantPlacementUseContext = null):
 	await get_tree().process_frame
 	var plant = create_plant(plant_type, false, is_plant_start_effect, true, false,
-		spawn_profile, PlacementOrigin.Transformation)
+		spawn_profile, PlacementOrigin.Transformation, use_context)
 	return plant
 ## 放置来源区分玩家操作、关卡配置、恢复及转化；全部共用占格与生命周期事务。
 ## 技能生成使用 Spawned，仍须通过完整地形和占用资格，不能冒充玩家操作。
@@ -227,12 +234,16 @@ func commit_prepared_plant(placement: PlantPlacement, notify: bool = true) -> Pl
 	for claim: Dictionary in placement.claims:
 		var predecessor: Plant000Base = claim["plant"] # 升级前置是转换消费，不进入最近死亡记录。
 		predecessor.death_recording_enabled = false
+		if claim.get("repair",false) and predecessor is Plant031Pumpkin:
+			(predecessor as Plant031Pumpkin).mark_repair_replacement()
 		predecessor.character_death_disappear()
+	if placement.is_companion_placement():
+		plant.bind_companion_placement(plant_in_cell.get(CharacterRegistry.PlacePlantInCell.Norm))
 	if placement.imitater:
 		plant_container_node[CharacterRegistry.PlacePlantInCell.Imitater].add_child(plant)
 	else:
 		plant_container_node[slot].add_child(plant)
-	if placement.origin == PlacementOrigin.Companion:
+	if placement.is_companion_placement():
 		_register_companion(plant)
 	else:
 		for cell: PlantCell in placement.footprint: # 普通放置才写入独占层及承托状态。
@@ -255,6 +266,9 @@ func commit_prepared_plant(placement: PlantPlacement, notify: bool = true) -> Pl
 
 	if not placement.saved_state.is_empty():
 		plant.load_game_data_plant(placement.saved_state)
+	if plant.plant_spawn_profile!=null:
+		plant.plant_spawn_profile.placement_committed(plant) # 已真实占格并恢复状态，先绑定实际生命周期，再执行物种入场动作。
+	CharacterSkillRuntime.on_plant_committed(plant, placement.origin == PlacementOrigin.Player)
 	if placement.origin != PlacementOrigin.SaveRestore:
 		plant.commit_placement_action()
 	if notify:
@@ -273,7 +287,7 @@ func _register_companion(plant: Plant000Base) -> void:
 func can_lift_plant(plant: Plant000Base) -> bool:
 	if board == null or not board.allows_mutation() or not is_instance_valid(plant) \
 			or plant.is_queued_for_deletion() or not plant.is_inside_tree() or plant.is_death \
-			or plant.is_being_relocated or plant.plant_cell != self or not plant_entities().has(plant) \
+			or plant.is_being_relocated or plant.is_floor_companion() or plant.plant_cell != self or not plant_entities().has(plant) \
 			or plant.battle_placement_cells.is_empty() or not plant.can_relocate():
 		return false
 	if plant is Plant999Imitater or plant is Plant012GraveBuster or plant is Plant036CoffeeBean:
@@ -299,6 +313,10 @@ func relocation_footprint(plant: Plant000Base, destination: PlantCell) -> Array[
 	var companion: bool = _companion_plants.get(int(plant.plant_type)) == plant # 伴生使用独立名额。
 	if companion and not destination.can_host_companion(int(plant.plant_type)):
 		return []
+	# 宿主随附着物整体移动，目标不能已有同种基座。
+	for attachment:Plant000Base in _attached_to(plant):
+		if not destination.can_host_companion(int(attachment.plant_type)):
+			return []
 	if not companion and plant_in_cell.get(slot) != plant:
 		return []
 	if plant is Plant000DownBase and destination._support_layers_occupied():
@@ -338,7 +356,7 @@ func relocate_supported_stack(destination: PlantCell) -> bool:
 	var support: Plant000DownBase = get_support_plant() # 先搬底座，让目标内容节点附着在其承托位置。
 	if not is_instance_valid(support):
 		return false
-	var plants: Array[Plant000Base] = living_plants() # 对全栈预检，避免底座与承托物分离。
+	var plants: Array[Plant000Base] = living_plants(true) # 对全栈预检，避免底座与承托物分离。
 	for plant: Plant000Base in plants: # 多格、在途种植和临时动作保留原有约束。
 		if plant.plant_cell != self or plant.battle_placement_cells.size() != 1 or plant.is_being_relocated \
 				or not plant.can_relocate() or plant is Plant999Imitater or plant is Plant012GraveBuster or plant is Plant036CoffeeBean:
@@ -349,12 +367,22 @@ func relocate_supported_stack(destination: PlantCell) -> bool:
 	for plant: Plant000Base in plants: # 承托容器重挂时，其他成员也处于迁移状态。
 		plant.is_being_relocated = true
 	for plant: Plant000Base in plants: # 底座先于核心与保护壳提交，格位不重复占用。
-		_commit_plant_relocation(plant, destination, footprint)
+		if plant.plant_cell==self:
+			_commit_plant_relocation(plant, destination, footprint)
 	board.plant_relocated.emit()
 	return true
 
+## 返回依附该宿主的真实基座；与其它独立伴生植物完全区分。
+func _attached_to(host:Plant000Base)->Array[Plant000Base]:
+	var result:Array[Plant000Base]=[]
+	for candidate:Variant in _companion_plants.values():
+		if is_instance_valid(candidate) and not candidate.is_death and candidate.attached_host()==host:
+			result.append(candidate)
+	return result
+
 ## 把已通过预检的 [param plant] 迁入 [param destination] 的 [param footprint]，由外层发送完成信号。
 func _commit_plant_relocation(plant: Plant000Base, destination: PlantCell, footprint: Array[PlantCell]) -> void:
+	var attachments:Array[Plant000Base]=_attached_to(plant) # 先冻结原宿主的附属物。
 	var species: int = int(plant.plant_type) # 用于解绑原格的伴生登记。
 	var companion: bool = _companion_plants.get(species) == plant # 普通层与伴生层各自移交原身份。
 	var slot: CharacterRegistry.PlacePlantInCell = CharacterRegistry.PlacePlantInCell.Norm \
@@ -384,6 +412,9 @@ func _commit_plant_relocation(plant: Plant000Base, destination: PlantCell, footp
 		destination._sync_support_terrain_condition()
 		destination._attach_support_layers(support)
 	plant.is_being_relocated = false
+	for attachment:Plant000Base in attachments:
+		if is_instance_valid(attachment) and attachment.plant_cell==self:
+			_commit_plant_relocation(attachment,destination,[destination])
 
 ## 普通层、壳层和伴生都可依附在底座上；允许单独移动空底座。
 func _support_layers_occupied() -> bool:
@@ -396,6 +427,12 @@ func _support_layers_occupied() -> bool:
 func can_host_companion(species: int) -> bool:
 	return not _companion_plants.has(species)
 
+## 判断 [param plant] 是否仍登记于本格（含伴生）。只读占位身份，死亡、排队释放和活动状态由调用者判断。
+## 查询单个实例无需复制两份占位列表。键始终是整数枚举或物种编号，空值表示没有匹配项。
+func contains_plant_entity(plant: Plant000Base) -> bool:
+	return is_instance_valid(plant) and (plant_in_cell.find_key(plant) != null or _companion_plants.find_key(plant) != null)
+
+
 ## 返回本格尚未释放的全部实体；恢复预检与数量查询不能忽略排队删除的植物。
 func plant_entities() -> Array[Plant000Base]:
 	var result: Array[Plant000Base] = [] # 保持占位层原顺序，同时按实例去重。
@@ -407,11 +444,17 @@ func plant_entities() -> Array[Plant000Base]:
 			result.append(plant)
 	return result
 
-## 返回本格全部存活实体的副本；占位层与伴生层统一供攻击、光环和清理查询。
-func living_plants() -> Array[Plant000Base]:
+## 返回本格实际独立植物；附着基座只在设备维护、迁移、出手来源等需要时显式纳入。
+## [param include_attachments] 为 true 时包含随宿主存亡的功能基座，不改变普通伴生植物。
+func living_plants(include_attachments: bool = false) -> Array[Plant000Base]:
 	var result: Array[Plant000Base] = [] # 排除退场和已经结算死亡的实体。
-	for plant: Plant000Base in plant_entities(): # 此只读遍历不会触发删除回调。
-		if plant.is_inside_tree() and not plant.is_death and not plant.is_queued_for_deletion():
+	var entries: Array = plant_in_cell.values() if _companion_plants.is_empty() else plant_entities() # 单表时不再合并和复制伴生名册。
+	for reference: Variant in entries: # 保持原占位层顺序，包括等待释放的引用。
+		if not is_instance_valid(reference):
+			continue
+		var plant: Plant000Base = reference # 两个名册均只登记真实植株。
+		if plant.is_inside_tree() and not plant.is_death and not plant.is_queued_for_deletion() \
+				and (include_attachments or not plant.is_floor_companion()) and not result.has(plant):
 			result.append(plant)
 	return result
 
@@ -422,7 +465,7 @@ func first_companion_plant(accept: Callable = Callable()) -> Plant000Base:
 			continue
 		var plant := reference as Plant000Base # 当前候选的真实植株。
 		if plant.is_inside_tree() and not plant.is_death and not plant.is_queued_for_deletion() \
-				and (not accept.is_valid() or accept.call(plant)):
+				and not plant.is_floor_companion() and (not accept.is_valid() or accept.call(plant)):
 			return plant
 	return null
 
@@ -487,7 +530,7 @@ func _placement_is_available(slot: CharacterRegistry.PlacePlantInCell,
 
 ## 返回本格可被咖啡豆唤醒的真实植物，普通层优先，伴生同样可成为目标。
 func sleeping_plant() -> Plant000Base:
-	for plant: Plant000Base in living_plants(): # 资格与实际唤醒使用同一集合和睡眠状态。
+	for plant: Plant000Base in living_plants(true): # 资格与实际唤醒使用同一集合和睡眠状态。
 		if plant.is_sleeping:
 			return plant
 	return null
@@ -552,7 +595,7 @@ func update_combat_lane(next_lane: int) -> void:
 		return
 	_projected_lane = next_lane
 	z_index = next_lane * 50 + 10
-	for plant: Plant000Base in living_plants(): # 多格植物只由真正持有其节点的种植点更新。
+	for plant: Plant000Base in living_plants(true): # 多格植物只由真正持有其节点的种植点更新。
 		if plant.plant_cell == self:
 			plant.sync_combat_lane()
 
@@ -668,11 +711,11 @@ func be_bungi() -> Node2D:
 
 #region 特殊状态
 #region 墓碑相关
-## 创建墓碑：默认保留一代版本，显式传入场景时使用新墓碑实体。
-func create_tombstone(tombstone_scene: PackedScene = null) -> TombStone:
+## 创建墓碑。[param tombstone_scene] 为空时使用原版墓碑；[param configure] 在清除植物前配置新实例。
+func create_tombstone(tombstone_scene: PackedScene = null, configure: Callable = Callable()) -> TombStone:
 	if (board != null and not board.allows_mutation()) or is_instance_valid(tombstone):
 		return null
-	var prepared: TombStone = prepare_tombstone(tombstone_scene) # 失败在清除植物之前返回。
+	var prepared: TombStone = prepare_tombstone(tombstone_scene, configure) # 失败在清除植物之前返回。
 	if prepared == null:
 		return null
 	# 墓碑清除所有真实植物，伴生不会因缺少种植位而幸存。
@@ -686,8 +729,9 @@ func create_tombstone(tombstone_scene: PackedScene = null) -> TombStone:
 	install_prepared_tombstone(prepared)
 	return prepared
 
-## 为本格离树构造墓碑；失败不清除植物，不更新障碍状态。
-func prepare_tombstone(source: PackedScene = null) -> TombStone:
+## 为本格离树构造 [param source] 的墓碑；[param configure] 在墓碑初始化前接收实例。
+## 失败不清除植物，不更新障碍状态。
+func prepare_tombstone(source: PackedScene = null, configure: Callable = Callable()) -> TombStone:
 	var scene: PackedScene = source if source != null else SceneRegistry.TOMBSTONE # 原有实体模板。
 	if scene == null or not scene.can_instantiate():
 		return null
@@ -697,6 +741,8 @@ func prepare_tombstone(source: PackedScene = null) -> TombStone:
 			instance.free()
 		return null
 	var result := instance as TombStone # 正式类型契约。
+	if configure.is_valid():
+		configure.call(result)
 	result.init_tombstone(self)
 	return result
 
@@ -704,7 +750,8 @@ func prepare_tombstone(source: PackedScene = null) -> TombStone:
 func install_prepared_tombstone(prepared: TombStone) -> void:
 	assert(prepared != null and prepared.plant_cell == self and prepared.get_parent() == null)
 	tombstone = prepared
-	tombstone.position = Vector2(size.x / 2, size.y)
+	# 显式水平脚点的透视格按真实地面放置；其他格子沿用矩形底边中点。
+	tombstone.position = get_ground_anchor_local_position() if board_definition != null and board_definition.ground_anchor_x >= 0.0 else Vector2(size.x * .5, size.y)
 	add_child(tombstone)
 	update_special_state_plant(true, E_SpecialStatePlant.IsTombstone)
 	Global.main_game.plant_cell_manager.tombstone_list.append(tombstone)
@@ -727,13 +774,14 @@ func tombstone_death_update_plant_cell_data():
 #region 坑洞相关
 ## 按背景和格子地形创建毁灭菇坑洞并清空同格植物。
 ## 先禁种，避免死亡回调刷新种植虚影时短暂允许种植。
-func create_crater():
+## [param permanent] 为真时仅在关卡离场时清理坑洞。
+func create_crater(permanent: bool=false):
 	update_special_state_plant(true, E_SpecialStatePlant.IsCrater)
 	_clear_plants_for_crater()
 
 	self.crater = SceneRegistry.DOOM_SHROOM_CRATER.instantiate()
 	add_child(crater)
-	crater.init_crater(_get_crater_type(), self)
+	crater.init_crater(_get_crater_type(), self,permanent)
 
 
 ## 根据实际背景与原始格子地形返回坑洞图片组索引，不受睡莲或花盆改变种植条件的影响。[br]
@@ -794,14 +842,18 @@ func delete_crater_update_plant_cell_data():
 #endregion
 
 #region 冰道相关
-func add_new_ice_road(new_ice_road:IceRoad):
+func add_new_ice_road(new_ice_road: IceRoad) -> void:
+	if curr_ice_roads.has(new_ice_road):
+		return
 	curr_ice_roads.append(new_ice_road)
-	update_special_state_plant(true, E_SpecialStatePlant.IsIceRoad)
-	new_ice_road.signal_ice_road_disappear.connect(del_new_ice_road_update_plant_cell_data.bind(new_ice_road))
+	if curr_ice_roads.size() == 1:
+		update_special_state_plant(true, E_SpecialStatePlant.IsIceRoad)
 
-## 删除冰道
-func del_new_ice_road_update_plant_cell_data(new_ice_road):
-	curr_ice_roads.erase(new_ice_road)
+## 每条冰道独立登记和撤销；其他仍覆盖本格的冰道保持禁种。
+func remove_ice_road(road: IceRoad) -> void:
+	if not curr_ice_roads.has(road):
+		return
+	curr_ice_roads.erase(road)
 	if curr_ice_roads.is_empty():
 		update_special_state_plant(false, E_SpecialStatePlant.IsIceRoad)
 
@@ -926,13 +978,17 @@ func be_ladder(tier_id: StringName = &"", target: Plant000Base = null) -> Ladder
 	install_prepared_ladder(prepared, tier_id, target)
 	return prepared
 
-## 梯子消失
+## 梯子消失；过期实体无权清除或重新通知后来架设的梯子。
 func ladder_loss(source: Ladder = null):
-	if source == null or ladder == source:
-		ladder = null
-	for p in plant_in_cell:
-		if is_instance_valid(plant_in_cell[p]):
-			plant_in_cell[p].signal_ladder_update.emit()
+	if source != null and ladder != source:
+		return
+	ladder = null
+	_notify_ladder_changed()
+
+## 架设与拆除沿同一通知协议，包含正常层、保护层和不占位伴生。
+func _notify_ladder_changed() -> void:
+	for plant: Plant000Base in living_plants(true):
+		plant.signal_ladder_update.emit()
 
 
 ## 获取当前植物格子可以挂载梯子的植物
@@ -991,7 +1047,7 @@ func get_save_game_data_plant_cell() -> ResourceSaveGamePlantCell:
 ## 清除当前植物格子数据
 func clear_data_plant_cell():
 	PlantRevivalArchive.clear(self)
-	var clearing: Array[Plant000Base] = living_plants() # 先标记全部目标，承托死亡连带清理也不会伪造尸体。
+	var clearing: Array[Plant000Base] = living_plants(true) # 先标记全部目标，承托死亡连带清理也不会伪造尸体。
 	for plant: Plant000Base in clearing:
 		plant.death_recording_enabled = false
 	for reference: Variant in clearing: # 清场也覆盖不占位实体，死亡回调只移除自己的记录。
@@ -1027,18 +1083,34 @@ func get_ground_height() -> float:
 	return position.y if legacy_ground_height or board_definition == null else board_definition.ground_height
 
 ## 将各层锚点平移到显式地面脚点，保留承托层与普通层的固有相对高度。
+## 两轴分别回退到默认位置，兼容只声明纵向脚点的既有棋盘。
 func update_ground_anchors() -> void:
-	var shift: float = 0.0 # 无显式脚点时恢复场景默认锚点。
-	if board_definition != null and board_definition.ground_anchor_y >= 0.0:
-		shift = board_definition.ground_anchor_y - (size.y - _default_plant_inset)
-	var delta_y: float = shift - _ground_anchor_shift # 只应用变化量，防止阶段复用时重复偏移。
-	if is_zero_approx(delta_y):
+	var shift := Vector2.ZERO # 相对场景默认锚点的目标偏移，未显式声明的轴保持零偏移。
+	if board_definition != null:
+		if board_definition.ground_anchor_y >= 0.0:
+			shift.y = board_definition.ground_anchor_y - (size.y - _default_plant_inset)
+		if board_definition.ground_anchor_x >= 0.0:
+			shift.x = board_definition.ground_anchor_x - size.x * .5
+	var delta := shift - _ground_anchor_shift # 仅应用本次变化量，阶段复用或重复刷新不会累计位移。
+	if delta.is_zero_approx():
 		return
 	_ground_anchor_shift = shift
 	for anchor: Control in [$PlantNormContainer, $PlantShellContainer, $PlantFloatContainer,
-			$PlantDownContainer, $PlantImitaterContainer, plant_area_2d_position]: # 保持所有层和定位标记同向移动。
-		anchor.offset_top += delta_y
-		anchor.offset_bottom += delta_y
+			$PlantDownContainer, $PlantImitaterContainer, plant_area_2d_position]: # 各层与碰撞定位标记保持相同平移。
+		# 同时提交左上、右下两个偏移向量，减少中间布局。保留各边原有的累加舍入，避免从位置反求偏移。
+		anchor.set_begin(anchor.get_begin() + delta)
+		anchor.set_end(anchor.get_end() + delta)
+
+## 返回格子局部像素中的地面脚点，不包含地形检测高度修正。
+## 未显式声明的轴沿用矩形底边中点，供出生、墓碑和地形截面查询共用。
+func get_ground_anchor_local_position() -> Vector2:
+	var result := Vector2(size.x * .5, size.y) # 既有矩形格的默认地面脚点。
+	if board_definition != null:
+		if board_definition.ground_anchor_x >= 0.0:
+			result.x = board_definition.ground_anchor_x
+		if board_definition.ground_anchor_y >= 0.0:
+			result.y = board_definition.ground_anchor_y
+	return result
 
 ## 仅包含地形固有限制和具名来源；墓碑吞噬者等仍可按原规则处理障碍。
 func is_terrain_planting_allowed() -> bool:
@@ -1091,8 +1163,7 @@ func get_spawn_terrain_type() -> CharacterRegistry.ZombieRowType:
 ## 当前种植点的僵尸/墓碑生成基线；斜坡在角色入场时再应用一次表现高度。
 func get_spawn_global_position() -> Vector2:
 	if board != null and board.definition != null:
-		var foot_y: float = size.y if board_definition.ground_anchor_y < 0.0 else board_definition.ground_anchor_y # 未声明脚点时沿用格底。
-		return get_global_transform() * Vector2(size.x * 0.5, foot_y - get_ground_height())
+		return get_global_transform() * (get_ground_anchor_local_position() - Vector2(0, get_ground_height()))
 	var game: MainGameManager = Global.main_game # 旧固定行出生坐标协议。
 	return Vector2(global_position.x + size.x * 0.5,
 		game.zombie_manager.all_zombie_rows[row_col.x].zombie_create_position.global_position.y)
@@ -1129,6 +1200,4 @@ func install_prepared_ladder(prepared: Ladder, tier_id: StringName, target: Plan
 	ladder = prepared
 	ladder.init_ladder(self, tier_id, target)
 	add_child(ladder)
-	for slot: CharacterRegistry.PlacePlantInCell in plant_in_cell: # 通知实际在场植物。
-		if is_instance_valid(plant_in_cell[slot]):
-			plant_in_cell[slot].signal_ladder_update.emit()
+	_notify_ladder_changed()

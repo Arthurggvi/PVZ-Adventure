@@ -10,7 +10,7 @@ const GALLOP_SOUND: AudioStream = preload("res://assets/adventure/audio/don_quix
 ## 真实碰撞的闷击和金属短响。
 const HIT_SOUND: AudioStream = preload("res://assets/adventure/audio/don_quixote_hit.ogg")
 ## 送入原生受击路由的基础伤害。
-const DAMAGE: int = 700
+var _damage: int = 400
 ## 命中后施加的原生增伤、减攻比例，重复施加取最强。
 const DEGRADATION: float = 0.50
 ## 退幕露出棋盘时开始第一匹血马的预兆，单位实际秒。
@@ -85,8 +85,9 @@ var _finish_time: float
 var _next_hit_cue: float = 0.0
 
 ## 从 [param context] 的真实行建立路线，[param battle] 用于战局失效时取消未兑现的演出。
-func _init(context: CharacterSkillContext, battle: RepeaterShotContext) -> void:
+func _init(context: CharacterSkillContext, battle: RepeaterShotContext, damage: int = 400) -> void:
 	_context = context
+	_damage = damage
 	_battle = battle
 	for parity: int in [1, 0]: # 索引 1、3、5 对应画面上的偶数行。
 		var row_offset: int = 0 # 同批行只错开少量时间。
@@ -193,7 +194,8 @@ func _sweep(run: Run, before: float, age: float, elapsed: float, targets: Array[
 ## 命中 [param target] 后依回执对真正承伤者施加劣化，并在 [param point]、[param elapsed] 反馈。
 func _strike(target: Character000Base, point: Vector2, elapsed: float) -> void:
 	var receipt: Dictionary = {} # 原生护甲、代伤与防御保持正常，劣化在本次扣血之后施加。
-	target.be_attacked_bullet(DAMAGE, BulletRegistry.AttackMode.Norm, true, false, 0, -1, receipt, _hit_scope)
+	target.be_attacked_bullet(_damage, BulletRegistry.AttackMode.Norm, true, false, 0, -1, receipt, _hit_scope)
+	_context.game.character_skill_runtime.credit_don_bloodfeast(_context, int(receipt.get("body_loss", 0)))
 	if not _context.is_active() or int(receipt.get("actual_loss", 0)) <= 0:
 		return
 	if is_instance_valid(target):

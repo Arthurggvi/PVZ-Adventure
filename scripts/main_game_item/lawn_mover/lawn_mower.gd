@@ -1,5 +1,8 @@
 extends Node2D
 class_name LawnMover
+
+## 共享静态视觉快照入口，不复制角色行为。
+const VisualSnapshot = preload("res://scripts/adventure/plant_art/visual_snapshot.gd")
 ## 小推车
 
 ## 本车首次启动时发出，[param lane] 为零起始行号。
@@ -53,7 +56,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if area_owner is Zombie000Base:
 		# 已确认类型的目标僵尸，只有同行才会触发小推车。
 		var zombie :Zombie000Base = area_owner
-		if lane == zombie.lane:
+		if lane == zombie.lane and zombie.hurt_box_component.is_in_battle_view():
 			_on_lane_zombie_enter(zombie)
 
 ## 按 [param enabled] 固定本车；开启时也处理已重叠的僵尸，不改变原有启动状态。
@@ -80,9 +83,21 @@ func start_trigger_filter(zombie :Zombie000Base):
 	if zombie is Zombie018Digger:
 		## 掘土状态矿工不触发小推车，连接启动小推车函数
 		if not zombie.is_can_trigger_mower:
-			zombie.signal_can_trigger_mower.connect(_start_mower)
+			var callback: Callable = _on_digger_mower_eligible.bind(zombie) # 必须复核原矿工当前是否仍接触本车。
+			if not zombie.signal_can_trigger_mower.is_connected(callback):
+				zombie.signal_can_trigger_mower.connect(callback, CONNECT_ONE_SHOT)
 			return
 	_start_mower()
+
+## [param miner] 在地下丢镐时才发出资格变化；旧重叠、异行和已启动车辆不能重复启动。
+func _on_digger_mower_eligible(miner: Zombie018Digger) -> void:
+	if is_moving or is_destroyed or is_queued_for_deletion() or not is_instance_valid(miner) \
+			or miner.is_death or miner.is_queued_for_deletion() or miner.lane != lane or not miner.is_can_trigger_mower:
+		return
+	for area: Area2D in area_2d.get_overlapping_areas(): # 仅当前真实重叠才消耗小推车。
+		if is_instance_valid(area) and area.owner == miner:
+			_start_mower()
+			return
 
 ## 启动小推车
 func _start_mower():
@@ -123,7 +138,7 @@ func _mower_run_one_zombie(zombie :Zombie000Base):
 	if is_destroyed or is_queued_for_deletion() or not is_instance_valid(zombie) or zombie.is_queued_for_deletion():
 		return
 	# 同一僵尸可能有多个重叠区域，死亡演出期间不重复碾压。
-	if zombie.is_death:
+	if zombie.is_death or not zombie.hurt_box_component.is_in_battle_view():
 		return
 	zombie.be_mowered_run(self)
 
@@ -161,7 +176,7 @@ func _create_flattened_remains() -> void:
 	remains.self_modulate = self_modulate
 	get_parent().add_child(remains)
 	# 只复制节点外观，不复制脚本、信号连接和分组；身体保留当前局部变换。
-	var body_copy: Node2D = body.duplicate(0) as Node2D
+	var body_copy: Node2D = VisualSnapshot.capture(body)
 	remains.add_child(body_copy)
 	body_copy.scale.y *= 0.4
 	# 清理计时绑定视觉容器；暂停时停止计时，切换场景释放容器时一并取消。

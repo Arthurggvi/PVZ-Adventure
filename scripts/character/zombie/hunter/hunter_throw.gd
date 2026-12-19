@@ -53,6 +53,7 @@ var _completed: int = 0
 var _released: bool = false
 ## 本轮开始时的攻击行，换行立即取消尚未出手的动作。
 var _burst_lane: int = -1
+var _burst_revision: int = -1
 ## 剩余恢复动作秒数；不另建计时器。
 var _cooldown: float = 0.0
 ## 仅释放本组件实际取得的移动锁。
@@ -75,6 +76,7 @@ func configure(source: Zombie000Base) -> void:
 	_sprite = source.get_node(^"Body/SourceSprite") as AnimatedSprite2D
 	_sprite.frame_changed.connect(_on_frame_changed)
 	_sprite.animation_finished.connect(_on_animation_finished)
+	_source.signal_character_be_hypno.connect(_cancel_burst)
 	set_physics_process(true)
 
 ## [param delta] 为战斗秒；恢复时间消费一次合成速率，投掷时间完全由原动画推进。
@@ -82,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	if not _same_battle():
 		finish_life()
 		return
-	if not _can_act() or (_state == ThrowState.THROW and _source.lane != _burst_lane):
+	if not _can_act() or (_state == ThrowState.THROW and not _valid_burst()):
 		_cancel_burst()
 		return
 	if _state != ThrowState.WALK:
@@ -90,12 +92,14 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta * _source.speed_factor_product())
 	if _cooldown > 0.0 or _source.is_attack or _source.move_component.move_factors.get(MoveComponent.E_MoveFactor.IsCharacter, false):
 		return
-	var target: Plant000Base = HunterThrowTarget.nearest(_source, _game, REACH_CELLS) # 不缓存会被铲除或移走的目标。
-	if target == null or target.has_ice_shell() or target.global_position.x >= _source.body.to_global(HAND_OFFSET).x - 12.0:
+	var target: Character000Base = HunterThrowTarget.nearest(_source, _game, REACH_CELLS)
+	if target == null or (target is Plant000Base and target.has_ice_shell()) or target.is_cold_frozen() \
+			or not _ahead_of_hand(target, _source.body.to_global(HAND_OFFSET)):
 		return # 已冻结前排和伸手范围内目标由原啃食通路接管。
 	_state = ThrowState.THROW
 	_completed = 0
 	_burst_lane = _source.lane
+	_burst_revision = _source.faction_revision
 	_owns_move_lock = true
 	_source.move_component.update_move_factor(true, MoveComponent.E_MoveFactor.IsCharacter)
 	_owns_attack_lock = _source.attack_component.is_attack_factors.get(AttackComponentBase.E_IsAttackFactors.Character, true)
@@ -115,21 +119,21 @@ func _start_throw_clip() -> void:
 func _on_frame_changed() -> void:
 	if _state != ThrowState.THROW or _sprite.animation != &"throw" or _released or _sprite.frame < RELEASE_FRAME:
 		return
-	if not _same_battle() or not _can_act() or _source.lane != _burst_lane:
+	if not _same_battle() or not _can_act() or not _valid_burst():
 		_cancel_burst()
 		return
-	var target: Plant000Base = HunterThrowTarget.nearest(_source, _game, REACH_CELLS) # 每次出手重查，已冻前排仍拦截本轮余球。
+	var target: Character000Base = HunterThrowTarget.nearest(_source, _game, REACH_CELLS)
 	var origin_world: Vector2 = _source.body.to_global(HAND_OFFSET) # 实际手心包含当前坡高，不使用拉平的检测框。
-	if target == null or target.global_position.x >= origin_world.x - 12.0:
+	if target == null or not _ahead_of_hand(target, origin_world):
 		_cancel_burst()
 		return
 	_released = true
 	var ball: HunterSnowball = snowball_scene.instantiate() as HunterSnowball # 出手后生命周期属于战场弹体容器。
-	if not ball.configure(_game, _burst_lane, origin_world, target):
+	if not ball.configure(_game, _burst_lane, origin_world, target, _source):
 		ball.free()
 		_cancel_burst()
 		return
-	_game.bullets.add_child(ball)
+	ProjectileRuntime.attach(_game.bullets, ball)
 	SoundManager.play_sfx_with_pool(RELEASE_SOUNDS[randi_range(0, RELEASE_SOUNDS.size() - 1)], RELEASE_GAIN_DB)
 
 ## 每轮顺序播放三次完整原动画；只在同一路且仍可行动时开始下一次。
@@ -137,7 +141,7 @@ func _on_animation_finished() -> void:
 	if _state != ThrowState.THROW or _sprite.animation != &"throw":
 		return
 	_completed += 1
-	if _completed >= BURST_SIZE or not _same_battle() or not _can_act() or _source.lane != _burst_lane:
+	if _completed >= BURST_SIZE or not _same_battle() or not _can_act() or not _valid_burst():
 		_cancel_burst()
 	else:
 		_start_throw_clip()
@@ -176,6 +180,13 @@ func _same_battle() -> bool:
 ## 只在正式战斗且原生行动资格允许时投掷；魅惑后仍保留原啃食，不向植物误射。
 func _can_act() -> bool:
 	return _game.zombie_manager.is_game_running() and _source.attack_component.is_enabling \
-		and not _source.is_hypno and _source.direction_x_root == 1 and not _source.is_changing_lane \
+		and not _source.move_component.is_fleeing() and not _source.is_changing_lane \
 		and not _source.is_action_suspended() and not _source.move_component.is_forced_moving() \
 		and _source.speed_factor_product() > 0.0
+
+func _valid_burst() -> bool:
+	return _source.lane == _burst_lane and _source.faction_revision == _burst_revision
+
+func _ahead_of_hand(target: Character000Base, hand: Vector2) -> bool:
+	return Character000Base.Relations.can_target(_source, target) \
+		and (hand.x - target.global_position.x) * _source.direction_x_root > 12.0

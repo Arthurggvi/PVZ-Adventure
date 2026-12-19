@@ -1,0 +1,43 @@
+shader_type canvas_item;
+// 只在连续绘制区间中合并完整演员包：第一四边形为原阴影，余下按原分件顺序。
+uniform sampler2D geometry_table : filter_nearest, repeat_disable;
+uniform sampler2D pose_pages : filter_nearest, repeat_disable;
+uniform int max_vertices = 1;
+const int DEPTH = 5;
+
+void vertex() {
+	int recipe = int(INSTANCE_CUSTOM.w);
+	vec4 meta = texelFetch(geometry_table, ivec2(max_vertices*2, recipe), 0);
+	int vertex_id = VERTEX_ID;
+	int part = vertex_id / 4;
+	if (vertex_id >= int(meta.z)) {
+		VERTEX = vec2(0.0);
+		UV = vec2(0.0);
+		COLOR = vec4(0.0);
+	} else {
+		vec4 geometry = texelFetch(geometry_table, ivec2(vertex_id*2, recipe), 0);
+		vec4 tint = texelFetch(geometry_table, ivec2(vertex_id*2+1, recipe), 0);
+		vec2 point = geometry.xy;
+		UV = geometry.zw;
+		if (part == 0) {
+			// 原 Shadow 不继承 Body 的受击/环境染色。
+			COLOR = tint;
+		} else {
+			int a = clamp(int(INSTANCE_CUSTOM.x), 0, int(meta.y)-1);
+			int b = min(a+1, int(meta.y)-1);
+			float weight = (INSTANCE_CUSTOM.y * 1024.0 + INSTANCE_CUSTOM.z)/1048576.0;
+			int offset = int(meta.x);
+			for (int layer=0; layer<DEPTH; layer++) {
+				int col = ((part-1)*DEPTH+layer)*2;
+				vec4 lo = texelFetch(pose_pages, ivec2(col,offset+a),0);
+				vec4 hi = texelFetch(pose_pages, ivec2(col,offset+b),0);
+				vec4 tr = mix(lo,hi,weight);
+				tr.z = lo.z+(mod(hi.z-lo.z+PI,TAU)-PI)*weight;
+				vec2 rest = mix(texelFetch(pose_pages,ivec2(col+1,offset+a),0).xy,texelFetch(pose_pages,ivec2(col+1,offset+b),0).xy,weight);
+				point = tr.xy+vec2(cos(tr.z),sin(tr.z))*tr.w*point.x+vec2(-sin(tr.z+rest.y),cos(tr.z+rest.y))*rest.x*point.y;
+			}
+			COLOR *= tint;
+		}
+		VERTEX = point;
+	}
+}

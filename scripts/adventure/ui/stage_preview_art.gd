@@ -5,6 +5,16 @@ extends RefCounted
 const InventorySkin = preload("res://scripts/adventure/ui/inventory_skin.gd")
 ## 背包已有的植物配方头像与蜡封绘制工具。
 const InventoryItemArt = preload("res://scripts/adventure/ui/inventory_item_art.gd")
+## 普通僵尸复用图鉴的静态缩略图与注册场景回退。
+const AlmanacPreview = preload("res://scripts/adventure/ui/character_static_preview.gd")
+## 分帧装配当前可见的普通僵尸头像。
+const VisualQueue = preload("res://scripts/adventure/ui/prepared_visual_queue.gd")
+## 从角色注册表或卡牌目录收集当前头像所需路径。
+const ResourcePaths = preload("res://scripts/adventure/ui/ui_resource_paths.gd")
+## 首领名单只准备当前条目的静态小图。
+const BossArt = preload("res://scripts/adventure/ui/boss_portrait_art.gd")
+## 和图鉴、血条及悬赏页统一的肖像控件。
+const BossPortrait = preload("res://scripts/ui/boss_portrait.gd")
 ## 敌人头像窗口的设计边长。
 const ENEMY_TILE := 76.0
 ## 掉落图标布局的基准边长，所有内部尺寸均随实际边长缩放。
@@ -15,43 +25,68 @@ const ALMANAC_WINDOW := "res://assets/image/Almanac/Almanac_ZombieWindow.png"
 const BLACK_GENERAL_VISUAL := "res://scenes/character/zombie_boss/black_general_visual.tscn"
 
 ## 在 [param parent] 的 [param pos] 绘制 [param entry] 的头像。
-## 优先使用黑将军专用预览，其次使用展示字典的头像，最后回退到卡牌模板。
-static func portrait(parent: Control, pos: Vector2, entry: Dictionary) -> void:
+## 已准备的 Boss 肖像即时显示；其余静态小图与普通僵尸预览交给 [param portraits]。
+static func portrait(parent: Control, pos: Vector2, entry: Dictionary, portraits: VisualQueue) -> void:
 	var holder := Control.new() # 裁剪超出图鉴窗口的美术。
 	holder.position = pos
 	holder.size = Vector2(ENEMY_TILE, ENEMY_TILE)
 	holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(holder)
-	InventorySkin.image(holder, ALMANAC_WINDOW, Vector2.ZERO, holder.size)
-	var boss: bool = int(entry.get("card_type", 0)) == ResourceCardReference.CardType.ZombieBoss # 决定卡牌类别与缩放。
+	var boss: bool = int(entry.get("card_type", 0)) == ResourceCardReference.CardType.ZombieBoss # Boss 可使用专属头像。
 	var role: int = int(entry.get("type", 0)) # 物种在当前类别中的稳定编号。
+	var texture: Texture2D = entry.get("portrait") as Texture2D # 情报已准备的头像可直接交给绘制层。
+	if boss and _boss_portrait(holder, role, texture, portraits):
+		return
+	InventorySkin.image(holder, ALMANAC_WINDOW, Vector2.ZERO, holder.size)
 	if role <= 0:
 		return
 	if boss and role == CharacterRegistry.ZombieBossType.ZB002BlackGeneral:
 		_black_general_portrait(holder)
 		return
-	var texture := entry.get("portrait") as Texture2D # Boss 图鉴提供的实战头像，可独立于卡牌存在。
+	var inset := Vector2(4, 4) # 为头像框的边缘留出设计像素。
+	var bounds := Rect2(inset, holder.size - inset * 2.0) # 所有等比缩放的图像都使用框内区域。
 	if texture != null:
-		var image := TextureRect.new() # 在边框内等比居中显示头像。
+		var image := TextureRect.new() # 保留其他类别提供自带静态图像的入口。
 		image.texture = texture
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(image)
-		image.position = Vector2(4, 4)
-		image.size = holder.size - Vector2(8, 8)
+		image.position = bounds.position
+		image.size = bounds.size
 		return
-	var reference := ResourceCardReference.create( # 兼容仅提供静态卡牌的角色。
-		ResourceCardReference.CardType.ZombieBoss if boss else ResourceCardReference.CardType.Zombie, role)
-	if AllCards.get_template_path(reference).is_empty(): # 未注册模板的物种只保留空窗口。
+	if not boss:
+		var paths: PackedStringArray = ResourcePaths.character("zombie", role, 1, false) # 优先准备卡面，缺少模板时准备注册场景。
+		portraits.enqueue(holder, paths, AlmanacPreview.draw_thumbnail.bind(holder, "zombie", role, bounds))
+		return
+	var reference := ResourceCardReference.create(ResourceCardReference.CardType.ZombieBoss, role) # 兼容仅提供静态卡牌的 Boss。
+	if AllCards.get_template_path(reference).is_empty():
 		return
 	var preview: Node2D = AllCards.create_static_preview(reference) # 卡牌的独立静态副本。
 	if preview == null:
 		return
 	holder.add_child(preview)
-	preview.position = Vector2(35, 41) if boss else Vector2(40, 46)
-	preview.scale = Vector2.ONE * (1.0 if boss else 1.6)
+	preview.position = Vector2(35, 41)
+	preview.scale = Vector2.ONE
+
+## 在 [param holder] 展示 [param role] 的 [param texture]，也可排队读取尚未准备的静态小图。
+## [param portraits] 仅为可见预览装配小图，未登记肖像时返回 false 并沿用原卡面。
+static func _boss_portrait(holder: Control, role: int, texture: Texture2D, portraits: VisualQueue) -> bool:
+	var path: String = BossArt.path_for(role) # 已收到完整肖像时不另起请求。
+	if texture == null and (path.is_empty() or not ResourceLoader.exists(path)):
+		return false
+	var portrait_tile := BossPortrait.new() # 头像与军情行共享原有裁剪、滚动和回收。
+	holder.add_child(portrait_tile)
+	portrait_tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	portrait_tile.present(role, texture)
+	if texture == null:
+		portraits.enqueue(portrait_tile, PackedStringArray([path]), _show_boss_portrait.bind(portrait_tile, role))
+	return true
+
+## 共享批次完成后，为仍在树中的 [param tile] 提交 [param role] 的肖像。
+static func _show_boss_portrait(tile: BossPortrait, role: int) -> void:
+	tile.present(role, BossArt.texture_for(role))
 
 ## 在 [param holder] 内放置黑将军缩略图，并在入树后停到待机首帧。
 static func _black_general_portrait(holder: Control) -> void:
@@ -78,15 +113,27 @@ static func _pose_black_general(preview: BlackGeneralVisual) -> void:
 
 ## 绘制 [param drop] 的掉落图标；[param edge] 为图框边长，内部美术按同一比例缩放。
 ## [param show_count] 为假时省略数量角标，供跨来源汇总使用；角标仍以硬上限优先。
-static func drop_tile(drop: Dictionary, edge: float = 56.0, show_count: bool = true) -> Control:
-	var extent := maxf(edge, 1.0) # 保证图框边长为正。
-	var ratio := extent / DROP_TILE # 相对于原有五十六像素图框的统一缩放比例。
-	var cell := Control.new() # 独立图标单元，也裁剪异常素材的越界部分。
+static func drop_tile(drop: Dictionary, edge: float, show_count: bool, portraits: VisualQueue) -> Control:
+	var extent := maxf(edge, 1.0) # 布局立即占据最终格子，不让异步装配改变滚动范围。
+	var cell := Control.new()
 	cell.custom_minimum_size = Vector2(extent, extent)
 	cell.size = cell.custom_minimum_size
 	cell.clip_contents = true
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	InventorySkin.image(cell, "slots/item_slot_normal.png", Vector2.ZERO, cell.custom_minimum_size)
+	InventorySkin.image(cell,"slots/item_slot_normal.png",Vector2.ZERO,cell.custom_minimum_size)
+	var paths := PackedStringArray() # 仅实际可见的图标准备所需资源。
+	for path: String in [str(drop.get("backing","")), str(drop.get("icon","")), InventoryItemArt.recipe_overlay_uri(str(drop.get("id","")))]:
+		if not path.is_empty():
+			ResourcePaths.append(paths, path if path.begins_with("res://") else InventorySkin.ROOT+path)
+	var plant_type := int(drop.get("plant_type",0)) # 只准备当前配方的静态卡面。
+	if plant_type > 0:
+		paths.append_array(ResourcePaths.character("plant",plant_type,1,false))
+	portraits.enqueue(cell,paths,_paint_drop.bind(cell,drop,extent,show_count))
+	return cell
+
+## 资源交付后为 [param cell] 绘制 [param drop]；[param extent] 为实际边长，[param show_count] 控制数量角标。
+static func _paint_drop(cell: Control, drop: Dictionary, extent: float, show_count: bool) -> void:
+	var ratio := extent / DROP_TILE # 原五十六像素图框的统一缩放比例。
 	var backing := str(drop.get("backing", "")) # 配方等物品使用的底图。
 	if not backing.is_empty():
 		InventorySkin.image(cell, backing, Vector2(4, 4) * ratio, Vector2(48, 48) * ratio)
@@ -101,7 +148,7 @@ static func drop_tile(drop: Dictionary, edge: float = 56.0, show_count: bool = t
 	if not wax.is_empty():
 		InventorySkin.image(cell, wax, Vector2(8, 8) * ratio + Vector2(35, 39) * icon_scale, Vector2(20, 20) * icon_scale)
 	if not show_count:
-		return cell
+		return
 	var count := int(drop.get("count", 1)) # 固定数量或随机区间的下限。
 	var cap := int(drop.get("cap", 0)) # 零表示没有装备加成后的硬上限。
 	var count_size := maxi(1, int(round(14.0 * ratio))) # 数量角标随图框同步缩放。
@@ -109,7 +156,6 @@ static func drop_tile(drop: Dictionary, edge: float = 56.0, show_count: bool = t
 		InventorySkin.count_badge(cell, "≤%d" % cap, cell.custom_minimum_size, Color("fff4d6"), count_size)
 	elif count >= 2:
 		InventorySkin.count_badge(cell, "×%d" % count, cell.custom_minimum_size, Color("fff4d6"), count_size)
-	return cell
 
 ## 根据 [param badge] 的文字和目录配色创建等阶徽章。
 static func chip(badge: Dictionary) -> Label:

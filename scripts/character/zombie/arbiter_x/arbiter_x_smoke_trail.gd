@@ -5,8 +5,6 @@ class_name ArbiterXSmokeTrail
 ## 只在当前战场明确提供风场时为烟团增加随年龄增强的船尾漂移。
 const BattleWind := preload("res://scripts/battle/environment/battle_wind_visual.gd")
 
-## 用户提供的八种烟团，按四列两行存放。
-const SMOKE_TEXTURE: Texture2D = preload("res://assets/adventure/zombies/arbiter_x/smoke_atlas.png")
 ## 烟团在图集中的单格大小，单位为纹理像素。
 const TILE_SIZE: Vector2 = Vector2(256.0, 256.0)
 ## 每架飞机同时绘制的烟粒上限；达到时优先留下更新的尾迹。
@@ -39,6 +37,8 @@ class Puff:
 	var tint: Color
 
 
+## 机体场景持有的八种烟团，图集按四列两行存放。
+@export var smoke_texture: Texture2D
 ## 现存烟团，按生成先后绘制。
 var _puffs: Array[Puff] = []
 ## 远侧和近侧喷口上一拍的世界变换。
@@ -150,5 +150,5 @@ func _draw() -> void:
 		var color: Color = puff.tint.lerp(Color(1.15, 1.18, 1.24, puff.tint.a), progress)
 		color.a *= 1.0 - smoothstep(0.29, 1.0, progress)
 		draw_set_transform_matrix(to_local_space * Transform2D(puff.rotation, puff.center))
-		draw_texture_rect_region(SMOKE_TEXTURE, Rect2(Vector2.ONE * -edge * 0.5, Vector2.ONE * edge),
+		draw_texture_rect_region(smoke_texture, Rect2(Vector2.ONE * -edge * 0.5, Vector2.ONE * edge),
 			puff.region, color)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/test_edgar_finale_whitebox.gd" id="test"]
+
+[node name="TestEdgarFinaleWhitebox" type="Node"]
+script = ExtResource("test")

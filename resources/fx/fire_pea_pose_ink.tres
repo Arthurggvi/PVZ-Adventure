@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/adventure/fire_pea_native_pose.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://resources/fx/fire_pea_pose_keys.res" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/pose_keys = ExtResource("2")

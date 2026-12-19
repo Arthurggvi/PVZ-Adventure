@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	# progress 是当前车身离开行中点的比例，范围 0 至 1。
 	var progress: float = clampf(inverse_lerp(_slowdown_end, _right_edge, global_position.x), 0.0, 1.0)
 	move_component.update_only_move_speed(lerpf(0.4, 1.0, progress))
-	if not is_instance_valid(ice_road):
+	if not is_instance_valid(ice_road) or ice_road.is_queued_for_deletion():
 		ice_road = ICE_ROAD_SCENE.instantiate() as IceRoad
 		add_child(ice_road)
 		_register_ice()
@@ -111,10 +111,18 @@ func _explode() -> void:
 	queue_free()
 
 ## 地刺使车体立即失去碾压能力，车身播放损毁和爆胎动作后爆炸。
-func be_caltrop() -> void:
+func be_caltrop(extra_damage: int = 0) -> void:
 	if is_death or is_caltrop:
 		return
+	# 原版为 1800 点扎刺伤害；仅在实际致死时进入爆胎演出。
 	is_caltrop = true
+	be_attacked_bullet(1800, BulletRegistry.AttackMode.Real, true, false, maxi(0,extra_damage))
+	if not is_death:
+		is_caltrop = false
+		# 非致死扎刺仍保留普通受损冒烟阶段。
+		if hp_stage_change_component.curr_hp_stage >= 1:
+			smoke.emitting = true
+		return
 	# use_long_wheelie 保留原版车已深入场地时四分之一概率触发的翻车变体。
 	var use_long_wheelie: bool = global_position.x < lerpf(_slowdown_end, _right_edge, 0.67) and randi_range(0, 3) == 0
 	# playback 是车身动画状态机的播放控制。
@@ -123,25 +131,14 @@ func be_caltrop() -> void:
 	smoke.emitting = not use_long_wheelie
 	_flat_tire_remaining = FLAT_TIRE_SECONDS
 	SoundManager.play_character_SFX(&"balloon_pop")
-	hp_component.Hp_loss_death()
 
-## [param _time] 为减速秒数，造冰车免疫寒冷。
-func be_ice_decelerate(_time: float) -> void:
-	pass
-
-## [param _time] 为冻结秒数，[param _new_time_ice_end_decelerate] 为解冻后的减速秒数。
-## [param _hit_scope] 为可选冻伤观察组，只有原生冻伤结算才使用。
-func be_ice_freeze(_time: float, _new_time_ice_end_decelerate: float,
-		_hit_scope: CombatHitScope = null) -> void:
-	pass
-
-## [param _butter_time] 为黄油停顿秒数，造冰车免疫黄油。
-func be_butter(_butter_time: float = 4.0) -> void:
-	pass
+## 载具免疫黄油；寒冷资格由 [method can_receive_cold] 独立决定。
+func can_receive_butter() -> bool:
+	return false
 
 ## 造冰车不会改变行驶阵营。
-func be_hypno() -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false
 
 
 ## 原生寒冷免疫同时约束冻结值；不得经独立移速来源绕过物种规则。

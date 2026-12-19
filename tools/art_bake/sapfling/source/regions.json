@@ -1,0 +1,762 @@
+{
+  "type": "simple",
+  "id": "PlantSapfling_1536",
+  "res": "1536",
+  "parent": "PlantSapfling",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 2673,
+      "id": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "path": [
+        "atlases",
+        "PlantSapfling_1536_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 512,
+      "height": 1024,
+      "time": "1495754182"
+    },
+    {
+      "type": "Image",
+      "slot": 9588,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_10X13",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_10x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 269,
+      "ay": 200,
+      "aw": 13,
+      "ah": 17,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9589,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_12X28",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_12x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 489,
+      "ay": 1,
+      "aw": 16,
+      "ah": 36,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9590,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_19X14",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_19x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 484,
+      "ay": 238,
+      "aw": 25,
+      "ah": 18,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9591,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_211X100",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_211x100"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 1,
+      "ay": 560,
+      "aw": 270,
+      "ah": 128,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9592,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_21X28",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_21x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 484,
+      "ay": 200,
+      "aw": 27,
+      "ah": 36,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9593,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_224X103",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_224x103"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 1,
+      "ay": 426,
+      "aw": 287,
+      "ah": 132,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9594,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_224X108",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_224x108"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 1,
+      "ay": 286,
+      "aw": 287,
+      "ah": 138,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9595,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_24X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_24x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 479,
+      "ay": 419,
+      "aw": 31,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9596,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_25X16",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_25x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 477,
+      "ay": 579,
+      "aw": 32,
+      "ah": 21,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9597,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_25X24",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_25x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 477,
+      "ay": 546,
+      "aw": 32,
+      "ah": 31,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9598,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_25X30",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_25x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 479,
+      "ay": 378,
+      "aw": 32,
+      "ah": 39,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9599,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_26X17",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_26x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 350,
+      "ay": 511,
+      "aw": 34,
+      "ah": 22,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9600,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_30X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_30x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 456,
+      "ay": 606,
+      "aw": 39,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9601,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_31X20",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_31x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 382,
+      "ay": 636,
+      "aw": 40,
+      "ah": 26,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9602,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_42X54",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_42x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 273,
+      "ay": 591,
+      "aw": 54,
+      "ah": 69,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9603,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_43X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_43x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 420,
+      "ay": 536,
+      "aw": 55,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9604,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_45X61",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_45x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 290,
+      "ay": 511,
+      "aw": 58,
+      "ah": 78,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9605,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_48X63",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_48x63"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 415,
+      "ay": 378,
+      "aw": 62,
+      "ah": 81,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9606,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_51X57",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_51x57"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 390,
+      "ay": 461,
+      "aw": 66,
+      "ah": 73,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9607,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_51X71",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_51x71"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 416,
+      "ay": 200,
+      "aw": 66,
+      "ah": 91,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9608,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_53X65",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_53x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 416,
+      "ay": 293,
+      "aw": 68,
+      "ah": 83,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9609,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_56X22",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_56x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 382,
+      "ay": 606,
+      "aw": 72,
+      "ah": 28,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9610,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_69X21",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_69x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 421,
+      "ay": 94,
+      "aw": 89,
+      "ah": 27,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9611,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_76X68",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_76x68"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 290,
+      "ay": 422,
+      "aw": 98,
+      "ah": 87,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9612,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_97X96",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_97x96"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 290,
+      "ay": 200,
+      "aw": 124,
+      "ah": 123,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9613,
+      "id": "IMAGE_PLANT_SAPFLING_SAPFLING_9X12",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "sapfling",
+        "sapfling_9x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 269,
+      "ay": 219,
+      "aw": 12,
+      "ah": 16,
+      "aflags": 15,
+      "time": "1495753817"
+    },
+    {
+      "type": "Image",
+      "slot": 9614,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_117X102",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_117x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 269,
+      "ay": 1,
+      "aw": 150,
+      "ah": 131,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9615,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_14X15",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_14x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 489,
+      "ay": 60,
+      "aw": 18,
+      "ah": 19,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9616,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_16X15",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_16x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 489,
+      "ay": 39,
+      "aw": 21,
+      "ah": 19,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9617,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_1X1",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_1x1"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 507,
+      "ay": 1,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9618,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_26X65",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_26x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 477,
+      "ay": 461,
+      "aw": 34,
+      "ah": 83,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9619,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_40X35",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_40x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 329,
+      "ay": 600,
+      "aw": 51,
+      "ah": 45,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9620,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_51X71",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_51x71"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 421,
+      "ay": 1,
+      "aw": 66,
+      "ah": 91,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9621,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_53X48",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_53x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 350,
+      "ay": 536,
+      "aw": 68,
+      "ah": 62,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9622,
+      "id": "IMAGE_EFFECTS_SAPFLING_PROJECTILE_SAPFLING_PROJECTILE_96X74",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_projectile",
+        "sapfling_projectile_96x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 290,
+      "ay": 325,
+      "aw": 123,
+      "ah": 95,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9623,
+      "id": "IMAGE_EFFECTS_SAPFLING_SAP_SAPFLING_SAP_208X221",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapfling_sap",
+        "sapfling_sap_208x221"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 266,
+      "ah": 283,
+      "aflags": 15,
+      "time": "1495753773"
+    },
+    {
+      "type": "Image",
+      "slot": 9624,
+      "id": "IMAGE_EFFECTS_SAPLING_SAP_LAYERED_SAPLING_SAP_LAYERED_188X50",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "sapling_sap_layered",
+        "sapling_sap_layered_188x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTSAPFLING_1536_00",
+      "ax": 269,
+      "ay": 134,
+      "aw": 241,
+      "ah": 64,
+      "aflags": 15,
+      "time": "1495753773"
+    }
+  ]
+}

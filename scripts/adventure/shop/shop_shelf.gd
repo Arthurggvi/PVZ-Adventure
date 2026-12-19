@@ -103,6 +103,8 @@ func _select(id: String) -> void:
 
 ## 非鼠标点击的聚焦 [param card] 显示相同完整规则，键盘和手柄不依赖悬停。
 func _show_focus_hint(card: Button) -> void:
+	if Global.mobile.enabled:
+		return
 	_hide_focus_hint()
 	if card.disabled or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
@@ -135,3 +137,8 @@ func _position_focus_hint() -> void:
 	if top + _focus_hint.size.y > size.y:
 		top = origin.y - _focus_hint.size.y - 10.0
 	_focus_hint.position = Vector2(clampf(origin.x, 0.0, maxf(0.0, size.x - _focus_hint.size.x)), clampf(top, 0.0, maxf(0.0, size.y - _focus_hint.size.y)))
+
+## 将 [param id] 的最新商品说明交给仍在架上的同一张卡。
+func read_product(id: String) -> void:
+	if _cards.has(id):
+		_cards[id].read_product()

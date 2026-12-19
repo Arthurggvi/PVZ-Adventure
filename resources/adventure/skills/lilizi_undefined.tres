@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/lilizi_undefined_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/lilizi.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/lilizi_undefined_enter.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/lilizi_undefined_cut_in.svg" id="5"]
+[ext_resource type="Shader" path="res://shaders/adventure/lilizi_cut_in.gdshader" id="6"]
+[ext_resource type="Shader" path="res://shaders/adventure/lilizi_cut_in_foreground.gdshader" id="7"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"lilizi_undefined"
+display_name = "UNDEFINED"
+description = "重新编译战场。素材、音频、实体、行为与世界规则将持续错乱，并随机产生未知异常。程序不保证运行结果符合预期。"
+icon = ExtResource("4")
+cut_in_portrait = ExtResource("3")
+cut_in_title = ExtResource("5")
+cut_in_backdrop = ExtResource("6")
+cut_in_foreground = ExtResource("7")
+cut_in_accent = Color(0.55, 0.91, 0.79, 1)
+cooldown_seconds = 60.0
+starts_on_cooldown = false
+effect = SubResource("Effect")

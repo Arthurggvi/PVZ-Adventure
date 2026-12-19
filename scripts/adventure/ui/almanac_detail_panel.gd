@@ -1,137 +1,211 @@
-## 图鉴右侧详情承载区；保留植物、僵尸原版说明，并装配独立 Boss 与 Buff 页面。
+## 图鉴详情承载区；一般角色入口把能力、进阶规则和外观演示拆成独立阅读页。
 extends Control
 
-## 复用图鉴木框与文字素材。
-const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
-## 动态内容切换时立即移除旧预览。
+## 共用的字级、分组、滚动与焦点样式。
 const Style = preload("res://scripts/adventure/ui/almanac_style.gd")
-## 说明区支持直接滑动和滚轮。
-const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
-## 植物与僵尸的只读详情数据。
+## 角色主动播放待机时才展示原环境底图。
+const GroundArt = preload("res://scripts/adventure/ui/almanac_ground_art.gd")
+## 植物与僵尸的只读图鉴数据。
 const Data = preload("res://scripts/adventure/ui/almanac_data.gd")
-## 与战斗行为分离的待机预览。
+## 原生待机和静态卡面共用入口。
 const Preview = preload("res://scripts/adventure/ui/almanac_preview.gd")
-## Boss 专用阶段与技能详情。
+## Boss 详情与状态详情保留自身业务语义。
 const BossDetail = preload("res://scripts/adventure/ui/boss_almanac_detail.gd")
-## Buff 专用规则说明与可重播演示。
+## 状态详情从规则入口接通按需演示。
 const BuffDetail = preload("res://scripts/adventure/ui/buff_almanac_detail.gd")
+## 外观页的原生取景尺寸，位于阅读区中央。
+const STAGE := Rect2(319, 6, 392, 353)
 
-## 清除旧详情并给出准备反馈；旧角色在当帧即离开场景树。
+## 当前一般角色的类别，切换物种时重设页签。
+var _character_kind := ""
+## 当前条目的稳定编号。
+var _character_id := 0
+## 当前角色的查看阶级。
+var _tier := 1
+## 同一角色改看阶级时保留所读的页签。
+var _page: StringName = &"overview"
+## 当前角色的页签及内容区。
+var _tabs: Dictionary[StringName, Button] = {}
+## 各页独立拥有阅读位置。
+var _pages: Dictionary[StringName, Control] = {}
+## 已准备的当前角色资源，随选择释放；播放时可直接复用。
+var _prepared: Array[Resource] = []
+## 外观页唯一的取景画框，只挂载当前模式的内容。
+var _appearance_frame: Panel
+## 当前画框是否已经装配待机演示。
+var _playing_idle := false
+## 外观页中播放、停止的同一操作按钮。
+var _motion: Button
+
+## 清理旧内容并在统一位置给出反馈。
 func show_loading() -> void:
-	Style.clear(self)
-	Art.label(self, "正在加载…", Vector2(20, 40), Vector2(700, 60), 24)
+	_clear()
+	Style.label(self, Rect2(0, 12, Style.DETAIL_SIZE.x, 58), Global.localization.text("almanac.loading", "正在加载…"),
+			Style.SECTION_SIZE, Style.MUTED, true)
 
-## 显示已准备的 [param kind]、[param type_id]、[param tier]；[param loaded] 为 false 时给出重选提示，编号 0 清空内容。
-func show_entry(kind: String, type_id: int, tier: int, loaded: bool = true) -> void:
-	Style.clear(self)
+## 显示已准备的 [param kind]、[param type_id]、[param tier]。
+## [param loaded] 为 false 时提示重试；[param resources] 来自窗口自己的资源批次。
+## 只有实际装配了可阅读正文才返回 true。
+func show_entry(kind: String, type_id: int, tier: int, loaded: bool = true, resources: Array = []) -> bool:
+	_clear()
 	if type_id == 0:
-		return
+		_character_id = 0
+		Style.label(self, Rect2(0, 12, Style.DETAIL_SIZE.x, 58), Global.localization.text("almanac.select_entry", "选择条目后查看详情"),
+				Style.SECTION_SIZE, Style.MUTED)
+		return false
 	if not loaded:
-		Art.label(self, "暂时无法加载，请再次点击当前条目重试。", Vector2(20, 40), Vector2(850, 60), 24)
-		return
+		Style.label(self, Rect2(0, 12, Style.DETAIL_SIZE.x, 58), Global.localization.text("almanac.retry", "暂时无法加载，请再次点击当前条目重试。"),
+				Style.BODY_SIZE, Style.MUTED)
+		return false
 	if kind == "boss":
-		var boss_detail: BossDetail = BossDetail.new() # Boss 独占完整详情高度，不与阶级栏重叠。
-		boss_detail.type_id = type_id
-		add_child(boss_detail)
+		_character_kind = ""
+		var page := BossDetail.new() # 详情只拥有这一名首领的准备资源。
+		page.type_id = type_id
+		page.prepared_resources.assign(resources)
+		add_child(page)
+		return page.has_readable_details()
 	elif kind == "buff":
-		var buff_detail: BuffDetail = BuffDetail.new() # 状态资料不依赖发现记录或库存阶级。
-		buff_detail.type_id = type_id
-		add_child(buff_detail)
+		_character_kind = ""
+		var page := BuffDetail.new() # 状态说明与演示共享当前快照。
+		page.type_id = type_id
+		page.prepared_resources.assign(resources)
+		add_child(page)
+		return page.has_readable_details()
 	else:
-		_draw_character(kind, type_id, tier)
+		if _character_kind != kind or _character_id != type_id:
+			_page = &"overview"
+		_character_kind = kind
+		_character_id = type_id
+		_tier = tier
+		_prepared.assign(resources)
+		_draw_character()
+	return true
 
-## 为 [param kind]、[param type_id]、[param tier] 保留原版角色形象、地面背景和能力区块。
-func _draw_character(kind: String, type_id: int, tier: int) -> void:
-	Art.label(self, Data.character_name(kind, type_id), Vector2(18, 3), Vector2(880, 60), 40)
-	Art.panel(self, "panels/wood_ninepatch.png", Vector2(19, 72), Vector2(874, 4), 2)
-	var holder: Control = Control.new() # 框内裁剪待机动画和地面背景。
-	holder.position = Vector2(42, 115)
-	holder.size = Vector2(304, 363)
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.clip_contents = true
-	add_child(holder)
-	var background: TextureRect = TextureRect.new() # 沿用原图鉴的环境贴图。
-	var grounds: Dictionary = AlmanacCharacterShowPanel.CHARACTER_BG_MAP # 保留昼夜、水陆对应关系。
-	background.texture = grounds.get(Data.entry(kind, type_id).get("背景", "Day"), grounds["Day"])
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if not Preview.draw_idle(holder, kind, type_id, tier, Rect2(35, 39, 234, 284)):
-		Art.label(holder, "无", Vector2(140, 151), Vector2(45, 56), 24)
-	Art.panel(self, "panels/outer_frame_ninepatch.png", Vector2(17, 90), Vector2(354, 413), 40)
-	_render_sections(Data.detail(kind, type_id, tier))
+## 清除旧预览及其资源引用；不丢失同一物种的页签选择。
+func _clear() -> void:
+	Style.clear(self)
+	_tabs.clear()
+	_pages.clear()
+	_prepared.clear()
+	_appearance_frame = null
+	_playing_idle = false
+	_motion = null
 
-## 将 [param info] 的能力、属性和效果拆成原有阅读区块；长说明独立滚动。
-func _render_sections(info: Dictionary) -> void:
-	var scroll := ContentScroll.new() # 阶级栏固定，只有说明内容滚动。
-	scroll.position = Vector2(391, 90)
-	scroll.size = Vector2(504, 413)
-	add_child(scroll)
-	var sections: VBoxContainer = VBoxContainer.new() # 按基础能力、数值、阶级效果和基础特性排列。
-	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sections.add_theme_constant_override("separation", 11)
-	scroll.add_child(sections)
-	var ability: VBoxContainer = _section(sections, "基础能力") # 基础说明允许自动换行。
-	_text(ability, str(info.summary), 20, Color("382719"))
-	var stat_section: VBoxContainer = _section(sections, "属性") # 属性名和值在独立数值格中对齐。
-	var stats: HBoxContainer = HBoxContainer.new() # 植物与僵尸使用各自的数值字段。
-	stats.add_theme_constant_override("separation", 8)
-	stat_section.add_child(stats)
-	for stat: String in info.stats: # 数值与标签上下排列，保留原单位。
-		var cell: VBoxContainer = _section(stats, "") # 数值格平分当前可用宽度。
-		var value: Label = _text(cell, str(info.stats[stat]), 23, Color("382719")) # 保留倍率或秒数。
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var caption: Label = _text(cell, stat, 17, Color("76583a")) # 属性名使用次级色。
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var effects: VBoxContainer = _section(sections, "阶级效果") # 当前阶优先，已有低阶转职随后列出。
-	if info.effects.is_empty():
-		_text(effects, "无", 20, Color("76583a"))
-	for group: Dictionary in info.effects: # 僵尸的效果没有额外阶级标题。
-		var effect_group: VBoxContainer = effects # 只有多个阶级时才增加分组卡。
-		if info.effects.size() > 1:
-			effect_group = _section(effects, str(group.title))
-		if group.options.is_empty():
-			_text(effect_group, "无", 20, Color("76583a"))
-		for option: String in group.options: # 分支名与说明分行展示，长效果自动换行。
-			if not option.is_empty():
-				_text(effect_group, option, 20, Color("654023"))
-			_text(effect_group, str(group.options[option]), 20, Color("382719"))
-	if not info.traits.is_empty():
-		var traits: VBoxContainer = _section(sections, "基础特性") # 原条目位于主要能力之后。
-		for property_name: String in info.traits: # 每条基础特性单独占一行。
-			_text(traits, "%s  %s" % [property_name, str(info.traits[property_name])], 19, Color("654b30"))
+## 当前物种有一个主标题，正文、阶级效果与外观分开阅读。
+func _draw_character() -> void:
+	var info: Dictionary = Data.detail(_character_kind, _character_id, _tier) # 只读当前阶的能力和数值。
+	var title: String = Data.character_name(_character_kind, _character_id) # 完整名称来自图鉴目录。
+	Style.header(self, title, "", Style.accent_for(_character_kind))
+	_add_page(&"overview", Global.localization.text("almanac.character.overview", "能力与属性"), 0, 158)
+	_add_page(&"effects", Global.localization.text("almanac.character.effects", "阶级效果"), 168, 136)
+	_add_page(&"appearance", Global.localization.text("almanac.character.appearance", "外观"), 314, 102)
+	_build_overview(info)
+	_build_effects(info.effects)
+	_build_appearance()
+	_show_page(_page)
 
-## 在 [param parent] 下创建带浅色底和内边距的区块；[param title] 为空时省略标题，返回内容列。
-func _section(parent: Container, title: String) -> VBoxContainer:
-	var panel: PanelContainer = PanelContainer.new() # 区块高度随内容增长。
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style: StyleBoxFlat = StyleBoxFlat.new() # 从羊皮纸底色中略微提亮阅读区。
-	style.bg_color = Color(1.0, 0.95, 0.81, 0.56) if not title.is_empty() else Color(0.67, 0.46, 0.25, 0.12)
-	style.border_color = Color(0.48, 0.29, 0.14, 0.23)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(9)
-	style.content_margin_left = 13
-	style.content_margin_right = 13
-	style.content_margin_top = 9
-	style.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel", style)
-	parent.add_child(panel)
-	var column: VBoxContainer = VBoxContainer.new() # 标题和内容之间保留统一行距。
-	column.add_theme_constant_override("separation", 4)
-	panel.add_child(column)
-	if not title.is_empty():
-		_text(column, title, 22, Color("824820"))
-	return column
+## 以 [param id] 建立 [param caption] 页签，横向位置和宽度由 [param x]、[param width] 指定。
+func _add_page(id: StringName, caption: String, x: float, width: float) -> void:
+	_tabs[id] = Style.tab(self, Rect2(x, Style.TAB_Y, width, 41), caption, _open_page.bind(id), Style.accent_for(_character_kind))
+	if Global.mobile.enabled:
+		var button: Button = _tabs[id] # 为阶级条让出右侧，两组选择都使用完整行高。
+		button.position = Vector2(roundf(x * 1.32), Style.TAB_Y - 13)
+		button.size = Vector2(roundf(width * 1.32), 62)
+		button.add_theme_font_size_override("font_size", mini(30, roundi(24 * Global.mobile.text_scale)))
+	var page := Control.new() # 一个内容区只有在被选中时处理其中输入。
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(page)
+	page.position = Style.CONTENT.position
+	page.size = Style.CONTENT.size
+	_pages[id] = page
 
-## 在 [param parent] 中追加可换行的 [param caption]，使用 [param font_size] 和 [param ink]，返回文字节点。
-func _text(parent: Container, caption: String, font_size: int, ink: Color) -> Label:
-	var label: Label = Label.new() # 普通文字保留数据中的原始符号。
-	label.text = caption
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", ink)
-	label.add_theme_constant_override("line_spacing", 4)
-	parent.add_child(label)
-	return label
+## [param id] 对应用户主动选择的页签。
+func _open_page(id: StringName) -> void:
+	_show_page(id)
+	SoundManager.play_other_SFX(&"tap")
+
+## 选中 [param id]，离开外观页时释放待机演示并恢复静态肖像。
+func _show_page(id: StringName) -> void:
+	if id != &"appearance" and _playing_idle:
+		_show_appearance(false)
+	_page = id
+	for key: StringName in _pages: # 隐藏页中的按钮不会加入焦点遍历。
+		_pages[key].visible = key == id
+		_tabs[key].set_pressed_no_signal(key == id)
+
+## 首屏用主列呈现 [param info] 的描述和基础特性，外观与属性在共用旁栏。
+func _build_overview(info: Dictionary) -> void:
+	var page: Control = _pages[&"overview"] # 默认阅读页只带静态缩略图。
+	var scroll: ScrollContainer = Style.scroll(page, Rect2(Vector2.ZERO, Style.CONTENT.size)) # 较长资料与数值共用一个滚动面。
+	var split: Array[VBoxContainer] = Style.reading_split(Style.reading_column(scroll)) # 与 Boss 概览一致的阅读列和旁栏。
+	var accent: Color = Style.accent_for(_character_kind) # 只让本类别的阅读锚点和肖像区域用章色。
+	var records: VBoxContainer = Style.section(split[0], "", accent) # 摘要和特性由行线区分，并与右侧数值对齐。
+	Style.prose(Style.topic(records, "", accent), str(info.summary), Style.BODY_SIZE + 1)
+	for key: String in info.traits: # 保留原始参数显示顺序。
+		Style.prose(Style.topic(records, key, accent, 140), str(info.traits[key]))
+	var art: Control = Style.art_mount(split[1], accent) # 复用档案肖像的有色衬面与裁切区域。
+	Preview.draw_thumbnail(art, _character_kind, _character_id, Rect2(10, 10, 198, 198), _tier)
+	var stats: GridContainer = Style.metric_grid(split[1]) # 读数与对应的属性在同一槽位内。
+	for key: String in info.stats: # 保留真实倍率、数值与单位。
+		Style.metric(stats, key, str(info.stats[key]))
+
+## 将 [param groups] 的当前阶和已获得低阶效果放入完整阅读列。
+func _build_effects(groups: Array) -> void:
+	var page: Control = _pages[&"effects"] # 长规则可独立滚动。
+	var scroll: ScrollContainer = Style.scroll(page, Rect2(0, 0, 951, Style.CONTENT.size.y)) # 短正文和标题保持各自的列宽。
+	var contents: VBoxContainer = Style.reading_column(scroll, 26) # 阶级间留白与组内相接的行线形成清晰区别。
+	var accent: Color = Style.accent_for(_character_kind) # 与概览的基础特性保持同色。
+	if groups.is_empty():
+		Style.paragraph(contents, Global.localization.text("almanac.character.no_effects", "本阶没有额外效果。"), Style.BODY_SIZE, Style.MUTED)
+		return
+	var ordered: Array = groups.duplicate() # 僵尸先读物种特性，再读共通韧性。
+	if _character_kind == "zombie":
+		ordered.reverse()
+	for index: int in ordered.size(): # 植物沿用当前阶至低阶的顺序。
+		var entry: Dictionary = ordered[index] # 首个植物资料组对应当前选中的阶级。
+		var heading: String = str(entry.title) # 数据已给出阶级或机制名，空标题留给正文。
+		var current: bool = _character_kind == "plant" and index == 0 # 更醒目的栏头与上方阶级选择相呼应。
+		var group: VBoxContainer = Style.section(contents, heading, accent, current) # 所有分支都收在所属资料组的边线内。
+		if entry.options.is_empty():
+			Style.paragraph(Style.topic(group, "", accent), Global.localization.text("almanac.character.no_effects", "本阶没有额外效果。"), Style.BODY_SIZE, Style.MUTED)
+		for option: String in entry.options: # 每个分支沿用状态说明的主题和正文列。
+			var caption: String = str(entry.get("option_titles", {}).get(option, option)) # 翻译的分支名称不替代数据键。
+			Style.prose(Style.topic(group, caption, accent), str(entry.options[option]))
+
+## 外观默认展示静态姿态；同一按钮可以启动或停止动画。
+func _build_appearance() -> void:
+	var page: Control = _pages[&"appearance"] # 画框与播放按钮都随外观页销毁。
+	_appearance_frame = Style.panel(page, STAGE, Style.INDEX)
+	_appearance_frame.clip_contents = true
+	_motion = Style.button(page, Rect2(418, 385, 194, 48), "", _toggle_idle)
+	_show_appearance(false)
+
+## 播放或关闭当前角色的纯视觉待机，不影响正文滚动位置。
+func _toggle_idle() -> void:
+	_show_appearance(not _playing_idle)
+	SoundManager.play_other_SFX(&"tap")
+
+## 将画框切到 [param play_idle] 请求的模式，待机装配失败时恢复静态肖像。
+func _show_appearance(play_idle: bool) -> void:
+	# 当帧摘除旧内容，避免角色内部的绘制层级穿过另一种预览的背景。
+	Style.clear(_appearance_frame)
+	_playing_idle = play_idle and _draw_idle()
+	if _playing_idle:
+		_motion.text = Global.localization.text("almanac.character.stop_idle", "停止待机")
+		return
+	if play_idle:
+		Style.clear(_appearance_frame) # 待机装配失败时，画框可能已挂载环境图。
+	Preview.draw_thumbnail(_appearance_frame, _character_kind, _character_id, Rect2(42, 24, 308, 296), _tier)
+	_motion.text = Global.localization.text("almanac.character.play_idle", "播放待机")
+
+## 向空画框挂载原生背景和待机角色。返回是否成功创建可显示的角色预览。
+func _draw_idle() -> bool:
+	var scene_bg := TextureRect.new() # 环境图先入树，作为当前角色的底图。
+	var tag: String = str(Data.entry(_character_kind, _character_id).get("背景", "Day")) # 原版场景的取景身份。
+	scene_bg.texture = GroundArt.CHARACTER_BG_MAP.get(tag, GroundArt.CHARACTER_BG_MAP["Day"])
+	scene_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scene_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scene_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_appearance_frame.add_child(scene_bg)
+	scene_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return Preview.draw_idle(_appearance_frame, _character_kind, _character_id, _tier, Rect2(42, 25, 308, 296))

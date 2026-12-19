@@ -1,0 +1,33 @@
+苍穹公爵性能专项：2026-12-05
+
+范围
+仅优化苍穹公爵常规俯冲、死亡轮轰炸、装饰飞机及气压波的表现生命周期。不改行为树、真实飞机数、召唤/伤害、碰撞、烟雾密度、战斗时钟或兼容档规则。
+
+实现
+1. 每条飞机航迹拥有独立的有界历史姿态缓存；固定采样点只求解一次，当前尾端继续实时采样；超过烟雾寿命的历史点丢弃。画质采样间隔变化时重建缓存，卡顿跳过过期历史。
+2. 相邻烟段复用尾口坐标，缩放和路径距离仅求一次。保留 Godot 原生纹理矩形绘制及原始混合顺序。
+3. 实际俯冲波次只在飞机不再活动且旧烟完全消散后稳定压缩记录数组，保留处理顺序和结束信号。
+4. 气压波无活动槽时不重复请求重绘，最后一个活动槽过期时仍清空绘制。
+
+对照实测
+Godot 4.7.2，OpenGL Compatibility，RTX 5060 Laptop GPU，1066x600 子视口。120 条生产 DivePlane 航迹，固定种子，190 个时间采样/画质。真实绘制函数内 Time.get_ticks_usec 测量 CPU 提交，两个子视口同时运行，非整关 FPS。
+完整画质：p50 468 -> 379 us（-19.0%）；p95 660 -> 591 us（-10.5%）。
+兼容画质：p50 338 -> 280 us（-17.2%）；p95 405 -> 422 us（+4.2%）。
+两档各四个不同时间点纹理回读平均绝对字节差均为 0。
+曾尝试手工纹理三角批次，对照 CPU p50 463 -> 486 us（完整）、353 -> 367 us（兼容），因此撤回，保留原生绘制。
+测试：res://tests/adventure/test_sky_duke_smoke_cache.tscn；基线 oracle：tests/adventure/sky_duke_smoke_reference.gd。
+局限：未测 Android 实机、整场 Boss 帧时间、GPU overdraw 或真实伤害/胜利链路；不可将上述数据解释为全局 FPS 提升。
+
+
+2026-12-05 补充：每日试炼登场峰值专项
+
+观察：试炼入口虽预热 Boss PackedScene，但蓝色反向传送的动态 WebP 图集不属于场景静态依赖；原 PageCache 在登场后按页请求。Android 使用主线程分帧后端，单页不能拆分。领机尾缘原先在首次演出资源就绪后读取纹理、扫描透明度并生成轮廓。
+
+处理：DailyTrialEntry 将首个蓝色传送的全部六页交给现有 SceneTransition 批次。在花园飞艇场景入树时，SkyDukePresentation 从 prepared_resources 取得明确的单次资源租约，并延后装配静态效果池。真实 boss_member_registered 发生在角色入树之前，因此通过已实例化的 Body/SkyDukeVisual 子节点交接资源，不依赖 @onready。PageCache 逐页把预备纹理移入现有两页播放窗口，离开窗口立即释放；退出、停止及首个传送结束后清理剩余租约。不保留红色形态或其他技能图集。
+领机尾缘采用原图原算法离线烘焙的 312 字节 R8 数据；运行时保留原材质及软蒙版坐标，不再读取 GPU 纹理或扫描源图。替换 fighter/idle.png 或 BODY_UV 后须重新烘焙并通过原算法字节对照。
+
+验证：Godot 4.7.2，RTX 5060 Laptop GPU，GL Compatibility。
+冷加载：第 5 页 5684 us；其余五页分别 28063、30578、27461、27112、26979 us。原蒙版准备 5078 us，新版 2562 us；新旧轮廓 312 字节完全一致。
+强制 Android 同款主线程分帧加载后端，实际 PackedScene 树外注册交接六页，完整反向传送所有播放窗口无需再创建加载批次，缓存更新最大 17 us。测试标记 DUKE_ENTRY_ASSETS_PASS。
+六页 RGBA8 理论总量 39287808 bytes（37.47 MiB），属于加载/备战时的一次性临时驻留预算，而非长期缓存。
+回归场景 res://tests/adventure/test_sky_duke_entrance_assets.tscn；完整试炼流程测试 res://tests/adventure/test_sky_duke_trial_entrance.tscn（当前存档写入门被其他游戏进程占用，尚未跑通；不得视为实战或移动端帧时间验证）。开场援军、后续待机/命令图集及实际 GPU 帧时间仍须独立测量。未改 Boss 生命、技能、30 秒倒计时或试炼结算。

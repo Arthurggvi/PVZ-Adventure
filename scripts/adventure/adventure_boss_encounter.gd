@@ -7,6 +7,8 @@ class_name AdventureBossEncounter
 const BossTrace = preload("res://scripts/manager/zombie_manager/boss_lifecycle_trace.gd")
 
 signal encounter_exited(encounter_id: StringName, exit_reason: int)
+## 所有本遭遇成员实际死亡；不等待死亡演出，也不把撤退视为击败。
+signal encounter_defeated(encounter_id: StringName)
 ## 活动遭遇的当前生命比例。分裂遭遇按实际存活成员的总血量计算。
 signal health_changed(ratio: float)
 
@@ -17,6 +19,10 @@ var boss: ZB000Base
 var active := false
 var summon_timer: Timer
 var _summons: Dictionary[int, WeakRef] = {}
+## 自遭遇开始经过的援军批次，用于额外援军的固定轮次。
+var _summon_wave: int = 0
+## 受有效行或总名额限制而尚未生成的额外援军，下个周期重试。
+var _pending_extra_summons: int = 0
 var _rng := RandomNumberGenerator.new()
 ## 可独立承伤且仍未完成退出演出的遭遇成员。
 var _members: Dictionary[int, ZB000Base] = {}
@@ -26,6 +32,8 @@ var _group_id := 0
 var _member_escaped := false
 ## 直接启动时控制暂停；编排器批量启动时由编排器管理整组的暂停。
 var _manage_wave_pause: bool = true
+## 实际击败通知只发送一次，独立于演出完成事件。
+var _defeat_reported: bool = false
 ## 工厂配置初始生命时已经观察死亡与离树；战斗血量阈值从登场完成后开始计算。
 var _starting := false
 
@@ -47,6 +55,8 @@ func begin(encounter: BossEncounterDefinition, waves: ZombieWaveManager,
 	# 先进入可接收退出结果的状态；入树及登场通知都可能同步触发死亡。
 	active = true
 	_member_escaped = false
+	_summon_wave = 0
+	_pending_extra_summons = 0
 	_starting = true
 	var spawned := zombie_manager.try_create_adventure_boss(config, _on_registered) # 工厂在登记成功、入树前交付成员。
 	_starting = false
@@ -57,10 +67,14 @@ func begin(encounter: BossEncounterDefinition, waves: ZombieWaveManager,
 		if _manage_wave_pause:
 			wave_manager.resume_advancement()
 		return false
-	if config.summon_rule == BossEncounterDefinition.SummonRule.NONE:
+	# 主线专属停刷只禁止本控制器的定时援军，Boss 技能及独立模式保持原契约。
+	var mainline: bool = AdventureSession.owns_battle(manager.game_para) # 遭遇的停刷开关与专属间隔使用同一战场身份。
+	if config.summon_rule == BossEncounterDefinition.SummonRule.NONE \
+			or (config.mainline_disable_periodic_summons and mainline):
 		return true
 	summon_timer = Timer.new()
-	summon_timer.wait_time = config.summon_interval_seconds
+	# 终末阶段没有自然波，也按地区频率调整周期援军。
+	summon_timer.wait_time = config.resolve_periodic_summon_interval(mainline) / AdventureCombatAccess.spawn_rate_for(manager.game_para)
 	summon_timer.one_shot = false
 	add_child(summon_timer)
 	summon_timer.timeout.connect(_on_summon_tick)
@@ -92,6 +106,7 @@ func _observe(member: ZB000Base) -> void:
 	if _members.has(id):
 		return
 	_members[id] = member
+	member.defeat_diamond_count = config.defeat_diamond_count
 	BossTrace.member(&"encounter_member", member, zombie_manager, config.encounter_id)
 	member.signal_character_death.connect(_on_boss_defeated.bind(id))
 	member.tree_exiting.connect(_on_boss_tree_exiting.bind(id))
@@ -108,8 +123,15 @@ func _observe_reinforcement(member: ZB000Base) -> void:
 func _on_boss_defeated(id: int) -> void:
 	if not active or not _members.has(id):
 		return
-	if summon_timer != null and _first_living_member() == null:
-		summon_timer.stop()
+	if _first_living_member() == null:
+		if summon_timer != null:
+			summon_timer.stop()
+		if not _member_escaped and not _defeat_reported:
+			_defeat_reported = true
+			# 在实际死亡信号内完成清场，保留原本等待死亡演出的遭遇结束协议。
+			if config.mainline_clear_zombies_on_defeat and AdventureSession.owns_battle(zombie_manager.game_para):
+				zombie_manager.clear_enemy_zombies_on_final_defeat()
+			encounter_defeated.emit(config.encounter_id)
 	if not config.wait_for_death_presentation:
 		_remove_member(id, StageEventDefinition.BossExitReason.DEFEATED)
 
@@ -167,18 +189,24 @@ func _on_summon_tick() -> void:
 	var living: ZB000Base = _first_living_member() # 本体先死后仍由存活分身维持该遭遇。
 	if living == null:
 		return
+	var boss_phase: int = living.boss_phase # 本轮的阶段在任何援军登记信号发出前确定。
+	if config.extra_summon_every > 0:
+		_summon_wave += 1
+		_spawn_extra_summon(living)
+		if not active or not zombie_manager.is_game_running():
+			return # 额外援军的登记可能同步改变本场状态。
 	var capacity: int = config.max_alive_periodic_summons - _summons.size() # 当前场上剩余名额。
-	var count: int = config.summon_count # 一阶段及未配置二阶段时的批量。
-	if living.boss_phase >= 2 and config.phase_two_summon_count > 0:
-		count = config.phase_two_summon_count
+	var mainline: bool = AdventureSession.owns_battle(zombie_manager.game_para) # 仅真实主线会话使用专属参数。
+	var weights: Dictionary = config.resolve_periodic_summon_weights(mainline) # 本批次只读实际适用的物种池。
+	var count: int = config.resolve_periodic_summon_count(boss_phase, mainline) # 主线独立批量修正，存活上限仍由本遭遇负责。
 	count = zombie_manager.available_zombie_slots(mini(count, capacity))
 	for _i: int in range(count): # 每个剩余名额独立抽取物种与等阶。
-		var type_key: Variant = _weighted_pick(config.summon_zombie_weights)
+		var type_key: Variant = _weighted_pick(weights)
 		var tier_key: Variant = _weighted_pick(config.summon_tier_weights)
 		if type_key == null or tier_key == null:
 			return
-		var zombie: Zombie000Base = wave_manager.zombie_wave_create_manager.spawn_stage_support(
-			type_key as CharacterRegistry.ZombieType, tier_key as StringName)
+		var zombie: Zombie000Base = wave_manager.zombie_wave_create_manager.spawn_boss_support(
+			living, type_key as CharacterRegistry.ZombieType, tier_key as StringName)
 		if zombie == null:
 			continue
 		var instance_id: int = zombie.get_instance_id()
@@ -186,6 +214,16 @@ func _on_summon_tick() -> void:
 		zombie.signal_character_death.connect(_remove_summon.bind(instance_id))
 		zombie.signal_character_be_hypno.connect(_remove_summon.bind(instance_id))
 		zombie.tree_exiting.connect(_remove_summon.bind(instance_id))
+
+## 固定批次的额外援军优先申请战场名额，生成成功才消费本次配额。
+func _spawn_extra_summon(source: ZB000Base) -> void:
+	if _summon_wave % config.extra_summon_every == 0:
+		_pending_extra_summons += 1
+	if _pending_extra_summons == 0:
+		return
+	var tier: Variant = _weighted_pick(config.summon_tier_weights) # 与普通援军共用等阶池。
+	if tier != null and wave_manager.zombie_wave_create_manager.spawn_boss_support(source, config.extra_summon_type, tier as StringName) != null:
+		_pending_extra_summons -= 1
 
 func _weighted_pick(weights: Dictionary) -> Variant:
 	var total := 0

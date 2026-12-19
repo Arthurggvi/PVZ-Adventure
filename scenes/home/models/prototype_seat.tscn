@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Fabric"]
+albedo_color = Color(0.36, 0.52, 0.61, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Cushion"]
+material = SubResource("Fabric")
+size = Vector3(1.55, 0.33, 0.82)
+
+[sub_resource type="BoxMesh" id="Back"]
+material = SubResource("Fabric")
+size = Vector3(1.55, 0.7, 0.22)
+
+[sub_resource type="BoxMesh" id="Arm"]
+material = SubResource("Fabric")
+size = Vector3(0.22, 0.52, 0.82)
+
+[node name="PrototypeSeat" type="Node3D"]
+
+[node name="Cushion" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Cushion")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, -0.35)
+mesh = SubResource("Back")
+
+[node name="LeftArm" type="MeshInstance3D" parent="."]
+position = Vector3(-0.77, 0.4, 0)
+mesh = SubResource("Arm")
+
+[node name="RightArm" type="MeshInstance3D" parent="."]
+position = Vector3(0.77, 0.4, 0)
+mesh = SubResource("Arm")
+
+[node name="SitAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.48, 0.1)

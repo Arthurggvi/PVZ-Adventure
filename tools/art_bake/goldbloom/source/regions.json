@@ -1,0 +1,782 @@
+{
+  "type": "simple",
+  "id": "PlantGoldbloom_1536",
+  "res": "1536",
+  "parent": "PlantGoldbloom",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 2529,
+      "id": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "path": [
+        "atlases",
+        "PlantGoldbloom_1536_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 256,
+      "height": 512,
+      "time": "1495754154"
+    },
+    {
+      "type": "Image",
+      "slot": 10852,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_13X13",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_13x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 234,
+      "ay": 352,
+      "aw": 17,
+      "ah": 17,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10853,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_16X16",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_16x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 234,
+      "ay": 329,
+      "aw": 21,
+      "ah": 21,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10854,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_18X11",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_18x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 202,
+      "ay": 433,
+      "aw": 23,
+      "ah": 14,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10855,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_18X53",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_18x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 222,
+      "ay": 147,
+      "aw": 23,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10856,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_20X34",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_20x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 225,
+      "ay": 265,
+      "aw": 26,
+      "ah": 44,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10857,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_22X9",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_22x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 67,
+      "ay": 433,
+      "aw": 28,
+      "ah": 12,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10858,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_22X9_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_22x9_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 97,
+      "ay": 433,
+      "aw": 28,
+      "ah": 12,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10859,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_22X16",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_22x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 183,
+      "ay": 71,
+      "aw": 28,
+      "ah": 21,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10860,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_23X9",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_23x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 98,
+      "ay": 325,
+      "aw": 30,
+      "ah": 12,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10861,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_23X12",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_23x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 225,
+      "ay": 311,
+      "aw": 30,
+      "ah": 16,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10862,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_23X12_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_23x12_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 134,
+      "ay": 425,
+      "aw": 30,
+      "ah": 16,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10863,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_23X17",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_23x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 76,
+      "ay": 165,
+      "aw": 30,
+      "ah": 22,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10864,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_24X36",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_24x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 222,
+      "ay": 217,
+      "aw": 31,
+      "ah": 46,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10865,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_24X58",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_24x58"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 215,
+      "ay": 71,
+      "aw": 31,
+      "ah": 74,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10866,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_25X25",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_25x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 202,
+      "ay": 399,
+      "aw": 32,
+      "ah": 32,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10867,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_25X27",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_25x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 134,
+      "ay": 388,
+      "aw": 32,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10868,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_25X27_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_25x27_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 168,
+      "ay": 399,
+      "aw": 32,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10869,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_28X34",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_28x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 96,
+      "ay": 387,
+      "aw": 36,
+      "ah": 44,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10870,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_28X44",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_28x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 196,
+      "ay": 340,
+      "aw": 36,
+      "ah": 57,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10871,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_29X39",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_29x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 366,
+      "aw": 37,
+      "ah": 50,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10872,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_34X45",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_34x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 52,
+      "ay": 325,
+      "aw": 44,
+      "ah": 58,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10873,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_35X36",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_35x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 149,
+      "ay": 340,
+      "aw": 45,
+      "ah": 46,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10874,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_38X35",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_38x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 98,
+      "ay": 340,
+      "aw": 49,
+      "ah": 45,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10875,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_38X45",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_38x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 306,
+      "aw": 49,
+      "ah": 58,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10876,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_42X25",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_42x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 40,
+      "ay": 385,
+      "aw": 54,
+      "ah": 32,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10877,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_50X10",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_50x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 419,
+      "aw": 64,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10878,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_50X50",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_50x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 240,
+      "aw": 64,
+      "ah": 64,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10879,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_50X50_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_50x50_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 67,
+      "ay": 259,
+      "aw": 64,
+      "ah": 64,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10880,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_54X53",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_54x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 183,
+      "ay": 1,
+      "aw": 69,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10881,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_54X53_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_54x53_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 151,
+      "ay": 191,
+      "aw": 69,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10882,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_57X51",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_57x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 76,
+      "ay": 191,
+      "aw": 73,
+      "ah": 66,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10883,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_57X57",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_57x57"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 165,
+      "aw": 73,
+      "ah": 73,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10884,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_63X31",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_63x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 133,
+      "ay": 261,
+      "aw": 81,
+      "ah": 40,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10885,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_67X67",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_67x67"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 127,
+      "ay": 103,
+      "aw": 86,
+      "ah": 86,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10886,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_69X78",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_69x78"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 89,
+      "ah": 100,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10887,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_69X78_2",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_69x78_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 92,
+      "ay": 1,
+      "aw": 89,
+      "ah": 100,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10888,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_70X27",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_70x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 133,
+      "ay": 303,
+      "aw": 90,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753472"
+    },
+    {
+      "type": "Image",
+      "slot": 10889,
+      "id": "IMAGE_PLANT_GOLDBLOOM_GOLDBLOOM_97X47",
+      "path": [
+        "images",
+        "1536",
+        "full",
+        "plant",
+        "goldbloom",
+        "goldbloom_97x47"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTGOLDBLOOM_1536_00",
+      "ax": 1,
+      "ay": 103,
+      "aw": 124,
+      "ah": 60,
+      "aflags": 15,
+      "time": "1495753472"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "native_sampler_static_review_v1",
+  "date": "2026-12-03",
+  "interface": "Sampler(pid).sample(); .finish() -> JSON; only direct child, serial caller, Windows AMD64",
+  "current_sha256": {
+    "win64_native_api.py": "4d471d31acd7fb30336ebcabd2ff45243ea1b359b0d0fd5dec19402dc858f699",
+    "native_sampler.py": "ee7c16f21c2c9dac1994a37f2b7ae8486fed317da05f92567ac7fe235e2a2495",
+    "selfcheck_native_sampler.py": "cdad47cde97cf1d9d6a2a7459b9aa34a34db9548ccfc4a208bd95d254109fae8"
+  },
+  "tested_before_guard_fixes_sha256": {
+    "win64_native_api.py": "269daa6574c978686a03da6134d45240e994a05ac3d30009f5b7bf6f2fc14f1e",
+    "native_sampler.py": "1a5f4bc008ca621e43070688e0f21a1c4b7fae300a06d9ee3f530b84ad86baf0",
+    "selfcheck_native_sampler.py": "cdad47cde97cf1d9d6a2a7459b9aa34a34db9548ccfc4a208bd95d254109fae8"
+  },
+  "correctness_check": {
+    "kind": "Owned Python child only; no Godot/game benchmark",
+    "sample_count": 20,
+    "passed": true,
+    "owned_child_pid": 102448,
+    "parent_pid": 139468,
+    "child_normal_exit": true,
+    "child_progress_after_resume": true,
+    "mapped_frames_checked": 374,
+    "samples_with_at_least_three_frames": 20,
+    "mean_depth": 18.7,
+    "max_depth": 21,
+    "terminations": {
+      "zero_return": 20
+    },
+    "errors": [],
+    "setup_wall_s": 0.21133950003422797,
+    "suspend_resume_roundtrip_sum_s": 0.0009388999999999997,
+    "suspend_resume_roundtrip_max_s": 0.0000703,
+    "full_sample_wall_sum_s": 0.029552800000000004,
+    "full_sample_wall_max_s": 0.0027846,
+    "raw_report_remote": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\native_sampler_dev\\selfcheck_native_sampler.json"
+  },
+  "guarded_revision": {
+    "changes": [
+      "After two failed ResumeThread calls, unknown GetExitCodeThread result is fatal; only positively confirmed termination is exempt.",
+      "Verify GetProcessIdOfThread(handle) equals the owned PID after OpenThread, closing Toolhelp TID-reuse race.",
+      "Failed PE metadata yields explicit leaf-only status; any callback read/metadata fault stops before retaining newly derived frames."
+    ],
+    "static_validation": "python -m py_compile passed for all three modules",
+    "runtime_retested": false,
+    "rationale": "Preserved tested no-error path; parent requested no additional benchmark. Prior selfcheck is explicitly not presented as a run of this guarded revision."
+  },
+  "interpretation": [
+    "Constructor lifetime wall and CPU cover PE-table setup and any later warmup; raw context timestamps delimit actual stack coverage.",
+    "Runner plans Sampler creation at DENSE_READY, samples only DIAG_BEGIN..END, separate CPU helper measures workload window; trim both boundary50ms in interpretation.",
+    "Each stack is one wall-time observation of the earliest-created thread. Leaf hit shares are not CPU-exclusive percentages or elapsed costs.",
+    "Inclusive stack shares overlap. Never sum caller and callee shares, or multiply shares by total CPU time.",
+    "Per-sample main_cpu_s is an absolute lifetime CPU counter read after unwind at cpu_counter_perf_ns, separate from context_perf_ns.",
+    "Per-thread deltas start at first discovery; process CPU covers all accounted threads. Periodic enumeration misses short-lived per-thread rows.",
+    "Roundtrip pause fields include SuspendThread and ResumeThread calls, including failed suspend attempts. They are not exact scheduled-off-CPU durations.",
+    "snapshot_truncated=false only covers the VirtualQueryEx region, not proof of full stack coverage; normal zero_return also is not proof against all unwind limitations.",
+    "Fixed-interval sampling can alias periodic frame work; sampling and unwinding perturb scheduling. Actual intervals and durations are recorded.",
+    "Return PCs are retained; non-leaf lookup_rva subtracts one for offline call-site attribution. Native runtime, inline and tail-call frames must be distinguished."
+  ],
+  "limits": [
+    "Serial use only; concurrent sample/finish is unsupported.",
+    "Caller must provide verified AMD64 child. Host64-bit ABI is checked, but this revision does not independently use IsWow64Process2.",
+    "Image reads/cache after resume assume no DLL unload/reload or code mutation; dynamic/JIT runtime tables unsupported.",
+    "No live stack reads after resume; bounded snapshot and runtime table misses can truncate chains.",
+    "Normal Python exceptions after successful suspension pass through finally. Forced sampler termination/process crash/asynchronous interruption cannot carry an absolute resume guarantee.",
+    "Installed DbgHelp returns false for extended disallow-network-paths option4. Offline design instead uses empty path, invade=False, no module/symbol loads, and custom in-memory PE callbacks; no network observation was performed."
+  ]
+}

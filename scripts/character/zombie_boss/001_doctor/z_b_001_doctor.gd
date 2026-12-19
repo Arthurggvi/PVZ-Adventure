@@ -2,6 +2,9 @@
 extends ZB000Base
 class_name ZB001Doctor
 
+## 入场动画实际踩地后发送；[param step_index] 为外脚 0、内脚 1。
+signal enter_footstep(step_index: int)
+
 ## 博士场景持有的场地资源表；键为前院、后院、屋顶的主场景类型，资源仅保存静态技能参数。
 @export var skill_scene_configs: Dictionary[MainSceneRegistry.MainScenes, ZB001DoctorSceneConfig] = {}
 ## 初始化前选定的只读资源；无活动关卡或对应资源未绑定时默认使用屋顶配置。
@@ -137,6 +140,7 @@ func play_enter_footstep(step_index: int) -> void:
 	_played_enter_footsteps.append(step_index)
 	SoundManager.play_character_SFX(&"gargantuar_thump")
 	EventBus.push_event(MainGameCamera.SHAKE_EVENT, [enter_footstep_shake_amplitude, enter_footstep_shake_duration, enter_footstep_shake_frequency])
+	enter_footstep.emit(step_index)
 
 
 ## 由机甲动画的方法轨道播放角色音效；展示实例、离树实例及旧动画的延迟调用不播放。

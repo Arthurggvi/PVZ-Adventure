@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3 uid="uid://g3sfat0vm1lk"]
+[gd_scene load_steps=33 format=3 uid="uid://g3sfat0vm1lk"]
 
 [ext_resource type="Script" uid="uid://biw3o2t4rr2yr" path="res://scripts/util/speed_timer.gd" id="speed_timer"]
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_la5fr"]
@@ -93,16 +93,12 @@ nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_4f0f1")
 nodes/TimeScale/position = Vector2(340, 120)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"StateMachine"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fmi46"]
-radius = 187.501
-height = 495.001
-
 [node name="Plant032MagnetShroom" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("1_la5fr")]
 script = ExtResource("2_fmi46")
 is_attack = false
 plant_type = 32
 is_sleep_in_day = true
-node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection"), NodePath("MagnetComponent/Area2D")]
+node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection")]
 
 [node name="BodyCorrect" parent="Body" index="0"]
 position = Vector2(-43, -68)
@@ -211,19 +207,19 @@ position = Vector2(21, -42)
 [node name="SleepComponent" parent="." index="4" node_paths=PackedStringArray("sleep_influence_components")]
 sleep_influence_components = [NodePath("../BlinkComponent"), NodePath("../MagnetComponent")]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_0q7qt")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_vbdv8")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="MagnetComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("curr_iron_container")]
+[node name="MagnetComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("curr_iron_container")]
 script = ExtResource("16_joae0")
 curr_iron_container = NodePath("../Body/CurrIronContainer")
 
@@ -231,17 +227,4 @@ curr_iron_container = NodePath("../Body/CurrIronContainer")
 script = ExtResource("speed_timer")
 one_shot = true
 
-[node name="Area2D" type="Area2D" parent="MagnetComponent" index="1"]
-position = Vector2(0, -23)
-collision_layer = 0
-collision_mask = 2052
-input_pickable = false
-monitorable = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="MagnetComponent/Area2D" index="0"]
-position = Vector2(-0.5, 0.5)
-rotation = 1.57038
-shape = SubResource("CapsuleShape2D_fmi46")
-
 [connection signal="timeout" from="MagnetComponent/AttackCdTimer" to="MagnetComponent" method="_on_attack_cd_timer_timeout"]
-[connection signal="area_entered" from="MagnetComponent/Area2D" to="MagnetComponent" method="_on_area_2d_area_entered"]

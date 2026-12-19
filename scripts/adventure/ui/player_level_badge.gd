@@ -39,4 +39,4 @@ func present(level: int) -> void:
 	_fallback.visible = not has_art
 	_image.texture = load("res://assets/adventure/ui/player/levels/%02d.png" % level) as Texture2D if has_art else null
 	_fallback.text = "Lv.%d" % level
-	tooltip_text = "等级 %d" % level
+	tooltip_text = Global.localization.revision_text("ui.adventure.ui.player_level_badge.present", "等级 %d") % level

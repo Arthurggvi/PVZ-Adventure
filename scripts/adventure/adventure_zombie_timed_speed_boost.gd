@@ -3,14 +3,22 @@
 extends Node
 class_name AdventureZombieTimedSpeedBoost
 
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
+
 const NODE_NAME: StringName = &"AdventureTimedSpeedBoost"
 var _zombie: Character000Base
 var _active: Array[Dictionary] = []
 var _applied_multiplier := 1.0
 
 ## [param target] 获得 [param multiplier] 倍、持续 [param duration] 秒的加速；[param tier_owned] 标记目标自身等阶技能。
-static func apply_to(target: Character000Base, multiplier: float, duration: float, tier_owned: bool = false) -> void:
-	if not is_instance_valid(target) or target.is_death or target.is_hypno 			or target.is_queued_for_deletion() or multiplier <= 1.0 or duration <= 0.0:
+static func apply_to(target: Character000Base, multiplier: float, duration: float, tier_owned: bool = false,
+		source: Character000Base = null) -> void:
+	if not is_instance_valid(target) or target.is_death or target.is_queued_for_deletion() or multiplier <= 1.0 or duration <= 0.0:
+		return
+	if is_instance_valid(source):
+		if not FactionRules.are_allies(source, target):
+			return
+	elif target.is_hypno:
 		return
 	var boost: AdventureZombieTimedSpeedBoost = target.get_node_or_null(
 			NodePath(NODE_NAME)) as AdventureZombieTimedSpeedBoost
@@ -25,7 +33,7 @@ func _ready() -> void:
 	set_process(false)
 	if _zombie != null:
 		_zombie.signal_character_death.connect(_clear_boosts)
-		_zombie.signal_character_be_hypno.connect(_clear_boosts)
+		_zombie.signal_character_be_hypno.connect(_on_hypno)
 		if _zombie is Zombie000Base:
 			(_zombie as Zombie000Base).signal_tier_skills_changed.connect(_on_tier_changed)
 
@@ -44,7 +52,7 @@ func grant(multiplier: float, duration: float, tier_owned: bool = false) -> void
 
 ## 推进 [param delta] 游戏秒，倍率仅在授予、到期或状态变化时合成。
 func _process(delta: float) -> void:
-	if not is_instance_valid(_zombie) or _zombie.is_death or _zombie.is_hypno:
+	if not is_instance_valid(_zombie) or _zombie.is_death:
 		_clear_boosts()
 		return
 	var expired := false # 记录本帧是否需要重新选择生效倍率。
@@ -80,6 +88,13 @@ func _on_tier_changed(_active: bool) -> void:
 	_sync_speed()
 
 ## 死亡或魅惑时结束加速计时；仍存活的魅惑僵尸恢复原有速度。
+func _on_hypno() -> void:
+	for index: int in range(_active.size() - 1, -1, -1):
+		if not bool(_active[index].get("tier_owned", false)):
+			_active.remove_at(index)
+	_sync_speed()
+	set_process(not _active.is_empty())
+
 func _clear_boosts() -> void:
 	_active.clear()
 	set_process(false)

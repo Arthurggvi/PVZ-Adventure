@@ -1,6 +1,7 @@
 ## 回旋镖的唯一飞行状态机；去返独立穿透，补投与分裂均由新弹体承担。
 extends Bullet000NormBase
 class_name Bullet017Boomerang
+const TorchContact = preload("res://scripts/adventure/research/torchwood_flight_contact.gd")
 
 ## 只在原株当前接镖点真实接触时通知一次；先终止自身，再允许植株补投。
 signal returned(projectile_id: int, shot: BloomerangShotContext)
@@ -54,6 +55,8 @@ var _lifetime: float = 0.0
 var _birth_frame: int = -1
 ## 弱镖的出生重叠只检查一次。
 var _birth_checked: bool = false
+## 接镖末段使用当前实际枪口，而不是冻结发射高度。
+var _catch_approach: bool = false
 
 ## [param displacement] 同步移动逻辑飞行基线，下个物理步仍沿同一条坡面路径。
 func translate_with_board(displacement: Vector2) -> void:
@@ -74,8 +77,8 @@ func configure_flight(shot: BloomerangShotContext, thrower: Plant000Base, launch
 ## 关闭旧信号式命中，所有碰撞只由当前物理路径结算。
 func _ready() -> void:
 	super()
-	if area_2d_attack.area_entered.is_connected(_on_area_2d_attack_area_entered):
-		area_2d_attack.area_entered.disconnect(_on_area_2d_attack_area_entered)
+	if area_2d_attack.area_entered.is_connected(_dispatch_native_area_entered):
+		area_2d_attack.area_entered.disconnect(_dispatch_native_area_entered)
 	if _shot == null or not is_attack_active():
 		_finish(false)
 		return
@@ -119,6 +122,9 @@ func _physics_process(delta: float) -> void:
 	if _state != FlightState.WEAK:
 		var apex: float = _outbound_end() if _state == FlightState.OUTBOUND else _turn_x # 当前折返点。
 		factor = lerpf(MIN_SPEED_FACTOR, 1.0, minf(absf(_flight_x - apex) / TURN_RADIUS, 1.0))
+	# 动态甲板可能已经改变接镖点；只有返程末段允许偏离原攻击轨道。
+	if _state == FlightState.RETURNING and _advance_catch(speed*factor*maxf(0.0,delta)):
+		return
 	var next_x: float = _flight_x + _travel_sign() * speed * factor * maxf(0.0, delta) # 本帧目标横坐标。
 	if _state == FlightState.OUTBOUND:
 		next_x = _clamp_outbound(next_x)
@@ -133,6 +139,32 @@ func _physics_process(delta: float) -> void:
 		_begin_return()
 	elif _state != FlightState.OUTBOUND and not _screen.grow(BloomerangFlightQuery.HALF_SIZE).has_point(global_position):
 		_finish(false)
+
+## 有效原株的真实接镖末段；仍经过原来的连续碰撞、障碍、回收和退场门禁。
+func _advance_catch(distance: float) -> bool:
+	if not _source_present() or not is_instance_valid(_launch) or not _launch.is_inside_tree():
+		if _catch_approach:
+			_level_y = global_position.y - BloomerangFlightQuery.height_at(_slope,_flight_x)
+			_catch_approach = false
+		return false
+	# 旧式静态棋盘没有显式布局，沿原飞行轨道回收即可。
+	if not _shot.board.uses_projected_combat_lanes():
+		return false
+	var mouth: Vector2 = _launch.global_position
+	var offset: Vector2 = mouth-global_position
+	var horizontal: float = absf(offset.x)
+	var rail_y: float = _level_y+BloomerangFlightQuery.height_at(_slope,mouth.x)
+	var height_gap: float = absf(mouth.y-rail_y)
+	if not _catch_approach and height_gap <= BloomerangFlightQuery.HALF_SIZE:
+		return false # 原生静止同高回收路径不变。
+	if not _catch_approach and horizontal > maxf(TURN_RADIUS,height_gap*1.5):
+		return false
+	_catch_approach = true
+	var finish: Vector2 = global_position.move_toward(mouth,distance)
+	if not finish.is_equal_approx(global_position):
+		direction = global_position.direction_to(finish)
+	_move_segment(finish)
+	return true
 
 ## 首次命中后确认前方是否仍有合法目标；同一有效目标只重验形状，不重复扫描整行。
 func _choose_turn_point() -> void:
@@ -175,7 +207,7 @@ func _advance_to(finish: Vector2) -> void:
 			endpoint.x = _clamp_outbound(endpoint.x)
 			endpoint.y = _level_y + BloomerangFlightQuery.height_at(_slope, endpoint.x)
 		_move_segment(endpoint)
-		if _state == FlightState.FINISHED:
+		if _state == FlightState.FINISHED or is_queued_for_deletion():
 			return
 		if _state == FlightState.OUTBOUND and (_outbound_end() - _flight_x) * _shot.launch_direction <= END_EPSILON:
 			return
@@ -188,6 +220,15 @@ func _move_segment(finish: Vector2) -> void:
 	if catch_at == 0.0:
 		_finish(_state == FlightState.RETURNING)
 		return
+	var obstacle: Vector2 = first_board_projectile_obstacle(start, endpoint) # 按真正往返路径裁掉障碍后方。
+	if obstacle.is_finite():
+		endpoint = obstacle
+		catch_at = INF
+		if obstacle.is_equal_approx(start):
+			finish_at_board_projectile_obstacle(start)
+			_finish(false)
+			return
+	var cursor: Vector2 = start # 已经完成强化及命中结算的轨迹起点。
 	if _hit_ids.size() < _shot.hit_limit:
 		for contact: Dictionary in _query.contacts(self, start, endpoint, area_2d_attack.collision_mask, _hit_ids): # 已命中者无需重复窄相检测。
 			if not is_attack_active():
@@ -203,9 +244,14 @@ func _move_segment(finish: Vector2) -> void:
 			var target: Character000Base = area.owner as Character000Base # 多形状共享角色实例身份。
 			if not _can_attack_character(target) or _hit_ids.has(target.get_instance_id()):
 				continue
+			if obstacle.is_finite() and float(contact.fraction) >= 1.0:
+				break # 与其他连续弹道一致，实体地形优先于同点接触。
 			var position_at_hit: Vector2 = start.lerp(endpoint, float(contact.fraction)) # 本次真实接触位置。
 			if _state == FlightState.OUTBOUND and (_outbound_end() - position_at_hit.x) * _shot.launch_direction < -END_EPSILON:
 				break
+			if TorchContact.consume_native(self, cursor, position_at_hit):
+				return
+			cursor = position_at_hit
 			_set_position(position_at_hit)
 			_hit_ids[target.get_instance_id()] = true
 			attack_once(target)
@@ -219,8 +265,13 @@ func _move_segment(finish: Vector2) -> void:
 	if _state == FlightState.OUTBOUND:
 		endpoint.x = _clamp_outbound(endpoint.x)
 		endpoint.y = _level_y + BloomerangFlightQuery.height_at(_slope, endpoint.x)
+	if TorchContact.consume_native(self, cursor, endpoint, obstacle.is_finite() and endpoint.is_equal_approx(obstacle)):
+		return
 	_set_position(endpoint)
-	if is_finite(catch_at) and _source_present():
+	if obstacle.is_finite() and endpoint.is_equal_approx(obstacle):
+		finish_at_board_projectile_obstacle(endpoint)
+		_finish(false)
+	elif is_finite(catch_at) and _source_present():
 		_finish(_state == FlightState.RETURNING)
 
 ## 先验证弱引用再传入有类型的接口，避免已释放母株在参数转换阶段报错。
@@ -298,7 +349,10 @@ func _on_impact_resolved(_target: Character000Base, impact_position: Vector2) ->
 	var child: Bullet017Boomerang = projectile_factory.call(source, marker, child_shot, impact_position,
 		lane, can_attack_zombie_status, can_attack_plant_status, impact_sound_tier) as Bullet017Boomerang # 唯一工厂。
 	if child != null:
-		_shot.game.bullets.add_child(child)
+		# 弱镖基于未过火的独立来源快照初始化；继承母镖强化恰好一次。
+		child.scale_projectile_damage(payload_damage_multiplier)
+		child.inherit_torchwood(self)
+		ProjectileRuntime.attach(_shot.game.bullets, child)
 
 ## 将弹体永久置为终态；[param caught] 仅代表真实返程接触，失效或超时不会伪造回收。
 func _finish(caught: bool) -> void:

@@ -1,0 +1,180 @@
+{
+  "created_utc": "2026-12-03T01:22:07.364613+00:00",
+  "note": "Self excluded; ZIP member identities are retained in run_index.json and archive_identity.json.",
+  "files": {
+    "analysis_tools/analyze_native_attribution.py": {
+      "bytes": 35362,
+      "sha256": "3b81361ea4a84f3a5859935c656798084b6d13a64a74153b3cc6865c125cb27c"
+    },
+    "analysis_tools/analyze_redraw_timing.py": {
+      "bytes": 7683,
+      "sha256": "5471540f4b897491593ac8f3399f8eb999c270bb86c64b512d3f2cd8f4fd03b7"
+    },
+    "analysis_tools/build_draw_rebuild_evidence.py": {
+      "bytes": 10042,
+      "sha256": "2652f1e55bf3ccd0fbf0b1eaac7822efbf0e7fd782c6817bb72197a441542c21"
+    },
+    "analysis_tools/capture_semantics_extract.py": {
+      "bytes": 11203,
+      "sha256": "09472fa2a9f93e5306dcb8cf45576de77bb88dc6316a4b82c91fb10d96a42c07"
+    },
+    "analysis_tools/final_numerical_evidence.py": {
+      "bytes": 29330,
+      "sha256": "eb8c8ca980a3f12738481b5c024d5bba7cf227725657a97123e4330ba6b6f838"
+    },
+    "analysis_tools/godot_remote_profiler.py": {
+      "bytes": 28609,
+      "sha256": "848932f57152fbefa9cbc9b92d018654556e920551a51f2ac6178f1f239416f6"
+    },
+    "analysis_tools/native_diagnosis_audit.py": {
+      "bytes": 16505,
+      "sha256": "8d4204509d29a73dae6d41fcac428bba6fdbd3ad87f900abb6dfe9f32c644585"
+    },
+    "analysis_tools/native_sampler.py": {
+      "bytes": 29861,
+      "sha256": "ee7c16f21c2c9dac1994a37f2b7ae8486fed317da05f92567ac7fe235e2a2495"
+    },
+    "analysis_tools/redraw_phase_windows.py": {
+      "bytes": 3852,
+      "sha256": "2bec224e54e8191a680b19c4d1ef3aec22bba9731dc41393f4bb949b67fbe835"
+    },
+    "analysis_tools/redraw_timing_core.py": {
+      "bytes": 8501,
+      "sha256": "06e5b7b014049f9a2e59e3b6679e4aa7f2b128b3b0b6a53f88d147f7be9f4ccc"
+    },
+    "analysis_tools/run_diagnosis.py": {
+      "bytes": 10428,
+      "sha256": "577c0f6c791b29781fa2c5e8fa387ae08f7eedbb27aa045fed76a7dee6d2e7b2"
+    },
+    "analysis_tools/run_diagnosis_v4_captured.py": {
+      "bytes": 10064,
+      "sha256": "3149d41b7785670564a1fddeba8945d9c076b2b3040f4ed4b7b1559618131255"
+    },
+    "analysis_tools/selfcheck_native_sampler.py": {
+      "bytes": 5910,
+      "sha256": "cdad47cde97cf1d9d6a2a7459b9aa34a34db9548ccfc4a208bd95d254109fae8"
+    },
+    "analysis_tools/symbolize_native.py": {
+      "bytes": 7714,
+      "sha256": "cb5e6ec34703b9f9e920340ce2a9468062c253f801b72bd901526a00c2ba7182"
+    },
+    "analysis_tools/win64_native_api.py": {
+      "bytes": 8645,
+      "sha256": "4d471d31acd7fb30336ebcabd2ff45243ea1b359b0d0fd5dec19402dc858f699"
+    },
+    "archive_identity.json": {
+      "bytes": 7765,
+      "sha256": "88a3f2577b84b3582732bf47e0d77e9b527c366570b0732e01aaa47b890353c7"
+    },
+    "build_binary_identity.json": {
+      "bytes": 4692,
+      "sha256": "fb1c4b710d2879a714e613b275c7203d071b5fb773d58ad57bb88b6941c0981b"
+    },
+    "capture_semantics_audit.json": {
+      "bytes": 93140,
+      "sha256": "bdd8ff2f548b2b8120cada4b770a88da7812fccab564e64642e06ae8522d77a4"
+    },
+    "capture_semantics_audit.md": {
+      "bytes": 16278,
+      "sha256": "417bb5e6f88fb3537bb0c6cd90e234154b3cc8a59a5352b3ce34db9f12c25adb"
+    },
+    "cleanup_record.json": {
+      "bytes": 17415,
+      "sha256": "00ddab7d0d50b567194898de9f16512faa2b3450a9a48f1a58a7a87768c81171"
+    },
+    "diagnosis_interpretation_review.md": {
+      "bytes": 17613,
+      "sha256": "a456be467548249557e613f1a57f50933a505867b55922a9db0edb293c25fc40"
+    },
+    "diagnostic_sources.zip": {
+      "bytes": 120888,
+      "sha256": "054028e7f67744b0651e3a65e3cfbb86bf7ef5ca8aad28ae2ce09b103a8e6820"
+    },
+    "draw_rebuild_evidence.json": {
+      "bytes": 127250,
+      "sha256": "40a67ab4b5f78602a0d39e9adce74bc034e8f0918c03dd6264fd63264dd54884"
+    },
+    "draw_rebuild_evidence.md": {
+      "bytes": 7033,
+      "sha256": "415902bc20f8e40bdd7b3fdc30c08dcb45b11d61587f35613e727e5e1eca9cc3"
+    },
+    "final_numerical_evidence.json": {
+      "bytes": 227926,
+      "sha256": "7b0ce5def4863991c33fe56fd4275f2f9d71de079db895c49173ad60b55fe04d"
+    },
+    "final_numerical_evidence.md": {
+      "bytes": 9962,
+      "sha256": "59c48ec68bc6ebd8d16c177d039cd750f1dcc65962383d27997530c9ff7ed1e9"
+    },
+    "native_attribution.json": {
+      "bytes": 155555,
+      "sha256": "6753a516cfba5189f6a1753fc40f2193acfd25ef8316a2edda18fe1ef8ad3fcf"
+    },
+    "native_attribution.md": {
+      "bytes": 16281,
+      "sha256": "8b9ce3fe9215852dd7f0c07829378c1ff53cd7a343af8a7f7056594bc2c655c6"
+    },
+    "native_attribution_v4.json": {
+      "bytes": 791777,
+      "sha256": "8ad70ec9b0603054e3966c0b60db0422fa122572f7a0c390d4bf97aabbf04bbd"
+    },
+    "native_attribution_v4.md": {
+      "bytes": 13548,
+      "sha256": "c3ab34852c9edcb4a2a382d5efc046b45b408d04443fb728bc4a2f4bb18567d8"
+    },
+    "native_attribution_v5.json": {
+      "bytes": 893134,
+      "sha256": "e2e75f37e0584256a74b76c1dba422ce637d9dbbd0519cd12e7e251c447710ea"
+    },
+    "native_attribution_v5.md": {
+      "bytes": 13657,
+      "sha256": "e24e1d37dbfdf8e66c372ee1d4b121e4fb29e9e05bb1beb8fa20f09aef9cdc4e"
+    },
+    "native_sampler_review.json": {
+      "bytes": 4806,
+      "sha256": "40915560712528732120c56a4fb5340ca782fc79a1afea2eea8a9f58746494e8"
+    },
+    "provenance.json": {
+      "bytes": 2939,
+      "sha256": "a03c184b068edae6feff55d60171c5436af7bd353659330892e85e1692fab5a2"
+    },
+    "raw_evidence.zip": {
+      "bytes": 23549980,
+      "sha256": "3dd6b4670f50e68f3ec8b9701bc44081261472e1b4fc6363c5a20e6df584194c"
+    },
+    "README.md": {
+      "bytes": 4852,
+      "sha256": "c78f7555abc92c4629170bf3e54808d3979f2eb56d438b71e29d88142b70d4f2"
+    },
+    "run_index.json": {
+      "bytes": 55727,
+      "sha256": "3c07da60cc2e2d3be9a2c3d92c4a8503267339ec7680a470ee262468f9a28fa5"
+    },
+    "runtime_input_verification.json": {
+      "bytes": 632,
+      "sha256": "91628b046ecbb5b332501baafe6012050fa9223c173bf9a51c4bdef09c6198c0"
+    },
+    "source_manifest.json": {
+      "bytes": 2367956,
+      "sha256": "06df0e997a8628e2a95578fe80b1f9e41a2173ba92fd0eb39e365455ccad25d2"
+    },
+    "storage_provenance.json": {
+      "bytes": 889220,
+      "sha256": "3590f1f7812e736df1228b3d61b5f23fe6c8b74018b0662d828424ce9b6f34e1"
+    },
+    "v3_audit.json": {
+      "bytes": 319833,
+      "sha256": "6642b396e3558803aa36facdd91379d064f9f2743d3d4ef78b7de327fe257dfb"
+    }
+  },
+  "related_documents": {
+    "../native_cpu_diagnosis_20261203.md": {
+      "bytes": 20605,
+      "sha256": "8ba9f65609ac3f14d22e9e9741df37b2ca898ee0382b1b47ee201516d60b583e"
+    },
+    "../../performance_architecture.md": {
+      "bytes": 16837,
+      "sha256": "3be6d594e336c8c1503472fcc1eaaf6b6f4395335fe5d7865bcb033bca741f08"
+    }
+  }
+}

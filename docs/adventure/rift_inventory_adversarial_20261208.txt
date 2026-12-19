@@ -1,0 +1,33 @@
+时空乱流局内背包对抗审计 2026-12-08
+
+被测基线：45b77135e2f34e9e34bcfc1f55cf65ceb0c4e64c + 背包重构工作区文件。
+正式工作区同期弹体重构引用 ProjectileRuntime，当前类缓存未识别，原始运行编译受阻。
+验证在独立快照运行，排除非背包并发源码改动；复用只读原始素材及导入资源，未执行共享工程导入。
+Godot 4.7.2 headless；独立 user://；沿用项目既有真实磁盘恢复测试的独立写门夹具。
+运行入口：res://tests/rift/test_inventory_adversarial.tscn
+运行时 APPDATA/LOCALAPPDATA 必须指向包含 pvz-rift-inventory-adversarial 的独立目录。
+测试使用加速房间定位和余额夹具；购入/出售/装配/提取/战果及写盘走正式实现。
+未修改生产逻辑，未提交 Git。
+
+结果：141 PASS / 8 FAIL，Godot 退出 1，无脚本或引擎 ERROR。
+真实事务：六个货位分别购买 99 件，基座 198、弹药 198、附魔书 198；
+非法数量、重复购买、过期 CAS、实际备份路径 I/O 故障回滚、真实磁盘重载、
+已装备弹药换株、出售基座返还弹药、同名书消费、附魔安装/提取及单场战果结算通过。
+显示：三类库存、四种排序、两种布局，共 24 组、1080 页逐页核对，
+每个权威身份恰好一次；末页收缩、空列表及同帧快速切换后总数一致。
+
+红线（失败测试不得删除、降低或改成预期成功）：
+1. 父页面拒绝乱序状态：RiftRunView.render / RiftProgressView.render 的失败回退会重绘旧快照；
+   两个宿主均失败，可能导致旧显示；测试为人为注入，仓库 CAS 正常拦截。
+2. 同版本冲突快照：RiftInventoryView.update_run 仅比较小于关系，接受同修订号不同库存；
+   两种布局均失败；正常仓库不应产生此类快照。
+3. 拖拽中源物品消失：update_run 未清除旧 _drag_ammo 和 hover suspend；
+   两种布局均失败；模拟拖拽开始与快照替换交错，尚非真机触摸复现。
+4. 无基座时旧立绘检视数据：RiftAssemblyStage.update 空记录分支未清除 portrait assembly_detail；
+   两种布局均失败；真实 UI 模型残留，可产生旧卡详情。
+性能观察：594件库存下，24轮同帧分类/排序/翻页压力测试合计约 0.74-0.82s（含等待布局）。
+该值为桌面 headless 压力耗时，并非安卓 FPS 或单次输入延迟。
+建议：以统一版本接纳协议贯穿宿主到背包，拖拽绑定快照/控件生命周期，
+空状态清空展示元数据；随后重跑全部红线和安卓触控/实际渲染测试。
+原始日志：D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/audit-engine-r2.log
+快照清单：D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208-manifest.json

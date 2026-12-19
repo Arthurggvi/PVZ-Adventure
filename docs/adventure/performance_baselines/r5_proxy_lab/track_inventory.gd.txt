@@ -1,0 +1,56 @@
+extends Node
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-proxy"))
+	Global.save_service.stop_autosave()
+	var f:=Fixture.new()
+	for species: int in [1,8]:
+		var actor: Node2D=f.build(species,&"tier5")
+		add_child(actor)
+		var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+		print("SPECIES ",species," CLIPS ",player.get_animation_list())
+		for name: StringName in player.get_animation_list():
+			if not str(name).to_lower().contains("walk") and not str(name).to_lower().contains("eat"):
+				continue
+			var clip: Animation=player.get_animation(name)
+			var kinds: Dictionary={}
+			var times: Dictionary={}
+			for idx: int in clip.get_track_count():
+				var track: NodePath=clip.track_get_path(idx)
+				var kind: String="%d/%d/%s/%s" % [clip.track_get_interpolation_type(idx),clip.value_track_get_update_mode(idx),str(clip.track_get_interpolation_loop_wrap(idx)),str(track.get_subname(0))]
+				kinds[kind]=int(kinds.get(kind,0))+1
+				for k: int in clip.track_get_key_count(idx):
+					var ti: float=clip.track_get_key_time(idx,k)
+					times[ti]=true
+					if clip.track_get_key_transition(idx,k)!=1.0:print("NONLINEAR ",name,track,k,clip.track_get_key_transition(idx,k))
+			var keys: Array=times.keys();keys.sort()
+			print("TRACK_KINDS ",name," ",JSON.stringify(kinds)," times=",keys.size()," ",keys.slice(0,20))
+			var first: Array[Dictionary]=[]
+			var different: int=0
+			var invalid: int=0
+			var texture_changes: int=0
+			for i: int in 121:
+				f.seek(actor,name,clip.length*float(i)/121.0)
+				var parts: Array[Dictionary]=f.parts(actor)
+				if i==0:
+					first=parts
+					print("CLIP ",name," len=",clip.length," parts=",parts.size()," source=",parts[0].texture.get_size()," textures=",parts.map(func(row):return row.texture.get_instance_id()).reduce(func(a,b):a[b]=true;return a,{}).size())
+				if parts.size()!=first.size():
+					different+=1
+					continue
+				for j: int in parts.size():
+					var p: Dictionary=parts[j]
+					if p.path!=first[j].path:
+						different+=1
+					if p.texture!=first[j].texture or p.uv!=first[j].uv:
+						texture_changes+=1
+					if not p.valid:
+						invalid+=1
+			print("TOPOLOGY ",species," ",name," diff=",different," tex_change=",texture_changes," invalid=",invalid)
+		actor.free()
+	print("R5_PROXY_INVENTORY_PASS")
+	get_tree().quit(0)

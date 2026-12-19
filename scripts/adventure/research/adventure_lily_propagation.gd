@@ -13,7 +13,7 @@ static func expand_player_placement(cell: PlantCell, profile: PlantSpawnProfile)
 		return
 	var source: Plant000DownBase = cell.get_support_plant() # 已提交的真实承托者，不按同物种或历史实例猜测。
 	if not is_instance_valid(source) or source.is_death or source.is_queued_for_deletion() or not source.can_process() \
-			or source.has_node(NodePath(AdventurePlantNullification.NODE_NAME)) \
+			or source.is_activity_blocked() \
 			or source.spawn_species_id() != LILY or source.plant_spawn_profile != profile:
 		return
 	for target: PlantCell in cell.board.neighbors(cell, 1): # 拓扑邻接包含中心，适配边缘、缺格与移动平台。

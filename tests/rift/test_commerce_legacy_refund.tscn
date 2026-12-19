@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/rift/test_commerce_legacy_refund.gd" id="1"]
+[node name="CommerceLegacyRefund" type="Node"]
+script = ExtResource("1")

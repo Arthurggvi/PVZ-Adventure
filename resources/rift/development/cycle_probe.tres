@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RiftCycleRules" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_cycle_rules.gd" id="1"]
+[resource]
+script = ExtResource("1")
+initial_theme = "dev_plain"
+boss_floor_trial_order = "after_boss_only"
+trial_repeat_policy = "repeat_across_floors"
+theme_choice_count = 2
+themes = {
+"dev_plain":{"label":"安息平原（测试）","stage":104,"fallback_bosses":["dev_black","dev_white"]},
+"dev_camp":{"label":"没落营地（测试）","stage":2,"native_boss":"dev_black"},
+"dev_forest":{"label":"蘑菇森林（测试）","stage":106,"fallback_bosses":["dev_black","dev_white"]},
+"dev_grave":{"label":"墓地下游（测试）","stage":4,"native_boss":"dev_white"}
+}
+bosses = {
+"dev_black":{"label":"黑将军（削弱测试）","config":"res://resources/rift/development/boss_black_probe.tres","encounter":"res://resources/rift/development/encounter_b.tres","xp":50},
+"dev_white":{"label":"白爵士（削弱测试）","config":"res://resources/rift/development/boss_white_probe.tres","encounter":"res://resources/rift/development/encounter_b.tres","xp":50}
+}
+trials = {
+"dev_body20":{"label":"测试 · 敌本体生命 +20%","body_factor":1.2},
+"dev_body10":{"label":"测试 · 敌本体生命 +10%","body_factor":1.1},
+"dev_armor20":{"label":"测试 · 防具生命 +20%","armor_factor":1.2},
+"dev_boss10":{"label":"测试 · Boss 生命 +10%","boss_factor":1.1},
+"dev_burst1000":{"label":"测试 · 一阶威胁分低于30的敌人死亡爆破1000","score_below":30,"death_damage":1000},
+"dev_burst200":{"label":"测试 · 一阶威胁分低于20的敌人死亡爆破200","score_below":20,"death_damage":200}
+}
+payout_bands = Array[Dictionary]([{"wins":0,"boss_wins":0,"coins":0,"items":[]},{"wins":5,"boss_wins":0,"coins":100,"items":[{"id":"fertilizer_lv1","min":1,"max":2}]},{"wins":10,"boss_wins":1,"coins":300,"items":[{"id":"fertilizer_lv2","min":1,"max":2},{"id":"growth_agent_lv1","min":1,"max":2}]}])

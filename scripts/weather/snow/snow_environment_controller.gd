@@ -1,4 +1,4 @@
-## 单个雪山战场的雪表现。阶段目标由 BattleWeatherDirector 传入。
+## 单个雪地战场的雪表现。阶段目标由 BattleWeatherDirector 传入。
 extends Node
 class_name SnowEnvironmentController
 
@@ -27,7 +27,7 @@ var _air_channels := Vector3.ZERO
 var _has_advanced: bool = false
 ## 当前场景的棋盘与战斗状态，供局部热量事件校验。
 var _game: MainGameManager
-## 雪面状态及印迹。
+## 本局积雪状态及接触位置查询。
 var _surface: SnowSurface
 ## 战斗角色的雪地接触输入。
 var _contacts: SnowContacts
@@ -82,10 +82,13 @@ func configure(game: MainGameManager, ground: Sprite2D, sky: Sprite2D) -> void:
 	_gust.advance(0.0, _air_channels, true)
 	_surface = SnowSurface.new()
 	add_child(_surface)
-	_surface.configure(game, ground, _high_quality)
+	_surface.configure(game, ground, _high_quality, profile.surface_material_mask)
 	_actors = ActorPresentation.new()
 	add_child(_actors)
 	_actors.configure(profile, _surface, game)
+	# 雪地初始装配的真实绘制帧预热密集撞地管线；不在第一轮齐射时编译。
+	var impacts: Script = load("res://scripts/fx/bullet_effect/pea_impact_pool.gd")
+	impacts.prepare_native_snow(game.bullets)
 	_contacts = SnowContacts.new()
 	add_child(_contacts)
 	_contacts.configure(game, _surface)
@@ -100,9 +103,10 @@ func configure(game: MainGameManager, ground: Sprite2D, sky: Sprite2D) -> void:
 		add_child(_sky)
 		_sky.configure(sky, profile, _surface)
 		_surface.set_environment_tint(_sky.advance(0.0, _air_channels, 0.0, _gust.visibility_loss, _wall_phase, _high_quality))
-	_lens = LensOverlay.new()
-	add_child(_lens)
-	_lens.configure(game, profile)
+	if profile.enable_lens:
+		_lens = LensOverlay.new()
+		add_child(_lens)
+		_lens.configure(game, profile)
 	_light_wind = _create_wind_player(profile.wind_loop, &"LightSnowWind")
 	_blizzard_wind = _create_wind_player(profile.blizzard_wind_loop, &"BlizzardWind")
 	# 从首帧开始使用当前风向及画质，仍等引擎提供游戏时间后再移动。
@@ -231,7 +235,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_air):
 		return
 	var step: float = clampf(delta, 0.0, 0.15) # 不读取角色局部速度或现实时间。
-	var high_quality: bool = _wants_high_quality() # 可运行中切档，保留此前积雪与印迹。
+	var high_quality: bool = _wants_high_quality() # 可运行中切档，保留此前积雪与潮湿。
 	if high_quality != _high_quality:
 		_high_quality = high_quality
 		_surface.set_quality(_high_quality)
@@ -249,7 +253,10 @@ func _process(delta: float) -> void:
 	_wall_phase = fposmod(_wall_phase + wind.x * step * 0.55 / WALL_PERIOD, 1.0)
 	var world_weather: Vector4 = _world_weather() # 角色与前后雪层消费同一个天气样本。
 	_air.advance(step, _air_channels, wind, fall, world_weather, _high_quality, _gust.burst_strength)
-	_lens.advance(step, wind, maxf(_gust.lens_whiteout, _gust.burst_strength * 0.85), _gust.hud_frost, _high_quality)
+	if is_instance_valid(_lens):
+		_lens.advance(step, wind, maxf(_gust.lens_whiteout, _gust.burst_strength * 0.85), _gust.hud_frost, _high_quality)
+	if profile.surface_material_mask != null:
+		_surface.apply_flat_wind(wind,_wall_phase,_visual_gust())
 	var aurora: Color = Color.TRANSPARENT # 缺独立极光层时使用零环境响应。
 	if is_instance_valid(_sky):
 		# 天空共享先到的远景遮挡，极光保持自己的慢速相位。
@@ -281,13 +288,13 @@ func _create_wind_player(stream: AudioStream, player_name: StringName) -> AudioS
 func _update_wind_audio() -> void:
 	var blend: float = maxf(_gust.storm_strength, _gust.burst_strength) if _blizzard_wind != null else 0.0 # 暴雪音轨的等功率权重。
 	var wind_level: float = maxf(_air_channels.y, _gust.burst_strength) # 演出可以在环境弱风时掀起短促的风声。
-	var pulse: float = maxf(_gust.gust_pulse, _gust.burst_strength) # 自然阵风和外部狂风共用音量上限。
+	var pulse: float = maxf(_visual_gust(), _gust.burst_strength) # 自然阵风和外部狂风共用音量上限。
 	var light_gain: float = smoothstep(0.0, 0.19, wind_level) * sqrt(1.0 - blend) \
 		* (0.37 + pulse * 0.17) # 小雪保持轻声，弱风退去时渐静。
 	var blizzard_gain: float = wind_level * sqrt(blend) \
 		* (0.54 + pulse * 0.30) # 阵风会把狂风声先推高，峰值仍留混音余量。
-	_mix_wind_player(_light_wind, light_gain)
-	_mix_wind_player(_blizzard_wind, blizzard_gain)
+	_mix_wind_player(_light_wind, light_gain * profile.wind_audio_gain)
+	_mix_wind_player(_blizzard_wind, blizzard_gain * profile.wind_audio_gain)
 
 ## 把 [param gain] 线性音量写入 [param player]。先设增益再播放，静音侧不持续解码。
 func _mix_wind_player(player: AudioStreamPlayer, gain: float) -> void:
@@ -309,16 +316,23 @@ func get_visual_wind() -> Vector2:
 	if _departure_is_current():
 		return _departure_wind_from.lerp(DEPARTURE_PEAK_WIND, _departure_strength) * _departure_remainder()
 	var speed: float = lerpf(profile.wind_speed.x, profile.wind_speed.y, _air_channels.y) # 阶段基础速度。
-	var ambient: Vector2 = profile.wind_direction.normalized() * (speed * (1.0 + _gust.gust_pulse * 0.52)) # 常态方向与速度。
+	var ambient: Vector2 = profile.wind_direction.normalized() * (speed * (1.0 + _visual_gust() * profile.wind_gust_gain)) # 常态方向与速度。
 	return ambient.lerp(_gust.burst_velocity, _gust.burst_strength)
+
+## 同一真实阵风在低降雪平原可拥有独立的视觉归一化幅度。
+func _visual_gust() -> float:
+	if profile.normalize_visual_gust and _air_channels.y > 0.001:
+		return clampf(_gust.gust_pulse / _air_channels.y,0.0,1.0)
+	return _gust.gust_pulse
 
 ## 按能见度损失、阵风、地吹雪、雪墙位移打包世界层的归一化输入。
 func _world_weather() -> Vector4:
 	var tail: float = 1.0 # 停雪最后一拍同时退掉环境弹簧尚未消尽的雾和地吹雪。
 	if _departure_clear_seconds > 0.0:
 		tail -= smoothstep(maxf(0.0, _departure_clear_seconds - 1.45), _departure_clear_seconds, _departure_age)
-	return Vector4(_gust.visibility_loss * tail, maxf(_gust.gust_pulse, _gust.burst_strength) * tail,
-		maxf(_gust.ground_drift, _gust.burst_strength * 0.84) * tail, _wall_phase)
+	var dry_drift: float = profile.open_ground_drift * smoothstep(0.025,0.30,_air_channels.y) * (0.48 + _visual_gust() * 0.52) # 此处唯一计算地吹雪权重，GPU 不重复乘增益。
+	return Vector4(_gust.visibility_loss * tail, maxf(_visual_gust(), _gust.burst_strength) * tail,
+		maxf(dry_drift,maxf(_gust.ground_drift, _gust.burst_strength * 0.84)) * tail, _wall_phase)
 
 ## 自动档以移动端低预算为起点，不把平台作为设备性能结论。
 func _wants_high_quality() -> bool:

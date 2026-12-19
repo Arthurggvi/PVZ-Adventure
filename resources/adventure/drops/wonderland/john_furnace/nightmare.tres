@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p040"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.recipe_p040"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p040"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p038"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.recipe_p038"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p038"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="launch_vine"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.launch_vine"
+rule = 1
+asset_kind = 1
+asset_id = &"launch_vine"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fruit_pulp"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.fruit_pulp"
+rule = 1
+asset_kind = 1
+asset_id = &"fruit_pulp"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_fiber"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.plant_fiber"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_fiber"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="leaf_membrane"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.leaf_membrane"
+rule = 1
+asset_kind = 1
+asset_id = &"leaf_membrane"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.fertilizer_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.6
+
+[sub_resource type="Resource" id="growth_agent_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.growth_agent_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.5
+
+[sub_resource type="Resource" id="fertilizer_lv4"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.fertilizer_lv4"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv4"
+quantity_min = 1
+quantity_max = 1
+cap_quantity_at_max = true
+chance = 0.3
+
+[sub_resource type="Resource" id="growth_agent_lv4"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.growth_agent_lv4"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv4"
+quantity_min = 1
+quantity_max = 1
+cap_quantity_at_max = true
+chance = 0.2
+
+[sub_resource type="Resource" id="seedling_pot"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.john_furnace.nightmare.drops.seedling_pot"
+rule = 3
+asset_kind = 1
+asset_id = &"seedling_pot"
+quantity_min = 4
+quantity_max = 4
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.john_furnace.nightmare.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p040"),
+SubResource("recipe_p038"),
+SubResource("launch_vine"),
+SubResource("fruit_pulp"),
+SubResource("plant_fiber"),
+SubResource("leaf_membrane"),
+SubResource("fertilizer_lv3"),
+SubResource("growth_agent_lv3"),
+SubResource("fertilizer_lv4"),
+SubResource("growth_agent_lv4"),
+SubResource("seedling_pot")
+])
+min_material_count = 18
+min_recipe_count = 2
+min_distinct_materials = 4
+weighted_draw_count = 1
+weighted_selection = 1

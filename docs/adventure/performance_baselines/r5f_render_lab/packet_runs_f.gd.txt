@@ -1,0 +1,134 @@
+## 仅稳定陆行实验：连续区间为所有权边界；每演员阴影和身体保持原提交顺序。
+extends RefCounted
+const Catalog=preload("res://tools/performance/r5_proxy_lab/packet_catalog_f.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+var _catalog:=Catalog.new()
+var _compiler:=Compiler.new()
+var _phase:=Phase.new()
+var _groups:Array[Dictionary]=[]
+var _receipts:Dictionary={}
+var _lease:Node
+var update_usec:Array[int]=[]
+var invalid:int=0
+
+## 一次性收集真实场景顺序；未知绘制项、原生演员、非兼容父级均切断区间。
+func build(game:MainGameManager,lease:Node)->bool:
+	_lease=lease
+	var items:Array[Dictionary]=[]
+	var spans:Array[Dictionary]=[]
+	for row:ZombieRow in game.zombie_manager.all_zombie_rows:
+		if row.y_sort_enabled or row.modulate!=Color.WHITE or row.top_level:return false
+		var current:Array[Dictionary]=[]
+		for child:Node in row.get_children():
+			var item:Dictionary=_eligible(child)
+			if item.is_empty():
+				if not current.is_empty():spans.append({"row":row,"items":current})
+				current=[]
+				continue
+			items.append(item);current.append(item)
+		if not current.is_empty():spans.append({"row":row,"items":current})
+	if items.is_empty() or not _catalog.build(items):return false
+	for span:Dictionary in spans:
+		var group:Dictionary=_make_group(span.row,span.items)
+		_groups.append(group)
+	for item:Dictionary in items:
+		item.shadow.hide()
+		item.proxy.hide()
+		_receipts[item.actor.get_instance_id()]=item
+	_update()
+	return invalid==0
+
+func _eligible(child:Node)->Dictionary:
+	if not child is Zombie000Base or not _lease.is_active(child):return {}
+	var actor:Zombie000Base=child
+	var record:Dictionary=_lease._active[actor.get_instance_id()]
+	var proxy:MultiMeshInstance2D=record.proxy
+	var body:Node2D=actor.get_node("Body")
+	var shadow:Sprite2D=actor.get_node("Shadow")
+	if actor.top_level or actor.y_sort_enabled or actor.z_index!=0 or not actor.z_as_relative or actor.modulate!=Color.WHITE:
+		return {}
+	if body.top_level or body.z_index!=0 or not body.z_as_relative or not body.transform.is_equal_approx(Transform2D.IDENTITY) or body.material!=null or body.modulate!=Color.WHITE:
+		return {}
+	if not shadow.visible or shadow.material!=null or shadow.modulate*shadow.self_modulate!=Color.WHITE or shadow.z_index!=0 or not shadow.z_as_relative or shadow.top_level or shadow.hframes!=1 or shadow.vframes!=1 or shadow.region_enabled:
+		return {}
+	if shadow.transform.origin.length()>0.0001 or not shadow.transform.basis_xform(Vector2.ONE).is_equal_approx(Vector2.ONE):
+		return {}
+	var draws:Array[CanvasItem]=[]
+	_collect(actor,draws)
+	if draws.size()!=2 or draws[0]!=shadow or draws[1]!=proxy:return {}
+	return {"actor":actor,"proxy":proxy,"shadow":shadow,"body":body,"clip":record.clip}
+
+func _collect(node:Node,draws:Array[CanvasItem])->void:
+	if node is CanvasItem and not node.is_visible_in_tree():return
+	if (node is Sprite2D and node.texture!=null) or node is MultiMeshInstance2D or node is MeshInstance2D or node is Polygon2D or node is GPUParticles2D or node is CPUParticles2D or node is AnimatedSprite2D or node is Line2D or node is Control:
+		draws.append(node)
+	for child:Node in node.get_children():_collect(child,draws)
+
+func _make_group(row:ZombieRow,items:Array)->Dictionary:
+	var node:=MultiMeshInstance2D.new()
+	var batch:=MultiMesh.new()
+	batch.transform_format=MultiMesh.TRANSFORM_2D
+	batch.use_custom_data=true
+	batch.mesh=_catalog.mesh
+	batch.instance_count=items.size()
+	# All actual roots in this row are near the visible battlefield; large conservative bound.
+	batch.custom_aabb=AABB(Vector3(-2048,-1024,-1),Vector3(8192,4096,2))
+	node.multimesh=batch
+	node.texture=_catalog.texture
+	node.material=_catalog.material
+	var first_index:int=items[0].actor.get_index()
+	row.add_child(node)
+	row.move_child(node,first_index)
+	return {"node":node,"row":row,"items":items}
+
+## 实际原生相位和位置；不排序，不重建网格/图集；独立原生状态只读。
+func _update()->void:
+	var start:int=Time.get_ticks_usec()
+	for group:Dictionary in _groups:
+		var batch:MultiMesh=group.node.multimesh
+		for i:int in group.items.size():
+			var item:Dictionary=group.items[i]
+			var actor:Zombie000Base=item.actor
+			if not is_instance_valid(actor) or not _lease.is_active(actor) or _lease._active[actor.get_instance_id()].proxy!=item.proxy:
+				invalid+=1
+				push_error("R5F packet ownership changed")
+				return
+			var current:Dictionary=_phase.current(actor)
+			if not _phase.admits(actor,current) or current.clip!=item.clip or not item.body.transform.is_equal_approx(Transform2D.IDENTITY) or item.body.modulate!=Color.WHITE or actor.modulate!=Color.WHITE:
+				invalid+=1
+				push_error("R5F packet escaped stable visual gate")
+				return
+			batch.set_instance_transform_2d(i,actor.transform)
+			var c:float=_compiler.cursor(item.proxy.get_meta("key_times"),float(current.phase))
+			var whole:int=floori(c)
+			var fraction:int=clampi(roundi((c-whole)*1048576.0),0,1048575)
+			batch.set_instance_custom_data(i,Color(float(whole),float(fraction>>10),float(fraction&1023),float(item.recipe_index)))
+	# Non-packet actors keep exactly the old per-actor path.
+	for id:int in _lease._active:
+		if _receipts.has(id):continue
+		var item:Dictionary=_lease._active[id]
+		var actor:Zombie000Base=_lease._watched[id].actor
+		var current:Dictionary=_phase.current(actor)
+		if not _phase.admits(actor,current) or current.clip!=item.clip:
+			invalid+=1
+			push_error("R5F nonpacket state escaped gate")
+			return
+		_compiler.seek(item.proxy,float(current.phase))
+	update_usec.append(Time.get_ticks_usec()-start)
+
+func restore()->void:
+	for item:Dictionary in _receipts.values():
+		if is_instance_valid(item.proxy):
+			var current:Dictionary=_phase.current(item.actor)
+			_compiler.seek(item.proxy,float(current.phase))
+			item.proxy.show()
+		if is_instance_valid(item.shadow):item.shadow.show()
+	for group:Dictionary in _groups:
+		if is_instance_valid(group.node):group.node.free()
+	_groups.clear();_receipts.clear()
+
+func report()->Dictionary:
+	return {"packets":_groups.size(),"actors":_receipts.size(),"recipes":_catalog.recipe_count,
+		"bytes":_catalog.bytes,"source_atlas_bytes":_catalog.source_bytes,"dimensions":_catalog.dimensions,
+		"invalid":invalid}

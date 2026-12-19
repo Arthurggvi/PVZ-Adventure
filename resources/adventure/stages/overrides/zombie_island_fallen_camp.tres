@@ -6,9 +6,9 @@
 [ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
 [ext_resource type="Resource" path="res://resources/weather/fallen_camp_normal_weather.tres" id="weather_normal"]
 [ext_resource type="Resource" path="res://resources/weather/fallen_camp_nightmare_weather.tres" id="weather_nightmare"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/fallen_camp_normal.mp3" id="music_normal"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/fallen_camp_nightmare.mp3" id="music_nightmare"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/fallen_camp_boss.mp3" id="music_boss"]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="CampBoss"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/zombie_island_fallen_camp_nightmare.tres" id="CampNightmareWaves"]
 
 [sub_resource type="Resource" id="edgar_key_upper"]
 script = ExtResource("Entry")
@@ -35,11 +35,39 @@ boss_exit_reason = 2
 action = 5
 action_drop_table = SubResource("EdgarKeyDrops")
 
+[sub_resource type="Resource" id="BlackGeneralEncounter"]
+script = ExtResource("CampBoss")
+encounter_id = &"zombie_island.fallen_camp.nightmare.black_general"
+boss_type = 2
+timing = 4
+wave = 50
+natural_waves = 2
+summon_rule = 2
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 5.0
+summon_count = 2
+phase_two_summon_count = 3
+max_alive_periodic_summons = 8
+summon_zombie_weights = Dictionary[int, int]({
+1: 4,
+3: 2,
+5: 1
+})
+summon_tier_weights = Dictionary[StringName, int]({
+&"veteran": 1
+})
+wait_for_death_presentation = true
+skill_summon_tier = &"veteran"
+
 [resource]
 script = ExtResource("Override")
 normal_weather_sequence = ExtResource("weather_normal")
 nightmare_weather_sequence = ExtResource("weather_nightmare")
-normal_battle_music = ExtResource("music_normal")
-nightmare_battle_music = ExtResource("music_nightmare")
-nightmare_boss_music = ExtResource("music_boss")
+normal_battle_music_path = "res://resources/adventure/audio/fallen_camp_normal.mp3"
+nightmare_battle_music_path = "res://resources/adventure/audio/fallen_camp_nightmare.mp3"
+nightmare_boss_music_path = "res://resources/adventure/audio/fallen_camp_boss.mp3"
 additional_nightmare_events = Array[ExtResource("Event")]([SubResource("BlackGeneralEdgarKey")])
+nightmare_wave_profile = ExtResource("CampNightmareWaves")
+replace_nightmare_bosses = true
+nightmare_bosses = Array[ExtResource("CampBoss")]([SubResource("BlackGeneralEncounter")])

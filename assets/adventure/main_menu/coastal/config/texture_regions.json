@@ -1,0 +1,199 @@
+{
+  "canvas": [
+    1672,
+    941
+  ],
+  "receiver_atlas": {
+    "channels": [
+      [
+        0.0,
+        154.0,
+        567.0,
+        372.0,
+        0.0,
+        479.0
+      ],
+      [
+        365.0,
+        0.0,
+        537.0,
+        396.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        426.0,
+        568.0,
+        393.0,
+        567.0,
+        479.0
+      ],
+      [
+        653.0,
+        104.0,
+        775.0,
+        479.0,
+        537.0,
+        0.0
+      ]
+    ],
+    "size": [
+      1312.0,
+      872.0
+    ]
+  },
+  "regions": {
+    "assets/boat_light_uv.rgba32f": [
+      1450.0,
+      185.0,
+      220.0,
+      245.0
+    ],
+    "assets/boat_premult.rgba32f": [
+      1450.0,
+      185.0,
+      220.0,
+      245.0
+    ],
+    "assets/clean_light_uv.rgba32f": [
+      1446.0,
+      181.0,
+      226.0,
+      251.0
+    ],
+    "assets/clean_plate.png": [
+      1446.0,
+      181.0,
+      226.0,
+      251.0
+    ],
+    "assets/fixed_light_uv.rgba32f": [
+      1426.0,
+      372.0,
+      161.0,
+      93.0
+    ],
+    "assets/fixed_premult.rgba32f": [
+      1426.0,
+      372.0,
+      161.0,
+      93.0
+    ],
+    "assets/harbor_masks.png": [
+      1212.0,
+      138.0,
+      460.0,
+      537.0
+    ],
+    "attenuation_maps/receivers.rgba32f": [
+      0.0,
+      122.0,
+      1428.0,
+      819.0
+    ],
+    "entry_assets/furniture_market.png": [
+      357.0,
+      305.0,
+      200.0,
+      136.0
+    ],
+    "entry_assets/harbor.png": [
+      0.0,
+      0.0,
+      1672.0,
+      941.0
+    ],
+    "entry_assets/home.png": [
+      46.0,
+      171.0,
+      325.0,
+      305.0
+    ],
+    "entry_assets/library.png": [
+      470.0,
+      39.0,
+      349.0,
+      249.0
+    ],
+    "entry_assets/noticeboard.png": [
+      965.0,
+      540.0,
+      241.0,
+      303.0
+    ],
+    "entry_assets/research.png": [
+      793.0,
+      148.0,
+      493.0,
+      328.0
+    ],
+    "entry_assets/shop.png": [
+      0.0,
+      451.0,
+      414.0,
+      408.0
+    ],
+    "finish_maps/local_emission.png": [
+      137.0,
+      161.0,
+      1067.0,
+      624.0
+    ],
+    "finish_maps/source_halo.png": [
+      121.0,
+      148.0,
+      1100.0,
+      648.0
+    ],
+    "wind_assets/awning_light_uv.rgba32f": [
+      161.0,
+      582.0,
+      226.0,
+      130.0
+    ],
+    "wind_assets/awning_plate.png": [
+      166.0,
+      586.0,
+      224.0,
+      128.0
+    ],
+    "wind_assets/awning_plate_uv.rgba32f": [
+      166.0,
+      586.0,
+      224.0,
+      128.0
+    ],
+    "wind_assets/awning_premult.rgba32f": [
+      161.0,
+      582.0,
+      226.0,
+      130.0
+    ],
+    "wind_assets/awning_support.png": [
+      166.0,
+      586.0,
+      226.0,
+      131.0
+    ],
+    "wind_assets/boat_without_flag.rgba32f": [
+      1450.0,
+      185.0,
+      220.0,
+      245.0
+    ],
+    "wind_assets/canopy_weights.png": [
+      0.0,
+      0.0,
+      940.0,
+      179.0
+    ],
+    "wind_assets/flag_premult.rgba32f": [
+      1588.0,
+      194.0,
+      38.0,
+      30.0
+    ]
+  },
+  "schema_version": 2
+}

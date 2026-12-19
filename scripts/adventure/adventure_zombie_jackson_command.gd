@@ -65,13 +65,13 @@ func _on_death() -> void:
         Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
         Zombie000Base.E_ZInitAttr.Lane: lane,
         Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
+        Zombie000Base.E_ZInitAttr.AllowsLootDrops: _leader.allows_loot_drops,
+        Zombie000Base.E_ZInitAttr.StartsHypnotized: _leader.is_hypno,
     }
-    var child: Zombie000Base = manager.create_norm_zombie(
+    manager.create_norm_zombie(
         CharacterRegistry.ZombieType.Z010Dancer, manager.all_zombie_rows[lane],
         attrs, _leader.global_position, Callable(self, "_mark_death_summon"),
         _leader.inherited_child_modifier())
-    if is_instance_valid(child) and _leader.is_hypno:
-        child.be_hypno()
 
 func _mark_death_summon(zombie: Zombie010Dancer) -> void:
     zombie.init_independent_reinforcement()

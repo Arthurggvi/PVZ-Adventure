@@ -43,6 +43,9 @@ func _set_grading(enabled: bool) -> void:
 	if is_instance_valid(battle_hud) and battle_hud.is_inside_tree():
 		battle_hud.custom_viewport = target
 	_surface.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+	if not enabled:
+		# 两组 HUD 已交还主视口。只停止更新仍会保留全尺寸颜色目标。
+		_surface.size = Vector2i(2, 2)
 
 ## 匹配窗口的逻辑尺寸及实际像素密度，使 HUD 在缩放后仍保持锐利。
 func _resize_surface() -> void:

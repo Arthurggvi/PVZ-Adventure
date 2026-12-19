@@ -1,0 +1,97 @@
+{
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sources": [
+    {
+      "file": "voltage_flash.mp3",
+      "author": "jensfelger",
+      "url": "https://freesound.org/people/jensfelger/sounds/367451/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/367/367451_6750383-hq.mp3",
+      "sha256": "987635b267df3c275a9ac55cdbad0d8d2592764828a351d04f8a404f9f6a2475",
+      "use": "Existing command, insulation stress, containment failure and post-burst sparks."
+    },
+    {
+      "file": "voltage_arc.mp3",
+      "author": "jensfelger",
+      "url": "https://freesound.org/people/jensfelger/sounds/367455/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/367/367455_6750383-hq.mp3",
+      "sha256": "753097e49f7f524832f87128fdd761a53a8724b500e182b7491ba80ce6f33dde",
+      "use": "Existing inflow, sustained axial current, and residual electrical breakdown."
+    },
+    {
+      "file": "furnace_recording.mp3",
+      "author": "jose9",
+      "url": "https://freesound.org/people/jose9/sounds/746179/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/746/746179_628974-hq.mp3",
+      "sha256": "fb934569679ce7d7e55b273bf85a1a896a762fb91c7ca8ec506db3c411e14700",
+      "use": "Existing furnace load before and after the gate opens."
+    },
+    {
+      "file": "deep_rumble.mp3",
+      "author": "swiftoid",
+      "url": "https://freesound.org/people/swiftoid/sounds/184313/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/184/184313_854782-hq.mp3",
+      "sha256": "8f70813072131a920fff064fa6e89967e6b6bb7cbe8bccfb9f5f0f7ccd074db9",
+      "use": "Existing accumulation and overload beds; the original arena rumble tail is mixed at 55% of the previous stem gain."
+    },
+    {
+      "title": "Experimental_Explosion_8",
+      "author": "SignatureSoundsOrg",
+      "url": "https://freesound.org/people/SignatureSoundsOrg/sounds/869468/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/869/869468_19205925-hq.mp3",
+      "sha256": "05d16cee074be701b8339f8266254ad308f28cd9b120fb4a3761ac6236e1d0fe",
+      "use": "Gate: 560 Hz–8.1 kHz shear onset at +33 ms. Main: 106 Hz–2.05 kHz rough body at +38 ms and 940 Hz–8.8 kHz peel from +60 ms towards the left; shorter layered envelopes cut the original six-second sustained sound."
+    },
+    {
+      "title": "Explosion_01.wav",
+      "author": "tommccann",
+      "url": "https://freesound.org/people/tommccann/sounds/235968/",
+      "license": "CC0-1.0",
+      "download": "https://cdn.freesound.org/previews/235/235968_4265427-hq.mp3",
+      "sha256": "363b19fb2898e10ea865d61e7a00e7444e77261e547cc6f1b961c031fd7f1c05",
+      "use": "Main: broadband attack cut to 0.383 s at 0.98x final / 1.12x local, with a 92–310 Hz central punch from +14 ms, a rightward high-frequency tear at +103 ms and lower bridge returns at +340 ms and (final only) +790 ms."
+    },
+    {
+      "title": "Muffled Distant Explosion",
+      "author": "NenadSimic",
+      "url": "https://opengameart.org/content/muffled-distant-explosion",
+      "license": "CC0-1.0",
+      "download": "https://opengameart.org/sites/default/files/NenadSimic%20-%20Muffled%20Distant%20Explosion.wav",
+      "sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f",
+      "use": "Gate: central downbeat from 0.009 s at 1.48x. Main: log-drum pressure layer from 0.006 s at 1.16x final / 1.28x local, 32–230 Hz; softer 44–340 Hz return at +520 ms."
+    },
+    {
+      "title": "Mechanical Explosion",
+      "author": "Spring Spring",
+      "url": "https://opengameart.org/content/mechanical-explosion",
+      "license": "CC0-1.0",
+      "download": "https://opengameart.org/sites/default/files/mechanical_explosion.wav",
+      "sha256": "13e9f713bd0d5921b223b01d29d68bb7625a1a1fbf1894af35ebfd5ef72c8632",
+      "use": "Gate: metal clatter from 0.000 s, 0.90x final / 1.04x local, 65 Hz–9.9 kHz; short filtered left and right reflections at +75 and +140 ms."
+    }
+  ],
+  "tracks": {
+    "local.ogg": {
+      "sha256": "e871d8b869b2b85d631be653be4b47c454267c20d05edeba82b23d919ba3f9eb",
+      "duration_s": 15.4,
+      "gate_s": 6.95,
+      "main_s": 10.4,
+      "integrated_lufs": -14.47,
+      "decoded_true_peak_dbtp": -2.33
+    },
+    "final.ogg": {
+      "sha256": "e0e772af78b07acb5eb2396eca398db98921d59d1e906f70285df407b9a88b28",
+      "duration_s": 26.4,
+      "gate_s": 12.65,
+      "main_s": 19.2,
+      "integrated_lufs": -14.25,
+      "decoded_true_peak_dbtp": -1.66
+    }
+  },
+  "mix": "48 kHz stereo. Original cue-aligned industrial beds rebuilt from the existing source bank. Both release events are new composites. High-passed stereo difference above 140 Hz for new source layers; the log-drum and 92–310 Hz impact reinforcement are centred. The local variant uses shorter tails, softer gain and 76% of the final stereo width.",
+  "master": "Soft saturation, stereo-linked look-ahead limiting at 192 kHz (3 ms attack, 57 ms release), extra codec margin, Vorbis quality 7. Measurements use FFmpeg loudnorm on the decoded shipping Ogg."
+}

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="battle"]
+[ext_resource type="Script" path="res://scripts/adventure/abandoned_school_battle.gd" id="entry"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/abandoned_school/ruins.webp" id="ruins"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/abandoned_school/memory.webp" id="memory"]
+[ext_resource type="Script" path="res://scripts/adventure/abandoned_school/temporal_controller.gd" id="controller"]
+
+[sub_resource type="RectangleShape2D" id="SchoolDefeat"]
+size = Vector2(150, 750)
+
+[sub_resource type="RectangleShape2D" id="SchoolDetect"]
+size = Vector2(1500, 750)
+
+[node name="AbandonedSchoolBattle" instance=ExtResource("battle")]
+script = ExtResource("entry")
+
+[node name="BackgroundManager" parent="Manager" node_paths=PackedStringArray("background")]
+background = NodePath("../../CanvasLayerBG/BoardArt")
+
+[node name="ZombieManager" parent="Manager" index="1"]
+zombie_range_pos_x = Vector2(-300, 1370)
+
+[node name="Background" parent="CanvasLayerBG" index="0"]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome"]
+position = Vector2(-28.93, 367)
+shape = SubResource("SchoolDefeat")
+
+[node name="BoardArt" type="Sprite2D" parent="CanvasLayerBG"]
+z_index = -1
+position = Vector2(-150, 0)
+scale = Vector2(0.853125, 0.9375)
+texture = ExtResource("ruins")
+centered = false
+
+[node name="SchoolTemporalController" type="Node" parent="."]
+script = ExtResource("controller")
+memory_texture = ExtResource("memory")
+enable_combat_phases = true
+
+[node name="Camera2D" parent="." index="18"]
+zoom = Vector2(0.8, 0.8)
+limit_left = -150
+limit_top = 0
+limit_right = 1215
+limit_bottom = 750
+zombie_preview_position = Vector2(-117.5, 0)
+listen_for_battle_shake = false
+
+[node name="CollisionShape2D" parent="DetectComponentGlobal/Area2D"]
+position = Vector2(555, 375)
+shape = SubResource("SchoolDetect")

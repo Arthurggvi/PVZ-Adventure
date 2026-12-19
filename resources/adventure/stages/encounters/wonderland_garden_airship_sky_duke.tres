@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BossEncounterDefinition" format=3 uid="uid://db4rpf8x6n2sh"]
+
+[ext_resource type="Script" uid="uid://d3gxfbgu6u74g" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="encounter"]
+[ext_resource type="Script" uid="uid://b2hhm4caynkqk" path="res://scripts/character/zombie_boss/sky_duke/sky_duke_encounter_rules.gd" id="rules"]
+
+[sub_resource type="Resource" id="MainlineRules"]
+script = ExtResource("rules")
+
+[resource]
+script = ExtResource("encounter")
+encounter_id = &"wonderland.garden_airship.nightmare.sky_duke"
+boss_type = 7
+timing = 4
+wave = 50
+mainline_max_health_override = 98000
+mainline_skill_configuration = SubResource("MainlineRules")
+require_defeat = true
+natural_waves = 1
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 10.0
+summon_count = 3
+phase_two_summon_count = 4
+max_alive_periodic_summons = 12
+summon_zombie_weights = Dictionary[int, int]({
+34: 3,
+41: 3,
+42: 4
+})
+summon_tier_weights = Dictionary[StringName, int]({
+&"base": 1
+})

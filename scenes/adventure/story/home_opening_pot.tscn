@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/home/ui/decor/furniture_catalog.png" id="catalog"]
+
+[sub_resource type="AtlasTexture" id="Pot"]
+atlas = ExtResource("catalog")
+region = Rect2(960, 576, 192, 192)
+filter_clip = true
+
+[node name="HomeOpeningPot" type="Sprite2D"]
+position = Vector2(45, -28)
+scale = Vector2(0.66, 0.66)
+texture = SubResource("Pot")

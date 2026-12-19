@@ -6,7 +6,7 @@ class_name SnowMountainWaveSupport
 const DRAIN_SECONDS: float = 0.25
 ## 滑雪每次最多新建四只，避免一次补齐积压配额造成 Android 主线程卡顿。
 const BONUS_BATCH_LIMIT: int = 4
-## 妇人战期间自然增援的刷新周期。
+## 凯莱赫在场时的基础增援间隔，单位为战斗秒，主线另按地区频率调整。
 const BOSS_WAVE_SECONDS: float = 22.0
 ## 妇人战自然刷怪占倒数第二波原始计划的比例。
 const BOSS_WAVE_RATIO: float = 0.5
@@ -38,7 +38,7 @@ func setup(wave_manager: ZombieWaveManager, manager: ZombieManager,
 ## 登记Boss时仍属同一会话；关闭处理器时统一拆除信号和定时器。
 func _ready() -> void:
     _boss_timer = Timer.new()
-    _boss_timer.wait_time = BOSS_WAVE_SECONDS
+    _boss_timer.wait_time = BOSS_WAVE_SECONDS / AdventureCombatAccess.spawn_rate_for(zombies.game_para)
     _boss_timer.timeout.connect(_on_boss_wave)
     add_child(_boss_timer)
     zombies.boss_member_registered.connect(_on_boss_registered)
@@ -59,16 +59,17 @@ func on_wave_started(wave_number: int) -> void:
     if profile == null or profile.bonus_zombie_type == CharacterRegistry.ZombieType.Null:
         return
     _pending.clear() # 每波只兑现本波配额；清除旧波欠账，避免噩梦后期仍在补第一批滑雪。
-    var fixed_count: int = zombies.all_zombie_rows.size() if wave_number == SKI_FLAG_WAVE else 0 # 固定行也计入本波滑雪配额。
+    var explicit_schedule: bool = not profile.bonus_wave_counts.is_empty()
+    var fixed_wave: bool = profile.bonus_fixed_row_waves.has(wave_number) if explicit_schedule else wave_number == SKI_FLAG_WAVE
+    var count: int = profile.bonus_count_at(wave_number)
+    var band: WaveBandDefinition = AdventureWavePlanner.find_band(profile, wave_number)
+    var tiers: Dictionary = band.resolved_bonus_tiers()
+    var fixed_count: int = mini(count, zombies.all_zombie_rows.size()) if fixed_wave else 0
     if fixed_count > 0:
-        for lane: int in range(fixed_count): # 第四旗每条仍配置的行各有一只三阶滑雪。
-            _enqueue(wave_number - 1, lane, &"elite")
-    var progress: float = float(wave_number - 1) / float(maxi(1, profile.wave_count - 1)) # 零到一的递增进度。
-    var count: int = roundi(lerpf(profile.bonus_first_wave_count,
-            profile.bonus_final_wave_count, progress)) # 普通与噩梦同一套 1–12 配额。
-    var band: WaveBandDefinition = AdventureWavePlanner.find_band(profile, wave_number) # 等阶与本波一致。
-    for index: int in range(maxi(0, count - fixed_count)): # 预排六只优先占用本波配额，剩余名额独立抽阶。
-        _enqueue(wave_number - 1, -1, _pick_tier(band.tier_weights))
+        for lane: int in range(fixed_count):
+            _enqueue(wave_number - 1, lane, _pick_tier(tiers) if explicit_schedule else &"elite")
+    for index: int in range(maxi(0, count - fixed_count)):
+        _enqueue(wave_number - 1, -1, _pick_tier(tiers))
     _drain_pending()
 
 ## 妇人在场期间复用倒数第二波的随机池，以其未减量计划的一半继续生成。
@@ -96,12 +97,10 @@ func _on_boss_wave() -> void:
         if zombies.available_zombie_slots(1) == 0:
             break
         _spawn_entry(planned[index])
-    var progress: float = float(reference_wave - 1) / float(maxi(1, profile.wave_count - 1))
-    var normal_ski: int = roundi(lerpf(profile.bonus_first_wave_count,
-            profile.bonus_final_wave_count, progress)) # 滑雪同样减半，仍不挤占常规权重。
+    var normal_ski: int = profile.bonus_count_at(reference_wave)
+    var tiers: Dictionary = AdventureWavePlanner.find_band(profile, reference_wave).resolved_bonus_tiers()
     for index: int in range(roundi(normal_ski * BOSS_WAVE_RATIO)):
-        _enqueue(waves.curr_wave, -1, _pick_tier(
-                AdventureWavePlanner.find_band(profile, reference_wave).tier_weights), true)
+        _enqueue(waves.curr_wave, -1, _pick_tier(tiers), true)
     _drain_pending()
 
 ## 单个增援复用场景选行、自然刷新归属及等阶绑定；没有冰道时雪橇退化为普僵。

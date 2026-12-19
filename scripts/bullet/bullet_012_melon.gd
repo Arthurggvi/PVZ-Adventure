@@ -6,10 +6,12 @@ class_name Bullet012Melon
 const Phantom = preload("res://scripts/adventure/research/melon_phantom_visual.gd")
 ## 幻影只记最近七个物理位置，在发射之间不分配尾迹节点。
 const TRAIL_SIZE: int = 7
-## 脱线一击沿原受击方向推开约五分之一格。
-const KNOCKBACK_DISTANCE: float = 20.0
-## 震撼每次加一秒，剩余时间上限三秒，其他来源的更长眩晕仍保留。
-const STUN_LIMIT: float = 3.0
+## 脱线一击沿原受击方向推开约 6.67 个世界像素。
+const KNOCKBACK_DISTANCE: float = 20.0 / 3.0
+## 震撼每次命中的原始眩晕增量，单位为游戏秒。
+const STUN_SECONDS: float = 1.0
+## 西瓜能叠加到的剩余眩晕上限，单位为游戏秒。
+const STUN_LIMIT: float = 1.25
 ## 限制同一物理步创建的转职瓜飞溅特效；多发照常结算。
 const IMPACT_LIMIT: int = 8
 ## 由本战场弹体容器记录特效帧号与当帧次数。
@@ -31,12 +33,24 @@ var _phantom: bool = false
 var _landing_only: bool = false
 ## 初始化后已乘卡片和转职倍率的弹体值，避免继承直击目标专属修正。
 var _scaled_damage: int
+## 重磅次弹对单目标的共享伤害额度；无次弹标识时不介入原生命中。
+var _secondary_budget: Dictionary = {}
+## 单目标单子轮次弹最多消耗的原始伤害。
+var _secondary_limit: int = 0
+## 列阵中的子轮编号，避免不同轮共用同一额度。
+var _secondary_round: int = 0
 ## 一颗瓜对同一个真实承伤者只生效一次，包括代伤者。
 var _hit_scope: CombatHitScope
 ## 幻影环形历史中最新的采样索引。
 var _trail_cursor: int = 0
 ## 固定容量的幻影世界轨迹；普通瓜不会分配位置。
 var _trail := PackedVector2Array()
+
+## [param budget] 是同次齐射共享字典，[param limit] 为该子轮每名目标上限，[param round_index] 区分列阵轮次。
+func configure_secondary_budget(budget: Dictionary, limit: float, round_index: int) -> void:
+	_secondary_budget = budget
+	_secondary_limit = maxi(1, roundi(limit))
+	_secondary_round = round_index
 
 ## 发出前冻结转职：[param full_splash]、[param knockback]、[param stun] 和 [param phantom]。
 ## [param landing_only] 为真时这是瞄准真实地格的重磅次弹，仍由原生受击框在落地段结算。
@@ -80,12 +94,6 @@ func _physics_process(delta: float) -> void:
 	if _promoted and is_instance_valid(target_enemy):
 		if not _can_attack_character(target_enemy, false) or target_enemy.is_hypno:
 			target_enemy = null
-		elif target_enemy.lane >= 0 and target_enemy.lane != lane and is_instance_valid(Global.main_game):
-			var manager: ZombieManager = Global.main_game.zombie_manager # 合行或动态地形退场时先核对新攻击线。
-			if manager.is_lane_open(target_enemy.lane):
-				lane = target_enemy.lane
-				global_pos_y_shadow = manager.all_zombie_rows[lane].zombie_create_position.global_position.y
-				z_index = lane * 50 + 45
 	super(delta)
 	if _phantom and not is_queued_for_deletion():
 		_trail_cursor = (_trail_cursor + 1) % TRAIL_SIZE
@@ -119,49 +127,56 @@ func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode
 		armor: float, bonus: Vector2i) -> Zombie000Base:
 	if not _promoted:
 		return super(zombie, mode, armor, bonus)
-	return _hit_promoted_zombie(zombie, attack_value, mode, armor, bonus, trigger_be_attack_sfx)
+	return _hit_promoted_zombie(zombie, attack_value, mode, armor, bonus, trigger_be_attack_sfx, _impact_receipt())
 
 ## [param enemy] 已通过原生溅射几何筛选；[param native_damage] 为普通西瓜的分摊值。
 func _resolve_splash(enemy: Character000Base, native_damage: int) -> void:
 	if enemy.is_hypno or not is_attack_active():
 		return
-	var damage: int = _scaled_damage if _full_splash else native_damage # 普通路线继续分摊；爆碎逐个拿完整基础值。
+	var damage: int = roundi(scale_payload_damage(_scaled_damage) * 0.55) if _full_splash else native_damage # 普通路线继续分摊；爆碎逐个拿完整基础值。
 	if _full_splash and attack_context != null:
 		damage = attack_context.modify_damage(damage, enemy)
 	if enemy is Zombie000Base:
 		var armor: float = attack_context.armor_multiplier if attack_context != null else 1.0 # 溅射走已有的防具和代伤门面。
+		var splash_receipt: Variant = {} if torchwood_infusion != null else null
 		var casualty: Zombie000Base = _hit_promoted_zombie(enemy, damage, BulletRegistry.AttackMode.Penetration,
-			armor, Vector2i(0, -1), false) # 每个溅射对象使用同一颗瓜的命中资格。
+			armor, Vector2i(0, -1), false, splash_receipt)
+		note_torchwood_receipt(splash_receipt, true) # 每个溅射对象使用同一颗瓜的命中资格。
 		if attack_context != null:
 			attack_context.resolve_kill(casualty)
 	else:
-		enemy.be_attacked_bullet(damage, BulletRegistry.AttackMode.Penetration, true, false, 0, -1, null, _hit_scope)
+		var splash_receipt: Variant = {} if torchwood_infusion != null else null
+		enemy.be_attacked_bullet(damage, BulletRegistry.AttackMode.Penetration, true, false, 0, -1, splash_receipt, _hit_scope)
+		note_torchwood_receipt(splash_receipt, true)
 		if attack_context != null and is_instance_valid(enemy) and enemy is ZB000Base and enemy.is_death:
 			attack_context.resolve_kill(enemy)
 
 ## 对 [param zombie] 结算 [param damage] 和既有 [param mode]、[param armor]、[param bonus]。
 ## [param play_sfx] 只在直接命中时沿用原生受击声；普通伤害无状态时不申请回执。
 func _hit_promoted_zombie(zombie: Zombie000Base, damage: int, mode: BulletRegistry.AttackMode,
-		armor: float, bonus: Vector2i, play_sfx: bool) -> Zombie000Base:
-	var receipt: Variant = {} if _knockback or _stun else null # 仅控制词条需要读取代伤后的实体。
-	var casualty: Zombie000Base = (zombie.hp_component as HpComponentZombie).apply_hit(
-		damage, mode, true, play_sfx, true, armor, bonus.x, bonus.y, receipt, _hit_scope) # 防具与代伤由生命路由决定。
-	if receipt is Dictionary and not receipt.get("duplicate_hit", false):
-		var recipient: Variant = receipt.get("recipient", zombie) # 敌人可能在扣血时被移除。
-		if is_instance_valid(recipient) and recipient is Zombie000Base and not recipient.is_death \
-				and not recipient.is_hypno and recipient.can_receive_control_effects():
-			_apply_control(recipient)
+		armor: float, bonus: Vector2i, play_sfx: bool, supplied_receipt: Variant = null) -> Zombie000Base:
+	if _secondary_limit > 0:
+		var key: String = "%d:%d" % [_secondary_round, zombie.get_instance_id()] # 同一子轮对同一真实目标累计原始伤害。
+		var remaining: int = maxi(0, _secondary_limit - int(_secondary_budget.get(key, 0))) # 不允许同目标重复吃满次弹。
+		damage = mini(damage, remaining)
+		_secondary_budget[key] = int(_secondary_budget.get(key, 0)) + damage
+		if damage <= 0:
+			return null
+	var receipt: Variant = supplied_receipt if supplied_receipt is Dictionary else ({} if _knockback or _stun else null) # 仅控制词条需要读取代伤后的实体。
+	var casualty: Zombie000Base = HitTransaction.apply_zombie_damage(zombie, damage, mode,
+		play_sfx, armor, bonus, receipt, _hit_scope) # 防具与代伤由生命路由决定。
+	var recipient := HpComponent.hit_recipient(receipt) # 同一实击产生两条独立的控制请求。
+	if recipient is Zombie000Base and not recipient.is_hypno:
+		_apply_control(recipient)
 	return casualty
 
-## 仅给实际接触且允许受控的 [param target] 施加本发词条。
+## 对同一实际承伤者 [param target] 分别提交水平击退与眩晕，任一请求被拒绝都不影响另一个。
 func _apply_control(target: Zombie000Base) -> void:
 	if _knockback:
 		target.apply_projectile_knockback(KNOCKBACK_DISTANCE)
 	if _stun:
-		var timer: Timer = target.all_timer[Character000Base.E_TimerType.Stun] # 读原生剩余时间，不建立第二份眩晕。
-		var remaining: float = timer.time_left if is_instance_valid(timer) else 0.0 # 已过期时从零起算。
-		if remaining < STUN_LIMIT:
-			target.be_stunned(minf(STUN_LIMIT, remaining + 1.0))
+		AdventurePlantNegativeEffects.stun(target, STUN_SECONDS,
+			Character000Base.ControlSettlement.Stack.EXTEND, STUN_LIMIT)
 
 ## [param enemy] 可为空，仍需为落地表现占用一份预算。
 func _should_show_impact(enemy: Character000Base) -> bool:

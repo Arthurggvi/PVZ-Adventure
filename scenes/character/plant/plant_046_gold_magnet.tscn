@@ -154,12 +154,12 @@ centered = false
 [node name="Marker2DCoin" type="Marker2D" parent="Body/BodyCorrect" index="15"]
 position = Vector2(62, 35)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_t6jq4")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_k6o72")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")

@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" uid="uid://dnlyx25yj7ugo" path="res://scripts/fx/plant_effect/plant_effect_004_bomb_doom.gd" id="1_doom"]
+[ext_resource type="Shader" path="res://shaders/adventure/doom_blast.gdshader" id="2_doom"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_doom"]
+shader = ExtResource("2_doom")
+
+[sub_resource type="Gradient" id="Gradient_clear"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="Texture_clear"]
+gradient = SubResource("Gradient_clear")
+width = 2
+
+[node name="BombEffect" type="Node2D"]
+visible = false
+script = ExtResource("1_doom")
+
+[node name="Plume" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_doom")
+show_behind_parent = true
+offset_left = -360.0
+offset_top = -390.0
+offset_right = 360.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = SubResource("Texture_clear")
+expand_mode = 1

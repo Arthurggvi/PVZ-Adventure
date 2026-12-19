@@ -2,12 +2,6 @@ extends Node
 class_name GlobalGameState
 
 const DEFAULT_COIN_VALUE: int = 0
-const DEFAULT_CURR_NUM_NEW_GARDEN_PLANT: int = 3
-const DEFAULT_GARDEN_DATA: Dictionary = {
-	"num_bg_page_0": 1,
-	"num_bg_page_1": 1,
-	"num_bg_page_2": 1,
-}
 const DEFAULT_CURR_ALL_LEVEL_STATE_DATA: Dictionary = {}
 """
 ## 一个关卡的游戏状态的例子
@@ -24,13 +18,19 @@ var coin_value: int = DEFAULT_COIN_VALUE:
 		coin_value = value
 		coin_value_changed.emit(coin_value)
 
-var curr_num_new_garden_plant: int = DEFAULT_CURR_NUM_NEW_GARDEN_PLANT
-var garden_data: Dictionary = DEFAULT_GARDEN_DATA.duplicate(true)
 var curr_all_level_state_data: Dictionary = DEFAULT_CURR_ALL_LEVEL_STATE_DATA.duplicate(true)
 ## 上次出战卡片的身份引用，按卡槽顺序保存；不含价格、冷却等运行状态。
 var selected_cards: Array[ResourceCardReference] = []
 ## 玩家冒险库存、卡 UID、地区进度的唯一运行态；与原版选卡模板隔离。
 var adventure_state: AdventureState = AdventureState.new()
+## 独立乱流持久快照；全局仅保存纯 JSON，不加载模式脚本或资源。
+var rift_checkpoint: Dictionary = {}
+## Independent ladder snapshot; pure JSON, no mode resources retained.
+var ladder_checkpoint: Dictionary = {}
+## 每日试炼纯 JSON 快照；不持有任何模式资源。
+var daily_trial_checkpoint: Dictionary = {}
+## 家园纯 JSON 快照；仅当前档案拥有，不保留三维资源。
+var home_checkpoint: Dictionary = {}
 
 ## 当前可用僵王角色，普通选卡按此列表筛选；默认包含博士，不受关卡自动出场配置影响。
 var curr_zombie_boss: Array[CharacterRegistry.ZombieBossType] = [
@@ -86,13 +86,23 @@ var curr_plant :Array[CharacterRegistry.PlantType]= [
 	CharacterRegistry.PlantType.P046GoldMagnet,
 	CharacterRegistry.PlantType.P047SpikeRock,
 	CharacterRegistry.PlantType.P048CobCannon,
-	CharacterRegistry.PlantType.P049PeaShooterDoubleReverse,
 	CharacterRegistry.PlantType.P050LightningReed,
 	CharacterRegistry.PlantType.P051Bloomerang,
 	CharacterRegistry.PlantType.P052ElectricPeashooter,
+	CharacterRegistry.PlantType.P053HeathSeeker,
+	CharacterRegistry.PlantType.P054Dandelion,
+	CharacterRegistry.PlantType.P055Snapdragon,
+	CharacterRegistry.PlantType.P056Citron,
+	CharacterRegistry.PlantType.P057MagicShroom,
+	CharacterRegistry.PlantType.P058Pamegranate,
+	CharacterRegistry.PlantType.P059PepperPult,
+	CharacterRegistry.PlantType.P060GoldBloom,
+	CharacterRegistry.PlantType.P061TurkeyPult,
+	CharacterRegistry.PlantType.P062Sapfling,
+	CharacterRegistry.PlantType.P063AppleMortar,
+	CharacterRegistry.PlantType.P064Pokra,
+	CharacterRegistry.PlantType.P065ThymeWarp,
 	CharacterRegistry.PlantType.P1001WallNutBowling,
-	CharacterRegistry.PlantType.P1002WallNutBowlingBomb,
-	CharacterRegistry.PlantType.P1003WallNutBowlingBig,
 ]
 
 var curr_zombie :Array[CharacterRegistry.ZombieType]= [

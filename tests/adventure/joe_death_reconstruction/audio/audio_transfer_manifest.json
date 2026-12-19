@@ -1,0 +1,38 @@
+{
+  "transport": "private Remote Desktop Commander tool result; no public upload",
+  "archive_sha256": "dfcacc59cdee0d23fc03b46cdd4d7cf037cccd5e28a353d3cffeac84db1d5ff7",
+  "files": [
+    {
+      "file": "joe_death_final.ogg",
+      "bytes": 155069,
+      "sha256": "6086c40d72df15d9f9c506a94ae3c400df4f3e86fbdc301fbfb973a9421eaac0",
+      "decoded_frames": 384000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_seconds": 8.0,
+      "sha256_verified": true
+    },
+    {
+      "file": "joe_death_continue.ogg",
+      "bytes": 115916,
+      "sha256": "6d5946afc0302c4e51a329c9ed9b1e72e59bf252e23e07ae566532648eeed6f3",
+      "decoded_frames": 240000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_seconds": 5.0,
+      "sha256_verified": true
+    }
+  ],
+  "copied_support_files": [
+    "README_audio.md",
+    "analyse_audio.py",
+    "audio_lib.py",
+    "audio_metrics.json",
+    "build_audio.py",
+    "fetch_sources.py",
+    "finalize_metadata.py",
+    "sources.json",
+    "timeline.json",
+    "verify_audio.py"
+  ]
+}

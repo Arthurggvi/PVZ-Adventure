@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/glass_sea_diver_payload_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/glass_sea_diver_bubble.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/bubble_pressure_pulse_cut_in_v2.svg" id="art_title"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/bubble_pressure_pulse_art.webp" id="art_icon"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+mode = 0
+
+[resource]
+script = ExtResource("1")
+id = &"bubble_pressure_pulse"
+display_name = "回响之灯"
+description = "在倒数三列随机召唤两根可啃食的友方灯条，每根3000生命，死亡或10秒后爆炸，对3×3格敌人造成1200伤害。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(0.22, 0.76, 0.89, 1)
+cut_in_title = ExtResource("art_title")
+icon = ExtResource("art_icon")
+cooldown_seconds = 110.0
+max_rank_cooldown_seconds = 80.0
+starts_on_cooldown = true
+effect = SubResource("Effect")

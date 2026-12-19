@@ -8,6 +8,7 @@ signal signal_living_bosses_changed()
 signal boss_member_registered(member: ZB000Base)
 ## 正常僵尸完成初始化与登记后发送，供光环等通用效果覆盖新实例。
 signal signal_zombie_created(zombie: Zombie000Base)
+signal signal_zombie_faction_changed(zombie: Zombie000Base)
 
 ## 记录同一实例的登场、死亡、离场和阶段清场条件。
 const BossTrace = preload("res://scripts/manager/zombie_manager/boss_lifecycle_trace.gd")
@@ -55,8 +56,10 @@ var _pending_boss_defeat_presentations: Dictionary[int, bool] = {}
 var _deferred_round_trophy_position: Vector2 = Vector2.INF
 ## 轮间计时已到，但仍须等死亡演出完成后交付过渡请求。
 var _next_round_waiting_for_boss_presentation: bool = false
-## 由 Boss 自行接管死亡演出时，钻石等待其原生完成通知。
-var _pending_boss_diamonds: Dictionary[int, bool] = {}
+## 按 Boss 实例暂存钻石数量，收到死亡演出完成通知时一次发放。
+var _pending_boss_diamonds: Dictionary[int, int] = {}
+## 已在真实击败时抽出的种子，随需要等待的死亡演出一起落地。
+var _pending_boss_seed_drops: Dictionary[int, Vector2i] = {}
 ## 本轮调用 Boss 胜利完成入口前置位，防止方法轨道重复触发；下一轮重新开启结算。
 var _boss_trophy_created := false
 ## 轮间读档暂存的数据；选卡完成后才恢复正常出战实例，避免选卡期间启动技能。
@@ -69,6 +72,8 @@ var _first_default_boss_frame: int = -1
 var _start_requested := false
 ## 轮次切换时递增，首波延迟不能从上一轮恢复到新一轮。
 var _round_generation: int = 0
+## Deferred fungal replacement reserves the dead host's slot and blocks premature victory.
+var _pending_fungal_bodies: int = 0
 
 #region 僵尸管理器参数
 ## 刷怪类型
@@ -96,6 +101,40 @@ var curr_zombie_num: int = 0
 var _transferred_enemy_slots: Dictionary[Zombie000Base, bool] = {}
 ## 本战斗场景内的修改器开关；开启时处决新生成的敌人，默认关闭。
 var cheat_instant_kill_enabled := false
+## 当前遭遇组普通僵尸的战斗承伤倍率；默认一倍，只在所属战场生效。
+var _encounter_zombie_damage_factor: float = 1.0
+## 全场易伤可覆盖魅惑僵尸，默认仍只影响敌方。
+var _encounter_includes_hypno := false
+## 最终遭遇清场后关闭本阶段敌方出生；不关闭战场更新、死亡演出或友军创建。
+var _final_enemy_spawns_closed: bool = false
+
+## 最终遭遇死亡时关闭后续出怪，并同步处决当前登记的全部存活敌方僵尸。
+## 原有死亡通知负责统计和注销，保留各物种死亡演出，不把魅惑友军纳入清场。
+func clear_enemy_zombies_on_final_defeat() -> void:
+	if _final_enemy_spawns_closed or not is_game_running():
+		return
+	_final_enemy_spawns_closed = true # 先封闭出生，再执行可能同步触发其他回调的死亡通知。
+	for zombie: Zombie000Base in all_zombies_1d.duplicate(): # 死亡信号会修改权威登记名单，因此只遍历一次快照。
+		if not is_instance_valid(zombie) or zombie.is_death or zombie.is_hypno:
+			continue
+		zombie.is_can_death_language = false # 终局处决不触发额外原生亡语。
+		zombie.character_death_not_disappear() # 原生强制死亡绕过血量、防具、无敌和易伤，不直接删节点。
+
+## [param factor] 是本遭遇普通僵尸的承伤倍率，Boss 仍使用独立配置。
+## [param include_hypno] 为真时连同魅惑僵尸一起生效。已登记和新生成的僵尸共用相同规则。
+func set_encounter_zombie_damage_factor(factor: float, include_hypno: bool = false) -> void:
+	if is_equal_approx(_encounter_zombie_damage_factor, factor) and _encounter_includes_hypno == include_hypno:
+		return
+	_encounter_zombie_damage_factor = factor
+	_encounter_includes_hypno = include_hypno
+	for zombie: Zombie000Base in all_zombies_1d: # 仅遭遇开始/结束时遍历一次，不增加逐帧或逐击名单查询。
+		if is_instance_valid(zombie) and is_instance_valid(zombie.hp_component):
+			_apply_encounter_damage(zombie.hp_component)
+
+## 把当前倍率和阵营范围一起写入 [param health]，受击时按当时的魅惑状态决定是否生效。
+func _apply_encounter_damage(health: HpComponent) -> void:
+	health.incoming_damage_factor = _encounter_zombie_damage_factor
+	health.incoming_damage_includes_hypno = _encounter_includes_hypno
 
 ## 参与自然提前刷新的实例 ID；魅惑、死亡或离树时注销。
 var _natural_refresh_zombie_ids: Dictionary[int, bool] = {}
@@ -181,7 +220,7 @@ func init_manager() -> void:
 			check_zombie_end_wave_timer.start()
 			zombie_wave_manager.flag_progress_bar.hide()
 			# 终末阶段重开时仍须初始化独立援军的选行。
-			if AdventureSession.owns_battle(game_para):
+			if AdventureCombatAccess.owns_combat(game_para):
 				zombie_refresh_types = game_para.zombie_refresh_types
 				zombie_wave_manager.zombie_wave_create_manager.zombie_choose_row_system.init_zombie_choose_row_system(all_zombie_rows)
 
@@ -217,7 +256,10 @@ func can_begin_adventure_phase(phase: StagePhaseDefinition) -> bool:
 ## 植物、阳光与卡组仍属于同一战场。
 func begin_adventure_phase(phase: StagePhaseDefinition) -> void:
 	assert(can_begin_adventure_phase(phase))
+	_final_enemy_spawns_closed = false # 阶段交接不继承上一阶段最终清场封锁。
+	set_encounter_zombie_damage_factor(1.0) # 连续战斗复用管理器，禁止上一阶段易伤流入终末。
 	_round_generation += 1
+	_pending_fungal_bodies = 0
 	if is_instance_valid(check_zombie_end_wave_timer):
 		check_zombie_end_wave_timer.stop()
 	if is_instance_valid(multi_round_end_wave_timer):
@@ -255,7 +297,7 @@ func start_game():
 			return
 	match monster_mode:
 		ConstLevelData.E_MonsterMode.Null:
-			if AdventureSession.owns_battle(game_para):
+			if AdventureCombatAccess.owns_combat(game_para):
 				main_game.adventure_runtime.start_phase()
 			return
 
@@ -306,8 +348,8 @@ func allows_boss_defeat_presentation(boss: ZB000Base) -> bool:
 		return false
 	var instance_id: int = boss.get_instance_id() # 演出许可仅授予本关死后仍保留登记的原实例。
 	return _pending_boss_defeat_presentations.has(instance_id) and _get_registered_boss(instance_id) == boss \
-		and (is_game_running() or (_boss_trophy_pending_id != 0 \
-			and main_game.main_game_progress == MainGameManager.E_MainGameProgress.GAME_OVER))
+		and (is_game_running() or (main_game.main_game_progress == MainGameManager.E_MainGameProgress.GAME_OVER \
+			and (_boss_trophy_pending_id != 0 or (game_para.battle_policy != null and game_para.battle_policy.allows_defeat_presentation()))))
 
 
 ## 自动入口按关卡配置只生成一次；卡牌生成不占用该记录，失败返回 null。
@@ -459,6 +501,7 @@ func register_boss_group(members: Array[ZB000Base], boss_type: CharacterRegistry
 
 ## [param members] 已完成入树和出场配置；统一通知战斗音乐及总血条，再为仍存活的成员排入修改器命令。
 func publish_boss_spawns(members: Array[ZB000Base]) -> void:
+	main_game.plant_target_query.invalidate()
 	signal_living_bosses_changed.emit()
 	_refresh_boss_progress()
 	if cheat_instant_kill_enabled:
@@ -514,17 +557,21 @@ func _on_boss_dead(instance_id: int) -> void:
 			_pending_boss_defeat_presentations[instance_id] = true
 		var group: int = boss.boss_encounter_group_id() # 分裂前后的同一遭遇只允许完成一次奖励。
 		var reward_ready: bool = group == 0 or _is_boss_group_defeated(group) # 独立死亡仍计数，最后一名才提交整组奖励。
-		if main_game.preview_return_scene.is_empty():
+		if main_game.preview_return_scene.is_empty() and main_game.allows_profile_battle_rewards():
 			if reward_ready and is_instance_valid(main_game.drop_item_manager):
+				var seed := AdventureSession.roll_boss_seed(game_para) # 与钻石共用真实击败、分裂及撤退边界。
 				if boss.drop_diamond_after_presentation():
-					_pending_boss_diamonds[instance_id] = true
+					_pending_boss_diamonds[instance_id] = boss.defeat_diamond_count
+					if seed != Vector2i.ZERO:
+						_pending_boss_seed_drops[instance_id] = seed
 				else:
 					var origin: Vector2 = boss.trophy_spawn_point.global_position if is_instance_valid(boss.trophy_spawn_point) \
 						else boss.global_position # 无独立演出的 Boss 仍在死亡帧掉落。
-					main_game.drop_item_manager.spawn_boss_diamond(origin)
+					main_game.drop_item_manager.spawn_boss_diamond(origin, boss.defeat_diamond_count)
+					_show_boss_seed(origin, seed)
 			if not game_para.is_zombie_mode:
 				Global.record_zombie_defeat()
-		if reward_ready:
+		if reward_ready and main_game.allows_profile_battle_rewards():
 			Global.record_quest_event("boss_defeated")
 	curr_zombie_num -= 1
 	BossTrace.member(&"death", boss, self)
@@ -561,9 +608,13 @@ func _on_boss_dead(instance_id: int) -> void:
 func _on_boss_trophy_requested(global_pos: Vector2, instance_id: int) -> void:
 	var boss: ZB000Base = _get_registered_boss(instance_id) # 先确认请求来自仍在树中的原登记实例。
 	BossTrace.member(&"presentation_complete", boss, self)
+	var diamond_count: int = _pending_boss_diamonds.get(instance_id, 0) # 发奖前读取本次演出保存的数量。
 	if _pending_boss_diamonds.erase(instance_id) and is_instance_valid(main_game) \
 			and not main_game.is_queued_for_deletion() and is_instance_valid(main_game.drop_item_manager):
-		main_game.drop_item_manager.spawn_boss_diamond(global_pos)
+		main_game.drop_item_manager.spawn_boss_diamond(global_pos, diamond_count)
+	var seed: Vector2i = _pending_boss_seed_drops.get(instance_id, Vector2i.ZERO) # 取出这次击败已抽中的种子。
+	if _pending_boss_seed_drops.erase(instance_id):
+		_show_boss_seed(global_pos, seed)
 	if boss == null or not boss.is_death \
 		or boss.is_queued_for_deletion() or not boss.is_inside_tree():
 		return
@@ -574,6 +625,15 @@ func _on_boss_trophy_requested(global_pos: Vector2, instance_id: int) -> void:
 	if finished_presentation and is_game_running():
 		# 正式遭遇也监听这次请求，交给同步退出通知先更新胜利条件。
 		_resume_round_after_boss_presentation.call_deferred(global_pos)
+
+## 从原死亡落点 [param origin] 抛出 [param seed]，归属于本场战斗镜头的掉落层。
+func _show_boss_seed(origin: Vector2, seed: Vector2i) -> void:
+	if seed == Vector2i.ZERO or not is_instance_valid(main_game) or main_game.is_queued_for_deletion() \
+			or not AdventureSession.owns_battle(game_para) or not is_instance_valid(main_game.drop_item_manager):
+		return
+	var coin := main_game.drop_item_manager.dim_coin # 掉落父级随原战斗相机和场景生命周期管理。
+	if is_instance_valid(coin) and is_instance_valid(coin.all_drop_coin_parent):
+		AdventureSession.show_boss_seed_drop(coin.all_drop_coin_parent, origin, seed)
 
 
 ## 额外 Boss 胜利已接受且奖杯已请求时，等所有登记演出完成才结算。
@@ -610,6 +670,7 @@ func _on_boss_tree_exiting(instance_id: int) -> void:
 	var departing: ZB000Base = _get_registered_boss(instance_id) # 先读取离场成员，因为本步随后会撤销登记。
 	BossTrace.member(&"tree_exit", departing, self)
 	_pending_boss_diamonds.erase(instance_id)
+	_pending_boss_seed_drops.erase(instance_id)
 	var released_presentation: bool = _pending_boss_defeat_presentations.erase(instance_id) # 演出被清场也不占用过渡。
 	_registered_bosses.erase(instance_id)
 	_boss_types.erase(instance_id)
@@ -682,7 +743,7 @@ func _refresh_boss_progress() -> void:
 		and main_game.level_info.is_inside_tree() and not main_game.level_info.is_queued_for_deletion():
 		main_game.level_info.refresh_boss_progress(
 			get_living_bosses(), _boss_trophy_pending_id != 0 or _boss_trophy_created,
-			monster_mode != ConstLevelData.E_MonsterMode.Null and is_game_running()
+			monster_mode != ConstLevelData.E_MonsterMode.Null and is_game_running(), _boss_types
 		)
 
 
@@ -701,6 +762,9 @@ func get_save_game_data_bosses() -> Dictionary:
 			"position": boss.position, "is_auto": instance_id == _auto_boss_id}
 		if is_finite(boss.boss_home_x):
 			snapshot["home_x"] = zombie_boss_root.to_local(Vector2(boss.boss_home_x, boss.global_position.y)).x
+		if boss.has_method("phase_state_for_save"):
+			var phase_state:Dictionary=boss.call("phase_state_for_save")
+			if not phase_state.is_empty():snapshot["phase_state"]=phase_state
 		living_bosses.append(snapshot)
 	return {"living_bosses": living_bosses, "spawn_total": _boss_spawn_total,
 		"dead_total": _boss_dead_total, "auto_spawned": _auto_boss_spawned}
@@ -738,6 +802,8 @@ func restore_saved_bosses() -> void:
 		if boss == null:
 			push_error("ZombieManager：无法恢复存档中的僵王：%s。" % boss_type)
 			continue
+		if boss.has_method("restore_phase_state") and snapshot.get("phase_state",{}) is Dictionary:
+			boss.call("restore_phase_state",snapshot.get("phase_state",{}))
 		if snapshot.get("is_auto", false):
 			_auto_boss_id = boss.get_instance_id()
 	_refresh_boss_progress()
@@ -763,6 +829,7 @@ func _clear_bosses_for_next_round() -> void:
 	_boss_spawn_total = 0
 	_boss_dead_total = 0
 	_pending_boss_diamonds.clear()
+	_pending_boss_seed_drops.clear()
 	_escaped_boss_groups.clear()
 	# 信号在离树时仍可能执行，但集合已清空，不会再次扣减敌方数量。
 	for boss: ZB000Base in bosses:
@@ -775,9 +842,12 @@ func _clear_bosses_for_next_round() -> void:
 ## 判断指定类型能否放入目标行，不改变选行历史和场上计数。[br]
 ## [param zombie_type] 角色注册表中的僵尸类型。[br]
 ## [param lane] 从 0 开始的目标行号；不存在的行或不兼容的水陆类型返回 false。
-func can_spawn_zombie_in_lane(zombie_type: CharacterRegistry.ZombieType, lane: int) -> bool:
+## [param allow_shared_turret_lane] 允许专用援军或感染复制复用已有炮车的路线，仍需可停车甲板。
+func can_spawn_zombie_in_lane(zombie_type: CharacterRegistry.ZombieType, lane: int, allow_shared_turret_lane: bool = false) -> bool:
 	if not is_lane_open(lane) or lane >= all_zombies_2d.size():
 		return false
+	if zombie_type == CharacterRegistry.ZombieType.Z065Loom and lane!=0 and lane!=all_zombie_rows.size()-1:
+		return false # 只有外缘滑道能承重，邻行只是共享的受击区。
 	# 目标行及出生点必须仍属于有效场景，避免使用已卸载的行数据。
 	var row: ZombieRow = all_zombie_rows[lane]
 	if not is_instance_valid(row) or not row.is_inside_tree() or row.is_queued_for_deletion() \
@@ -791,13 +861,15 @@ func can_spawn_zombie_in_lane(zombie_type: CharacterRegistry.ZombieType, lane: i
 		return false
 	var row_type: CharacterRegistry.ZombieRowType = Global.character_registry.get_zombie_info(zombie_type, CharacterRegistry.ZombieInfoAttribute.ZombieRowType)
 	return ZombieRow.supports_spawn(row_type, row.zombie_row_type) \
-		and (zombie_type != CharacterRegistry.ZombieType.Z039CannonTurret or _has_cannon_turret_slot(lane))
+		and (zombie_type != CharacterRegistry.ZombieType.Z039CannonTurret or _has_cannon_turret_slot(lane, allow_shared_turret_lane))
 
 
-## [param lane] 为已确认开放的目标行。只有有停车格且无存活炮塔的行允许新炮塔入场。
-func _has_cannon_turret_slot(lane: int) -> bool:
+## [param lane] 为已确认开放的目标行。[param allow_shared_turret_lane] 为真时可在已有炮塔的行增援。
+func _has_cannon_turret_slot(lane: int, allow_shared_turret_lane: bool) -> bool:
 	if main_game.board == null or main_game.board.row_cells(lane).is_empty():
 		return false
+	if allow_shared_turret_lane:
+		return true
 	for child: Node in all_zombie_rows[lane].get_children(): # 行子节点覆盖已魅惑及正在入树登记的炮车。
 		var zombie := child as Zombie000Base # 跳过出怪锚点和场景特效。
 		if zombie != null and zombie.zombie_type == CharacterRegistry.ZombieType.Z039CannonTurret \
@@ -819,10 +891,14 @@ func is_lane_open(lane: int) -> bool:
 ## [param tier_id] 非空时在入树前应用指定等阶。
 ## [param replaces] 可将临终且已登记的母体名额交给首只成功后代；默认不转移名额。
 ## [param initialize] 可在入树前设置技能生成特有的初始姿态。
+## [param initial_parameters] 物种已支持的树外初始化参数，在原生 init_zombie 及等阶修饰前消费；不覆写技能生成身份。
+## [param allow_shared_turret_lane] 仅供允许重复增援炮车的 Boss 技能使用。
 func create_skill_zombie(zombie_type: CharacterRegistry.ZombieType, lane: int, spawn_x: float,
 		tier_id: StringName = &"", replaces: Zombie000Base = null,
-		initialize: Callable = Callable()) -> Zombie000Base:
-	if not is_game_running() or not is_finite(spawn_x) or not can_spawn_zombie_in_lane(zombie_type, lane):
+		initialize: Callable = Callable(), initial_parameters: Dictionary = {},
+		allow_shared_turret_lane: bool = false) -> Zombie000Base:
+	if not is_game_running() or not is_finite(spawn_x) \
+			or not can_spawn_zombie_in_lane(zombie_type, lane, allow_shared_turret_lane):
 		return null
 	# 新僵尸挂载到实际目标行，继续沿用该行的绘制层级和后续换行规则。
 	var row: ZombieRow = all_zombie_rows[lane]
@@ -831,19 +907,43 @@ func create_skill_zombie(zombie_type: CharacterRegistry.ZombieType, lane: int, s
 	if not spawn_position.is_finite():
 		return null
 	# -1 表示技能生成，不归属自然波次，也不接入自然波次的掉血刷新统计。
-	var init_parameters: Dictionary = {
+	var init_parameters: Dictionary=initial_parameters.duplicate(true) # 物种专属初始化由既有原生入口消费。
+	init_parameters.merge({
 		Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
 		Zombie000Base.E_ZInitAttr.Lane: lane,
 		Zombie000Base.E_ZInitAttr.CurrWave: -1,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
-	}
+	},true) # 技能生成的权威身份不可由调用者覆写。
 	var modifier: ZombieSpawnModifier = null if tier_id.is_empty() else AdventureZombieTierBinding.new(tier_id) # 冒险遭遇可统一技能援军的等阶。
-	return create_norm_zombie(zombie_type, row, init_parameters, spawn_position, initialize, modifier, null, replaces)
+	return create_norm_zombie(zombie_type, row, init_parameters, spawn_position, initialize, modifier, null, replaces,
+		allow_shared_turret_lane)
+
+
+## 在 [param lane] 和 [param spawn_x] 指定空中停靠坐标，允许跨浮台缺口放飞。
+## [param pitch] 为当地列距，[param delay] 为垂直进场错峰秒数。
+func create_skill_transport_airship(lane: int,spawn_x: float,pitch: float,delay: float,tier: StringName=&"") -> Zombie040TransportAirship:
+	if not is_game_running() or not is_finite(spawn_x) or not is_finite(pitch) or pitch <= 0.0 \
+			or not is_finite(delay) or delay < 0.0 or not can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z040TransportAirship, lane):
+		return null
+	var row: ZombieRow = all_zombie_rows[lane] # 行归属和入场位置使用原生战场标记。
+	var position_at := Vector2(spawn_x, row.zombie_create_position.global_position.y) # 固定停靠点在脚点高度。
+	var parameters: Dictionary = {
+		Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
+		Zombie000Base.E_ZInitAttr.Lane: lane,
+		Zombie000Base.E_ZInitAttr.CurrWave: -1,
+		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
+		Zombie040TransportAirship.STATION_PITCH_KEY: pitch,
+		Zombie040TransportAirship.STATION_DELAY_KEY: delay,
+	} # 仅技能定点舰绕过随机甲板分配。
+	var modifier: ZombieSpawnModifier=null if tier.is_empty() else AdventureZombieTierBinding.new(tier)
+	return create_norm_zombie(CharacterRegistry.ZombieType.Z040TransportAirship,row,parameters,position_at,Callable(),modifier) as Zombie040TransportAirship
 
 
 ## 在 [param lane]（从零开始）的 [param ground_position] 世界脚点生成救主随从。[param replaces] 提供转换原体的在场名额。
 ## 成功返回已登记的实例；战场、位置或名额不可用时返回 null。随从不参与自然波次统计。
-func create_savior_follower(lane: int, ground_position: Vector2, replaces: Zombie000Base = null) -> Zombie000Base:
+## [param tier_id] 非空时按本次遭遇的等阶规则初始化信徒。
+func create_savior_follower(lane: int, ground_position: Vector2, replaces: Zombie000Base = null,
+		tier_id: StringName = &"") -> Zombie000Base:
 	if not is_game_running() or not ground_position.is_finite() \
 			or not can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z001Norm, lane):
 		return null
@@ -863,8 +963,9 @@ func create_savior_follower(lane: int, ground_position: Vector2, replaces: Zombi
 		Zombie000Base.E_ZInitAttr.IsZombieMode: false,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
 	}
+	var modifier: ZombieSpawnModifier = null if tier_id.is_empty() else AdventureZombieTierBinding.new(tier_id) # 保留信徒自身的生命和攻击组件。
 	return create_norm_zombie(CharacterRegistry.ZombieType.Z001Norm, row, init_parameters,
-		spawn_position, Callable(), null, scene, replaces)
+		spawn_position, Callable(), modifier, scene, replaces)
 
 
 ## 创建技能召唤的蹦极僵尸，目标在入树前注入；失败时返回 null。[br]
@@ -915,6 +1016,7 @@ func _initialize_skill_bungi(zombie: Zombie021Bungi, target_cell: PlantCell, anc
 ## [param init_zombie_special] 在入树前注入特殊参数，[param spawn_modifier] 可替换默认的外观绑定。[br]
 ## [param scene_override] 允许未注册的技能变体复用出战流程；场景需以僵尸为根且自行提供外观。[br]
 ## [param replaces] 提供已登记旧敌人的名额，由调用方在新体登记成功后注销旧体。[br]
+## [param allow_shared_turret_lane] 由专用援军或感染复制请求携带，普通生成保持同行一辆。[br]
 ## 敌方无空位或友军无法完成初始魅惑时返回 null。
 func create_norm_zombie(
 	zombie_type:CharacterRegistry.ZombieType,
@@ -924,10 +1026,19 @@ func create_norm_zombie(
 	init_zombie_special:Callable = Callable(),
 	spawn_modifier: ZombieSpawnModifier = null,
 	scene_override: PackedScene = null,
-	replaces: Zombie000Base = null
+	replaces: Zombie000Base = null,
+	allow_shared_turret_lane: bool = false,
+	post_ready: Callable = Callable()
 ) -> Zombie000Base:
+	if zombie_type == CharacterRegistry.ZombieType.Z065Loom and zombie_parent!=all_zombie_rows.front() and zombie_parent!=all_zombie_rows.back():
+		return null # 固定波与技能入口一致，不允许中间行生成跨行机体。
 	# 初始阵营决定是否需要敌方名额。
 	var starts_hypnotized: bool = zombie_init_para.get(Zombie000Base.E_ZInitAttr.StartsHypnotized, false)
+	# Summoned allies are not legal hostile spawns.
+	if zombie_type == CharacterRegistry.ZombieType.Z045TofuTurkey and not starts_hypnotized:
+		return null
+	if _final_enemy_spawns_closed and not starts_hypnotized:
+		return null # 包括借用旧名额的替代形态，终局死亡后不再产生敌方。
 	var transfers_slot: bool = not starts_hypnotized and max_live_enemies > 0 \
 		and is_instance_valid(replaces) # 限量战场的敌方转换可沿用旧敌人名额。
 	if transfers_slot:
@@ -943,9 +1054,10 @@ func create_norm_zombie(
 	var spawn_parameters: Dictionary = zombie_init_para.duplicate(true) # 补齐本场默认参数时保留调用方字典。
 	# 石像与运输舰以实际种植点的攻防行登记。
 	var transport := zombie as Zombie040TransportAirship
-	if (zombie_type == CharacterRegistry.ZombieType.Z028StoneStatue or transport != null) \
+	var random_transport: bool = transport != null and not spawn_parameters.has(Zombie040TransportAirship.STATION_PITCH_KEY) # 技能已提供实际列和停靠行。
+	if (zombie_type == CharacterRegistry.ZombieType.Z028StoneStatue or random_transport) \
 			and spawn_parameters.get(Zombie000Base.E_ZInitAttr.CharacterInitType, Character000Base.E_CharacterInitType.IsNorm) == Character000Base.E_CharacterInitType.IsNorm:
-		var cell: PlantCell = _pick_transport_airship_cell(transport) if transport != null else _pick_stone_statue_spawn_cell() # 选中本场有效种植点。
+		var cell: PlantCell = _pick_transport_airship_cell(transport) if transport != null else _pick_stone_statue_spawn_cell(int(spawn_parameters.get("statue_live_cap", 0)), int(spawn_parameters.get("statue_lane_cap", 0))) # 选中本场有效种植点。
 		if cell == null:
 			zombie.free()
 			return null
@@ -962,6 +1074,12 @@ func create_norm_zombie(
 	if not spawn_parameters.has(Zombie000Base.E_ZInitAttr.IsZombieMode):
 		spawn_parameters[Zombie000Base.E_ZInitAttr.IsZombieMode] = game_para.is_zombie_mode
 
+	# These placement constraints are consumed by the factory, never stored on enemies.
+	spawn_parameters.erase("statue_live_cap")
+	spawn_parameters.erase("statue_lane_cap")
+	# 接替旧体的单位沿用禁掉落标记，即使它以另一种物种或等阶入场。
+	if is_instance_valid(replaces) and not replaces.allows_loot_drops:
+		spawn_parameters[Zombie000Base.E_ZInitAttr.AllowsLootDrops] = false
 	zombie.init_zombie(spawn_parameters)
 	# A typed spawn modifier is validated separately from one-off entity setup.
 	if spawn_modifier != null:
@@ -973,10 +1091,15 @@ func create_norm_zombie(
 		apply_spawn_appearance(zombie, &"")
 	if not init_zombie_special.is_null():
 		init_zombie_special.call(zombie)
+	# 主线和独立模式均在等阶及物种出生参数之后处理真实敌人，跳过展示实例与出生即魅惑的友军。
+	if not starts_hypnotized and zombie.character_init_type == Character000Base.E_CharacterInitType.IsNorm:
+		if not AdventureCombatAccess.prepare_enemy_spawn(game_para, zombie):
+			zombie.free()
+			return null
 	# 玩家放置、波次和技能都在实际入树前检查名额，预检查与创建之间允许其他生成先占行。
 	if zombie.zombie_type == CharacterRegistry.ZombieType.Z039CannonTurret \
 			and zombie.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
-			and (not can_spawn_zombie_in_lane(zombie.zombie_type, zombie.lane) \
+			and (not can_spawn_zombie_in_lane(zombie.zombie_type, zombie.lane, allow_shared_turret_lane) \
 				or zombie_parent != all_zombie_rows[zombie.lane]):
 		zombie.free()
 		return null
@@ -986,17 +1109,23 @@ func create_norm_zombie(
 		push_error("僵尸创建失败：父节点必须提供 CanvasItem 坐标变换")
 		return null
 	zombie.position = parent_canvas.get_global_transform().affine_inverse() * global_pos
+	if _encounter_zombie_damage_factor != 1.0:
+		var health: HpComponent = zombie.get_node("HpComponent") as HpComponent # 在入树、生成通知及技能回调前应用本场易伤。
+		_apply_encounter_damage(health)
 	zombie_parent.add_child(zombie)
 	# 角色就绪后先完成朝向、受击层和索敌切换，在发布前登记实际阵营。
 	if starts_hypnotized and not zombie.is_hypno:
-		zombie.be_hypno()
+		zombie.try_hypnotize()
 		if not zombie.is_hypno:
 			zombie.queue_free()
 			return null
 
 	# 生命周期信号与登记绑定，直接离树也必须在节点失效前注销。
+	if post_ready.is_valid():
+		post_ready.call(zombie)
+	if not is_instance_valid(zombie) or zombie.is_death or zombie.is_queued_for_deletion():
+		return null
 	zombie.signal_character_death.connect(_on_zombie_dead.bind(zombie))
-	zombie.signal_character_be_hypno.connect(_on_zombie_hypno.bind(zombie))
 	zombie.tree_exiting.connect(_on_zombie_tree_exiting.bind(zombie))
 	zombie.signal_lane_update.connect(zombie_update_lane.bind(zombie, zombie.lane))
 
@@ -1012,6 +1141,7 @@ func create_norm_zombie(
 		else:
 			curr_zombie_num += 1
 		_register_natural_refresh_zombie(zombie)
+	main_game.plant_target_query.invalidate()
 	signal_zombie_created.emit(zombie)
 	if cheat_instant_kill_enabled and not zombie.is_hypno:
 		_apply_cheat_instant_kill.call_deferred(zombie)
@@ -1019,15 +1149,44 @@ func create_norm_zombie(
 	return zombie
 
 
+## Before the host's death signal, reserve its replacement and defer actual scene-tree mutation.
+func queue_fungal_body(source: Zombie000Base, weak: bool) -> bool:
+	if not is_game_running() or not is_instance_valid(source) or source.is_death or source.is_hypno \
+			or source.retiring_from_battle or source.fungal_rebirth_queued or not all_zombies_1d.has(source) \
+			or source.zombie_type==CharacterRegistry.ZombieType.Z044FungalBody or not is_lane_open(source.lane):
+		return false
+	source.fungal_rebirth_queued = true
+	source.hide()
+	_pending_fungal_bodies += 1
+	_finish_fungal_rebirth.call_deferred(source.lane,source.global_position,weak,_round_generation,
+		AdventureSession.get_active_phase(game_para), source.allows_loot_drops)
+	return true
+
+func has_pending_fungal_rebirth() -> bool:
+	return _pending_fungal_bodies>0
+
+func _finish_fungal_rebirth(lane: int, at: Vector2, weak: bool, generation: int,
+		phase: StagePhaseDefinition, allows_loot_drops: bool) -> void:
+	if generation!=_round_generation:
+		return
+	_pending_fungal_bodies = maxi(0,_pending_fungal_bodies-1)
+	if not is_game_running() or AdventureSession.get_active_phase(game_para)!=phase:
+		return
+	preload("res://scripts/character/zombie/mushroom/mushroom_body_factory.gd").spawn(self,lane,at,weak,allows_loot_drops)
+	_try_finish_wave(at)
+
+
 ## 依据存活登记返回是否还能容纳 [param count] 个新敌人。僵王登记使用实际空位。
 func has_enemy_slots(count: int) -> bool:
-	return max_live_enemies <= 0 or curr_zombie_num + count <= max_live_enemies
+	return max_live_enemies <= 0 or curr_zombie_num + _pending_fungal_bodies + count <= max_live_enemies
 
 ## 从 [param requested] 个新增普通敌人的名额中返回可用数量，扣除 Boss 待入场的分身名额。
 func available_zombie_slots(requested: int) -> int:
+	if _final_enemy_spawns_closed:
+		return 0 # 定时援军、延迟召唤的预检与实际出生入口保持一致。
 	if max_live_enemies <= 0:
 		return requested
-	var remaining: int = max_live_enemies - curr_zombie_num # 先扣除全场已经登记的存活敌人。
+	var remaining: int = max_live_enemies - curr_zombie_num - _pending_fungal_bodies # 先扣除全场已经登记的存活敌人。
 	if remaining <= 0:
 		return 0
 	for boss: ZB000Base in get_living_bosses(): # 已在场的僵王可临时为尚未登场的分身留位。
@@ -1036,11 +1195,14 @@ func available_zombie_slots(requested: int) -> int:
 
 ## 从第 4 列起的全部有效格等概率选取石像出生点；保留水格及已有植物的格子。
 ## 返回仍属于本战场的地块，无候选时返回 null；只查询空间，不改变植物或地形占用。
-func _pick_stone_statue_spawn_cell() -> PlantCell:
+func _pick_stone_statue_spawn_cell(live_cap: int = 0, lane_cap: int = 0) -> PlantCell:
 	if not is_instance_valid(main_game) or not is_instance_valid(main_game.plant_cell_manager):
 		return null
 	var board: BoardRuntime = main_game.plant_cell_manager.board # 实际地块索引，避免按矩阵范围补出不存在的格子。
 	if board == null or not board.configured:
+		return null
+	var limits = preload("res://scripts/manager/zombie_manager/stone_statue_spawn_limits.gd").new(all_zombies_1d, live_cap, lane_cap)
+	if limits.is_full():
 		return null
 	var candidates: Array[PlantCell] = [] # 每格只入选一次，不按行长度或出怪权重二次加权。
 	for cell: PlantCell in board.cells(): # 列号从零开始，前三列对应 0、1、2。
@@ -1049,7 +1211,8 @@ func _pick_stone_statue_spawn_cell() -> PlantCell:
 				or cell.board != board or board.cell_by_id(cell.cell_id) != cell \
 				or not main_game.is_ancestor_of(cell):
 			continue
-		if can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z028StoneStatue, cell.combat_lane) \
+		if limits.allows_lane(cell.combat_lane) \
+				and can_spawn_zombie_in_lane(CharacterRegistry.ZombieType.Z028StoneStatue, cell.combat_lane) \
 				and cell.get_spawn_global_position().is_finite():
 			candidates.append(cell)
 	return candidates.pick_random() if not candidates.is_empty() else null
@@ -1088,37 +1251,115 @@ func _pick_transport_airship_cell(transport: Zombie040TransportAirship) -> Plant
 	return chosen
 
 
-## 从已有雪橇准备器缓存 [param sample] 的 [param tier_id] 外观，[param appearance] 必须已完整编译。
-## 只接收Z1001雪橇队员，实际战斗已生成相同等阶时不覆盖原有缓存。
+## 发布树外 [param sample] 的完整 [param tier_id] 外观；CPU结果已join且绑定完成。
+## 同一个缓存身份只有一个发布者，重复任务不能替换已经交给活体的图集代理。
+func cache_prepared_appearance(sample: Zombie000Base, tier_id: StringName,
+		appearance: AdventureZombieTierArt.PreparedAppearance) -> bool:
+	if sample == null or sample.is_inside_tree() or sample.scene_file_path.is_empty() or appearance == null:
+		return false
+	var key: String = "%s:%s" % [sample.scene_file_path, tier_id]
+	if _appearances.has(key):
+		return _appearances[key] == appearance
+	if appearance.pending_atlas != null and not is_instance_valid(periodic_updates):
+		return false
+	_publish_appearance(key, appearance)
+	return true
+
+## 雪橇队员采用同一发布合同；已有同等阶结果优先，不重复预热。
 func cache_prepared_bobsled_appearance(sample: Zombie000Base, tier_id: StringName,
 		appearance: AdventureZombieTierArt.PreparedAppearance) -> bool:
-	if sample == null or sample.zombie_type != CharacterRegistry.ZombieType.Z1001BobsledSingle \
-			or sample.scene_file_path.is_empty() or appearance == null:
+	if sample == null or sample.zombie_type != CharacterRegistry.ZombieType.Z1001BobsledSingle:
 		return false
-	var key: String = "%s:%s" % [sample.scene_file_path, tier_id] # 与原始出生工厂缓存键完全一致。
-	if _appearances.has(key):
-		return false
+	var key: String = "%s:%s" % [sample.scene_file_path, tier_id]
+	return not _appearances.has(key) and cache_prepared_appearance(sample, tier_id, appearance)
+
+## 所有原生外观的强引用归属及图集工作交接只发生在这里。
+func _publish_appearance(key: String, appearance: AdventureZombieTierArt.PreparedAppearance) -> void:
 	_appearances[key] = appearance
 	if appearance.pending_atlas != null and is_instance_valid(periodic_updates):
-		periodic_updates.queue_atlas(appearance.pending_atlas) # 图集仍由本场原调度器分帧构建。
+		periodic_updates.queue_atlas(key, appearance.pending_atlas)
 		appearance.pending_atlas = null
-	return true
+
+## 入场交接只接纳本局已有额度允许的编译包，实际计费后复用原注册表租约。
+func retain_prepared_bakes(resources: Array) -> void:
+	if not is_instance_valid(main_game) or not is_instance_valid(periodic_updates) or DisplayServer.get_name() == "headless":
+		return
+	var catalog: Script = preload("res://scripts/adventure/zombie_baked_catalog.gd")
+	for resource: Resource in resources:
+		if not resource.resource_path.begins_with(catalog.ROOT):
+			continue
+		var identity: PackedStringArray = resource.resource_path.get_file().get_basename().split("_")
+		if identity.size() != 2 or not identity[0].is_valid_int():
+			continue
+		var row: Dictionary = catalog.entry(int(identity[0]),StringName(identity[1]),str(resource.get_meta("scene","")))
+		if row.is_empty() or row.path != resource.resource_path or int(row.bytes) != int(resource.get_meta("bytes",0)):
+			continue
+		var cache_key: String = "%s:%s" % [row.scene,row.tier]
+		if _appearances.has(cache_key):
+			continue
+		var texture: ImageTexture = resource.get_meta("atlas",null) as ImageTexture
+		if periodic_updates.accept_baked_atlas(texture,int(row.bytes)):
+			Global.character_registry.retain_prepared_appearance(main_game,resource)
+
+## 离线外观没有全局强引用；仅在本战场缓存缺项时借用编译资产。
+func prepare_baked_appearance(zombie: Zombie000Base, tier_id: StringName,
+		specialize_land_rig: bool = false) -> AdventureZombieTierArt.PreparedAppearance:
+	var key: String = "%s:%s" % [zombie.scene_file_path,tier_id]
+	if _appearances.has(key):
+		return null
+	var loader: Script = preload("res://scripts/adventure/zombie_baked_appearance.gd")
+	var appearance: AdventureZombieTierArt.PreparedAppearance = loader.load_for(zombie,tier_id,periodic_updates)
+	if appearance != null:
+		appearance.apply_to(zombie,specialize_land_rig)
+		_publish_appearance(key,appearance)
+	# 无论采用离线或原生回退，准备包只由首个真实演员消费一次。
+	if is_instance_valid(main_game):
+		var catalog: Script = preload("res://scripts/adventure/zombie_baked_catalog.gd")
+		Global.character_registry.release_prepared_appearance(main_game,catalog.ROOT+catalog.key(int(zombie.zombie_type),tier_id)+".res")
+	return appearance
 
 ## 为尚未入树的 [param zombie] 装配 [param tier_id] 外观。返回是否匹配等阶美术。
 func apply_spawn_appearance(zombie: Zombie000Base, tier_id: StringName) -> bool:
-	var specialize_land_rig: bool = AdventureZombieTierArt.can_specialize_land_rig(zombie) # 首次编译和后续复用需匹配形态。
-	var key: String = "%s:%s" % [zombie.scene_file_path, tier_id] # 不同变种场景不能共享部件路径。
-	var appearance: AdventureZombieTierArt.PreparedAppearance = _appearances.get(key) # 本场的只读素材绑定。
+	var costume := AdventureZombieTierArtCatalog.uses_clock_costume(int(zombie.zombie_type)) # 身份分件独立于阶色。
+	if costume and tier_id==&"":
+		tier_id = &"base" # 无指定等阶的技能召唤也使用同一套原生动画与分件。
+	var specialize_land_rig: bool = AdventureZombieTierArt.can_specialize_land_rig(zombie)
+	var key: String = "%s:%s" % [zombie.scene_file_path, tier_id]
+	var appearance: AdventureZombieTierArt.PreparedAppearance = _appearances.get(key)
 	if appearance == null:
-		var pack_sprites: bool = is_instance_valid(periodic_updates) and periodic_updates.can_pack_sprites() # 受本场显存额度约束。
-		appearance = AdventureZombieTierArt.prepare(zombie, tier_id, pack_sprites, specialize_land_rig)
-		_appearances[key] = appearance
-		if appearance.pending_atlas != null:
-			periodic_updates.queue_atlas(appearance.pending_atlas)
-			appearance.pending_atlas = null
+		appearance = prepare_baked_appearance(zombie,tier_id,specialize_land_rig)
+		if appearance == null:
+			var pack_sprites: bool = is_instance_valid(periodic_updates) and periodic_updates.can_pack_sprites()
+			appearance = AdventureZombieTierArt.prepare(zombie, tier_id, pack_sprites, specialize_land_rig)
+			_publish_appearance(key, appearance)
 	else:
 		appearance.apply_to(zombie, specialize_land_rig)
-	return appearance.has_tier_art
+	appearance.register_consumer(zombie)
+	if zombie.variant_base_type != CharacterRegistry.ZombieType.Null and AdventureZombieTierArtCatalog.has_variant(int(zombie.zombie_type)):
+		zombie.variant_appearance_prepared = true
+	return appearance.has_tier_art and not costume # 专属服装保留原来的等阶着色。
+
+## [param paths] 来自经验证的阶段根差集，不是全缓存。只有无实际演员、无在途生成时才退役。
+## 死亡动画可能已经退出战斗计数，但没有释放节点；此时本局继续保留外观。
+func retire_completed_appearances(paths: PackedStringArray) -> int:
+	if paths.is_empty() or not is_instance_valid(periodic_updates) or periodic_updates.has_pending_appearance_producers():
+		return 0
+	var count: int = 0
+	for key: String in _appearances.keys():
+		var retired: bool = false
+		for path: String in paths:
+			if not path.is_empty() and key.begins_with(path + ":"):
+				retired = true
+				break
+		if not retired:
+			continue
+		var appearance: AdventureZombieTierArt.PreparedAppearance = _appearances[key]
+		if appearance.has_consumers():
+			continue
+		periodic_updates.retire_atlas(key) # 即使部分上传，现有切片也保留有效资源引用。
+		_appearances.erase(key)
+		count += 1
+	return count
 
 ## 在生成调用方完成波次或遭遇登记后，让新出场的 [param enemy] 通过原有死亡入口离场。
 ## 回调时重新检查开关和战斗状态，避免关闭后或切场期间继续处决。
@@ -1139,13 +1380,17 @@ func _apply_cheat_instant_kill(enemy: Character000Base) -> void:
 #region 僵尸死亡 魅惑信号 波次刷新 多轮游戏
 #region 魅惑 死亡
 ## [param zombie] 被魅惑时移出敌方及自然刷新计数，保留实例用于后续死亡清理。
-func _on_zombie_hypno(zombie: Zombie000Base) -> void:
+func commit_zombie_hypno(zombie: Zombie000Base) -> bool:
 	if not all_zombies_1d.has(zombie) or all_zombies_be_hypno.has(zombie):
-		return
+		return false
 	if not _transferred_enemy_slots.erase(zombie):
 		curr_zombie_num -= 1
 	all_zombies_2d[zombie.lane].erase(zombie)
 	all_zombies_be_hypno.append(zombie)
+	main_game.plant_target_query.invalidate()
+	return true
+
+func finish_zombie_hypno(zombie: Zombie000Base) -> void:
 	_remove_natural_refresh_zombie(zombie.get_instance_id())
 	# 魅惑同时移除尚未破壳的本体预算，避免已经转为友军的生命阻塞残血刷新。
 	zombie.signal_zombie_hp_loss.emit(zombie.hp_component.get_all_hp() + zombie.contained_zombie_wave_health(), zombie.curr_wave)
@@ -1154,7 +1399,9 @@ func _on_zombie_hypno(zombie: Zombie000Base) -> void:
 	# 当前需要移除的掉血监听连接。
 	for connection: Dictionary in connections:
 		zombie.signal_zombie_hp_loss.disconnect(connection.callable)
-	_try_finish_wave(zombie.global_position)
+
+func finish_hypno_wave(at: Vector2) -> void:
+	_try_finish_wave(at)
 
 
 ## [param zombie] 死亡时只结算一次；记入有效战斗的敌方击杀，再判断是否清场。
@@ -1164,8 +1411,9 @@ func _on_zombie_dead(zombie: Zombie000Base) -> void:
 		var contained_health: int = zombie.contained_zombie_wave_health() # 默认物种为零，不改变已有掉血事件。
 		if contained_health > 0:
 			zombie.signal_zombie_hp_loss.emit(contained_health, zombie.curr_wave)
-		if not zombie.retiring_from_battle and is_game_running() \
-				and main_game.preview_return_scene.is_empty() and not game_para.is_zombie_mode:
+		if not zombie.retiring_from_battle and zombie.zombie_type != CharacterRegistry.ZombieType.Z044FungalBody and is_game_running() \
+				and main_game.preview_return_scene.is_empty() and not game_para.is_zombie_mode \
+				and main_game.allows_profile_battle_rewards():
 			Global.record_zombie_defeat()
 		_remove_natural_refresh_zombie(zombie.get_instance_id())
 		_try_finish_wave(zombie.global_position)
@@ -1198,6 +1446,7 @@ func _unregister_zombie(zombie: Zombie000Base) -> bool:
 	if not all_zombies_1d.has(zombie):
 		return false
 	all_zombies_1d.erase(zombie)
+	main_game.plant_target_query.invalidate()
 	if all_zombies_be_hypno.has(zombie):
 		all_zombies_be_hypno.erase(zombie)
 		return false
@@ -1282,7 +1531,9 @@ func _remove_natural_refresh_zombie(instance_id: int) -> void:
 ## 普通死亡、魅惑及僵王死亡共用原有清场条件，不受额外 Boss 胜利选项影响。
 ## [param global_pos] 最后一个敌人的世界坐标，用于原清场胜利的奖杯位置。
 func _try_finish_wave(global_pos: Vector2) -> void:
-	if not is_game_running() or has_pending_boss_defeat_presentation():
+	if game_para.battle_policy != null:
+		return # 独立模式由自己的出场队列和结算锁处理清场。
+	if not is_game_running() or has_pending_boss_defeat_presentation() or has_pending_fungal_rebirth():
 		return
 	if is_end_wave and curr_zombie_num == 0:
 		if AdventureSession.owns_battle(game_para):
@@ -1359,6 +1610,7 @@ func start_next_game_zombie_mananger_update(finish_current_round: bool = false):
 	is_end_wave = false
 	_start_requested = false
 	_round_generation += 1
+	_pending_fungal_bodies = 0
 	_boss_trophy_pending_id = 0
 	_boss_trophy_pending_position = Vector2.INF
 	_pending_boss_defeat_presentations.clear()
@@ -1521,9 +1773,11 @@ func jalapeno_bomb_lane_zombie(lane: int, damage: int, boss_damage_cap: int = -1
 			zombie.be_bomb(damage, true)
 	# 任意行的辣椒都可命中僵王，使用专用入口检查受击窗口并保留完整死亡演出。
 	# 使用快照，某只僵王死亡不会影响其余实例遍历。
+	var blast_scope := CombatHitScope.for_plant_bomb(CharacterRegistry.PlantType.P021Jalapeno) # 原生整行引信，与转职执行器隔离。
 	for boss: ZB000Base in get_living_bosses():
 		if is_instance_valid(boss):
-			boss.be_jalapeno(damage, boss_damage_cap)
+			boss.be_jalapeno(damage, boss_damage_cap, blast_scope)
+	blast_scope.finish_plant_bomb()
 
 ## 三叶草吹走空中僵尸
 func blover_blow_away_in_sky_zombie():
@@ -1540,6 +1794,7 @@ func zombie_update_lane(zombie:Zombie000Base, ori_lane:int):
 	if all_zombies_2d[ori_lane].has(zombie):
 		all_zombies_2d[ori_lane].erase(zombie)
 		all_zombies_2d[zombie.lane].append(zombie)
+		main_game.plant_target_query.invalidate()
 		zombie.signal_lane_update.disconnect(zombie_update_lane.bind(zombie, ori_lane))
 		zombie.signal_lane_update.connect(zombie_update_lane.bind(zombie, zombie.lane))
 		#print("僵尸换行")
@@ -1563,6 +1818,8 @@ func death_all_zombie():
 ## 普通僵尸卡的唯一放置资格；预览和提交都调用，不改变出怪计数。[br]
 ## [param zombie_type] 为注册物种；[param cell] 必须是本战场仍有效的地块。
 func can_place_zombie_at_cell(zombie_type: CharacterRegistry.ZombieType, cell: PlantCell) -> bool:
+	if zombie_type == CharacterRegistry.ZombieType.Z045TofuTurkey:
+		return false
 	if available_zombie_slots(1) == 0 or not is_instance_valid(cell) \
 			or cell.is_queued_for_deletion() or not cell.is_inside_tree() \
 			or not is_instance_valid(main_game) or cell.board != main_game.board \

@@ -15,6 +15,8 @@ const FALL_TIME := 0.56
 const FALL_HEIGHT := 662.0
 ## 落地后可被击杀的时长，单位战斗秒。
 const FUSE_TIME := 10.0
+## 可选本次设施引信，原生默认不变。
+var fuse_seconds: float=FUSE_TIME
 ## 灯条与地表的交点。相对格中心稍偏右，与既有受击框对齐。
 const CONTACT := Vector2(14.0, -2.0)
 ## 灯条未沉入地面时的尺寸，单位为局部像素。
@@ -63,7 +65,7 @@ func _process(delta: float) -> void:
 			hurt_box_component.enable_component(ComponentNormBase.E_IsEnableFactor.Character)
 			_set_hp_visible(Global.config_service.display_zombie_HP_label)
 		landed.emit(self)
-	if is_planted and _age >= FALL_TIME + FUSE_TIME:
+	if is_planted and _age >= FALL_TIME + fuse_seconds:
 		detonate()
 	queue_redraw()
 	_light.queue_redraw()

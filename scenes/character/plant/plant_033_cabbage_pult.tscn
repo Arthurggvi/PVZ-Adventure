@@ -202,12 +202,12 @@ metadata/_edit_use_anchors_ = true
 [node name="LabelHp" parent="HpComponent/HpControl" index="1"]
 metadata/_edit_use_anchors_ = true
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_pp5t7")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_v16nm")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
@@ -217,7 +217,7 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 2.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("18_lsi5g")
 attack_cd = 3.0
 attack_bullet_type = 9
@@ -229,6 +229,7 @@ script = ExtResource("speed_timer")
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1"]
 script = ExtResource("19_01mcx")
 can_attack_zombie_status = 5
+active_scope = 1
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)

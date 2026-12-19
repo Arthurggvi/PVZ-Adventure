@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "provenance": "现有图像的确定性抠图与人工语义标点；没有继续生图",
+  "poses": {
+    "0": {
+      "file": "joe_pose_00.png",
+      "sha256": "0e8c610339a6ea6041d3137fd848c69b558e00edd09722f5648975f1c43fbc08",
+      "canvas": [
+        640,
+        960
+      ],
+      "support_baseline": 958,
+      "anchor_file": "joe_pose_00_anchors.json",
+      "region_file": "joe_pose_00_regions.png"
+    },
+    "1": {
+      "file": "joe_pose_01.png",
+      "sha256": "9cbb45c0298e2a376fc3781fea6716f23dc949b29375a8f797937168a4762e5b",
+      "canvas": [
+        512,
+        480
+      ],
+      "support_baseline": 430,
+      "anchor_file": "joe_pose_01_anchors.json",
+      "region_file": "joe_pose_01_regions.png"
+    },
+    "2": {
+      "file": "joe_pose_02.png",
+      "sha256": "776ad24d2b4f2aeee1b176eb21089b1c2b902f23999ff4aae6de414066fc1ebc",
+      "canvas": [
+        512,
+        480
+      ],
+      "support_baseline": 431,
+      "anchor_file": "joe_pose_02_anchors.json",
+      "region_file": "joe_pose_02_regions.png"
+    },
+    "3": {
+      "file": "joe_pose_03.png",
+      "sha256": "b8a564bcef481b75b3786e76154ce49e098d236bbaf3facdfc72fbf67265b8be",
+      "canvas": [
+        512,
+        480
+      ],
+      "support_baseline": 433,
+      "anchor_file": "joe_pose_03_anchors.json",
+      "region_file": "joe_pose_03_regions.png"
+    },
+    "4": {
+      "file": "joe_pose_04.png",
+      "sha256": "9ba8f6d7ae0a2fb8895d38b5c238a1cfb2d47569956e3adaf2bbcf7096dc64bc",
+      "canvas": [
+        512,
+        480
+      ],
+      "support_baseline": 425,
+      "anchor_file": "joe_pose_04_anchors.json",
+      "region_file": "joe_pose_04_regions.png"
+    }
+  },
+  "checks": {
+    "same_anchor_names": true,
+    "anchor_count": 54,
+    "all_anchors_in_bounds": true,
+    "transparent_region_ids_zero": true
+  }
+}

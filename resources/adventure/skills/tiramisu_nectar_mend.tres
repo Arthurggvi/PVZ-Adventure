@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/tiramisu_purify_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/tiramisu_flower_crown.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/tiramisu_nectar_mend_cut_in_v2.svg" id="art_title"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/tiramisu_nectar_mend_art.webp" id="art_icon"]
+[ext_resource type="AudioStream" path="res://assets/adventure/audio/skills/tiramisu_nectar.ogg" id="art_cue"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"tiramisu_nectar_mend"
+display_name = "愈灵净化"
+description = "净化最多4株植物的全部可净化负面效果并恢复自身最大生命的30%。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(1, 0.76, 0.37, 1)
+cut_in_title = ExtResource("art_title")
+icon = ExtResource("art_icon")
+cut_in_sound = ExtResource("art_cue")
+cooldown_seconds = 90.0
+max_rank_cooldown_seconds = 60.0
+starts_on_cooldown = false
+effect = SubResource("Effect")

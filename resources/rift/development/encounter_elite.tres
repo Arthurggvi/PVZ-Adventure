@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RiftEncounterDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/rift/battle/rift_encounter_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+encounter_id = &"development.p3.elite"
+enemies = Array[Dictionary]([{"species":3,"lane":0,"offset":-1,"time":0.0,"tier":"veteran", "affixes": ["arrival_freeze"]},{"species":5,"lane":2,"offset":0,"time":0.0,"tier":"veteran", "affixes": ["blood_rage","leech"]},{"species":3,"lane":4,"offset":-1,"time":0.0,"tier":"veteran", "affixes": ["bequest"]},{"species":1,"lane":1,"offset":2,"time":3.0,"tier":"elite", "affixes": ["split"]},{"species":1,"lane":3,"offset":2,"time":3.0,"tier":"elite", "affixes": ["medic"]}])

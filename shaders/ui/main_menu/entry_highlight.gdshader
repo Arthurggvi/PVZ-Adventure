@@ -1,8 +1,11 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/ui/main_menu/texture_region.gdshaderinc"
 // 高亮在原受光后、既有风/船变换前；内侧暖光跟随原蒙版，不把描边留在静止水面。
 // 红通道为建筑内区，绿通道为烘焙好的内边缘；两者均不参与输入命中。
 uniform sampler2D entry_mask : filter_linear, repeat_disable;
+// 母图像素矩形。宽为零时使用完整画布。
+uniform vec4 entry_mask_rect = vec4(0.0);
 // 由真实焦点状态驱动的平滑强度，范围通常为 0 至 1。
 uniform float strength = 0.0;
 // 单调场景时间，暂停与制作回放可重复。
@@ -26,7 +29,7 @@ void fragment() {
         COLOR=source;
     } else {
         // 同一静态形状同时限定内区与内边缘，掠光不会溢出建筑。
-        vec2 shape=texture(entry_mask,UV).rg;
+        vec2 shape=texture(entry_mask,coastal_entry_uv(UV,textureSize(TEXTURE,0),entry_mask_rect)).rg;
         // 斜向窄带在显式场景时间中缓慢移动，避免整块高亮呼吸闪烁。
         float phase=fract(UV.x*0.72+UV.y*0.31-effect_seconds*sheen_speed);
         // 柔化窄带两边，静止画面不会产生硬扫光条。

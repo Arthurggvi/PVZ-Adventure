@@ -58,6 +58,12 @@ signal talk_end_signal
 signal signal_dave_leave_end
 ## 原版顺序对话显示新句子后通知封装层；[param index] 为资源列表的零基索引。
 signal dialog_line_started(index: int)
+## 原生最后一次点击已提交；默认仍执行原版离场。
+signal dialogue_completed
+## 仅演出明确持有时保留最后一个待机姿势，不改变普通对白和商店。
+var retain_after_dialogue: bool = false
+## 入场动画和封装的恢复入口只能启动同一顺序对白一次。
+var _sequence_started := false
 ## 当前外部触发对话的id
 var curr_external_trigger_talk_id
 
@@ -67,8 +73,19 @@ signal signal_agree_choose
 signal signal_disagree_choose
 
 
+## 原生选择面板的活字；不修改句子、选项信号或动画资源。
+func _ready() -> void:
+	if Global.localization.get_locale() != "zh_CN":
+		choose_content.text = Global.localization.text("scene.dave.choose", "是否同意戴夫的提议")
+		$ChooseNode/Panel/HBoxContainer/PVZButton/Label.text = Global.localization.text("scene.dave.confirm", "确认")
+		$ChooseNode/Panel/HBoxContainer/PVZButton2/Label.text = Global.localization.text("scene.dave.cancel", "取消")
+
+
 ## 开始对话（出场动画结束时动画调用）
 func start_dialog():
+	if _sequence_started:
+		return
+	_sequence_started = true
 	if dialog_resource:
 		dave_dialog_mouse_press_panel.visible = true
 		for i in range(dialog_resource.dialog_detail_list.size()):
@@ -84,8 +101,12 @@ func start_dialog():
 		dave_dialog_mouse_press_panel.visible = false
 
 		if not dialog_resource.is_long_time_dave:
-			is_activate = false
+			if retain_after_dialogue:
+				is_idle = true
+			else:
+				is_activate = false
 			bubble_2.visible = false
+			dialogue_completed.emit()
 		else:
 			print("开场白结束")
 			is_idle = true
@@ -172,7 +193,7 @@ func once_dialog(dialog_detail:CrazyDaveDialogDetailResource) -> int:
 	if bubble_2.visible == false:
 		bubble_2.visible = true
 
-	speech_text_label.text = dialog_detail.text
+	speech_text_label.text = DialogueDisplayText.line(dialog_resource, dialog_detail)
 	_speech_anim_from_dialog_detail(dialog_detail)
 
 	## 如果这句话之前有手持物品,先隐藏
@@ -200,6 +221,13 @@ func _speech_anim_from_dialog_detail(dialog_detail:CrazyDaveDialogDetailResource
 	is_idle = false
 	is_crazy = dialog_detail.is_crazy
 	is_hand = dialog_detail.is_hand
+	if dialog_detail.speaker != &"dave":
+		# External speakers use native text/clicks but never borrow Dave's voice.
+		is_idle = true
+		is_crazy = false
+		talk_time = 0
+		SoundManager.crazy_dave_player.stop()
+		return
 	if is_crazy:
 		SoundManager.play_crazy_dave_SFX("crazydavescream")
 		talk_time = 0
@@ -220,6 +248,7 @@ func _speech_anim_from_dialog_detail(dialog_detail:CrazyDaveDialogDetailResource
 ## @param hand_node (Node) - 代码初始化戴夫时的手持物品，在该函数中添加到戴夫手中
 func init_dave(curr_dialog_resource:CrazyDaveDialogResource, hand_node:Node = null) -> void:
 	dialog_resource = curr_dialog_resource
+	_sequence_started = false
 	if hand_node:
 		hand_container.add_child(hand_node)
 

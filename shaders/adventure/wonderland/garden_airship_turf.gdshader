@@ -18,6 +18,8 @@ void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec2 start = step(TURF_START, UV); // 是否进入草皮左上边界。
 	vec2 end = step(UV, TURF_END); // 是否尚未离开草皮右下边界。
@@ -31,4 +33,6 @@ void fragment() {
 	vec3 lighting = mix(vec3(1.0), vec3(1.024, 1.0, 0.971), turf * turf_lighting); // 晴日暖光，只施加于草皮。
 	float tone = 1.0 - 0.028 * variation * interior; // 静态变体的轻微草皮明度差。
 	COLOR = vec4(texel.rgb * lighting * tone * airship_cloud_light(world_point), texel.a) * sprite_color;
+	float lower_edge = (0.04 + 0.065 * smoothstep(0.48, 0.84, UV.y)) * (1.0 - 0.50 * turf * turf_lighting); // 木板和铜边比草皮更易接光。
+	COLOR.rgb = airship_crimson_bounce(COLOR.rgb, game_uv(SCREEN_UV), lower_edge);
 }

@@ -113,8 +113,6 @@ size = Vector2(110, 5)
 
 [node name="Plant007Chomper" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("1_lv0cd")]
 script = ExtResource("2_kp108")
-eat_attack = 1800
-eat_CD = 40.0
 is_bite = false
 is_chewing = false
 plant_type = 7
@@ -301,12 +299,12 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 is_enable_default = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_4r8se")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_xkcom")
 advance_expression_base_node = NodePath("..")
@@ -314,7 +312,7 @@ anim_player = NodePath("../AnimationPlayer")
 parameters/StateMachine/Bite/TimeScale/scale = 1.5
 parameters/TimeScale/scale = 1.0
 
-[node name="DetectComponent" type="Node2D" parent="." index="10"]
+[node name="DetectComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("21_08u4b")
 is_detect_attack = true
 
@@ -327,7 +325,7 @@ collision_mask = 20
 position = Vector2(45, 0)
 shape = SubResource("RectangleShape2D_b40dc")
 
-[node name="ChewTimer" type="Timer" parent="." index="11"]
+[node name="ChewTimer" type="Timer" parent="." index="10"]
 script = ExtResource("speed_timer")
 one_shot = true
 

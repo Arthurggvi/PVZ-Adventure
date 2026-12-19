@@ -1,0 +1,99 @@
+## 离线从真实R4载入演员编译；枚举原生随机分件的全部布尔组合，而非抽样出生。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+const Identity=preload("res://tools/performance/r5_proxy_lab/source_identity_g.gd")
+const R4=preload("res://scripts/adventure/zombie_baked_catalog.gd")
+const ROOT: String="res://tools/performance/r5_proxy_lab/verified_pose/"
+var _battle:=Battle.new()
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _phase:=Phase.new()
+var _rows: Array[Dictionary]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5g-bake"))
+	Global.save_service.stop_autosave()
+	seed(20261202)
+	var game: MainGameManager=await _battle.begin(get_tree())
+	assert(DirAccess.make_dir_recursive_absolute(ROOT)==OK)
+	var entries: Dictionary={}
+	for species: int in [1,3,5,7,8]:
+		var scene: String=CharacterRegistry.ZombieInfo[species][CharacterRegistry.ZombieInfoAttribute.ZombieScenes]
+		var row: Dictionary=R4.entry(species,&"tier5",scene)
+		assert(not row.is_empty())
+		var bundle: Resource=load(row.path)
+		game.zombie_manager.retain_prepared_bakes([bundle])
+		var actor: Zombie000Base=_battle.spawn(game,species,&"tier5")
+		await _battle.wait_frames(get_tree(),45)
+		get_tree().paused=true
+		var original: AnimationLibrary=Identity.original_library(bundle,actor)
+		assert(original!=null,"actual R4 library "+str(species))
+		var atlas: ImageTexture=bundle.get_meta("atlas")
+		assert(not Identity.signature(actor,atlas).is_empty(),"R4 visual identity "+str(species))
+		var variants: Array[NodePath]=[]
+		if actor is Zombie001Norm:
+			for sprite: Node2D in actor.init_sprite_random:
+				var path: NodePath=actor.get_path_to(sprite)
+				if str(path)!="Body/BodyCorrect/Zombie_tie":variants.append(path)
+		assert(variants.size()<=6)
+		var recipes: Dictionary={}
+		for mask: int in 1<<variants.size():
+			for clip: StringName in _phase.clips(species):
+				_compile(actor,atlas,variants,mask,clip,recipes)
+		var pose:=Resource.new()
+		pose.set_meta("schema",1)
+		pose.set_meta("species",species)
+		pose.set_meta("source_sha",row.sha256)
+		pose.set_meta("recipes",recipes)
+		pose.set_meta("logic",_phase.logic_library(original).library)
+		var path: String=ROOT+"%d_tier5.res"%species
+		assert(ResourceSaver.save(pose,path,ResourceSaver.FLAG_COMPRESS)==OK)
+		var bytes: int=0
+		for by_clip: Dictionary in recipes.values():
+			for recipe: Dictionary in by_clip.values():bytes+=int(recipe.bytes)
+		entries[str(species)]={"path":path,"sha256":FileAccess.get_sha256(path),"source_sha":row.sha256,"source_path":row.path,"bytes":bytes,"variants":recipes.size(),"random_paths":Array(variants)}
+		print("R5G_BAKED ",species," masks=",1<<variants.size()," keys=",recipes.size()," bytes=",bytes)
+		actor.queue_free()
+		get_tree().paused=false
+		await _battle.wait_frames(get_tree(),5)
+	var result: Dictionary={"entries":entries,"cases":_rows}
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null);f.store_string(JSON.stringify(result));f.close()
+	get_tree().current_scene=null;game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	print("R5G_BAKE_PASS species=",entries.size())
+	get_tree().quit(0)
+
+func _compile(actor: Zombie000Base,atlas: ImageTexture,variants: Array[NodePath],mask: int,clip: StringName,recipes: Dictionary) -> void:
+	var ref: Node2D=_fixture.from_actor(actor)
+	add_child(ref)
+	var body: Node2D=ref.get_node("Body")
+	body.transform=Transform2D.IDENTITY;body.modulate=Color.WHITE
+	for i: int in variants.size():ref.get_node(variants[i]).visible=(mask&(1<<i))!=0
+	_fixture.seek(ref,clip,0.0)
+	var identity: String=Identity.signature(ref,atlas)
+	var result: Dictionary={"species":int(actor.zombie_type),"mask":mask,"clip":str(clip),"key":identity,"accepted":false}
+	if not identity.is_empty():
+		var recipe: Dictionary=_compiler.compile(ref,clip)
+		if not recipe.is_empty():
+			var max_error: float=0.0
+			for i: int in 97:
+				var phase: float=recipe.length*fposmod(float(i)*0.61803398875+0.000013,1.0)
+				max_error=maxf(max_error,_compiler.compare_geometry(ref,recipe,phase))
+			result["max_geometry_px"]=max_error
+			if max_error<0.001:
+				recipe.erase("texture");recipe.erase("raw");recipe.erase("local_vertices")
+				var by_clip: Dictionary=recipes.get_or_add(identity,{})
+				by_clip[clip]=recipe
+				result["accepted"]=true
+	_rows.append(result)
+	ref.free()

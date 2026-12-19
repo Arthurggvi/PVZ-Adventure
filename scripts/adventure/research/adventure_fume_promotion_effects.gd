@@ -1,10 +1,11 @@
 ## 大喷菇单株攻击接入；原生射击与海神脉冲共用检测、伤害上下文和命中词条。
 extends Node
 class_name AdventureFumePromotionEffects
-## 海神在基础攻速下的伤害周期，单位为秒。
-const PULSE_SECONDS: float = 0.5
 ## 全行几何的兜底更新周期，射击或脉冲前还会即时更新。
 const RANGE_REFRESH_SECONDS: float = 0.2
+## 普通持续喷射和胶片兑现共用命中实现。
+const Pulse = preload("res://scripts/adventure/research/fume_pulse.gd")
+const Deferred = preload("res://scripts/battle/phase_deferred_call.gd")
 ## 入树前配置的真实大喷菇。
 var _plant: Plant011FumeShroom
 ## 当前实际战场，续战保留实体时每次攻击重新捕获阶段。
@@ -23,8 +24,6 @@ var _base_damage: int = 0
 var _range_left: float = RANGE_REFRESH_SECONDS
 ## 合并同帧重挂通知，真正离场才归还原生接口。
 var _cleanup_pending: bool = false
-## 全行矩形等待原生物理重叠缓存更新时，只保留一次已冻结的脉冲。
-var _pulse_pending: bool = false
 ## 涌潮当前累计的有效攻击次数，丢失全部目标时清零。
 var _surge_stacks: int = 0
 ## 保存 [param plant] 和已验证的 [param events]，实际组件绑定等待父节点ready。
@@ -55,8 +54,8 @@ func _bind() -> void:
 	_attack.signal_bullet_instantiated.connect(_on_bullet_created)
 	_plant.signal_character_death.connect(_stop_visuals, CONNECT_ONE_SHOT)
 	if _rules.has("fume_full_row"):
-		_range = AdventureFumeRange.new()
-		_range.configure(_plant)
+		_range = _plant.fume_range
+		_range.set_full_row(true)
 		_attack.detect_component.signal_not_can_attack.connect(_reset_surge)
 	_refresh_attack_rate()
 	if _rules.has("fume_poseidon"):
@@ -67,7 +66,7 @@ func _bind() -> void:
 		_base_damage = sample.attack_value
 		sample.free()
 		_plant.set_continuous_fume(true)
-		_attack.configure_continuous_attack(PULSE_SECONDS, _pulse)
+		_attack.configure_continuous_attack(float(_rules["fume_poseidon"].get("pulse_seconds", 0.85)), _pulse, AttackComponentBulletBase.PayloadTargetRequirement.UNBOUND)
 	set_process(_range != null or _rules.has("fume_poseidon"))
 
 ## [param delta] 是受战场暂停控制的秒数；每帧只同步视觉，伤害由攻击时钟触发。
@@ -108,6 +107,8 @@ func _advance_surge() -> void:
 
 ## 原生索敌确认范围内已无可攻击目标时撤销涌潮层数，保留固定来源攻速。
 func _reset_surge() -> void:
+	if _rules.has("fume_poseidon") and is_instance_valid(_plant) and is_instance_valid(_plant.battle_phase_policy):
+		return # 迷雾检测信号不代表真实丢失目标；由实际执行回执结算。
 	if is_inside_tree() and _surge_stacks > 0:
 		_surge_stacks = 0
 		_refresh_attack_rate()
@@ -127,7 +128,7 @@ func _on_bullet_created(created: Bullet000Base) -> void:
 	bullet.unique_target_hits = true
 	bullet.attack_validity = _shot.is_active if _shot != null else AdventureFumePromotionEffects._reject_attack
 	if _shot != null:
-		bullet.impact_resolved.connect(_shot.apply)
+		bullet.combat_hit_resolved.connect(_shot.apply_receipt)
 	if _range != null and not _attack.markers_2d_bullet.is_empty():
 		bullet.max_distance = _range.projectile_reach(
 			_attack.markers_2d_bullet[0].global_position, bullet.max_distance)
@@ -137,7 +138,7 @@ static func _reject_attack() -> bool:
 	return false
 ## 海神按当前攻速结算伤害；目标清空后由原攻击门禁停止时钟和喷雾。
 func _pulse() -> void:
-	if _pulse_pending or not _can_act():
+	if not _can_act():
 		return
 	if _range != null:
 		_range.refresh()
@@ -146,49 +147,36 @@ func _pulse() -> void:
 		return
 	var context: PlantAttackContext = _plant.capture_attack_context() # 同次脉冲的共享近伤、防具倍率等来源快照。
 	var damage: int = _plant.battle_damage(_base_damage) # 原生基础攻值仅应用一次出战与来源伤害修饰。
-	if _range != null:
-		_pulse_pending = true
-		get_tree().physics_frame.connect(_resolve_pulse.bind(effects, context, damage, true), CONNECT_ONE_SHOT)
-	else:
-		_resolve_pulse(effects, context, damage)
+	if _attack.phase_charges_unbound():
+		var shot: RepeaterShotContext = RepeaterShotContext.from_plant(_plant) # 已生产的脉冲脱离源株继续兑现。
+		if shot == null:
+			return
+		var detector: DetectComponent = _attack.detect_component # 冻结实际有限射程及炮口外缘。
+		var mouth: Vector2 = _attack.markers_2d_bullet[0].global_position # 冻结真实世界炮口。
+		var facing: float = signf(detector.ray_area_direction[0].x) # 传播方向。
+		var radius: float = detector.active_linear_radius # 原生受击半径。
+		var reach: float = _plant.fume_range.projectile_reach(mouth, detector.active_reach) # 冻结本次有限射程。
+		var task: PhaseCombatTask = Deferred.capture(Pulse.execute.bind(shot, effects, context, damage,
+			_attack.can_attack_zombie_status, mouth, facing, reach, radius, weakref(self)))
+		_plant.battle_phase_policy.store_committed_attack(task)
+		return
+	_resolve_pulse(effects, context, damage)
 
-## [param effects]、[param context] 与 [param damage] 是本次时钟冻结的攻击；[param wait_step] 再等完整物理步。
-## 延后只让原生Area2D缓存看到新矩形；不另建索敌，节点释放会自动断开单次回调。
-func _resolve_pulse(effects: AdventureFumeHitEffects, context: PlantAttackContext, damage: int, wait_step: bool = false) -> void:
+## 每次到期立即读取统一索敌候选；无需等待旧碰撞矩形进入物理缓存。
+func _resolve_pulse(effects: AdventureFumeHitEffects, context: PlantAttackContext, damage: int) -> void:
 	if not _can_act() or not effects.is_active():
-		_pulse_pending = false
 		return
-	if wait_step:
-		get_tree().physics_frame.connect(_resolve_pulse.bind(effects, context, damage), CONNECT_ONE_SHOT)
-		return
-	_pulse_pending = false
-	var attacked: bool = false # 整次脉冲有至少一个真实目标时才计一层涌潮。
-	for target: Character000Base in _attack.detect_component.get_all_enemy_can_be_attacked(): # 复用原生范围、行、状态过滤与实例去重。
-		if not effects.is_active() or (context != null and not context.is_active()):
-			break
-		if not is_instance_valid(target) or target.is_death or target.is_queued_for_deletion() \
-				or target.is_hypno or not is_instance_valid(target.hurt_box_component) \
-				or not target.hurt_box_component.is_enabling:
-			continue
-		attacked = true
-		var position: Vector2 = target.hurt_box_component.global_position # 扣血可能使目标离场，提前保存实际命中点。
-		var amount: int = context.modify_damage(damage, target) if context != null else damage # 每个目标独立按距离修饰。
-		var casualty: Character000Base = null # 真实死者可为承受保护转伤的僵尸。
-		if target is Zombie000Base:
-			casualty = (target.hp_component as HpComponentZombie).apply_hit(
-				amount, BulletRegistry.AttackMode.Penetration, true, true, true,
-				context.armor_multiplier if context != null else 1.0)
-			if is_instance_valid(target) and is_instance_valid(target.body):
-				target.body.body_light()
-		else:
-			target.be_attacked_bullet(amount, BulletRegistry.AttackMode.Penetration)
-			if is_instance_valid(target) and target is ZB000Base and target.is_death:
-				casualty = target
-		if context != null:
-			context.resolve_kill(casualty) # 未致死也消费本次同步结算资格。
-		effects.apply(target if is_instance_valid(target) else null, position)
-	if attacked and _can_act():
+	var targets: Array[Character000Base] = _plant.fume_range.targets(_attack.can_attack_zombie_status) # 与冻结脉冲共用传播裁切。
+	if Pulse.resolve(effects, context, damage, _attack.can_attack_zombie_status, targets) and _can_act():
 		_advance_surge()
+
+## 胶片中只根据已兑现的合法脉冲反馈涌潮，不依赖禁止生产的组件门禁。
+func accept_pulse_result(hit: bool) -> void:
+	if hit:
+		_advance_surge()
+	elif _surge_stacks > 0:
+		_surge_stacks = 0
+		_refresh_attack_rate()
 
 ## 死亡时立即停止产生新喷雾，已发射的快照仍由弹体自己持有。
 func _stop_visuals() -> void:
@@ -229,4 +217,4 @@ static func _finish_exit(reference: WeakRef, plant_ref: WeakRef, attack_ref: Wea
 	if is_instance_valid(plant):
 		plant.set_continuous_fume(false)
 	if range_effect != null:
-		range_effect.restore()
+		range_effect.set_full_row(false)

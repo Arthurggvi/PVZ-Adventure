@@ -1,0 +1,260 @@
+{
+  "base": "84758e080208c0740224769ef83dfc07e87fb89c",
+  "method": "exploratory fixed logical steps, competing game/editor",
+  "retained": [
+    "after_01",
+    "final_01"
+  ],
+  "rejected": [
+    "after_02",
+    "after_03"
+  ],
+  "samples": {
+    "before_01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2545,
+        "p50": 2445.0,
+        "p95": 2504.0,
+        "p99": 2539.0
+      },
+      "fire": 790,
+      "frame_ms": {
+        "max": 150.054,
+        "p50": 37.806,
+        "p95": 51.256,
+        "p99": 58.68
+      },
+      "frames": 360,
+      "hits": 7812,
+      "peak": {
+        "buffer_bytes": 100936136.0,
+        "collision_pairs": 583.0,
+        "nodes": 15677.0,
+        "objects": 24198.0,
+        "resources": 2327.0,
+        "static_bytes": 463530170.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 194824188.0
+      },
+      "peak_bullets_children": 500,
+      "physics_ms": {
+        "max": 125.904,
+        "p50": 21.796,
+        "p95": 125.904,
+        "p99": 125.904
+      },
+      "process_ms": {
+        "max": 82.547,
+        "p50": 39.301,
+        "p95": 82.547,
+        "p99": 82.547
+      },
+      "shots": 1571
+    },
+    "after_01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2546,
+        "p50": 2450.0,
+        "p95": 2517.0,
+        "p99": 2531.0
+      },
+      "fire": 784,
+      "frame_ms": {
+        "max": 62.961,
+        "p50": 35.206,
+        "p95": 42.487,
+        "p99": 46.018
+      },
+      "frames": 360,
+      "hits": 7768,
+      "peak": {
+        "buffer_bytes": 109461344.0,
+        "collision_pairs": 584.0,
+        "nodes": 14371.0,
+        "objects": 22977.0,
+        "resources": 2328.0,
+        "static_bytes": 459718824.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 203349396.0
+      },
+      "peak_bullets_children": 504,
+      "physics_ms": {
+        "max": 43.463,
+        "p50": 16.195,
+        "p95": 43.463,
+        "p99": 43.463
+      },
+      "process_ms": {
+        "max": 32.283,
+        "p50": 30.065,
+        "p95": 32.283,
+        "p99": 32.283
+      },
+      "shots": 1564
+    },
+    "after_02": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2547,
+        "p50": 2457.0,
+        "p95": 2515.0,
+        "p99": 2532.0
+      },
+      "fire": 784,
+      "frame_ms": {
+        "max": 72.776,
+        "p50": 35.771,
+        "p95": 44.497,
+        "p99": 55.057
+      },
+      "frames": 360,
+      "hits": 7760,
+      "peak": {
+        "buffer_bytes": 105207752.0,
+        "collision_pairs": 584.0,
+        "nodes": 14403.0,
+        "objects": 22985.0,
+        "resources": 2328.0,
+        "static_bytes": 459193360.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 199095804.0
+      },
+      "peak_bullets_children": 505,
+      "physics_ms": {
+        "max": 50.986,
+        "p50": 17.544,
+        "p95": 50.986,
+        "p99": 50.986
+      },
+      "process_ms": {
+        "max": 45.783,
+        "p50": 33.92,
+        "p95": 45.783,
+        "p99": 45.783
+      },
+      "shots": 1564
+    },
+    "after_03": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2538,
+        "p50": 2454.0,
+        "p95": 2510.0,
+        "p99": 2525.0
+      },
+      "fire": 786,
+      "frame_ms": {
+        "max": 68.881,
+        "p50": 35.754,
+        "p95": 43.205,
+        "p99": 46.976
+      },
+      "frames": 360,
+      "hits": 7759,
+      "peak": {
+        "buffer_bytes": 111589852.0,
+        "collision_pairs": 584.0,
+        "nodes": 14379.0,
+        "objects": 22944.0,
+        "resources": 2328.0,
+        "static_bytes": 459009808.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 205477904.0
+      },
+      "peak_bullets_children": 504,
+      "physics_ms": {
+        "max": 47.154,
+        "p50": 17.482,
+        "p95": 47.154,
+        "p99": 47.154
+      },
+      "process_ms": {
+        "max": 43.306,
+        "p50": 31.844,
+        "p95": 43.306,
+        "p99": 43.306
+      },
+      "shots": 1568
+    },
+    "final_01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2550,
+        "p50": 2453.0,
+        "p95": 2516.0,
+        "p99": 2532.0
+      },
+      "fire": 787,
+      "frame_ms": {
+        "max": 56.041,
+        "p50": 37.164,
+        "p95": 45.654,
+        "p99": 48.224
+      },
+      "frames": 360,
+      "hits": 7768,
+      "peak": {
+        "buffer_bytes": 111589004.0,
+        "collision_pairs": 584.0,
+        "nodes": 14375.0,
+        "objects": 22975.0,
+        "resources": 2328.0,
+        "static_bytes": 459740928.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 205477056.0
+      },
+      "peak_bullets_children": 504,
+      "physics_ms": {
+        "max": 37.607,
+        "p50": 17.386,
+        "p95": 37.607,
+        "p99": 37.607
+      },
+      "process_ms": {
+        "max": 35.745,
+        "p50": 32.211,
+        "p95": 35.745,
+        "p99": 35.745
+      },
+      "shots": 1571
+    }
+  },
+  "regressions": {
+    "visual02": "DENSE_VISUAL_RESULT=PASS failures=0 poses=1205",
+    "torch_original": "TORCHWOOD_RESULT=PASS failures=0",
+    "torch_promotions": "TORCHWOOD_PROMOTION_RESULT=PASS failures=0",
+    "umbrella_promotions": "UMBRELLA_PROMOTION_RESULT=PASS failures=0",
+    "split_audit": "SPLIT_RESULT=PASS failures=0"
+  },
+  "published_sha256": {
+    "scripts/bullet/repeater_shot_context.gd": "af48855eaa95724851c7f5382525177877c1eb8a17b841cea0d93bac39b0df41",
+    "scripts/adventure/research/repeater_area_effects.gd": "f22fd6d494c58dfe83a63e3efd39e3a367a2c4e0fee257c06989b25d90b07142",
+    "scripts/battle/board/board_queries.gd": "00d0e8a6cc10cae5c0a0cb29efe604830758a4d480675017c8a4ead8b584aafd",
+    "scripts/bullet/bullet_000_norm_base.gd": "401cb1a9b32510e810acc690f7bab0fb500d92f8f43e490fa94732f1539f848c",
+    "scripts/bullet/torchwood_projectile_transfer.gd": "57a037c00764990210172843b8fc549a30d7fab7f720987468d0782458ea11c5",
+    "scenes/fx/pea_impact_visual.tscn": "c21902a89b16c678f7cff443eeb37a7c4ac21c2ddc51c8276669d5e23e8cdbc9",
+    "scenes/bullet/bullet_001_pea.tscn": "c8573710868ebc0e74b375a6e90412b21fd6338e2102115431ea4f2ff19c04d3",
+    "scripts/fx/bullet_effect/bullet_effect_001_norm.gd": "1536a7bbce05e99d4a465a5e67b0760262e6abbe4f5159d7fc636977bb385f13",
+    "scenes/bullet/bullet_006_pea_fire.tscn": "da3532fcdec6be2f20ed2979a36744e1d47b35bb6efb991918d21f4b49436889",
+    "scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd": "6ee1b300835a6e0743a78df0b95cb7a17b15852d686c52fd794c4d428a9200c7",
+    "scripts/fx/repeater/repeater_projectile_visual.gd": "6faf26155da1b91a6e7fafd32e87ae9e6d135ecb7aef6ded63c36897b55c8883",
+    "scripts/adventure/john_furnace/furnace_actor_light.gd": "e0be2918b17e862372f87c642f93b7a26dae9389edb3b2b21e8e68f474a488f1"
+  }
+}

@@ -12,6 +12,7 @@ slot = 3
 icon = ExtResource("2")
 edition_inscriptions = Dictionary[int, String]({
 1: "花鸟风月",
+2: "哭泣之子",
 3: "思無念",
 4: "晨星"
 })

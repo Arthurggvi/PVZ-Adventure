@@ -2,8 +2,13 @@ extends Node2D
 class_name WhiteDukeVisual
 ## Visual adapter: the 21 native Jackson Sprite2D nodes and six original .tres animations
 ## live in white_duke_visual.tscn. No parallel skeleton or keyframe authoring.
-const ART := "res://assets/adventure/zombies/white_duke/"
-const ACCESSORY := ART + "accessories/"
+const Appearance = preload("res://scripts/character/zombie_boss/white_duke/white_duke_appearance.gd")
+const AppearanceBinding = preload("res://scripts/character/zombie_boss/white_duke/white_duke_appearance_binding.gd")
+## 本角色独占场景的固定外观依赖；不在全局注册表提前加载。
+@export var appearance: Appearance
+var _appearance_binding := AppearanceBinding.new()
+## 仅本次入场的原动画与独占副本。外部未准备、配置已替换时仍由角色自行复制。
+var _prepared_clips: Dictionary[Animation, Animation] = {}
 ## 原版 [code]point[/code] 动画中手指首次举到最高处的关键帧时间，单位为秒。
 const SUMMON_POSE_PEAK := 0.666667
 ## 二阶段召唤抬手时播放的反向吸气，长度决定提前触发的时间。
@@ -13,90 +18,70 @@ const PHASE_TWO_SUMMON_SOUNDS: Array[AudioStream] = [
 	preload("res://resources/audio/sfx/white_duke_summon_01.wav"),
 	preload("res://resources/audio/sfx/white_duke_summon_02.wav"),
 ]
+## 每日试炼的局部冷焰与湿地反光，和原生聚光灯共用身体动画。
+const TRIAL_PRESENCE_SHADER: Shader = preload("res://shaders/white_duke_trial_presence.gdshader")
 @onready var player: AnimationPlayer = $AnimationPlayer
 @onready var _parts: Node2D = $Body/BodyCorrect
 @onready var _phase_fx: WhiteFlameSpotlightEffect = $Phase2FX
 @onready var _teleport: BossTeleportEffect = $TeleportFX
-var _records: Dictionary = {}
-var _coat: Dictionary = {}
-var _hand_tracks: Array[Dictionary] = []
-var _hand_cache: Dictionary = {}
-var _hat: Sprite2D
-var _glasses: Sprite2D
 var _phase_two := false
 ## 本实例下次召唤要播放的和弦索引。
 var _next_summon_sound := 0
+## 仅为试炼版创建的实例级材质。
+var _trial_presence: ShaderMaterial
+## 随战斗推进的流光时间，单位秒。
+var _trial_presence_time: float = 0.0
+## 从冷蓝到淡紫的阶段变化权重。
+var _trial_presence_phase: float = 0.0
 
 func _ready() -> void:
-	var file := FileAccess.open(ART + "coat_binding.json", FileAccess.READ)
-	assert(file != null, "Missing White Duke coat bindings")
-	var config: Dictionary = JSON.parse_string(file.get_as_text())
-	file.close()
-	for entry: Dictionary in config["phase_slots"]:
-		var key := String(entry["name"])
-		if not _records.has(key):
-			_records[key] = {}
-		_records[key][int(entry["phase"])] = entry
-	_install_coat()
-	_install_accessories()
+	_appearance_binding.configure(_parts, appearance)
 	_prepare_animations()
 	player.animation_finished.connect(_on_action_finished)
 	set_phase2(false)
 	play_idle()
+	set_process(false)
 
-func _install_coat() -> void:
-	var torso: Sprite2D = _parts.get_node("Zombie_Jackson_body1")
-	var basis := torso.global_transform * Transform2D(0.0, Vector2(-7, 8))
-	for key: String in _records:
-		var rec: Dictionary = _records[key][1]
-		var anchor: Sprite2D = _parts.get_node(String(rec["anchor"]))
-		var sprite := Sprite2D.new()
-		sprite.name = "WhiteDuke_" + key
-		sprite.centered = false
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		sprite.texture = load(String(rec["resource"]))
-		# 绑定表以躯干为层级基准，扣除锚点偏移后仍随白爵士所在行绘制。
-		sprite.z_index = int(rec["z"]) - anchor.z_index
-		anchor.add_child(sprite)
-		var point: Array = rec["origin"]
-		var offset := Transform2D(0.0, Vector2(float(point[0]), float(point[1])))
-		offset = offset.scaled_local(Vector2.ONE * float(rec["scale"]))
-		sprite.transform = anchor.global_transform.affine_inverse() * basis * offset
-		_coat[key] = sprite
+## 给实战中的试炼白爵士加上脚下的水光和绕过衣摆的冷焰。
+func enable_trial_presence() -> void:
+	_trial_presence = ShaderMaterial.new()
+	_trial_presence.shader = TRIAL_PRESENCE_SHADER
+	var reflection := ColorRect.new() # 画布下部为脚下湿地，冷焰从这里升向肩后。
+	reflection.position = Vector2(-148.0, -166.0)
+	reflection.size = Vector2(308.0, 218.0)
+	reflection.z_index = -4
+	reflection.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reflection.material = _trial_presence
+	$Body.add_child(reflection)
+	set_process(true)
 
-func _install_accessories() -> void:
-	_glasses = Sprite2D.new()
-	_glasses.name = "WhiteDuke_Glasses"
-	_glasses.centered = false
-	_glasses.position = Vector2(-4, 21)
-	_glasses.scale = Vector2.ONE * 0.44
-	_glasses.z_index = 2
-	_parts.get_node("Anim_head1").add_child(_glasses)
-	var tex: Texture2D = load(ACCESSORY + "fedora_white.png")
-	_hat = Sprite2D.new()
-	_hat.name = "WhiteDuke_Fedora"
-	_hat.texture = tex
-	_hat.centered = true
-	_hat.position = Vector2(-8, -11) + Vector2(tex.get_size()) * 0.29
-	_hat.scale = Vector2.ONE * 0.58
-	_hat.rotation_degrees = -15.0
-	_hat.z_index = 2
-	_parts.get_node("Anim_hair").add_child(_hat)
+## 用 [param delta] 个有效秒数推进冷焰，传送时随身体一起显隐。
+func _process(delta: float) -> void:
+	_trial_presence_time += delta
+	_trial_presence_phase = move_toward(_trial_presence_phase, 1.0 if _phase_two else 0.0, delta * 1.8)
+	_trial_presence.set_shader_parameter(&"elapsed", _trial_presence_time)
+	_trial_presence.set_shader_parameter(&"phase", _trial_presence_phase)
 
+## 从战场接收可独占的 [param clips]，不修改原版资源。只允许在入树前交付。
+func accept_prepared_clips(clips: Dictionary[Animation, Animation]) -> void:
+	if not is_inside_tree():
+		_prepared_clips = clips
+
+
+## 每个动画名都使用独立的可写副本，不能让手势换图或召唤回调影响另一位角色。
 func _prepare_animations() -> void:
-	# Clone the original AnimationLibrary once, disabling only nonvisual method
-	# callbacks. All original Sprite2D transforms, timing and keys remain intact.
-	var library := AnimationLibrary.new()
-	for clip_name: StringName in player.get_animation_list():
-		var clip: Animation = player.get_animation(clip_name).duplicate(true)
-		for i in range(clip.get_track_count()):
+	var library := AnimationLibrary.new() # 同一动画库保留全部原始轨道顺序。
+	for clip_name: StringName in player.get_animation_list(): # 模型实际引用的动作。
+		var original: Animation = player.get_animation(clip_name) # 原纹理身份不依赖深复制后的资源路径。
+		var clip: Animation = _prepared_clips.get(original) # 按资源身份匹配，不按同名动作猜测。
+		if clip == null:
+			clip = original.duplicate(true)
+		else:
+			_prepared_clips.erase(original)
+		for i in range(clip.get_track_count()): # 只停用原角色的方法回调，保留画面关键帧。
 			if clip.track_get_type(i) == Animation.TYPE_METHOD:
 				clip.track_set_enabled(i, false)
-			if String(clip.track_get_path(i)).contains("Zombie_Jackson_innerarm_hand:texture"):
-				for j in range(clip.track_get_key_count(i)):
-					var texture = clip.track_get_key_value(i, j)
-					if texture is Texture2D:
-						_hand_tracks.append({"clip":clip,"track":i,"key":j,"source":texture})
+		_appearance_binding.register_animation(original, clip)
 		if clip_name == &"point":
 			# 在白爵士的动画副本上安排吸气，并沿用原版抬手关键帧触发聚光灯。
 			var cue_track := clip.add_track(Animation.TYPE_METHOD) # 召唤音效和聚光灯共用的回调轨。
@@ -110,6 +95,7 @@ func _prepare_animations() -> void:
 				"args": [],
 			})
 		library.add_animation(clip_name, clip)
+	_prepared_clips.clear()
 	player.remove_animation_library(&"")
 	player.add_animation_library(&"", library)
 	player.get_animation(&"moonwalk").loop_mode = Animation.LOOP_LINEAR
@@ -117,47 +103,12 @@ func _prepare_animations() -> void:
 	library.add_animation(&"teleport_in", BossTeleportAnimationFactory.build(true))
 	library.add_animation(&"teleport_out", BossTeleportAnimationFactory.build(false))
 
-func _hand_texture(source: Texture2D, p2: bool) -> Texture2D:
-	var key := str(source.get_instance_id()) + ("2" if p2 else "1")
-	if _hand_cache.has(key):
-		return _hand_cache[key]
-	var image := source.get_image()
-	image.convert(Image.FORMAT_RGBA8)
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			var c := image.get_pixel(x,y)
-			var v := maxf(c.r,maxf(c.g,c.b))
-			if c.a < .06 or v <= .18:
-				continue
-			if p2:
-				c = Color(.42+.52*v,.035+.15*v,.045+.13*v,c.a)
-			elif c.g >= c.r*.90 and c.g > c.b*1.02:
-				c = Color(.54+.42*v,.54+.40*v,.52+.39*v,c.a)
-			image.set_pixel(x,y,c)
-	var recolored := ImageTexture.create_from_image(image)
-	_hand_cache[key] = recolored
-	return recolored
-
+## 保持既有阶段切换事务；纹理与手势均从已装配的固定外观清单取得。
 func set_phase2(enabled: bool) -> void:
 	_phase_two = enabled
-	var phase := 2 if enabled else 1
-	for key: String in _records:
-		(_coat[key] as Sprite2D).texture = load(String(_records[key][phase]["resource"]))
-	for part: Node in _parts.get_children():
-		if not part is Sprite2D:
-			continue
-		var path := ART + "native/phase_" + str(phase) + "/" + part.name + ".png"
-		# Unchanged garments share the phase-one source rather than duplicating PNGs.
-		if not ResourceLoader.exists(path):
-			path = ART + "native/phase_1/" + part.name + ".png"
-		if ResourceLoader.exists(path):
-			(part as Sprite2D).texture = load(path)
-	_glasses.texture = load(ACCESSORY + "glasses_p" + str(phase) + ".png")
-	_hat.visible = not enabled
+	_appearance_binding.apply_parts(enabled)
 	_phase_fx.set_active(enabled)
-	for binding: Dictionary in _hand_tracks:
-		var clip: Animation = binding["clip"]
-		clip.track_set_key_value(int(binding["track"]),int(binding["key"]),_hand_texture(binding["source"],enabled))
+	_appearance_binding.apply_hands(enabled)
 
 func play_idle() -> void:
 	# Actual Jackson show-state looping animation (no native "idle" clip exists).

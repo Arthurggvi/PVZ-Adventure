@@ -2,6 +2,9 @@
 extends Plant000Base
 class_name Plant036CoffeeBean
 
+## 咖啡豆的豆壳色由卡面、图鉴及实战共用。
+const CoffeeBeanArt = preload("res://scripts/adventure/plant_art/adventure_coffee_bean_promotion_art.gd")
+
 ## 最近一次纯查询准备的计划，提交后不再换目标。
 var _coffee_plan: CoffeeBeanUsePlan
 ## 本实例的同步提交门禁，原生动画不能重复支付代价。
@@ -10,6 +13,12 @@ var _coffee_committed: bool = false
 var _coffee_cooldown_extra: float = 0.0
 ## 预置与原生转化仅恢复中心唤醒，不把其误认成新一次玩家使用。
 var _native_wake_only: bool = false
+
+## 用冻结的出战转数设置豆壳与原生碎裂帧的色阶。
+func _ready() -> void:
+	if plant_spawn_profile != null:
+		CoffeeBeanArt.apply_to_body($Body/BodyCorrect, plant_spawn_profile.promotion_tier())
+	super()
 
 ## [param origin] 区分正式使用与原生预置、转化；查询不消费生命或尸体。
 func prepare_placement_action(origin: PlantCell.PlacementOrigin = PlantCell.PlacementOrigin.Player) -> bool:

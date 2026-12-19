@@ -3,6 +3,8 @@ extends RefCounted
 ## 独立效果实现。
 const Light=preload("res://scripts/ui/start_menu/coastal/light_behavior.gd")
 const Water=preload("res://scripts/ui/start_menu/coastal/water_effect.gd")
+## 成功应用配置后通知宿主，失败不会使当前画面失效。
+signal changed
 ## 已有hover实例与两个时间调制适配器。
 var hover: RefCounted
 var lights := Light.new()
@@ -45,6 +47,7 @@ func apply_profile(data: Variant) -> Dictionary:
 	water.apply(data.get("water",{}))
 	_profile={"schema_version":1,"hover":data.get("hover",{}).duplicate(true),"lights":lights.groups.duplicate(true),"water":water.settings.duplicate(true)}
 	set_elapsed(_seconds)
+	changed.emit()
 	return {"ok":true,"profile":snapshot()}
 
 ## [param path] 可为res配置或制作副本；读取失败保持上次有效状态。

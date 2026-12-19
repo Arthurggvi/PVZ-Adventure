@@ -1,8 +1,5 @@
-## 真实地面步段触发步行扬雪和连续雪槽。接触资格与原生事件由 SnowContactTrack 提供。
+## 按真实地面步距交替触发短时扬雪。接触资格由 SnowContactTrack 提供。
 extends RefCounted
-
-## 扫掠每段在 X 轴的最大世界像素；每段端点单独采样坡面。
-const SWEEP_STEP: float = 7.0
 
 ## 相邻扬雪点的地面步距，单位为世界像素。
 var _stride: float
@@ -57,19 +54,4 @@ func walk(surface: SnowSurface, puffs: SnowContactPuffs, from: Vector2, to: Vect
 		_side = -_side
 		next += _stride
 	_remaining = next - distance
-	return used
-
-## 将 [param surface] 的 [param lane] 中 [param from_x] 到 [param to_x] 分段贴坡绘制。
-## [param width] 为世界像素，[param strength] 为归一压实，返回不超过 [param budget] 的有效段数。
-static func sweep(surface: SnowSurface, from_x: float, to_x: float, lane: int, width: float,
-		strength: float, budget: int) -> int:
-	var count: int = ceili(absf(to_x - from_x) / SWEEP_STEP) # 调用方过滤传送，常规最多八段。
-	var start: Vector2 = surface.ground_point(from_x, lane) # 首端贴真实坡面。
-	var used: int = 0 # 仅有效片段占预算。
-	for index: int in range(1, count + 1): # 相邻片段共用边界。
-		var end: Vector2 = surface.ground_point(lerpf(from_x, to_x, float(index) / count), lane) # 按坡高生成末端。
-		if used < budget and surface.allows_contact(start) and surface.allows_contact(end):
-			surface.sweep(start, end, width, strength)
-			used += 1
-		start = end
 	return used

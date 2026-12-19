@@ -1,0 +1,252 @@
+{
+  "source_origin": [
+    0,
+    504
+  ],
+  "canvas": [
+    512,
+    480
+  ],
+  "footline": 425,
+  "support_baseline": 425,
+  "anchors": {
+    "head": [
+      374,
+      65
+    ],
+    "eye": [
+      375,
+      57
+    ],
+    "neck": [
+      355,
+      97
+    ],
+    "near_shoulder": [
+      375,
+      164
+    ],
+    "near_elbow": [
+      387,
+      210
+    ],
+    "near_wrist": [
+      428,
+      249
+    ],
+    "near_palm": [
+      444,
+      267
+    ],
+    "far_shoulder": [
+      231,
+      143
+    ],
+    "far_elbow": [
+      205,
+      146
+    ],
+    "far_wrist": [
+      171,
+      121
+    ],
+    "far_palm": [
+      166,
+      103
+    ],
+    "chest_core": [
+      295,
+      123
+    ],
+    "pelvis": [
+      253,
+      202
+    ],
+    "near_hip": [
+      272,
+      207
+    ],
+    "far_hip": [
+      231,
+      202
+    ],
+    "near_knee": [
+      249,
+      296
+    ],
+    "near_ankle": [
+      356,
+      384
+    ],
+    "near_heel": [
+      374,
+      416
+    ],
+    "near_forefoot": [
+      366,
+      413
+    ],
+    "far_knee": [
+      163,
+      268
+    ],
+    "far_ankle": [
+      110,
+      374
+    ],
+    "far_heel": [
+      104,
+      420
+    ],
+    "far_forefoot": [
+      59,
+      389
+    ],
+    "coat_upper_left": [
+      213,
+      181
+    ],
+    "coat_upper_right": [
+      295,
+      201
+    ],
+    "coat_lower_left": [
+      194,
+      191
+    ],
+    "coat_lower_right": [
+      493,
+      379
+    ],
+    "spine_top": [
+      411,
+      121
+    ],
+    "spine_root": [
+      397,
+      146
+    ],
+    "head_top": [
+      385,
+      29
+    ],
+    "head_chin": [
+      346,
+      79
+    ],
+    "head_back": [
+      405,
+      100
+    ],
+    "chest_top": [
+      321,
+      100
+    ],
+    "chest_left": [
+      263,
+      122
+    ],
+    "chest_right": [
+      329,
+      136
+    ],
+    "chest_bottom": [
+      279,
+      159
+    ],
+    "waist_left": [
+      228,
+      170
+    ],
+    "waist_right": [
+      283,
+      181
+    ],
+    "near_knee_inner": [
+      230,
+      298
+    ],
+    "near_knee_outer": [
+      270,
+      299
+    ],
+    "far_knee_inner": [
+      182,
+      270
+    ],
+    "far_knee_outer": [
+      143,
+      267
+    ],
+    "near_ankle_inner": [
+      343,
+      389
+    ],
+    "near_ankle_outer": [
+      370,
+      380
+    ],
+    "far_ankle_inner": [
+      122,
+      382
+    ],
+    "far_ankle_outer": [
+      99,
+      367
+    ],
+    "near_sole_contact": [
+      373,
+      420
+    ],
+    "far_sole_contact": [
+      100,
+      425
+    ],
+    "near_toe": [
+      382,
+      411
+    ],
+    "far_toe": [
+      53,
+      389
+    ],
+    "coat_mid_left": [
+      208,
+      179
+    ],
+    "coat_mid_right": [
+      430,
+      288
+    ],
+    "coat_inner_left": [
+      335,
+      331
+    ],
+    "coat_inner_right": [
+      386,
+      384
+    ]
+  },
+  "notes": [
+    "下排第四格，未缩放；左脚脚尖抬起，脚底方向与前三格不同。",
+    "外置脊柱三处可见环缝单独抠空；生成图手指和颅面细节有漂移。"
+  ],
+  "silhouette_bbox": [
+    49,
+    25,
+    499,
+    429
+  ],
+  "region_ids": {
+    "background": 0,
+    "head_neck": 1,
+    "chest": 2,
+    "pelvis_legs": 3,
+    "near_upperarm": 4,
+    "near_forearm": 5,
+    "far_upperarm": 6,
+    "far_forearm": 7,
+    "coat": 8,
+    "spine": 9
+  }
+}

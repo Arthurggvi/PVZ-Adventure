@@ -102,17 +102,26 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_1001.tscn" id="template_1_1001"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_1002.tscn" id="template_1_1002"]
-
-[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_1003.tscn" id="template_1_1003"]
-
-[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_49.tscn" id="template_1_49"]
-
 [ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_50.tscn" id="template_1_50"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_51.tscn" id="template_1_51"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_52.tscn" id="template_1_52"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_53.tscn" id="template_1_53"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_54.tscn" id="template_1_54"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_55.tscn" id="template_1_55"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_56.tscn" id="template_1_56"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_57.tscn" id="template_1_57"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_58.tscn" id="template_1_58"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_59.tscn" id="template_1_59"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_60.tscn" id="template_1_60"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_61.tscn" id="template_1_61"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_62.tscn" id="template_1_62"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_63.tscn" id="template_1_63"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_64.tscn" id="template_1_64"]
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_1_65.tscn" id="template_1_65"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/all_cards/templates/card_2_1.tscn" id="template_2_1"]
 
@@ -309,17 +318,27 @@ columns = 8
 
 [node name="Card" parent="PlantCards2" unique_id=173544171 instance=ExtResource("template_1_1001")]
 
-[node name="Card2" parent="PlantCards2" unique_id=1668484589 instance=ExtResource("template_1_1002")]
-
-[node name="Card3" parent="PlantCards2" unique_id=516623084 instance=ExtResource("template_1_1003")]
-
-[node name="Card4" parent="PlantCards2" unique_id=480766997 instance=ExtResource("template_1_49")]
-
 [node name="Card5" parent="PlantCards2" instance=ExtResource("template_1_50")]
 
 [node name="BloomerangCard" parent="PlantCards2" instance=ExtResource("template_1_51")]
 
 [node name="ElectricPeashooterCard" parent="PlantCards2" instance=ExtResource("template_1_52")]
+
+[node name="HeathSeekerCard" parent="PlantCards2" instance=ExtResource("template_1_53")]
+
+[node name="DandelionCard" parent="PlantCards2" instance=ExtResource("template_1_54")]
+
+[node name="SnapdragonCard" parent="PlantCards2" instance=ExtResource("template_1_55")]
+[node name="CitronCard" parent="PlantCards2" instance=ExtResource("template_1_56")]
+[node name="MagicShroomCard" parent="PlantCards2" instance=ExtResource("template_1_57")]
+[node name="PamegranateCard" parent="PlantCards2" instance=ExtResource("template_1_58")]
+[node name="PepperPultCard" parent="PlantCards2" instance=ExtResource("template_1_59")]
+[node name="GoldBloomCard" parent="PlantCards2" instance=ExtResource("template_1_60")]
+[node name="TurkeyPultCard" parent="PlantCards2" instance=ExtResource("template_1_61")]
+[node name="SapflingCard" parent="PlantCards2" instance=ExtResource("template_1_62")]
+[node name="AppleMortarCard" parent="PlantCards2" instance=ExtResource("template_1_63")]
+[node name="PokraCard" parent="PlantCards2" instance=ExtResource("template_1_64")]
+[node name="ThymeWarpCard" parent="PlantCards2" instance=ExtResource("template_1_65")]
 
 [node name="ZombieCards" type="GridContainer" parent="." unique_id=941210769]
 unique_name_in_owner = true

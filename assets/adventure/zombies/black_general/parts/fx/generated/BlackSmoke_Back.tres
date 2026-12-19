@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://yq6pcqrwyjsp"]
 
-[ext_resource type="Texture2D" path="res://assets/adventure/zombies/black_general/parts/fx/generated/BlackSmoke_Back_5x6_RGBA.png" id="1_naaux"]
+[ext_resource type="Texture2D" uid="uid://2s4lrut8i1ps" path="res://assets/adventure/zombies/black_general/parts/fx/generated/BlackSmoke_Back_5x6_RGBA.png" id="1_naaux"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ldmqd"]
 atlas = ExtResource("1_naaux")

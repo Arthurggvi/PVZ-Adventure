@@ -7,6 +7,8 @@ const VehicleDeathBlast := preload("res://scripts/character/zombie/vehicle_death
 ## 按轻型机体约减半缩放，保持爆炸主体与单行机身相称。
 const DEATH_BLAST_SCALE: float = 0.46
 
+## 随本机体进入战局的普通战场击毁演出。
+@export var ground_blast_scene: PackedScene
 ## 实际逐帧机体图集（飞行和开火有不同纹理，非单帧上下摇摆）。
 @onready var sprite: AnimatedSprite2D = %SourceSprite
 ## 源贴图动画仍由原通用动画入口控制暂停、动作速度和死亡阶段。
@@ -72,7 +74,8 @@ func play_death_blast() -> int:
 		Vector2(-109.0 * facing, 12.0), Vector2(101.0 * facing, 24.0),
 	]) # 两次余爆依次沿机头和机尾亮起。
 	var parts := PackedVector2Array([rotor.global_position, blast_origin.to_global(Vector2(47.0, -11.0))]) # 机头轴与机尾支架，随快照姿态移动。
-	return VehicleDeathBlast.play(_fighter, &"fighter_death_blast", blast_origin.global_position, size, followups, parts)
+	return VehicleDeathBlast.play(_fighter, ground_blast_scene, &"fighter_death_blast",
+		blast_origin.global_position, size, followups, parts)
 
 
 ## 当前枪焰已经完全播放，避免无目标或枪口暂停时残留火光。

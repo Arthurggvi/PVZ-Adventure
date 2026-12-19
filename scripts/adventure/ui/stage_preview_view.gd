@@ -9,17 +9,15 @@ const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
 const Content = preload("res://scripts/adventure/ui/stage_preview_content.gd")
 ## 面板四周留白，单位为地图设计像素。
 const PADDING := 24.0
-## 标题、类型、通关提示均保留在滚动区外。
-const HEADER_HEIGHT := 150.0
-## 底部固定滚动说明占用的高度。
-const FOOTER_HEIGHT := 36.0
+## 标题和关卡类型保留在滚动区外。
+const HEADER_HEIGHT := 114.0
 
 ## 当前关卡标题。
 var _title: Label
 ## 根据关卡权威配置显示的类型。
 var _type: Label
-## 通关与触摸进入提示。
-var _status: Label
+## 未开放地区的状态说明，不用于正式关卡。
+var _region_status: Label
 ## 未开放地区的短介绍。
 var _description: Label
 ## 内容与标题间的分隔线。
@@ -28,15 +26,13 @@ var _divider: ColorRect
 var _scroll: ContentScroll
 ## 本次展示的配方摘要与阶段详情。
 var _content: VBoxContainer
-## 可发现的操作提示，短介绍模式隐藏。
-var _hint: Label
 
 ## 创建一次固定骨架，后续请求只更新内容。
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title = Art.text(self, "", Rect2(24, 16, 592, 50), 40, Color("ffe8b0"), HORIZONTAL_ALIGNMENT_LEFT, true)
 	_type = Art.text(self, "", Rect2(24, 68, 592, 30), 24, Color("e8ca85"))
-	_status = Art.text(self, "", Rect2(24, 104, 592, 28), 22, Color("b9c9bf"))
+	_region_status = Art.text(self, "", Rect2(24, 68, 592, 28), 22, Color("b9c9bf"))
 	_description = Art.text(self, "", Rect2(24, 118, 592, 160), 26, Color("f2f6ee"))
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -56,8 +52,6 @@ func _ready() -> void:
 	add_child(_scroll)
 	_content = Content.new()
 	_scroll.add_child(_content)
-	_hint = Art.text(self, "", Rect2(24, 0, 592, 26), 20, Color("b9c9bf"), HORIZONTAL_ALIGNMENT_CENTER)
-	_hint.text = "上下滑动查看关卡情报" if OS.has_feature("android") else "滚轮或拖动右侧滚动条查看情报"
 
 ## 用 [param data] 更新内容；[param panel_size] 与外层面板保持一致，仅切换关卡时归顶。
 func show_data(data: Dictionary, panel_size: Vector2) -> void:
@@ -66,16 +60,18 @@ func show_data(data: Dictionary, panel_size: Vector2) -> void:
 	_title.text = str(data.get("title", ""))
 	_type.text = "关卡类型：%s" % str(data.get("type_text", ""))
 	_type.visible = not region
-	_status.text = str(data.get("subtitle", "地区情报 · 战斗暂未开放" if region else "普通阶段已通关"))
-	_status.position.y = 68.0 if region else 104.0
+	_region_status.visible = region
+	_region_status.text = str(data.get("subtitle", "地区情报 · 战斗暂未开放")) if region else ""
 	_description.text = str(data.get("description", ""))
 	_description.visible = region
 	_divider.position = Vector2(PADDING, 106.0 if region else HEADER_HEIGHT - 10.0)
 	_divider.size = Vector2(size.x - PADDING * 2.0, 1.0)
 	_scroll.visible = not region
-	_hint.visible = not region
 	_scroll.position = Vector2(PADDING, HEADER_HEIGHT)
-	_scroll.size = Vector2(size.x - PADDING * 2.0, size.y - HEADER_HEIGHT - PADDING - FOOTER_HEIGHT)
-	_hint.position.y = size.y - PADDING - 24.0
+	_scroll.size = Vector2(size.x - PADDING * 2.0, size.y - HEADER_HEIGHT - PADDING)
 	_content.rebuild(data)
 	_scroll.scroll_vertical = 0
+
+## 关闭正文时一并释放头像节点和等待中的资源批次。
+func clear_content() -> void:
+	_content.rebuild({})

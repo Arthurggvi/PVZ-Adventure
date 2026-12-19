@@ -1,5 +1,6 @@
 // 船与海面接触亮纹共享同一逆变换，旗帜在船的局部坐标中形变。
 uniform sampler2D boat_premult : filter_linear, repeat_disable;
+uniform vec4 boat_premult_region = vec4(0.0,0.0,1.0,1.0);
 uniform bool boat_enabled = true;
 uniform float phase = 0.0;
 uniform vec2 pivot = vec2(1568.0,403.0);

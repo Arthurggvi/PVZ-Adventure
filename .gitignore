@@ -1,7 +1,6 @@
 # Godot 4+ specific ignores
 .godot/
 /_review/
-/.release/
 /android/
 export_credentials.cfg
 *.jks
@@ -17,6 +16,18 @@ assets/adventure/*
 !assets/adventure/ui/
 assets/adventure/ui/*
 !assets/adventure/ui/player/
+
+# 游戏内新春烟花使用的 CC0 录音及 Godot 导入记录。
+!assets/adventure/audio/
+assets/adventure/audio/*
+!assets/adventure/audio/skills/
+assets/adventure/audio/skills/*
+!assets/adventure/audio/skills/cattail_ascending_whistle_recorded.ogg
+!assets/adventure/audio/skills/cattail_cracker_recorded.ogg
+!assets/adventure/audio/skills/cattail_fuse_recorded.ogg
+!assets/adventure/audio/skills/cattail_lift_recorded.ogg
+!assets/adventure/audio/skills/cattail_shell_recorded.ogg
+!assets/adventure/audio/skills/cattail_*_recorded.ogg.import
 
 # 五至十星离线烘焙动画：只纳入六张正式图集和时间清单。
 !assets/adventure/ui/star_badges/
@@ -51,6 +62,12 @@ assets/adventure/ui/bottom_bar/icons/*
 !assets/adventure/zombies/
 assets/adventure/zombies/*
 
+# Urban variant baked costume sprites and runtime mapping.
+!assets/adventure/zombies/urban/
+!assets/adventure/zombies/urban/**/
+!assets/adventure/zombies/urban/**/*.png
+!assets/adventure/zombies/urban/urban_art_map.json
+
 # 导弹炮塔只跟踪游戏中使用的分层贴图。
 !assets/adventure/zombies/cannon_turret/
 assets/adventure/zombies/cannon_turret/*
@@ -69,6 +86,15 @@ assets/adventure/zombies/rocket_imp/*
 !assets/adventure/zombies/rocket_imp/*_atlas.png
 !assets/adventure/zombies/rocket_imp/*_atlas.png.import
 !assets/adventure/zombies/rocket_imp/sprite_frames.tres
+
+# 火箭僵尸只跟踪蓝图中的正式 WebP、帧库及死亡轨迹。
+!assets/adventure/zombies/rocket_zombie/
+assets/adventure/zombies/rocket_zombie/*
+!assets/adventure/zombies/rocket_zombie/rocket_*_[0-9][0-9].webp
+!assets/adventure/zombies/rocket_zombie/rocket_*_[0-9][0-9].webp.import
+!assets/adventure/zombies/rocket_zombie/animations_death.json
+!assets/adventure/zombies/rocket_zombie/sprite_frames.tres
+!assets/adventure/zombies/rocket_zombie/death_frames.tres
 
 !assets/adventure/zombies/all_star/
 assets/adventure/zombies/all_star/*
@@ -174,3 +200,251 @@ assets/adventure/wonderland/battle/resting_plain/*
 !assets/adventure/wonderland/battle/resting_plain/clover_low.webp
 !assets/adventure/wonderland/battle/resting_plain/tuft_flowers.webp
 !assets/adventure/wonderland/battle/resting_plain/tuft_tall.webp
+
+# 埃德加之山：只跟踪确认过的两张分层战场贴图与导入配置。
+!assets/adventure/wonderland/battle/edgar_mountain/
+assets/adventure/wonderland/battle/edgar_mountain/*
+!assets/adventure/wonderland/battle/edgar_mountain/skybox.webp
+!assets/adventure/wonderland/battle/edgar_mountain/skybox.webp.import
+!assets/adventure/wonderland/battle/edgar_mountain/board.webp
+!assets/adventure/wonderland/battle/edgar_mountain/board.webp.import
+!assets/adventure/wonderland/battle/edgar_mountain/summit_teleporter.webp
+!assets/adventure/wonderland/battle/edgar_mountain/summit_teleporter.webp.import
+
+# 蘑菇森林：仅跟踪正式压缩纹理及导入配置。
+!assets/adventure/wonderland/battle/mushroom_forest/
+assets/adventure/wonderland/battle/mushroom_forest/*
+!assets/adventure/wonderland/battle/mushroom_forest/*.webp
+!assets/adventure/wonderland/battle/mushroom_forest/*.webp.import
+
+# 废弃学校仅跟踪两张运行时纹理及导入配置。
+!assets/adventure/wonderland/battle/abandoned_school/
+assets/adventure/wonderland/battle/abandoned_school/*
+!assets/adventure/wonderland/battle/abandoned_school/*.webp
+!assets/adventure/wonderland/battle/abandoned_school/*.webp.import
+# 原创短促走片音效。
+!assets/adventure/wonderland/battle/abandoned_school/*.ogg
+!assets/adventure/wonderland/battle/abandoned_school/*.ogg.import
+
+# 熔炉关卡只跟踪正式 BGM 及循环导入配置。
+!assets/adventure/wonderland/audio/
+assets/adventure/wonderland/audio/*
+!assets/adventure/wonderland/audio/john_furnace/
+assets/adventure/wonderland/audio/john_furnace/*
+!assets/adventure/wonderland/audio/john_furnace/*.ogg
+!assets/adventure/wonderland/audio/john_furnace/*.ogg.import
+
+# 废弃学校普通、噩梦曲目及循环导入配置。
+!assets/adventure/wonderland/audio/abandoned_school/
+assets/adventure/wonderland/audio/abandoned_school/*
+!assets/adventure/wonderland/audio/abandoned_school/*.ogg
+!assets/adventure/wonderland/audio/abandoned_school/*.ogg.import
+
+# 恶地普通、噩梦曲目及循环导入配置。
+!assets/adventure/wonderland/audio/badlands/
+assets/adventure/wonderland/audio/badlands/*
+!assets/adventure/wonderland/audio/badlands/*.ogg
+!assets/adventure/wonderland/audio/badlands/*.ogg.import
+
+# 冻土：跟踪正式战斗曲目及循环导入配置。
+!assets/adventure/wonderland/audio/frozen_tundra/
+assets/adventure/wonderland/audio/frozen_tundra/*
+!assets/adventure/wonderland/audio/frozen_tundra/*.ogg
+!assets/adventure/wonderland/audio/frozen_tundra/*.ogg.import
+
+# 冻土：只跟踪正式压缩底图、低分辨率数据遮罩和短共鸣音效。
+!assets/adventure/wonderland/battle/frozen_tundra/
+assets/adventure/wonderland/battle/frozen_tundra/*
+!assets/adventure/wonderland/battle/frozen_tundra/board.webp
+!assets/adventure/wonderland/battle/frozen_tundra/surface_mask.png
+!assets/adventure/wonderland/battle/frozen_tundra/rail_resonance.ogg
+!assets/adventure/wonderland/battle/frozen_tundra/*.import
+
+# 时空乱流：仅跟踪正式低分辨率运行时纹理及导入配置。
+!assets/rift/
+assets/rift/*
+!assets/rift/ui/
+assets/rift/ui/*
+!assets/rift/ui/*.webp
+!assets/rift/ui/*.webp.import
+!assets/rift/ui/icons/
+assets/rift/ui/icons/*
+!assets/rift/ui/icons/*.webp
+!assets/rift/ui/icons/*.webp.import
+!assets/rift/ui/sfx/
+assets/rift/ui/sfx/*
+!assets/rift/ui/sfx/*.ogg
+!assets/rift/ui/sfx/*.ogg.import
+!assets/rift/ui/portraits/
+assets/rift/ui/portraits/*
+!assets/rift/ui/portraits/*.webp
+!assets/rift/ui/portraits/*.webp.import
+!assets/rift/ui/launch/
+assets/rift/ui/launch/*
+!assets/rift/ui/launch/*.webp
+!assets/rift/ui/launch/*.svg
+!assets/rift/ui/launch/*.import
+
+# John native presentation resources; no baked frame textures or review movies.
+!assets/adventure/zombies/john/
+assets/adventure/zombies/john/*
+!assets/adventure/zombies/john/*.webp
+!assets/adventure/zombies/john/*.png
+!assets/adventure/zombies/john/*.ogg
+!assets/adventure/zombies/john/*.res
+!assets/adventure/zombies/john/*.import
+
+# Incomplete English development catalog; rebuild from the tracked translation memory.
+/tests/localization/english_preview.po
+/tests/localization/english_preview.po.import
+
+# Research card portraits: reproducible atlas and static trait manifest only.
+!assets/adventure/ui/research_cards/
+assets/adventure/ui/research_cards/*
+!assets/adventure/ui/research_cards/rank_?.png
+!assets/adventure/ui/research_cards/rank_?.png.import
+!assets/adventure/ui/research_cards/manifest.json
+
+# Python bytecode caches are generated locally.
+__pycache__/
+*.pyc
+
+# Midnight City deterministic urban assets and their Godot import settings.
+!assets/adventure/midnight_city/
+assets/adventure/midnight_city/*
+!assets/adventure/midnight_city/urban/
+assets/adventure/midnight_city/urban/*
+!assets/adventure/midnight_city/urban/*.webp
+!assets/adventure/midnight_city/urban/*.webp.import
+
+# Physical Midnight City geometry and surface maps.
+!assets/adventure/midnight_city/world3d/
+assets/adventure/midnight_city/world3d/*
+!assets/adventure/midnight_city/world3d/*.glb
+!assets/adventure/midnight_city/world3d/*.glb.import
+!assets/adventure/midnight_city/world3d/*.webp
+!assets/adventure/midnight_city/world3d/*.webp.import
+!assets/adventure/midnight_city/world3d/*.png
+!assets/adventure/midnight_city/world3d/*.png.import
+!assets/adventure/midnight_city/ui/
+assets/adventure/midnight_city/ui/*
+!assets/adventure/midnight_city/ui/*.png
+!assets/adventure/midnight_city/ui/*.png.import
+
+# 充能柚子分层素材与原版音频。
+!assets/adventure/plants/citron/
+assets/adventure/plants/citron/*
+!assets/adventure/plants/citron/*.png
+!assets/adventure/plants/citron/*.png.import
+!assets/adventure/plants/citron/README.md
+!assets/adventure/plants/citron/audio/
+assets/adventure/plants/citron/audio/*
+!assets/adventure/plants/citron/audio/*.ogg
+!assets/adventure/plants/citron/audio/*.ogg.import
+!assets/adventure/plants/citron/audio/*.tres
+
+# 魔术菇的正式原版分层图集及音频。
+!assets/adventure/plants/magicshroom/
+assets/adventure/plants/magicshroom/*
+!assets/adventure/plants/magicshroom/*.png
+!assets/adventure/plants/magicshroom/*.png.import
+!assets/adventure/plants/magicshroom/README.md
+!assets/adventure/plants/magicshroom/audio/
+assets/adventure/plants/magicshroom/audio/*
+!assets/adventure/plants/magicshroom/audio/*.ogg
+!assets/adventure/plants/magicshroom/audio/*.ogg.import
+
+# 机枪石榴原版图集、卡面与音频。
+!assets/adventure/plants/pamegranate/
+assets/adventure/plants/pamegranate/*
+!assets/adventure/plants/pamegranate/*.png
+!assets/adventure/plants/pamegranate/*.png.import
+!assets/adventure/plants/pamegranate/README.md
+!assets/adventure/plants/pamegranate/audio/
+assets/adventure/plants/pamegranate/audio/*
+!assets/adventure/plants/pamegranate/audio/*.ogg
+!assets/adventure/plants/pamegranate/audio/*.ogg.import
+
+# 辣椒投手正式原版图集、卡面与音效。
+!assets/adventure/plants/pepperpult/
+assets/adventure/plants/pepperpult/*
+!assets/adventure/plants/pepperpult/*.png
+!assets/adventure/plants/pepperpult/*.png.import
+!assets/adventure/plants/pepperpult/README.md
+!assets/adventure/plants/pepperpult/audio/
+assets/adventure/plants/pepperpult/audio/*
+!assets/adventure/plants/pepperpult/audio/*.ogg
+!assets/adventure/plants/pepperpult/audio/*.ogg.import
+!assets/adventure/plants/pepperpult/audio/*.tres
+
+# 阳光蓓蕾原版图集、卡面与开花音效。
+!assets/adventure/plants/goldbloom/
+assets/adventure/plants/goldbloom/*
+!assets/adventure/plants/goldbloom/*.png
+!assets/adventure/plants/goldbloom/*.png.import
+!assets/adventure/plants/goldbloom/README.md
+!assets/adventure/plants/goldbloom/audio/
+assets/adventure/plants/goldbloom/audio/*
+!assets/adventure/plants/goldbloom/audio/*.ogg
+!assets/adventure/plants/goldbloom/audio/*.ogg.import
+!assets/adventure/plants/goldbloom/audio/*.tres
+
+# 火鸡投手原版图集、卡面及音效。
+!assets/adventure/plants/turkeypult/
+assets/adventure/plants/turkeypult/*
+!assets/adventure/plants/turkeypult/*.png
+!assets/adventure/plants/turkeypult/*.png.import
+!assets/adventure/plants/turkeypult/README.md
+!assets/adventure/plants/turkeypult/audio/
+assets/adventure/plants/turkeypult/audio/*
+!assets/adventure/plants/turkeypult/audio/*.ogg
+!assets/adventure/plants/turkeypult/audio/*.ogg.import
+!assets/adventure/plants/turkeypult/audio/*.tres
+
+# 树脂投手原版图集、卡面及音效。
+!assets/adventure/plants/sapfling/
+assets/adventure/plants/sapfling/*
+!assets/adventure/plants/sapfling/*.png
+!assets/adventure/plants/sapfling/*.png.import
+!assets/adventure/plants/sapfling/README.md
+!assets/adventure/plants/sapfling/audio/
+assets/adventure/plants/sapfling/audio/*
+!assets/adventure/plants/sapfling/audio/*.ogg
+!assets/adventure/plants/sapfling/audio/*.ogg.import
+!assets/adventure/plants/sapfling/audio/*.tres
+
+# 苹果迫击炮原版图集、卡面、爆散裁片及音效。
+!assets/adventure/plants/applemortar/
+assets/adventure/plants/applemortar/*
+!assets/adventure/plants/applemortar/*.png
+!assets/adventure/plants/applemortar/*.png.import
+!assets/adventure/plants/applemortar/README.md
+!assets/adventure/plants/applemortar/audio/
+assets/adventure/plants/applemortar/audio/*
+!assets/adventure/plants/applemortar/audio/*.ogg
+!assets/adventure/plants/applemortar/audio/*.ogg.import
+!assets/adventure/plants/applemortar/audio/*.tres
+
+# 尖刺秋葵原版图集、卡面及音效。
+!assets/adventure/plants/pokra/
+assets/adventure/plants/pokra/*
+!assets/adventure/plants/pokra/*.png
+!assets/adventure/plants/pokra/*.png.import
+!assets/adventure/plants/pokra/README.md
+!assets/adventure/plants/pokra/audio/
+assets/adventure/plants/pokra/audio/*
+!assets/adventure/plants/pokra/audio/*.ogg
+!assets/adventure/plants/pokra/audio/*.ogg.import
+!assets/adventure/plants/pokra/audio/*.tres
+
+# 逆时草本体与传送光效共用图集，声音随物种按需加载。
+!assets/adventure/plants/thymewarp/
+assets/adventure/plants/thymewarp/*
+!assets/adventure/plants/thymewarp/atlas.png
+!assets/adventure/plants/thymewarp/atlas.png.import
+!assets/adventure/plants/thymewarp/README.md
+!assets/adventure/plants/thymewarp/audio/
+assets/adventure/plants/thymewarp/audio/*
+!assets/adventure/plants/thymewarp/audio/*.ogg
+!assets/adventure/plants/thymewarp/audio/*.ogg.import
+!assets/adventure/plants/thymewarp/audio/*.tres

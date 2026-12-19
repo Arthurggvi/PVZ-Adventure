@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1032" height="340" viewBox="0 0 516 170">
+  <title>星图绘制</title>
+  <defs>
+    <linearGradient id="aurora" x1="0" y1="17" x2="25" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4ffff"/>
+      <stop offset=".34" stop-color="#a1ffe8"/>
+      <stop offset=".51" stop-color="#eef9ff"/>
+      <stop offset=".75" stop-color="#74d9f6"/>
+      <stop offset="1" stop-color="#ac99f3"/>
+    </linearGradient>
+    <g id="glyphs" transform="translate(20 13) skewX(-7)">
+      <path transform="translate(0 0)" fill-rule="evenodd" d="M22 17 102 11 111 18 106 61 97 70 22 75 13 67 17 27Z M32 29 31 37 94 33 95 24Z M30 50 28 61 92 56 93 46Z M24 74 37 75Q34 93 14 106L2 102 7 93Z M27 80 108 74 117 81 108 91 23 97 17 89Z M53 66 66 64 72 71 67 120 56 128 47 122Z M22 103 105 96 112 103 104 113 21 120 15 112Z M7 128 117 119 124 126 117 136 6 145 0 137Z"/>
+      <path transform="translate(125 0)" d="M14.5 36L93.6 29.4L91.5 114.6L15.4 120.2L17.5 32L6 26.4L6 130.2L101.1 123.8L103.3 19.4L9 22.4Z M41 35.7L29.4 49.8L34.8 61.4L53.2 39.5Z M43.5 54.5L71.2 50.1L64.7 55.4L46.9 65.9L28.5 71.8L27.1 87.4L53.7 81.3L76.5 65.4L82.9 41.9L37.9 42.3Z M40.6 64.7L52.9 76.1L75.5 82.3L85 69.7L60.5 61.5L45 51.3Z M42.8 90.8L55.3 97L66.6 86.2L44.9 75.6Z M38.7 105.3L65 112.9L74.1 101.5L38.4 89.9Z"/>
+      <path transform="translate(250 0)" d="M17.4 20.8L1.8 62.4L21.9 63.1L25.2 48.1L13.1 53.6L29.7 20.8Z M29.7 38.4L1.1 87.7L39.9 82.7L41.5 66.9L13.9 78.7L43 41.6Z M12.3 116.9L39.6 106.6L39.5 91L2.7 104.7Z M62.6 17.5L49 35.1L38.4 46.9L42.9 59.5L60.1 44.9L76.5 21.7Z M67 25.9L83.8 42.1L98.6 48.9L109 40.7L91.7 30.7L72.1 13.3Z M57.6 65.1L89.9 62.1L94.1 49.1L51.6 53.3Z M50 85.8L98.5 81.9L102.7 67.7L44.1 73.4Z M62.6 77.7L49.9 100.7L40.3 122L90.3 119.3L93.8 104.7L53.8 114L63.5 108.9L76.5 79.1Z M76.7 101L93.4 126.6L107.8 123.8L85.9 89.4Z"/>
+      <path transform="translate(375 0)" d="M14.3 22.5L6.9 45.1L2.5 53.2L10.3 65.2L20.9 51.7L28.5 21.5Z M21.4 49.4L61.2 44.7L65.1 30.5L15 35.4Z M12.6 69.2L67.4 64.5L71.7 51.5L6.7 56.4Z M16.9 89.1L59.5 83.4L56.9 105.3L52.2 108.5L57 122.7L69.4 111.5L68.9 73.4L10.9 77.3Z M8.4 86.6L7 116.3L18.7 122.1L19.4 82.2Z M32.4 24.3L30 126L42.7 131.6L44.7 19.7Z M70.6 39.9L69.8 104.4L82.2 110L83.5 35.3Z M91.2 25.5L89.9 117.5L88 122.5L81.9 120.8L74.3 132L93.9 135.1L102.7 120.9L103.5 20.9Z"/>
+    </g>
+  </defs>
+  <path d="M14 142Q96 111 197 135T368 150Q444 145 502 113M58 153Q116 132 184 145M313 155Q391 160 448 141"
+        fill="none" stroke="#73f9dc" stroke-width="1.7" opacity=".7" stroke-linecap="round"/>
+  <path d="M22 24Q111 -3 167 13 M390 12Q449 3 502 17 M425 151Q477 141 499 124"
+        fill="none" stroke="#b7abff" stroke-width="1.8" opacity=".62" stroke-linecap="round"/>
+  <use xlink:href="#glyphs" x="3" y="5" fill="#141b4e" stroke="#294171" stroke-width="10" stroke-linejoin="round"/>
+  <use xlink:href="#glyphs" fill="#354075" stroke="#132046" stroke-width="5.2" stroke-linejoin="round"/>
+  <use xlink:href="#glyphs" fill="url(#aurora)" stroke="#d6fbfa" stroke-width="1.15" stroke-linejoin="round"/>
+  <path d="M12 14l2 5 6 2-6 2-2 6-2-6-5-2 5-2z M498 30l1 4 5 1-5 2-1 5-2-5-4-2 4-1z
+           M258 12l1 3 4 1-4 1-1 4-1-4-4-1 4-1z M493 143l1.5 3.8 4.5 1.4-4.5 1.8-1.5 4.4-1.6-4.4-4.4-1.8 4.4-1.4z"
+        fill="#eafffe"/>
+</svg>

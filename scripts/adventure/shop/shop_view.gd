@@ -45,50 +45,86 @@ var _category := ""
 var _navigation_motion: Tween
 ## 确认单入场补间，取消时立即终止。
 var _dialog_motion: Tween
+## 手机端只有背景、遮色层和标题底色超出安全区，所有商品与交互仍在设计画布中。
+var _backdrop: TextureRect
+## 屏幕上沿的深色衬底。
+var _top_bar: Panel
+## 独立的商品说明按钮，不会触发交易。
+var _details: Button
+## 与下方操作条同步的商品 ID。
+var _shown_product := ""
+
+## [param frame] 为整个屏幕相对商店的坐标。背景等比裁切，标题衬底贯穿两侧。
+func fill_background(frame: Rect2) -> void:
+	_backdrop.position = frame.position
+	_backdrop.size = frame.size
+	_top_bar.position = frame.position
+	_top_bar.size = Vector2(frame.size.x, 94.0 - frame.position.y)
 
 ## 构建固定框架；商品排布完全交给货架容器。
 func _ready() -> void:
 	size = Style.DESIGN
-	clip_contents = true
+	clip_contents = not Global.mobile.enabled
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = Theme.new()
 	theme.default_font = Style.BODY_FONT
-	Style.image(self, preload("res://assets/image/store/Store_Bg_New.png"), Rect2(Vector2.ZERO, size)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop = Style.image(self, preload("res://assets/image/store/Store_Bg_New.png"), Rect2(Vector2.ZERO, size))
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var wash := ColorRect.new() # 环境退后，让商品原图成为最高饱和度的视觉内容。
 	wash.color = Color(0.055, 0.105, 0.075, 0.72)
-	wash.size = size
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wash)
-	Style.panel(self, Rect2(0, 0, 1440, 94), Color(0.055, 0.09, 0.065, 0.85), Color(0, 0, 0, 0), 0)
-	var title: Label = Style.label(self, "戴夫的小店", Rect2(38, 24, 380, 50), 37) # 手写字体只保留在店名，避免所有信息都像标题。
+	_backdrop.add_child(wash)
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_top_bar = Style.panel(self, Rect2(0, 0, 1440, 94), Color(0.055, 0.09, 0.065, 0.85), Color(0, 0, 0, 0), 0)
+	var title: Label = Style.label(self, Global.localization.revision_text("ui.adventure.shop.shop_view._ready", "戴夫的小店"), Rect2(38, 24, 380, 50), 37) # 手写字体只保留在店名，避免所有信息都像标题。
 	title.add_theme_font_override("font", Style.FONT)
 	Style.label(self, "●", Rect2(1072, 31, 30, 32), 25, Style.GOLD)
 	_coins = Style.label(self, "", Rect2(1110, 28, 158, 40), 29, Style.GOLD)
 	_coins.add_theme_font_override("font", Style.NUMBER_FONT)
 	_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Style.button(self, "返回", Rect2(1302, 24, 104, 48), _emit.bind("close", ""))
+	Style.button(self, Global.localization.revision_text("ui.adventure.shop.shop_view._ready", "返回"), Rect2(1280, 12, 126, 70) if Global.mobile.enabled else Rect2(1302, 24, 104, 48), _emit.bind("close", ""))
 	Style.panel(self, Rect2(366, 110, 1040, 590), Style.SURFACE, Style.LINE, 22)
 	for index: int in Catalog.CATEGORIES.size(): # 导航从分类目录生成，不为商品数量增加按钮。
 		var category: String = Catalog.CATEGORIES[index] # 当前分类的稳定 ID。
 		var tab: Button = Style.button(self, str(Catalog.CATEGORY_NAMES[category]), Rect2(390 + index * 178, 126, 162, 46), _emit.bind("category", category)) # 页签低于商品名和价格的视觉层级。
-		tab.add_theme_font_size_override("font_size", 20)
+		tab.add_theme_font_size_override("font_size", Global.mobile.font_size(20, 24, 28))
+		if Global.mobile.enabled:
+			tab.position.y = 118
+			tab.size.y = 65
 		_tabs[category] = tab
 	_tab_marker = Style.panel(self, Rect2(408, 174, 126, 2), Style.GOLD, Color(0, 0, 0, 0), 1)
-	_refresh_time = Style.label(self, "00:00 补货", Rect2(1211, 135, 164, 28), 16, Style.MUTED)
+	_refresh_time = Style.label(self, Global.localization.revision_text("ui.adventure.shop.shop_view._ready", "00:00 补货"), Rect2(1194, 133, 181, 34) if Global.mobile.enabled else Rect2(1211, 135, 164, 28), Global.mobile.font_size(16, 21, 25), Style.MUTED)
 	_refresh_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_shelf = Shelf.new()
 	_shelf.position = Vector2(390, 190)
 	_shelf.size = Vector2(988, 508)
 	add_child(_shelf)
 	_shelf.selected.connect(_select)
-	Style.panel(self, Rect2(366, 716, 1040, 66), Color("203127"), Style.LINE, 18)
+	Style.panel(self, Rect2(366, 706, 1040, 88) if Global.mobile.enabled else Rect2(366, 716, 1040, 66), Color("203127"), Style.LINE, 18)
 	_selection_icon = Style.image(self, null, Rect2(386, 726, 44, 44))
 	_selection = Style.label(self, "", Rect2(447, 731, 590, 34), 21)
-	_buy = Style.button(self, "购买", Rect2(1114, 724, 278, 50), _emit.bind("buy", ""), true)
+	_buy = Style.button(self, Global.localization.revision_text("ui.adventure.shop.shop_view._ready", "购买"), Rect2(1114, 724, 278, 50), _emit.bind("buy", ""), true)
+	if Global.mobile.enabled:
+		_tab_marker.position.y = 185
+		_shelf.position.y = 194
+		_shelf.size.y = 500
+		_selection.size.x = 446
+		_selection.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_selection.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_selection.add_theme_font_size_override("font_size", Global.mobile.font_size(21, 25, 30))
+		_details = Style.button(self, Global.localization.text("mobile.details", "详情"), Rect2(912, 716, 151, 68),
+			func() -> void: _shelf.read_product(_shown_product))
+		_buy.position = Vector2(1082, 716)
+		_buy.size = Vector2(310, 68)
 	dave = Dave.new()
 	add_child(dave)
 	_notice = Style.label(self, "", Rect2(668, 73, 600, 30), 17, Style.CREAM)
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if Global.mobile.enabled:
+		_notice.position = Vector2(397, 26)
+		_notice.size = Vector2(640, 43)
+		_notice.add_theme_font_size_override("font_size", Global.mobile.font_size(17, 22, 25))
+		_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notice.hide()
 	_notice_timer = Timer.new()
 	_notice_timer.one_shot = true
@@ -112,7 +148,7 @@ func render(model: Dictionary) -> void:
 		tab.add_theme_color_override("font_disabled_color", Style.CREAM if active else Style.MUTED)
 	var outfits: bool = model.category == Catalog.OUTFIT_CATEGORY # 时装换款，普通每日商品补充数量。
 	_refresh_time.visible = model.category == "daily" or outfits
-	_refresh_time.text = "00:00 刷新" if outfits else "00:00 补货"
+	_refresh_time.text = Global.localization.revision_text("ui.adventure.shop.shop_view.render", "00:00 刷新") if outfits else Global.localization.revision_text("ui.adventure.shop.shop_view.render", "00:00 补货")
 	if _category != str(model.category):
 		_category = str(model.category)
 		if is_instance_valid(_navigation_motion):
@@ -122,12 +158,15 @@ func render(model: Dictionary) -> void:
 	_shelf.render(model.offers, str(model.selected), locked)
 	var selected: Dictionary = model.offer # 选购条只显示当前选择与实际购买动作。
 	Style.set_button_disabled(_buy, locked or selected.is_empty() or not bool(selected.get("can_buy", false)))
+	if is_instance_valid(_details):
+		_shown_product = str(model.selected)
+		Style.set_button_disabled(_details, locked or selected.is_empty())
 	_selection.text = str(selected.get("title", ""))
 	_selection_icon.texture = Style.product_texture(selected) if not selected.is_empty() else null
 	if selected.is_empty():
-		_buy.text = "暂无商品"
+		_buy.text = Global.localization.revision_text("ui.adventure.shop.shop_view.render", "暂无商品")
 	else:
-		_buy.text = "购买  ·  " + Style.money(int(selected.price)) if selected.can_buy else str(selected.message)
+		_buy.text = Global.localization.revision_text("ui.adventure.shop.shop_view.render", "购买  ·  ") + Style.money(int(selected.price)) if selected.can_buy else str(selected.message)
 	_show_notice(str(model.notice))
 
 ## 展示 [param message] 的短暂结果；空闲时不显示教程或口号。
@@ -160,13 +199,17 @@ func show_confirmation(offer: Dictionary) -> void:
 	Style.panel(_confirmation, Rect2(635, 227, 502, 390), Color("2c3d30"), Style.GOLD, 22)
 	var outfit: bool = offer.category == Catalog.OUTFIT_CATEGORY # 确认时仍展示同一全身立绘。
 	Style.image(_confirmation, Style.product_texture(offer, outfit), Rect2(808, 239, 156, 154) if outfit else Rect2(808, 247, 156, 140))
-	var title: Label = Style.label(_confirmation, str(offer.title), Rect2(663, 400, 446, 38), 25) # 确认单名称只出现一次。
+	var title: Label = Style.label(_confirmation, str(offer.title), Rect2(663, 400, 446, 38), Global.mobile.font_size(25, 28, 31)) # 确认单名称只出现一次。
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var price: Label = Style.label(_confirmation, Style.money(int(offer.price)), Rect2(663, 446, 446, 48), 39, Style.GOLD) # 价格单独成为确认单的强调信息。
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	price.add_theme_font_override("font", Style.NUMBER_FONT)
-	var cancel: Button = Style.button(_confirmation, "再想想", Rect2(661, 538, 210, 53), _emit.bind("cancel", "")) # 确认单的键盘焦点封闭循环。
-	var confirm: Button = Style.button(_confirmation, "成交", Rect2(895, 538, 216, 53), _emit.bind("confirm", ""), true) # 唯一提交按钮。
+	var cancel: Button = Style.button(_confirmation, Global.localization.revision_text("ui.adventure.shop.shop_view.show_confirmation", "再想想"), Rect2(661, 538, 210, 53), _emit.bind("cancel", "")) # 确认单的键盘焦点封闭循环。
+	var confirm: Button = Style.button(_confirmation, Global.localization.revision_text("ui.adventure.shop.shop_view.show_confirmation", "成交"), Rect2(895, 538, 216, 53), _emit.bind("confirm", ""), true) # 唯一提交按钮。
+	if Global.mobile.enabled:
+		for action: Button in [cancel, confirm]: # 先分开确认和取消，再扩大各自的触点。
+			action.position.y = 522
+			action.size.y = 75
 	cancel.focus_next = cancel.get_path_to(confirm)
 	cancel.focus_previous = cancel.get_path_to(confirm)
 	confirm.focus_next = confirm.get_path_to(cancel)
@@ -179,7 +222,10 @@ func show_confirmation(offer: Dictionary) -> void:
 	cancel.focus_neighbor_bottom = NodePath(".")
 	confirm.focus_neighbor_top = NodePath(".")
 	confirm.focus_neighbor_bottom = NodePath(".")
-	confirm.grab_focus()
+	if Global.mobile.enabled:
+		cancel.grab_focus()
+	else:
+		confirm.grab_focus()
 	_confirmation.modulate.a = 0.0
 	_dialog_motion = create_tween()
 	_dialog_motion.tween_property(_confirmation, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE)

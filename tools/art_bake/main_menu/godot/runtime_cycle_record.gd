@@ -15,7 +15,7 @@ func capture(scene: Control, io: Node) -> Dictionary:
 		await RenderingServer.frame_post_draw
 		var picture := scene.get_viewport().get_texture().get_image() # 实际完整菜单，非只贴背景。
 		assert(picture.save_png(io.folder.path_join("renders/cycle_"+item[0]+".png"))==OK)
-		var source: Image=scene.host.output_view.get_texture().get_image() # 原画尺寸便于静态基线比较。
+		var source: Image=scene.host.capture_image() # 原画尺寸便于静态基线比较。
 		assert(source.save_png(io.folder.path_join("renders/scene_"+item[0]+".png"))==OK)
 	var count := 240 # 十秒展示24小时，结束回到次日午夜。
 	for index in range(count):

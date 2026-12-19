@@ -20,6 +20,8 @@ const MAX_BATCH_SUN_VALUE: int = 50
 var extra_small_sun_min: int = 0
 ## 冻结转职规定的每轮额外小阳光最多份数。
 var extra_small_sun_max: int = 0
+## 每份额外小阳光的配方价值；与普通阳光同受冻结产值属性影响。
+var extra_small_sun_value: int = 15
 ## 每轮独立于单份价值与倍率的固定额外产值，零表示没有额外产出。
 var extra_sun_value_per_production: int = 0
 ## 每轮生产完成后累加的单份价值。
@@ -38,8 +40,16 @@ var coffee_solar_bonus: float = 0.0
 @export var create_time_range_other: Vector2 = Vector2(23.5, 25)
 ## 当前完整生产间隔，始终以正常角色速度下的秒数保存。
 var create_interval: float
+## 角色自身允许的生产速度。战场缩短间隔时保持这份原始速度与零速门禁。
+var _owner_production_speed: float = 1.0
 ## 本株所有产出共用的表现材质；空值保留原版阳光外观。
 var sun_visual_material: Material
+## 可选实际产值接收方，默认继续创建原生可拾取阳光。
+var production_sink: Callable
+
+## 查询 [param plant] 自带的真实阳光生产组件，无产光能力时返回空。
+static func for_plant(plant: Plant000Base) -> CreateSunComponent:
+	return plant.get_node_or_null(^"CreateSunComponent") as CreateSunComponent if is_instance_valid(plant) else null
 
 ## [param total_value] 是本轮已实际创建的全部生产阳光总值；不包括奖励或储蓄提现。
 signal production_created(total_value: int)
@@ -92,7 +102,13 @@ func disable_component(is_enable_factor: E_IsEnableFactor) -> void:
 
 ## [param speed_product] 为角色速度乘积；阳光生产仅保留原有速度来源，零速保留计时任务。
 func owner_update_speed(speed_product: float) -> void:
-	create_sun_timer.set_speed_scale((owner as Character000Base).production_speed_product(speed_product))
+	_owner_production_speed = (owner as Character000Base).production_speed_product(speed_product)
+	refresh_skill_production_speed()
+
+## 只调整阳光定时器的倍率，保留剩余进度、原生首轮间隔及睡眠门禁。
+func refresh_skill_production_speed() -> void:
+	var interval_scale: float = CharacterSkillRuntime.solar_interval_scale_for(owner as Plant000Base) # 新旧植物共用出战被动。
+	create_sun_timer.set_speed_scale(_owner_production_speed / interval_scale)
 
 ## 每轮生产后抽取后续基础间隔，并重新启动原版计时器。
 func change_production_interval() -> void:
@@ -124,10 +140,10 @@ func _produce_sun() -> int:
 		total_value += _spawn_sun_value(roundi(float(sun_value + _production_growth_bonus) * (1.0 + coffee_solar_bonus)))
 	var extra: int = randi_range(extra_small_sun_min, extra_small_sun_max) # 本轮额外小阳光份数。
 	for _index: int in range(extra): # 额外小阳光也属于本株实际生产。
-		total_value += _spawn_sun_value(roundi(15.0 * (1.0 + coffee_solar_bonus)))
+		total_value += _spawn_sun_value(roundi(float(extra_small_sun_value) * (1.0 + coffee_solar_bonus)))
 	total_value += _spawn_sun_batch(extra_sun_value_per_production, MAX_BATCH_SUN_VALUE)
-	advance_production_growth_bonus()
 	if total_value > 0:
+		advance_production_growth_bonus()
 		production_created.emit(total_value)
 	return total_value
 
@@ -165,7 +181,7 @@ func _spawn_sun_batch(total_value: int, max_piece_value: int) -> int:
 		spawned += actual
 	return spawned
 
-## [param allow_dead] 仅同步奖励或死亡剩余产出允许死亡及冻结；正常生产及技能产阳受冻结限制。
+## [param allow_dead] 仅同步奖励或死亡剩余产出允许死亡及冻结；正常生产及技能产阳受冻结和活动封锁限制。
 ## 排队释放、预览和跨场景回调一律拒绝；冻结前已排队的发光回调不能继续产阳。
 func _can_spawn_sun(allow_dead: bool) -> bool:
 	var game: MainGameManager = Global.main_game # 必须仍属于实际产出发生的当前战场。
@@ -173,7 +189,8 @@ func _can_spawn_sun(allow_dead: bool) -> bool:
 	return is_inside_tree() and not is_queued_for_deletion() \
 			and is_instance_valid(character) and not character.is_queued_for_deletion() \
 			and character.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
-			and (allow_dead or (not character.is_death and not character.is_cold_frozen())) \
+			and (allow_dead or (not character.is_death and not character.is_cold_frozen() \
+				and (not character is Plant000Base or not (character as Plant000Base).is_activity_blocked()))) \
 			and is_instance_valid(game) and game.is_inside_tree() and not game.is_queued_for_deletion() \
 			and game.get_tree().current_scene == game and game.is_ancestor_of(self) \
 			and game.main_game_progress == MainGameManager.E_MainGameProgress.MAIN_GAME \
@@ -187,6 +204,8 @@ func _can_spawn_sun(allow_dead: bool) -> bool:
 func _spawn_sun_value(value: int) -> int:
 	if value <= 0 or not _can_spawn_sun(true):
 		return 0
+	if production_sink.is_valid():
+		return clampi(int(production_sink.call(value)),0,value)
 	var new_sun: Sun = SceneRegistry.SUN.instantiate() # 每份阳光独立收集、存在计时和下落。
 	new_sun.init_sun(value, Global.main_game.suns.to_local(marker_2d_create_sun.global_position),
 		sun_visual_material)
@@ -207,7 +226,10 @@ func create_sun() -> void:
 		return
 	var tween: Tween = create_tween() # 绑定本组件的发光流程，随本株释放自动终止。
 	tween.tween_method(_update_sun_glow, Color(1, 1, 1), Color(2, 2, 2), 0.5)
-	tween.tween_callback(_spawn_sun)
+	if production_sink.is_valid():
+		_spawn_sun() # 自动结算模式在真实生产刻点入账，不等待可拾取阳光的动画。
+	else:
+		tween.tween_callback(_spawn_sun)
 	tween.tween_method(_update_sun_glow, Color(2, 2, 2), Color(1, 1, 1), 0.5)
 
 ## [param value] 为本帧生产发光颜色，沿用身体组件的独立颜色来源。

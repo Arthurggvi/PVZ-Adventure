@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="RiftEnemyThreatCatalog" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/battle/rift_enemy_threat_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+species = {
+"1": {"scores":[10,18,35,60,120],"body_basis":270,"armor_basis":0},
+"2": {"scores":[12,25,55,95,200],"body_basis":270,"armor_basis":0},
+"3": {"scores":[22,40,80,140,280],"body_basis":270,"armor_basis":370},
+"4": {"scores":[20,32,65,115,235],"body_basis":270,"armor_basis":0},
+"5": {"scores":[44,85,180,320,680],"body_basis":270,"armor_basis":1100},
+"6": {"scores":[27,45,100,210,490],"body_basis":270,"armor_basis":150},
+"7": {"scores":[36,70,155,320,850],"body_basis":270,"armor_basis":1100},
+"8": {"scores":[61,110,250,460,980],"body_basis":270,"armor_basis":1400},
+"9": {"lane_radius":1,"scores":[60,118,300,595,2815],"body_basis":500,"armor_basis":0,"children":[{"species":10,"counts":[4,4,4,4,0],"tier":"same"},{"species":10,"counts":[0,0,0,1,1],"tier":"same","after_exit":true},{"species":9,"counts":[0,0,0,0,4],"tier":"tier4"}],"repeat":{"species":10,"tier":"same","from_tier":1}},
+"10": {"scores":[10,20,55,90,155],"body_basis":270,"armor_basis":0},
+"11": {"scores":[10,18,35,60,120],"body_basis":270,"armor_basis":0},
+"12": {"scores":[23,37,85,155,330],"body_basis":270,"armor_basis":0},
+"13": {"scores":[64,110,230,430,900],"body_basis":1350,"armor_basis":0},
+"14": {"replaces_self":true,"scores":[48,84,190,330,630],"body_basis":270,"armor_basis":300,"children":[{"species":1001,"counts":[4,4,4,4,4],"tier":"same","after_exit":true}]},
+"15": {"scores":[26,44,80,140,290],"body_basis":270,"armor_basis":0},
+"16": {"scores":[42,75,145,270,480],"body_basis":500,"armor_basis":0},
+"17": {"scores":[24,35,70,110,200],"body_basis":270,"armor_basis":20},
+"18": {"scores":[33,48,85,145,300],"body_basis":270,"armor_basis":100},
+"19": {"scores":[36,58,115,200,410],"body_basis":500,"armor_basis":0},
+"20": {"scores":[32,55,120,220,460],"body_basis":1350,"armor_basis":0},
+"21": {"scores":[26,38,65,110,200],"body_basis":270,"armor_basis":0,"uncertain_position":true},
+"22": {"scores":[44,80,190,350,720],"body_basis":500,"armor_basis":500},
+"23": {"scores":[48,85,190,340,690],"body_basis":850,"armor_basis":0},
+"24": {"scores":[120,217,465,830,2380],"body_basis":3000,"armor_basis":0,"children":[{"species":25,"counts":[1,1,1,1,3],"tier":"same"}],"repeat":{"species":25,"tier":"same","from_tier":3}},
+"25": {"scores":[10,22,45,80,310],"body_basis":270,"armor_basis":0,"children":[{"species":25,"counts":[0,0,0,0,2],"tier":"tier4","after_exit":true}]},
+"26": {"scores":[76,120,220,350,680],"body_basis":1600,"armor_basis":0},
+"27": {"scores":[36,45,65,95,165],"body_basis":350,"armor_basis":0},
+"28": {"replaces_self":true,"scores":[90,98,115,140,200],"body_basis":3000,"armor_basis":0,"children":[{"species":1,"counts":[1,1,1,1,1],"tier":"same","after_exit":true}],"fixed_host":true,"uncertain_position":true},
+"29": {"lane_radius":1,"scores":[180,328,823,1925,6335],"body_basis":3000,"armor_basis":0,"children":[{"species":1,"counts":[0,0,0,0,0],"tier":"same","loss_step":700},{"species":1,"counts":[2,2,2,2,2],"tier":"same","after_exit":true}],"repeat":{"species":1,"tier":"same","from_tier":1}},
+"30": {"scores":[115,204,370,620,1220],"body_basis":670,"armor_basis":0,"children":[{"species":31,"counts":[3,3,3,3,3],"tier":"same","form":"ice"}],"uncertain_position":true},
+"31": {"scores":[10,18,35,60,120],"body_basis":270,"armor_basis":0,"forms":{"ice":{"scores":[30,48,95,160,320],"armor_basis":600}}},
+"32": {"scores":[55,85,150,240,460],"body_basis":1000,"armor_basis":0},
+"33": {"scores":[36,52,85,140,265],"body_basis":490,"armor_basis":0},
+"34": {"scores":[40,58,105,165,310],"body_basis":750,"armor_basis":0},
+"38": {"scores":[150,220,420,680,1300],"body_basis":3500,"armor_basis":0,"lane_radius":1},
+"39": {"scores":[85,115,200,320,580],"body_basis":1500,"armor_basis":0,"uncertain_position":true},
+"40": {"scores":[200,240,320,445,720],"body_basis":3000,"armor_basis":0,"children":[{"species":34,"counts":[3,3,3,3,3],"tier":"base"}],"repeat":{"species":34,"tier":"base","from_tier":1},"uncertain_position":true},
+"41": {"scores":[14,23,42,70,135],"body_basis":180,"armor_basis":0},
+"42": {"scores":[75,120,230,380,730],"body_basis":540,"armor_basis":1100,"forms":{"bare":{"scores":[38,55,90,150,270],"armor_basis":0},"cone":{"scores":[55,82,140,230,440],"armor_basis":370}},"default_form":"bucket"},
+"1001": {"scores":[10,20,38,65,130],"body_basis":270,"armor_basis":0}
+}
+affix_prices = {
+"entry_shift": {"mode":"linear","fixed":24,"host":0.25,"basis":4},
+"entry_immunity": {"mode":"linear","fixed":18,"host":0.25,"basis":5},
+"entry_haste": {"scale":"excess","mode":"linear","fixed":6,"host":0.15,"basis":2},
+"first_bite": {"scale":"excess","mode":"linear","fixed":4,"host":0.1,"basis":5},
+"entry_freeze": {"mode":"linear","fixed":20,"host":0.1,"basis":3},
+"death_move": {"mode":"deaths","fixed":4,"host":0.3,"basis":0.2},
+"death_blast": {"mode":"linear","fixed":40,"host":0.1,"basis":3000},
+"death_heal": {"mode":"nearby","ally":0.2,"basis":0.2},
+"death_spawn": {"mode":"children","per_child":2},
+"death_bite": {"mode":"deaths","fixed":3,"host":0.25,"basis":0.25},
+"body_cap": {"scale":"inverse_excess","mode":"linear","fixed":12,"host":0.1,"basis":0.1},
+"hit_barrier": {"mode":"linear","fixed":18,"host":0,"basis":5},
+"area_reduction": {"mode":"linear","fixed":8,"host":0.3,"basis":0.75},
+"purge_interval": {"scale":"inverse","mode":"linear","fixed":8,"host":0.2,"basis":5},
+"regen_fraction": {"mode":"linear","fixed":5,"host":0.35,"basis":0.03},
+"bite_leech": {"mode":"linear","fixed":3,"host":0.18,"basis":0.5},
+"legion_reduction": {"mode":"mitigation","cap":0.6},
+"command_rate": {"scale":"excess","mode":"nearby","ally":0.25,"basis":1.3},
+"medic_heal": {"mode":"nearby","ally":0.3,"basis":0.1},
+"suppress_rate": {"scale":"deficit","mode":"linear","fixed":12,"host":0.2,"basis":0.5}
+}
+pair_premiums = Array[Dictionary]([{"a":"entry_shift","b":"death_blast","factor":0.5},{"a":"entry_shift","b":"entry_freeze","factor":0.4},{"a":"entry_shift","b":"entry_immunity","factor":0.5},{"a":"body_cap","b":"regen_fraction","factor":0.5},{"a":"hit_barrier","b":"regen_fraction","factor":0.25},{"a":"death_bite","b":"bite_leech","factor":0.4},{"a":"legion_reduction","b":"regen_fraction","factor":0.5},{"a":"area_reduction","b":"body_cap","factor":0.3},{"a":"suppress_rate","b":"entry_immunity","factor":0.4}])

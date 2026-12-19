@@ -1,6 +1,9 @@
 extends Plant000Base
 class_name Plant024TallNut
 
+## 战场、图鉴和卡面使用同一套转职服饰。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_tallnut_promotion_art.gd")
+
 ## 同一株不灭高坚果拥有独立的一秒战斗计时。
 const ARMOR_TICK_SECONDS: float = 1.0
 ## 不灭护甲上限相对最终生命上限的倍率。
@@ -25,8 +28,10 @@ var _crush_hold_left: float = 0.0
 ## 0 为原有外观，1 为完全虚化。
 var _crush_blend: float = 0.0
 
-## 只有正在过渡或交叠的实例需要处理表现。
+## 按出战快照装配服饰。只有正在过渡或交叠的实例需要逐帧处理碾压表现。
 func _ready() -> void:
+	if plant_spawn_profile != null:
+		PromotionArt.apply_to_body($Body/BodyCorrect, plant_spawn_profile.promotion_tier())
 	super()
 	set_process(false)
 

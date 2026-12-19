@@ -101,5 +101,5 @@ func character_death() -> void:
 	_fade_and_remove() # 石像已停用动画树，真正死亡仍须有独立退场；碾压或直接删除会提前结束此补间。
 
 ## 石壳不能被魅惑；破壳后的普通僵尸使用原生魅惑规则。
-func be_hypno() -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false

@@ -195,19 +195,19 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("14_28p6e")]([SubResource("Resource_18tlf")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_pqdke")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_nescp")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="GrapComponent" type="Node2D" parent="." index="10"]
+[node name="GrapComponent" type="Node2D" parent="." index="9"]
 visible = false
 script = ExtResource("16_44l6r")
 
@@ -228,7 +228,7 @@ libraries = {
 &"": SubResource("AnimationLibrary_Tanglekelp_grab")
 }
 
-[node name="DetectComponent" type="Node2D" parent="." index="11"]
+[node name="DetectComponent" type="Node2D" parent="." index="10"]
 script = ExtResource("22_icm4b")
 is_detect_attack = true
 can_attack_zombie_status = 5

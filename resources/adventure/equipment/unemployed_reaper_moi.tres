@@ -16,4 +16,3 @@ description = "把镰刀当钓竿的休假死神，披风里藏着星空。"
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"unemployed_reaper_slash"

@@ -34,6 +34,8 @@ const OPENING_WAVE_COUNT: int = 3
 @export var prefer_high_threat_spawns: bool = false
 ## 可选的大波波次（1-based）；末波始终为 Final，默认具备最终大波表现。
 @export var flag_waves: Array[int] = []
+## 首次实战发现之前不在开场选卡镜头展示的物种；不影响真实名单、加载或生成。
+@export var conceal_until_encountered: Array[CharacterRegistry.ZombieType] = []
 ## 在对应波次先于随机池生成的出怪组，顺序由资源数组决定。
 @export var scheduled_spawns: Array[WaveSpawnGroup] = []
 ## 不进入自然波战力及权重池的特殊物种；空值不启用额外出怪。
@@ -44,6 +46,18 @@ const OPENING_WAVE_COUNT: int = 3
 @export_range(0, 30, 1) var bonus_final_wave_count: int = 0
 ## 该特殊物种的全场实际存活上限；超出配额等待死亡后补刷。
 @export_range(0, 60, 1) var bonus_live_cap: int = 0
+## Optional exact per-wave quota. Empty preserves the linear schedule.
+@export var bonus_wave_counts: PackedInt32Array = []
+## Waves with one guaranteed bonus unit per available lane.
+@export var bonus_fixed_row_waves: Array[int] = []
+
+func bonus_count_at(wave: int) -> int:
+	if wave < 1 or wave > wave_count:
+		return 0
+	if bonus_wave_counts.size() == wave_count:
+		return bonus_wave_counts[wave - 1]
+	var progress: float = float(wave - 1) / float(maxi(1, wave_count - 1))
+	return roundi(lerpf(bonus_first_wave_count, bonus_final_wave_count, progress))
 
 func is_flag_wave(wave_number: int) -> bool:
 	return flag_waves.has(wave_number)
@@ -85,6 +99,11 @@ func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:
 		errors.append("后段出怪减量必须从开场波之后的有效波次开始。")
 	if not is_finite(late_spawn_count_multiplier) or late_spawn_count_multiplier <= 0.0 or late_spawn_count_multiplier > 1.0:
 		errors.append("后段出怪数量倍率必须大于 0 且不超过 1。")
+	var concealed_seen: Dictionary = {}
+	for species: CharacterRegistry.ZombieType in conceal_until_encountered:
+		if species == CharacterRegistry.ZombieType.Null or not CharacterRegistry.ZombieType.values().has(species) or concealed_seen.has(species):
+			errors.append("开场保密物种无效或重复：" + str(species))
+		concealed_seen[species] = true
 	var flag_seen: Dictionary = {}
 	for number: int in flag_waves:
 		if number < 2 or number > wave_count or flag_seen.has(number):
@@ -98,6 +117,16 @@ func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:
 			errors.append("特殊出怪物种、成长配额或存活上限无效。")
 	elif bonus_first_wave_count != 0 or bonus_final_wave_count != 0 or bonus_live_cap != 0:
 		errors.append("未设置特殊出怪物种时不能保留配额。")
+	if not bonus_wave_counts.is_empty():
+		if bonus_zombie_type == CharacterRegistry.ZombieType.Null or bonus_wave_counts.size() != wave_count:
+			errors.append("Invalid explicit bonus wave schedule.")
+		for count: int in bonus_wave_counts:
+			if count < 1 or count > 30:
+				errors.append("Invalid explicit bonus count.")
+				break
+	for wave: int in bonus_fixed_row_waves:
+		if not flag_wave_numbers().has(wave) or bonus_zombie_type == CharacterRegistry.ZombieType.Null:
+			errors.append("Invalid fixed-row bonus wave.")
 	if bands.is_empty():
 		errors.append("自然波次配置缺少波段。")
 	var ids: Dictionary = {} # 本配置内的稳定波段 ID。
@@ -138,6 +167,14 @@ func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:
 			continue
 		for wave_number: int in range(group.wave, group.end_wave() + 1): # 逐波统计可能重叠的预排组。
 			scheduled_caps[wave_number] = scheduled_caps.get(wave_number, 0) + group.count_range.y
+	for band: WaveBandDefinition in bands:
+		if band == null or band.spawn_count_range == Vector2i.ZERO:
+			continue
+		if band.spawn_count_range.y > resolve_capacity():
+			errors.append("Wave band exceeds profile capacity: " + str(band.band_id))
+		for wave_number: int in range(band.first_wave, mini(wave_count, band.last_wave) + 1):
+			if scheduled_caps.get(wave_number, 0) > band.spawn_count_range.x:
+				errors.append("Scheduled groups exceed minimum band count at wave " + str(wave_number))
 	var scheduled_limit: int = resolve_capacity() # 显式容量允许完整指定整波阵容。
 	if max_zombies_per_wave == 0:
 		scheduled_limit -= 1 # 沿用默认预排波给随机池留出一个名额的规则。

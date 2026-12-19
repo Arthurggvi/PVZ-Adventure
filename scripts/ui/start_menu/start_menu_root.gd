@@ -1,3 +1,5 @@
+## Editor sessions may reopen these legacy scene paths even when normal navigation does not use them.
+## Keep this redirect and its three scene entry points; they do not preload legacy artwork.
 ## 旧菜单地址兼容跳转；运行主菜单只有注册表指定的一份。
 extends Control
 class_name StartMenuRoot

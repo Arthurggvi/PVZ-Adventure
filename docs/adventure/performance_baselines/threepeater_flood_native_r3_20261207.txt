@@ -1,0 +1,11 @@
+洪流专项 R3 / 2026-12-07
+基线 fbc48620；真实生产雪山场景的普通密集豌豆环境撞击表现，不更改地形、弹量、碰撞、伤害、技能、音效或命中门禁。原普通敌人/Boss命中、非雪地、非标准变体及特殊变换走原始生命周期；旧弹种环境表现入口仍委托原方法。其他工作区内容不纳入本次提交。
+一、雪地撞地提交架构
+此前每次地形接触都会保留独立溅射Sprite与GPUParticles2D，180个并发实例无法从先前的对象池复用获益。GL Compatibility不支持GPUParticles2D.emit_particle（Godot文档 https://docs.godotengine.org/en/stable/classes/class_gpuparticles2d.html#class-gpuparticles2d-method-emit-particle）。复用原pea_impact_pool战场所有权，雪地初始化按需装配共享TerrainPeaImpactBatches。按原相对z层、真实世界接触位置及提交序列写入MultiMesh；每个真实事件一张原24x24溅射、一组十枚11x11原碎片，使用原96x24及33x11图集、原CurveTexture、1秒碎片寿命、0.2秒溅射及后续原两段退役时钟。实例容量按需扩张不丢事件；过大闲置缓冲在清空后释放，随原容器离场。独立视觉随机源不消费玩法RNG。场景原粒子材质实测disable_z=false/flatness=0/direction=+Y，采用三维散射投影、原50–80速度范围与(0,100)重力、解析轨迹；不是复制旧GPUParticles每枚随机种子或固定步积分。源固定合同/平移变换不兼容时保留原粒子对象池。
+原生地形确认后通过activate_terrain_effect明确路由，不对普通目标或Boss伤害合并。环境准备阶段以透明真实实例提交共享shader，首个渲染帧后清除占位，避免第一次洪流齐射才编译；仅雪地拥有该依赖，不把shader加入普通战斗预热或全局启动。原先冷候选最大物理步间隔88.929ms；正式预热候选见下列复测。新增成本转移到雪地装配，尚未独立量化载入时长。
+二、雪山真实地形压力（Windows Godot4.7.2 / GL Compatibility / RTX5060 Laptop / 1066x600 / Dummy / fixed-fps60 / 禁用VSync）
+5株四转洪流/陷阵/鏖战/终结满叠，每路12发，四轮同步刻点360个物理步；三组基线三组最终候选交错。真实雪山左坡，全720次实际出膛均被既有固体地形截断，靶损血均0；每30物理步采样248条弹体状态，行、位置、攻击、射程、命中计数及逐目标损血全部相等。候选720次均被共享画布接纳，峰值180组、1800枚未过期碎片及6个行层画布。峰值原生弹41、弹体节点246保持不变。以下为三组统计量各自中位数：
+帧耗P50 9.358→6.378ms（-31.8%）；P95 11.842→8.644ms（-27.0%）；物理帧间隔P95 9.836→6.652ms（-32.4%）；各次最大步间隔中位21.864→11.058ms（-49.4%）；场景峰值绘制调用549→384（-30.1%）；全树节点7975→7268（-707）；在途独立撞地视觉对象180→0、共享表现画布6。未改变粒子数；独立池对象数量不等于绘制调用数。上述为桌面局部压力证据，不代表Android帧率或GPU独占耗时，未把不同统计指标相加。
+三、画面与生命周期验收
+16组各10碎片的实际GPU图形参考与候选，1024x1024透明SubViewport、原生源及真实共享实例；独立溅射图像全RGBA差0。主要可见采样帧2/8/17/29/43中，碎片与溅射的alpha加权散布RMS偏差均小于3%，alpha总量偏差小于3%；接近完全淡出的帧55仍有随机亚像素差异，65/74帧两者完全透明。原随机序列及独立发射器的叠层顺序不保证逐像素一致；只验证该源的材质、轨迹分布、位置、数量及寿命，不能声称所有随机画面等价。早期平面方向候选扩散偏大，已拒绝；初版编译错误不纳入性能结果。TERRAIN_LIFECYCLE_PASS：预热占位清除，180组无损扩容，旋转/Boss/非环境原生回退，暂停保持碎片时间、独立两段原表现时钟，清空收缩及战场离场均通过。原test_threepeater_promotions和test_torchwood_combat_edges图形回归通过，退出0无错误。未验收完整雪山Boss/塌落长战、冻土完整关卡、Android真机/温控/驱动差异或学校复杂命中，且坡面夹具并非正常伤害验证。ADB仍无设备。下一轮关注废弃学校高密度命中造成的索引更新，保持原生伤害顺序。
+证据 D:/Dev/PvZ/_review/flood_native_r3_20261207：comparison_final.json、各run result/flight_oracle/engine.log、terrain-art-r3-projected/art_metrics.json及实际图像、terrain-life-r3、baseline/candidate源、evidence、delivered_sources.json。仅独立Git提交，不push、不打包。

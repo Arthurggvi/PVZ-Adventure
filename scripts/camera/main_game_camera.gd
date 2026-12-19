@@ -4,12 +4,18 @@ class_name MainGameCamera
 
 ## 主游戏短促震动事件；参数依次为二维幅度、持续游戏秒数和每秒振动次数。
 const SHAKE_EVENT: String = "main_game_camera_shake"
+## 展示僵尸的原生移动时长，衔接入场时也作为上限，单位为秒。
+const PREVIEW_SECONDS: float = 2.0
 ## 选卡时展示僵尸的镜头目标，单位为战场世界像素。
 @export var zombie_preview_position := Vector2(120.0, 0.0)
 ## 设为 false 时只接收直接调用，供画面无裁边余量的战场和独立演出舞台使用。
 @export var listen_for_battle_shake: bool = true
 ## 场景编排的战斗机位，选卡或重新选卡结束后返回同一世界坐标。
 @onready var _battle_position: Vector2 = global_position
+## 试炼策略标记的首次预览；镜头开始移动时消耗。
+var uses_trial_preview_handoff := false
+## 入场表现传入的前进速度，单位为每真实秒经过的视口宽度。
+var _preview_entry_velocity: float = 0.0
 ## 当前震动开始前的相机偏移；重复触发期间不重新取值，避免偏移累积。
 var _shake_base_offset: Vector2 = Vector2.ZERO
 ## 当前震动的横向和纵向最大幅度，单位为相机坐标像素。
@@ -102,10 +108,45 @@ func move_to(target_pos: Vector2, duration: float) -> Signal:
 	return tween.finished
 
 
-## 移向当前战场的选卡展示机位。
-func move_look_zombie():
-	return move_to(zombie_preview_position, 2)
+## 暂存入场末帧的 [param view_widths_per_second]，揭幕后沿原生机位方向衔接一次。
+## 非有限值及负数按静止处理，传入速度只在试炼首轮使用。
+func set_preview_entry_velocity(view_widths_per_second: float) -> void:
+	_preview_entry_velocity = maxf(0.0, view_widths_per_second) if is_finite(view_widths_per_second) else 0.0
+
+
+## 移向当前战场的选卡展示机位，可接续试炼入场速度。返回完成信号。
+func move_look_zombie() -> Signal:
+	var handoff: bool = uses_trial_preview_handoff and not Global.config_service.optional_rendering_disabled # 兼容画质沿用原生缓动。
+	var velocity: float = _preview_entry_velocity # 速度只供首次选卡使用。
+	uses_trial_preview_handoff = false
+	_preview_entry_velocity = 0.0
+	if not handoff or velocity <= 0.0:
+		return move_to(zombie_preview_position, PREVIEW_SECONDS)
+	var start: Vector2 = global_position # 入场完成时已显示的实际机位。
+	var distance: float = start.distance_to(zombie_preview_position) # 首轮原生机位之间的世界像素。
+	var speed: float = velocity * get_viewport_rect().size.x / maxf(0.001, zoom.x) # 每真实秒前进的世界像素。
+	if is_zero_approx(distance) or is_zero_approx(speed) or not is_finite(speed):
+		return move_to(zombie_preview_position, PREVIEW_SECONDS)
+	# 短距离试炼缩短时长，使起始切线不超过总位移的两倍，路径始终向原生终点运动。
+	var duration: float = minf(PREVIEW_SECONDS, 2.0 * distance / speed) # Hermite 实际时长，单位为真实秒。
+	var tangent: float = speed * duration / distance # 归一化的初速，终点速度固定为零。
+	var tween := create_tween().set_ignore_time_scale(true) # 与入场运动使用同一真实时间基准。
+	tween.tween_method(_move_preview_from_entry.bind(start, zombie_preview_position, tangent), 0.0, 1.0, duration)
+	return tween.finished
+
+
+## 对 [param fraction] 计算 Hermite 位置，从 [param start] 以归一化切线 [param tangent] 移至 [param target] 并停稳。
+func _move_preview_from_entry(fraction: float, start: Vector2, target: Vector2, tangent: float) -> void:
+	var remainder: float = 1.0 - fraction # 切线影响在终点降为零。
+	var eased: float = fraction * fraction * (3.0 - 2.0 * fraction) + tangent * fraction * remainder * remainder # 一阶导数首尾分别为切线和零。
+	global_position = start.lerp(target, eased)
+	force_update_scroll()
 
 ## 选卡结束后回到本关的初始战斗机位。
 func move_back_ori():
 	return move_to(_battle_position, 2)
+
+## 返回场景编排的常态战斗机位世界上缘，不采样短时震动偏移。
+## 固定左上锚点使用 authored 机位；居中锚点按逻辑视口及镜头缩放转换。
+func battle_view_top() -> float:
+	return _battle_position.y if anchor_mode == ANCHOR_MODE_FIXED_TOP_LEFT else _battle_position.y - get_viewport_rect().size.y * 0.5 / maxf(0.001, zoom.y)

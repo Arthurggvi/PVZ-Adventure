@@ -1,0 +1,398 @@
+{
+  "round": "R3-B",
+  "date": "2026-12-01",
+  "snapshot_head": "833b8551013173e5b46f44710d9b22ecd9922fe4",
+  "environment": {
+    "engine": "Godot 4.7.2",
+    "renderer": "Compatibility OpenGL 3.3 / Dummy",
+    "gpu": "RTX 5060 Laptop",
+    "driver": "610.62",
+    "resolution": "1066x600",
+    "fps_cap": 60
+  },
+  "fingerprints": {
+    "before": "a7b04cb872d8551eb476c16ad2bcb6f26d4659dbdbdaa2917523250fb3a455c5",
+    "after": "e7a1351990c785eeb74ca2ff91f46ae5429928c3982662c05a80a065673c99fc",
+    "after_end": "e7a1351990c785eeb74ca2ff91f46ae5429928c3982662c05a80a065673c99fc",
+    "files": 16949,
+    "diff": [
+      "scripts/ui/transitions/resource_load_batch.gd",
+      "scripts/ui/transitions/resource_load_frame_backend.gd",
+      "scripts/ui/transitions/resource_load_native_pool.gd",
+      "scripts/ui/transitions/resource_load_policy.gd",
+      "scripts/ui/transitions/resource_load_threaded_backend.gd"
+    ]
+  },
+  "minimal_repro": {
+    "mrp-churn-thread-1": {
+      "exit": 0,
+      "null_rid": 0,
+      "pass": true,
+      "errors": []
+    },
+    "mrp-churn-thread-2": {
+      "exit": 0,
+      "null_rid": 2,
+      "pass": true,
+      "errors": [
+        "ERROR: Parameter \"t\" is null.",
+        "ERROR: Parameter \"t\" is null.",
+        "ERROR: 3 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit."
+      ]
+    },
+    "mrp-churn-thread-3": {
+      "exit": 0,
+      "null_rid": 1,
+      "pass": true,
+      "errors": [
+        "ERROR: Parameter \"t\" is null.",
+        "ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit."
+      ]
+    },
+    "mrp-churn-thread-4": {
+      "exit": 0,
+      "null_rid": 1,
+      "pass": true,
+      "errors": [
+        "ERROR: Initializing already initialized RID",
+        "ERROR: Parameter \"mem\" is null.",
+        "ERROR: Parameter \"t\" is null.",
+        "ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit."
+      ]
+    },
+    "mrp-churn-thread-5": {
+      "exit": 0,
+      "null_rid": 2,
+      "pass": true,
+      "errors": [
+        "ERROR: Parameter \"t\" is null.",
+        "ERROR: Parameter \"t\" is null."
+      ]
+    },
+    "mrp-churn-serial-1": {
+      "exit": 0,
+      "null_rid": 0,
+      "pass": true,
+      "errors": []
+    },
+    "mrp-churn-serial-2": {
+      "exit": 0,
+      "null_rid": 0,
+      "pass": true,
+      "errors": []
+    },
+    "mrp-churn-serial-3": {
+      "exit": 0,
+      "null_rid": 0,
+      "pass": true,
+      "errors": []
+    }
+  },
+  "regressions": {
+    "r3b-native-test-final-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "R3B_NATIVE_CONTRACT_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\r3b-native-test-final-graph\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_r3b_native_requests.tscn",
+        "--resolution",
+        "1066x600",
+        "--audio-driver",
+        "Dummy",
+        "--"
+      ]
+    },
+    "startup-battle-test-r3b-final-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: threaded map",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-battle-test-r3b-final-graph\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_threaded_battle_route.tscn",
+        "--resolution",
+        "1066x600",
+        "--audio-driver",
+        "Dummy",
+        "--"
+      ]
+    },
+    "startup-boot-test-r3b-final-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: bootstrap",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-boot-test-r3b-final-graph\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_boot_to_menu.tscn",
+        "--resolution",
+        "1066x600",
+        "--audio-driver",
+        "Dummy",
+        "--"
+      ]
+    },
+    "r3b-native-test-final-headless": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "R3B_NATIVE_CONTRACT_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\r3b-native-test-final-headless\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_r3b_native_requests.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "startup-battle-test-r3b-final-headless-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: threaded map",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-battle-test-r3b-final-headless-1\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_threaded_battle_route.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "startup-battle-test-r3b-final-headless-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: threaded map",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-battle-test-r3b-final-headless-2\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_threaded_battle_route.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "startup-battle-test-r3b-final-headless-3": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: threaded map",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-battle-test-r3b-final-headless-3\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_threaded_battle_route.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "startup-toolbar-test-r3b-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: toolbar",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\startup-toolbar-test-r3b-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_lazy_toolbar_modal.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "rift-event-audit-r3b-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "NATIVE_AUDIT passed=14 failures=0",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\rift-event-audit-r3b-final\\engine.log",
+        "--scene",
+        "res://tests/rift/test_event_native_combat.tscn",
+        "--headless",
+        "--",
+        "--only=gear"
+      ]
+    },
+    "r3b-phase-test-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "R2_PHASE_HANDOFF_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\r3b-phase-test-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_r2_phase_handoff.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "adventure-persist-test-r3b-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\adventure-persist-test-r3b-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_adventure_persistence_core.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "legacy-menu-test-r3b-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "LEGACY_MENU_ALL_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\legacy-menu-test-r3b-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_legacy_menu_redirect.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "r3a-loading-test-r3b-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "R3A_CHECKPOINT_SLOTS_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\r3a-loading-test-r3b-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_r3a_checkpoint_slots.tscn",
+        "--headless",
+        "--"
+      ]
+    }
+  },
+  "intentional_failure_fixture": {
+    "ok": true,
+    "exit": 0,
+    "intentional_failure_diagnostics": [
+      "ERROR: Compressed texture file is corrupt (Bad header).",
+      "ERROR: Failed loading resource: res://.godot/imported/background1.jpg-8f09570e239df7571f65d4a046b34658.ctex.",
+      "ERROR: Failed loading resource: res://background1.jpg."
+    ],
+    "log": "D:\\Dev\\PvZ\\_review\\architecture_round3b_20261201\\native-failure-final\\engine.log"
+  },
+  "upstream": [
+    "https://github.com/godotengine/godot/issues/124139",
+    "https://github.com/godotengine/godot/pull/121958"
+  ],
+  "production_sha256": {
+    "scripts/ui/transitions/resource_load_threaded_backend.gd": {
+      "before": "07503c129c3e52d898f8994a1b3ad06274fab551b447bc93dce8ee10d5adcc08",
+      "after": "d26277a32a3cab50b4945cb3f07ea49d5f53c69e544f2e4017eb562b9ef6d0e2"
+    },
+    "scripts/ui/transitions/resource_load_batch.gd": {
+      "before": "a35dfb4afd87b37bebdfc67e7e07dd087e162ce119a22e996a39e9e1c6f453c0",
+      "after": "ef063e3703f4f4efda551a8373cbe2f8049204d5b647e92fd6027f5a5952d96a"
+    },
+    "scripts/ui/transitions/resource_load_frame_backend.gd": {
+      "before": "c9a5e544e1bcd433551c6a449113f3eec417557216edfb0a19affd8838ea93ed",
+      "after": "5f487f04e7581816dc502158695d49c8223e0957b8749210a41a7aed8603237d"
+    }
+  },
+  "created_sha256": {
+    "scripts/ui/transitions/resource_load_native_pool.gd": "dfc6661d4356e3108a816387b25d1c9b5aab8dbf9f89bf703fc5d94419aefcad",
+    "scripts/ui/transitions/resource_load_policy.gd": "1b8c043c0729aa4012ee556040eb185d6260a464ea73dca71bf8875b2739464b",
+    "tests/adventure/test_r3b_native_requests.gd": "dfda54ed62c809a47edaef87f1d6a981a7017ea3e808c3c03641f637b4dbf559",
+    "tests/adventure/test_r3b_native_requests.tscn": "20931f3af5d2d1cebc1525c9acaf9d0010e6e146dbbdfb12cf42ad51a404ffde"
+  },
+  "limitations": "No controlled whole-route A/B timing, Android device, all engine loaders, global CPU/task deadline or save transaction refactor. Native concurrency cap counts this ResourceBatch-owned pool, not unrelated Godot internal workers. No fairness promise under indefinitely arriving batches."
+}

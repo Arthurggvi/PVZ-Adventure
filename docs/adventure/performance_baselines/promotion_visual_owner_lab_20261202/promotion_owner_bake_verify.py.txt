@@ -1,0 +1,26 @@
+from pathlib import Path
+import json
+w=Path(r"D:\Dev\PvZ\_review")
+root=w/"promotion_visual_owner_20261202"
+candidate=w/"promotion_visual_candidate.json"
+new=json.loads(candidate.read_text("utf-8"))
+orig=json.loads((w/"promotion_visual_originals.json").read_text("utf-8"))
+p="tools/art_bake/sunflower_idle_pose_dump.gd"
+s=bytes.fromhex(new[p]).decode("utf-8")
+# Preserve exactly the old 20 texture fields, not the originally undriven blink texture.
+s=s.replace("\tvar frames: Array[Dictionary] = []",'''	# 静态纹理名单来自原转职素材目录；Anim_idle 是同一源绑定的表情锚点。
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/adventure/plants/sunflower/manifest.json"))
+	var static_texture_names: Array = manifest["parts"].duplicate()
+	static_texture_names.append("Anim_idle")
+	var frames: Array[Dictionary] = []''',1)
+s=s.replace("\t\t\tposes[part.name] = {\"texture\":part.texture}","\t\t\tif part.name in static_texture_names:\n\t\t\t\tposes[part.name] = {\"texture\":part.texture}",1)
+(root/p).write_text(s,"utf-8",newline="\n")
+new[p]=(root/p).read_bytes().hex()
+candidate.write_text(json.dumps(new),"utf-8")
+# The source sampler's production path is never invoked: two tool-only copies redirect DEST to independent user://.
+for mode,data in [("before",orig),("after",new)]:
+ text_=bytes.fromhex(data[p]).decode("utf-8")
+ old='const DEST := "D:/Dev/PvZ/_review/sunflower_promotions/idle_source_poses.json"'
+ assert old in text_
+ (root/f"tools/performance/owner_bake_{mode}.gd").write_text(text_.replace(old,'const DEST := "user://owner_bake.json"'),"utf-8")
+print("BAKE_EXPORT_CONTRACT_READY")

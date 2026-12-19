@@ -39,4 +39,4 @@ shape = SubResource("CircleShape2D_hl11l")
 [node name="MovementComponent" type="Node2D" parent="." index="4"]
 script = ExtResource("4_gjl4g")
 
-[connection signal="area_entered" from="Area2DAttack" to="." method="_on_area_2d_attack_area_entered"]
+[connection signal="area_entered" from="Area2DAttack" to="." method="_dispatch_native_area_entered"]

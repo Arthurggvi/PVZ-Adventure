@@ -11,18 +11,45 @@
 [ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/normal.tres" id="normal_drops"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/normal_clear_keys.tres" id="clear_keys"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/nightmare.tres" id="nightmare_drops"]
-[ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/nightmare_black_general.tres" id="general_drops"]
-[ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/nightmare_white_duke.tres" id="duke_drops"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/terminal.tres" id="terminal_drops"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/edgar_temple/terminal_doctor.tres" id="doctor_drops"]
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/edgar_temple_normal.mp3" id="music_normal"]
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/edgar_temple_nightmare.mp3" id="music_nightmare"]
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/edgar_temple_terminal.mp3" id="music_terminal"]
 
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/002_black_general/black_general_config.gd" id="general_config"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/white_duke/white_duke_config.gd" id="duke_config"]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_skill_tuning.gd" id="doctor_tuning"]
+
+[sub_resource type="Resource" id="TerminalDoctorSkills"]
+script = ExtResource("doctor_tuning")
+actor_class = "ZB001Doctor"
+parameters = {
+"head_hold_factor": 2.0,
+"ball_speed_factor": 3.0
+}
+
+[sub_resource type="Resource" id="GeneralDuoSkills"]
+script = ExtResource("general_config")
+phase_one_action_interval = 10.0
+phase_two_action_interval = 8.0
+
+[sub_resource type="Resource" id="DukeRetreatSkills"]
+script = ExtResource("duke_config")
+action_interval_phase1 = 6.0
+action_interval_phase2 = 5.0
+
+[sub_resource type="Resource" id="DukeDuoSkills"]
+script = ExtResource("duke_config")
+action_interval_phase1 = 11.0
+action_interval_phase2 = 9.0
+
 [sub_resource type="Resource" id="BlackGeneralRetreat"]
 script = ExtResource("boss")
 encounter_id = &"zombie_island.edgar_temple.nightmare.black_general_retreat"
 boss_type = 2
+mainline_max_health_override = 55000
 timing = 4
 wave = 20
 natural_waves = 2
@@ -30,7 +57,7 @@ summon_rule = 2
 summon_while_paused = 1
 summon_end = 1
 summon_interval_seconds = 6.0
-summon_count = 3
+summon_count = 1
 max_alive_periodic_summons = 12
 summon_zombie_weights = Dictionary[int, int]({
 1: 8,
@@ -40,20 +67,22 @@ summon_zombie_weights = Dictionary[int, int]({
 6: 3,
 7: 3,
 8: 2,
-9: 2,
-24: 1
+9: 2
 })
 summon_tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 wait_for_death_presentation = true
 retreat_after_phase_two = true
-skill_summon_tier = &"elite"
+skill_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="WhiteDukeRetreat"]
 script = ExtResource("boss")
 encounter_id = &"zombie_island.edgar_temple.nightmare.white_duke_retreat"
 boss_type = 3
+mainline_max_health_override = 55000
+mainline_skill_configuration = SubResource("DukeRetreatSkills")
+mainline_damage_taken_factor = 1.15
 timing = 4
 wave = 40
 natural_waves = 2
@@ -61,7 +90,7 @@ summon_rule = 2
 summon_while_paused = 1
 summon_end = 1
 summon_interval_seconds = 5.0
-summon_count = 4
+summon_count = 1
 max_alive_periodic_summons = 16
 summon_zombie_weights = Dictionary[int, int]({
 1: 6,
@@ -71,20 +100,24 @@ summon_zombie_weights = Dictionary[int, int]({
 6: 4,
 7: 4,
 8: 3,
-9: 3,
-24: 2
+9: 3
 })
 summon_tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 wait_for_death_presentation = true
 retreat_after_phase_two = true
-skill_summon_tier = &"elite"
+skill_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="BlackGeneralFinal"]
 script = ExtResource("boss")
 encounter_id = &"zombie_island.edgar_temple.nightmare.black_general_final"
 boss_type = 2
+mainline_max_health_override = 55000
+mainline_skill_configuration = SubResource("GeneralDuoSkills")
+mainline_damage_taken_factor = 2.2
+mainline_zombie_damage_taken_factor = 2.0
+mainline_disable_periodic_summons = true
 timing = 4
 wave = 50
 natural_waves = 2
@@ -92,7 +125,7 @@ summon_rule = 2
 summon_while_paused = 1
 summon_end = 1
 summon_interval_seconds = 5.0
-summon_count = 3
+summon_count = 1
 max_alive_periodic_summons = 12
 summon_zombie_weights = Dictionary[int, int]({
 1: 6,
@@ -102,22 +135,27 @@ summon_zombie_weights = Dictionary[int, int]({
 6: 4,
 7: 4,
 8: 3,
-9: 3,
-24: 2
+9: 3
 })
 summon_tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 wait_for_death_presentation = true
 require_defeat = true
+defeat_diamond_count = 2
 parallel_group = &"edgar_duo"
 initial_health_ratio = 0.5
-skill_summon_tier = &"elite"
+skill_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="WhiteDukeFinal"]
 script = ExtResource("boss")
 encounter_id = &"zombie_island.edgar_temple.nightmare.white_duke_final"
 boss_type = 3
+mainline_max_health_override = 55000
+mainline_skill_configuration = SubResource("DukeDuoSkills")
+mainline_damage_taken_factor = 2.35
+mainline_zombie_damage_taken_factor = 2.0
+mainline_disable_periodic_summons = true
 timing = 4
 wave = 50
 natural_waves = 2
@@ -125,7 +163,7 @@ summon_rule = 2
 summon_while_paused = 1
 summon_end = 1
 summon_interval_seconds = 5.0
-summon_count = 3
+summon_count = 1
 max_alive_periodic_summons = 12
 summon_zombie_weights = Dictionary[int, int]({
 1: 6,
@@ -135,22 +173,27 @@ summon_zombie_weights = Dictionary[int, int]({
 6: 4,
 7: 4,
 8: 3,
-9: 3,
-24: 2
+9: 3
 })
 summon_tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 wait_for_death_presentation = true
 require_defeat = true
+defeat_diamond_count = 2
 parallel_group = &"edgar_duo"
 initial_health_ratio = 0.5
-skill_summon_tier = &"elite"
+skill_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="TerminalDoctor"]
 script = ExtResource("boss")
 encounter_id = &"zombie_island.edgar_temple.terminal.doctor"
 boss_type = 1
+mainline_clear_zombies_on_defeat = true
+mainline_max_health_override = 75000
+mainline_skill_configuration = SubResource("TerminalDoctorSkills")
+mainline_zombie_damage_taken_factor = 1.5
+mainline_periodic_summon_count_factor = 0.25
 timing = 1
 natural_waves = 2
 summon_rule = 2
@@ -170,12 +213,23 @@ summon_zombie_weights = Dictionary[int, int]({
 9: 3,
 24: 2
 })
+mainline_summon_zombie_weights = Dictionary[int, int]({
+1: 198,
+3: 165,
+4: 99,
+5: 132,
+6: 132,
+7: 132,
+8: 99,
+9: 99,
+24: 32
+})
 summon_tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 wait_for_death_presentation = true
 require_defeat = true
-skill_summon_tier = &"elite"
+skill_summon_tier = &"veteran"
 
 [sub_resource type="Resource" id="TerminalPhase"]
 script = ExtResource("phase")
@@ -198,10 +252,10 @@ nightmare_wave_profile = ExtResource("nightmare")
 normal_drop_table = ExtResource("normal_drops")
 nightmare_drop_table = ExtResource("nightmare_drops")
 additional_normal_events = Array[ExtResource("event")]([ExtResource("clear_keys")])
-additional_nightmare_events = Array[ExtResource("event")]([ExtResource("general_drops"), ExtResource("duke_drops")])
 replace_nightmare_bosses = true
 nightmare_bosses = Array[ExtResource("boss")]([SubResource("BlackGeneralRetreat"), SubResource("WhiteDukeRetreat"), SubResource("BlackGeneralFinal"), SubResource("WhiteDukeFinal")])
 terminal_key_id = &"zombie_island.edgar_temple.nightmare_key_lower"
 normal_battle_music = ExtResource("music_normal")
 nightmare_battle_music = ExtResource("music_nightmare")
+nightmare_boss_music = ExtResource("music_nightmare")
 terminal_phase = SubResource("TerminalPhase")

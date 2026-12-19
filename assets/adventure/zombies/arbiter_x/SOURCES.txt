@@ -1,3 +1,8 @@
+仲裁者重型主爆混音（2026-11-25）
+heavy_impact.ogg 由下文的 impact_explosion.ogg 和花园飞艇 burst_impact_r7.ogg 派生。
+两者均使用 Kodack 的 Deep Explosion 与 Za-Games 的 Deep Boom（CC0 1.0）。
+重新对齐爆炸起音，叠加低频主体并缩短余响，限峰后编码为 48 kHz 单声道 Vorbis。
+
 仲裁者坠毁演出与音效更新（2026-11-24）
 双喷口巡航烟迹、触地烟尘继续使用用户提供的 smoke_atlas.png。火球复用工程内
 BossExplosion1–3.png，地面冲击波、爆光与火花以 Godot 动态绘制和发射。

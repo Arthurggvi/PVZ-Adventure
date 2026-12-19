@@ -20,8 +20,9 @@ const VICTORY_ITEM_COLUMNS := 7
 ## 胜利保底的列距和行距（屏幕像素）。
 const VICTORY_ITEM_SPACING := Vector2(76.0, 76.0)
 
-@onready var dim_garden_plant: DIM_GardenPlant = $DIM_GardenPlant
 @onready var dim_coin: DIM_Coin = $DIM_Coin
+## 花园没有战场材料节点，死亡掉落只使用所属战场的实例。
+@onready var dim_battle_drop: DIM_BattleDrop = get_node_or_null("DIM_BattleDrop") as DIM_BattleDrop
 
 
 func _ready() -> void:
@@ -37,10 +38,10 @@ func gold_magnet_attract_once(target_pos: Vector2) -> void:
 			drop.be_attract_gold_magnet(target_pos)
 
 
-## 从登记 Boss 的死亡坐标 [param origin] 抛出一颗钻石，留在场上供手动或奖杯收取。
-## 起点和落点都夹在可见区域内，靠屏幕边缘死亡也能拾取。
-func spawn_boss_diamond(origin: Vector2) -> void:
-	if not is_instance_valid(dim_coin) or not is_instance_valid(dim_coin.all_drop_coin_parent):
+## 从登记 Boss 的死亡坐标 [param origin] 抛出 [param count] 颗钻石，留在场上供手动或奖杯收取。
+## 同批钻石在可见区域内横向分开，靠屏幕边缘死亡也能拾取。
+func spawn_boss_diamond(origin: Vector2, count: int = 1) -> void:
+	if count < 1 or not is_instance_valid(dim_coin) or not is_instance_valid(dim_coin.all_drop_coin_parent):
 		return
 	var parent: Node2D = dim_coin.all_drop_coin_parent # 使用本关的掉落层与金币目标，不广播到其他场景。
 	var viewport: Rect2 = get_viewport().get_visible_rect() # 保留钻石整张点击区域的屏幕边距。
@@ -48,24 +49,30 @@ func spawn_boss_diamond(origin: Vector2) -> void:
 	var bounds: Rect2 = viewport.grow(-margin) # 保底钻石的起落点范围。
 	var canvas: Transform2D = parent.get_canvas_transform() # 将死亡坐标转换到视口空间再限制位置。
 	var start: Vector2 = (canvas * origin).clamp(bounds.position, bounds.end) # 从最靠近死亡点的可见位置出现。
-	var landing: Vector2 = (start + Vector2(randf_range(-36.0, 36.0), 56.0)).clamp(bounds.position, bounds.end) # 向前抛落。
+	var span: float = minf(96.0 * (count - 1), bounds.size.x) # 按每颗的点击宽度布置，窄视口内等距收紧。
+	var left: float = clampf(start.x + randf_range(-36.0, 36.0) - span * 0.5,
+		bounds.position.x, bounds.end.x - span) # 整排移入可见范围，避免靠边时落点重合。
+	var landing_y: float = minf(start.y + 56.0, bounds.end.y) # 沿用原有向前抛落的纵向距离。
 	var to_local: Transform2D = parent.get_global_transform_with_canvas().affine_inverse() # 抛掷偏移采用掉落层局部坐标。
-	dim_coin.spawn_coin(SceneRegistry.COIN_DIAMOND, canvas.affine_inverse() * start,
-		to_local.basis_xform(landing - start), true)
+	var start_world: Vector2 = canvas.affine_inverse() * start # 同批钻石复用受限后的世界起点。
+	for index: int in range(count): # 按从左到右的落点顺序生成持久拾取物。
+		var landing := Vector2(left + span * index / maxi(1, count - 1), landing_y) # 单颗的横向跨度为零。
+		dim_coin.spawn_coin(SceneRegistry.COIN_DIAMOND, start_world, to_local.basis_xform(landing - start), true)
 
 
-## 在 [param origin] 掷出一份旗帜波配方 [param recipe_id]；拾取时入账，未拾取则留给奖杯收取。
+## 在 [param origin] 掷出旗帜波配方 [param recipe_id]，双倍时仍只抽一次，未拾取则留给奖杯收取。
 func spawn_flag_recipe(recipe_id: StringName, origin: Vector2) -> void:
 	var pickup: MaterialPickup = BattleDropService.spawn(BattleDropService.MaterialPickupScene,
 		dim_coin.all_drop_coin_parent, dim_coin.coin_bank_label.marker_2d_coin_target, origin, true) as MaterialPickup # 配方不随时间消失。
 	if pickup != null:
-		pickup.setup_item(recipe_id)
+		var effects := AdventureSession.player_effects_for(game_para) # 续战共用入场资格，拾取时不再查询日期。
+		pickup.setup_item(recipe_id, effects.battle_item_quantity(str(recipe_id), 1))
 		BattleDropService.throw_pickup(pickup)
 
 
 ## 从奖杯的世界坐标 [param origin] 抛出已入账的 [param items]，相同物品合为一堆。
 ## 实体留在场上供手动收取，也可随奖杯批量收取。
-func spawn_victory_floor_items(items: Dictionary, origin: Vector2) -> void:
+func spawn_victory_display_items(items: Dictionary, origin: Vector2) -> void:
 	if items.is_empty():
 		return
 	var parent: Node2D = dim_coin.all_drop_coin_parent # 与钱币共用相机跟随的掉落层。
@@ -83,7 +90,7 @@ func spawn_victory_floor_items(items: Dictionary, origin: Vector2) -> void:
 		viewport.position + Vector2(42.0, 100.0) + extent,
 		viewport.end - Vector2(42.0, 42.0) - extent) # 给奖杯与物品的点击区域留出间隔。
 	var target: Node2D = dim_coin.coin_bank_label.marker_2d_coin_target # 复用战场物品的收取飞行锚点。
-	var ids: Array = items.keys() # 保底记录使用结算时的物品顺序。
+	var ids: Array = items.keys() # 展示账本使用结算时的物品顺序。
 	for index: int in range(ids.size()): # 每种物品仅生成一个掉落堆。
 		var id: String = ids[index] # 当前物品的静态 ID。
 		var pickup: MaterialPickup = BattleDropService.spawn_settled_item(parent, target, world_origin,
@@ -143,7 +150,7 @@ func spawn_first_clear_coins(phase: StagePhaseDefinition) -> Tween:
 		var coin: Coin = scenes[denomination].instantiate() as Coin # 每枚钱币独立拾取与入账。
 		coin.first_clear_claim_id = claim_id
 		coin.first_clear_denomination = denomination
-		coin.coin_value = AdventureRewardService.FIRST_CLEAR_COIN_VALUES[denomination]
+		coin.coin_value = AdventureRewardService.first_clear_coin_value(counts, denomination)
 		coin.exist_time = 0.0
 		coin.scale = Vector2.ONE * 0.8
 		if sounded.has(denomination):
@@ -185,7 +192,7 @@ func _pick_first_clear_landing(center: Vector2, radii: Vector2,
 	return best
 
 
-## 普通掉落立即整批入账；保底和首通钱币的飞行按 [param sequence] 的白屏时间轴启动。
+## 普通掉落立即整批入账；已结算物品和首通钱币的飞行按 [param sequence] 的白屏时间轴启动。
 func start_victory_collection(sequence: Tween) -> void:
 	_collect_ordinary_drops()
 	var delay := 0.18 # 普通掉落入账后，到首枚钱币飞出的间隔（秒）。
@@ -225,13 +232,10 @@ func _is_victory_pickup(drop: Node) -> bool:
 		or (drop is MaterialPickup and drop.settled_reward)
 
 
-## 一次性收取常规钱币、材料与花园礼盒，包含已在飞行中的钱币或材料。
+## Collect ordinary coins and materials, including pickups already in flight.
 func _collect_ordinary_drops() -> void:
 	for drop: Node in dim_coin.all_drop_coin_parent.get_children(): # 两类战场掉落共用父节点。
 		if drop is BattlePickup and not _is_victory_pickup(drop):
 			drop.collect_now()
-	for drop: Node in dim_garden_plant.all_drop_garden_plant_parent.get_children(): # 花园礼盒使用独立父节点及入账逻辑。
-		if drop is Present and not drop.is_queued_for_deletion():
-			drop.collect()
 
 

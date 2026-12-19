@@ -1,0 +1,23 @@
+"""Restore the archived candidate ONLY to a fresh isolated project snapshot.
+Usage: python apply_lab.py <isolated_project> <candidate_sources.json>
+Requires exact before hashes, rejects live checkout and any mismatch.
+"""
+from pathlib import Path
+import sys, hashlib, json, base64
+root=Path(sys.argv[1]).resolve()
+assert (root/"project.godot").is_file(), "not a project"
+assert "_review" in root.parts and not (root/".git").exists(), "isolated review snapshot required"
+files=json.loads(Path(sys.argv[2]).read_text("utf-8"))["files"]
+def sha(data):return hashlib.sha256(data).hexdigest()
+for rel,row in files.items():
+    path=root/rel
+    assert root in path.resolve().parents, rel
+    prior=sha(path.read_bytes()) if path.exists() else None
+    assert prior==row["before_sha256"], ("baseline mismatch",rel)
+for rel,row in files.items():
+    path=root/rel
+    data=base64.b64decode(row["content"]) if row["encoding"]=="base64" else row["content"].encode("utf-8")
+    assert sha(data)==row["after_sha256"], rel
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_bytes(data)
+print("Restored",len(files),"candidate files; test flag remains opt-in.")

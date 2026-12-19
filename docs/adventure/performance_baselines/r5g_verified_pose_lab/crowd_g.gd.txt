@@ -1,0 +1,67 @@
+## 同R1真实墙钟窗口的六物种压力；实际R4资源和可选姿态准备均从统一入口交付。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Stage=preload("res://tools/performance/r5_proxy_lab/stage_load_g.gd")
+const Plan=preload("res://tools/performance/r5_proxy_lab/pose_plan_g.gd")
+const Metrics=preload("res://tools/performance/metrics.gd")
+const SPECIES: Array[int]=[1,3,5,7,8,6]
+var _battle:=Battle.new()
+var _stage:=Stage.new()
+var _metrics:=Metrics.new()
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5g-crowd"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261124)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size() in [1,2])
+	var game: MainGameManager=await _battle.begin(get_tree())
+	assert(await _stage.prepare(game))
+	var manager: ZombieManager=game.zombie_manager
+	var lease: Node=manager._pose_candidate
+	assert(is_instance_valid(lease)==Plan.enabled())
+	var out: Dictionary={"stage":_stage.report}
+	var actors: Array[Zombie000Base]=[]
+	for count: int in [60,150,300]:
+		var started: int=Time.get_ticks_usec()
+		for i: int in range(actors.size(),count):
+			var actor: Zombie000Base=_battle.spawn(game,SPECIES[i%6],&"tier5",i%5)
+			actor.global_position.x=800.0+float((i*19)%160)
+			actors.append(actor)
+			if i%6==5:await get_tree().process_frame
+		var spawn_ms: float=float(Time.get_ticks_usec()-started)/1000.0
+		await _battle.wait_frames(get_tree(),65)
+		for i: int in actors.size():
+			actors[i].global_position.x=800.0+float((i*19)%160)
+		assert(manager.curr_zombie_num==count)
+		var deadline: int=Time.get_ticks_usec()+5000000
+		_metrics.begin()
+		while Time.get_ticks_usec()<deadline:
+			await get_tree().process_frame
+			_metrics.tick()
+		assert(manager.curr_zombie_num==count)
+		var row: Dictionary=_metrics.finish()
+		row["count"]=count;row["spawn_ms"]=spawn_ms
+		row["proxies"]=lease.count() if is_instance_valid(lease) else 0
+		row["charged_bytes"]=manager.periodic_updates.atlas_usage().charged_bytes
+		out[str(count)]=row
+		print("R5G_CROWD ",count," P95=",row.frame_ms.p95," proxies=",row.proxies)
+	if is_instance_valid(lease):
+		assert(lease.invalid==0)
+		out["proofs"]=lease.catalog_report()
+		out["slices"]=lease.slices
+	get_tree().current_scene=null;actors.clear();game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	assert(not is_instance_valid(game) and not is_instance_valid(lease))
+	for ref: WeakRef in _stage.weak_tables:assert(ref.get_ref()==null)
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null);f.store_string(JSON.stringify(out));f.close()
+	print("R5G_CROWD_COMPLETE")
+	get_tree().quit(0)

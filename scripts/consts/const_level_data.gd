@@ -13,15 +13,33 @@ enum GameBg {
 }
 
 ## 背景图
-const GameBgTextureMap: Dictionary = {
-	GameBg.FrontDay: preload("res://assets/image/background/background1.jpg"),
-	GameBg.FrontNight: preload("res://assets/image/background/background2.jpg"),
-	GameBg.Pool: preload("res://assets/image/background/background3.jpg"),
-	GameBg.Fog: preload("res://assets/image/background/background4.jpg"),
-	GameBg.Roof: preload("res://assets/image/background/background5.jpg"),
-	GameBg.RoofNight: preload("res://assets/image/background/background6boss.jpg"),
-
+const GameBgPathMap: Dictionary[GameBg, String] = {
+	GameBg.FrontDay: "res://assets/image/background/background1.jpg",
+	GameBg.FrontNight: "res://assets/image/background/background2.jpg",
+	GameBg.Pool: "res://assets/image/background/background3.jpg",
+	GameBg.Fog: "res://assets/image/background/background4.jpg",
+	GameBg.Roof: "res://assets/image/background/background5.jpg",
+	GameBg.RoofNight: "res://assets/image/background/background6boss.jpg",
 }
+
+## Day/night pool assets: floor, surface, and the native water profile.
+const PoolAssetPaths := {
+	GameBg.Pool: ["res://assets/image/background/pool_base.jpg", "res://assets/image/background/pool.jpg", "res://resources/water/pool_day.tres"],
+	GameBg.Fog: ["res://assets/image/background/pool_base_night.jpg", "res://assets/image/background/pool_night.jpg", "res://resources/water/pool_night.tres"],
+}
+const FOG_SCENE_PATH := "res://scenes/main_game_bg/fog.tscn"
+
+## [param bg] selects the native board; [param original] enables its background texture.
+## Request only the environment assets required by the incoming battle.
+static func environment_paths(bg: GameBg, original: bool, fog: bool) -> PackedStringArray:
+	var paths := PackedStringArray()
+	if original:
+		paths.append(GameBgPathMap[bg])
+	if PoolAssetPaths.has(bg):
+		paths.append_array(PackedStringArray(PoolAssetPaths[bg]))
+	if fog:
+		paths.append(FOG_SCENE_PATH)
+	return paths
 #endregion
 
 #region 音乐

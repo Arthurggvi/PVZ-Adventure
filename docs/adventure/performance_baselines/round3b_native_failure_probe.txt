@@ -1,0 +1,56 @@
+## Deliberately corrupt one imported resource in an isolated non-game project.
+extends SceneTree
+const Pool = preload("res://scripts/ui/transitions/resource_load_native_pool.gd")
+const Checkpoint = preload("res://scripts/ui/transitions/resource_load_checkpoint.gd")
+const BAD := "res://background1.jpg"
+const ORPHAN := "res://background2.jpg"
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(DisplayServer.get_name() != "headless")
+	var admission: Dictionary = Pool.acquire(BAD)
+	assert(admission.error == OK and admission.has("request"))
+	var request = admission.request
+	var deadline: int = Time.get_ticks_msec() + 10000
+	while request.status == ResourceLoader.THREAD_LOAD_IN_PROGRESS and Time.get_ticks_msec() < deadline:
+		await process_frame
+		Pool.refresh(request)
+	assert(request.status == ResourceLoader.THREAD_LOAD_FAILED and request.resource == null)
+	Pool.release(request)
+	assert(Pool.in_flight() == 0)
+	assert(ResourceLoader.load_threaded_get_status(BAD) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "engine failure token must be consumed")
+	assert(Checkpoint.has_interruption() and Checkpoint._active.is_empty())
+	print("EXPECTED_FAILURE_TOKEN_CONSUMED")
+	# Reinstall a known-good import inside this fixture, then retry the same path.
+	var path: String = "res://.godot/imported/background1.jpg-8f09570e239df7571f65d4a046b34658.ctex"
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	assert(file != null)
+	file.store_buffer(FileAccess.get_file_as_bytes("res://valid.ctex"))
+	file.close()
+	admission = Pool.acquire(BAD)
+	assert(admission.error == OK and admission.has("request"))
+	request = admission.request
+	deadline = Time.get_ticks_msec() + 10000
+	while request.status == ResourceLoader.THREAD_LOAD_IN_PROGRESS and Time.get_ticks_msec() < deadline:
+		await process_frame
+		Pool.refresh(request)
+	assert(request.status == ResourceLoader.THREAD_LOAD_LOADED and request.resource is Texture2D)
+	Pool.release(request)
+	assert(Pool.in_flight() == 0 and ResourceLoader.load_threaded_get_status(BAD) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	print("SAME_PATH_RETRY_PASS")
+	# Last consumer cancels while the native ticket exists: retain until low-frequency reap.
+	admission = Pool.acquire(ORPHAN)
+	assert(admission.error == OK and admission.has("request"))
+	request = admission.request
+	Pool.release(request)
+	assert(Pool.in_flight() == 1 and request.observers == 0)
+	deadline = Time.get_ticks_msec() + 10000
+	while Pool.in_flight() > 0 and Time.get_ticks_msec() < deadline:
+		await process_frame
+	assert(Pool.in_flight() == 0 and ResourceLoader.load_threaded_get_status(ORPHAN) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert(Checkpoint._active.is_empty())
+	print("ORPHAN_REAP_PASS")
+	print("R3B_FAILURE_RECOVERY_PASS")
+	quit(0)

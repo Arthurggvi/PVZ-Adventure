@@ -1,6 +1,11 @@
 ## 仙人掌发射和撞击的共享绘制层；短命效果不占用单独节点或发射器。
 extends Node2D
 
+## 由本层拥有的物理重绘合并节点；不改变原事件和寿命时钟。
+const RedrawRequest = preload("res://scripts/adventure/research/transient_visual_redraw.gd")
+## 仅为本画布合并请求，场景退出时随父节点释放。
+var _redraw_request: RedrawRequest
+
 ## 玩家需要辨认的不同瞬时事件。
 enum Style { HIT, SHOT, FAN, BLOOM, CHARGE, THUNDER_MARK }
 ## 屏幕内允许同时存在的瞬时效果数，只限制绘制。
@@ -30,6 +35,10 @@ var _serial: int = 0
 
 ## 空场不需要刷新。
 func _ready() -> void:
+	if _redraw_request == null:
+		_redraw_request = RedrawRequest.new()
+		_redraw_request.name = &"VisualRedrawRequest"
+		add_child(_redraw_request)
 	z_index = 368
 	set_process(false)
 
@@ -54,7 +63,10 @@ func trigger(style: Style, at: Vector2, heading: Vector2, tint: Color) -> void:
 	flash.phase = float(_serial % 13) * TAU / 13.0
 	_flashes.append(flash)
 	set_process(true)
-	queue_redraw()
+	if _redraw_request == null:
+		queue_redraw() # 保留入树前调用的原生请求行为。
+	else:
+		_redraw_request.request_redraw()
 
 ## 按 [param delta] 更新全层寿命，清空后停止处理。
 func _process(delta: float) -> void:

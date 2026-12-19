@@ -1,0 +1,23 @@
+{
+  "before": {
+    "head": "d8ced09864e9f1e224423203bc76fe483c34714d",
+    "status": "?? scripts/adventure/research/torchwood_charge_ledger.gd.uid"
+  },
+  "source_identity": {
+    "resources/fx/fire_pea_impact.tres": "4b8896cc2d2c8cd7273bec77c62d5ddcf3513538de7553e250211878dde4e39b",
+    "scripts/character/components/damage_transfer_effect.gd": "fd336c88f4077bcc1d7e6438f2e2189045db7e730d9225bba94adb5459103636",
+    "scripts/adventure/research/torchwood_pass_visual.gd": "c6d7e1fc3d23e48ccd8ab2dc245b7091716287343d9136fe8099b924dccb54fe",
+    "scripts/adventure/research/umbrella_promotion_visual.gd": "500f5ce9b056db928041c29c497d5f209518b15dbaa0a88f10ce3e6e85d752bf",
+    "scripts/adventure/research/transient_visual_redraw.gd": "091f5f1112ff97d7b1bb666ad24d8ae89cd8c247c5dd084951cf88da4e41d3ed",
+    "scripts/adventure/research/cactus_effect_layer.gd": "b451c350dc66027d832a4a4beda2cf161a373d15cb26bd82cf81eede2c3e4e3b"
+  },
+  "after_status": "M resources/fx/fire_pea_impact.tres\n M scripts/adventure/research/cactus_effect_layer.gd\n M scripts/adventure/research/torchwood_pass_visual.gd\n M scripts/adventure/research/umbrella_promotion_visual.gd\n M scripts/character/components/damage_transfer_effect.gd\n?? scripts/adventure/research/torchwood_charge_ledger.gd.uid\n?? scripts/adventure/research/transient_visual_redraw.gd\n?? scripts/adventure/research/transient_visual_redraw.gd.uid",
+  "byte_identical_to_accepted_candidate": true,
+  "pushed": false,
+  "new_helper_uid": {
+    "path": "scripts/adventure/research/transient_visual_redraw.gd.uid",
+    "value": "uid://bjogqv6itrnds",
+    "sha256": "3d75cdf513ebf4734d0cdfce2a0025c42abd620e830cfbf396fd64e62e2a9355",
+    "origin": "official ResourceUID.create_id in impact_final_03; metadata sidecar added after timing"
+  }
+}

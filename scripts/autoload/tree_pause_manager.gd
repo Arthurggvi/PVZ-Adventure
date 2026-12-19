@@ -12,12 +12,20 @@ enum E_PauseFactor {
 	AdventureContinue,	## 冒险阶段结算演出与续战询问
 	SaviorCinematic,		## 救主切换机位期间独占的战斗冻结
 	CharacterSkillTutorial,	## 首次角色技能说明，确认或暂缓后由本场教学释放
+	FinaleTransfer,		## 终章换场期间独占暂停因素
+	MidnightHeart,		## 不日城白爵士接管、揭面与退场时只冻结战斗时钟
+	ClockAdvent,		## 钟楼降临镜头只推进表演和声音，回到甲板立即释放
 }
 
 ## 各暂停因素是否生效；任一值为 true 时暂停场景树。
 var curr_pause_factor: Dictionary = {}
 ## 二阶段等战场规则的所有者 ID，随所属战场离树清理。
 var _menu_pause_blocks: Dictionary[int, bool] = {}
+
+## 特殊演出或首领战可能不接受普通暂停，这时系统切后台不得遮住持续活动的战场。
+func can_pause_from_menu() -> bool:
+	return _menu_pause_blocks.is_empty()
+
 
 ## [param owner] 存在于场景树期间，菜单可以打开，战斗不因菜单暂停。
 func block_menu_pause(owner: Node) -> void:
@@ -37,6 +45,15 @@ func _remove_menu_pause_block(id: int) -> void:
 func is_paused_for(pause_factor: E_PauseFactor) -> bool:
 	return curr_pause_factor.get(pause_factor, false)
 
+## 是否只有普通暂停菜单持有暂停权；演出、教学及结算均不可借用菜单低刷新预算。
+func is_menu_pause_only() -> bool:
+	if not get_tree().paused or not is_paused_for(E_PauseFactor.Menu):
+		return false
+	for factor: Variant in curr_pause_factor: # 其他有效因素禁止使用菜单预算。
+		if factor != E_PauseFactor.Menu and curr_pause_factor[factor]:
+			return false
+	return true
+
 ## 更新场景树暂停状态，并通知轮次退场等需要区分暂停原因的逻辑。
 func _update_pause_state() -> void:
 	get_tree().paused = curr_pause_factor.values().any(func(v): return v)
@@ -49,7 +66,7 @@ func _update_pause_state() -> void:
 
 ## 启用 [param pause_factor]，更新场景树并通知暂停因素变化。
 func start_tree_pause(pause_factor: E_PauseFactor) -> void:
-	if pause_factor == E_PauseFactor.Menu and not _menu_pause_blocks.is_empty():
+	if pause_factor == E_PauseFactor.Menu and not can_pause_from_menu():
 		return
 	curr_pause_factor[pause_factor] = true
 	_update_pause_state()

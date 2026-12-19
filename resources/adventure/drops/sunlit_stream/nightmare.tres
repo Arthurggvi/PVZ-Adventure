@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/aquatic_fiber.tres" id="aquatic_fiber"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/plant_fiber.tres" id="plant_fiber"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/leaf_membrane.tres" id="leaf_membrane"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/sun_nectar.tres" id="sun_nectar"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/pea_pod.tres" id="pea_pod"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/fungal_spores.tres" id="fungal_spores"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/plant_starch.tres" id="plant_starch"]
+
+[sub_resource type="Resource" id="recipe_p017"]
+script = ExtResource("Entry")
+entry_id = &"sunlit_stream.drift.nightmare.drops.recipe_p017"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p017"
+quantity_min = 1
+quantity_max = 1
+weight = 2
+
+[sub_resource type="Resource" id="recipe_p020"]
+script = ExtResource("Entry")
+entry_id = &"sunlit_stream.drift.nightmare.drops.recipe_p020"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p020"
+quantity_min = 1
+quantity_max = 1
+weight = 2
+
+[sub_resource type="Resource" id="recipe_p025"]
+script = ExtResource("Entry")
+entry_id = &"sunlit_stream.drift.nightmare.drops.recipe_p025"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p025"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[resource]
+script = ExtResource("Table")
+table_id = &"sunlit_stream.drift.nightmare.drops"
+entries = Array[ExtResource("Entry")]([SubResource("recipe_p017"), SubResource("recipe_p020"), SubResource("recipe_p025"), ExtResource("aquatic_fiber"), ExtResource("plant_fiber"), ExtResource("leaf_membrane"), ExtResource("sun_nectar"), ExtResource("pea_pod"), ExtResource("fungal_spores"), ExtResource("plant_starch")])
+min_material_count = 5
+min_distinct_materials = 3
+min_recipe_count = 1
+weighted_draw_count = 1
+weighted_selection = 1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://c5cke4cm02um7"]
+[gd_scene load_steps=14 format=3 uid="uid://c5cke4cm02um7"]
 
 [ext_resource type="PackedScene" uid="uid://bkx25sp71flk5" path="res://scenes/character/character_000_base.tscn" id="1_e772o"]
 [ext_resource type="Script" uid="uid://bawv4f7mswb7k" path="res://scripts/character/plant/plant_000_base.gd" id="2_4jr4d"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://c3nylhst3lmnp" path="res://scripts/character/components/component_sleep.gd" id="5_813jy"]
 [ext_resource type="Script" uid="uid://c2r327riinrkk" path="res://scripts/character/components/component_blink.gd" id="6_813jy"]
 [ext_resource type="Texture2D" uid="uid://ewujfngualde" path="res://assets/image/plant/zzz.png" id="6_at3ho"]
-[ext_resource type="Script" uid="uid://bv8m5ldv6i00l" path="res://scripts/character/components/garden/component_garden.gd" id="7_at3ho"]
 [ext_resource type="Script" path="res://scripts/character/components/hp_component/component_hp_plant.gd" id="8_plant_hp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x2lon"]
@@ -161,7 +160,7 @@ is_sleep_in_day = false
 is_can_ladder = false
 is_sleeping = false
 is_garden_aquarium = false
-node_no_change_direction = [NodePath("HpComponent"), NodePath("SleepComponent"), NodePath("GardenComponent")]
+node_no_change_direction = [NodePath("HpComponent"), NodePath("SleepComponent")]
 
 [node name="HpComponent" parent="." index="3"]
 script = ExtResource("8_plant_hp")
@@ -254,17 +253,6 @@ script = ExtResource("6_813jy")
 
 [node name="BlinkTimer" type="Timer" parent="BlinkComponent" index="0"]
 
-[node name="GardenComponent" type="Node2D" parent="." index="6"]
-unique_name_in_owner = true
-z_index = 1
-script = ExtResource("7_at3ho")
-
-[node name="NeedTimer" type="Timer" parent="GardenComponent" index="0"]
-one_shot = true
-
-[node name="CreateCoinTimer" type="Timer" parent="GardenComponent" index="1"]
-one_shot = true
-
 [node name="HurtBoxDetection" parent="HurtBoxComponent" index="0"]
 collision_layer = 2
 collision_mask = 0
@@ -278,5 +266,3 @@ shape = SubResource("RectangleShape2D_bie68")
 collision_layer = 256
 
 [connection signal="timeout" from="BlinkComponent/BlinkTimer" to="BlinkComponent" method="_on_blink_timer_timeout"]
-[connection signal="timeout" from="GardenComponent/NeedTimer" to="GardenComponent" method="_on_need_timer_timeout"]
-[connection signal="timeout" from="GardenComponent/CreateCoinTimer" to="GardenComponent" method="_on_coin_timer_timeout"]

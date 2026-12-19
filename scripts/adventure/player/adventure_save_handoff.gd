@@ -2,8 +2,6 @@
 extends RefCounted
 class_name AdventureSaveHandoff
 
-## 游戏正式 APK 内已注册的 AndroidX FileProvider，不新增 Provider 或系统权限。
-const FILE_PROVIDER: String = "io.github.arthurggvi.pvzadventure.fileprovider"
 ## 仅允许接收原始存档的助手包名。
 const COMPANION_PACKAGE: String = "io.github.arthurggvi.pvzsaveinspector"
 ## 仅允许助手主界面处理存档，防止系统选择错误 PVZ 改版。
@@ -15,11 +13,11 @@ const TRANSFER_ACTION: String = COMPANION_PACKAGE + ".SAVE_READY"
 ## 请求口令只允许由助手在本次启动中生成，阻止重复处理旧 Intent。
 const REQUEST_NONCE: String = "pvz_adventure_save_nonce"
 
-## 写入当前冒险版的最新状态，返回已提交且属于当前玩家的唯一文件。
+## 写入当前冒险版的最新状态，返回该提交独立的只读导出副本。
 static func _save_path() -> String:
 	if Global.save_service == null:
 		return ""
-	return Global.save_service.prepare_current_export_path() # 与原样导出共用事务入口。
+	return SaveExportSnapshot.freeze_current_path() # 异步交接不会随着后续自动存档变化。
 
 ## Android 9 及以上调用系统证书核验，避免仿冒包名的助手获得玩家文件。
 static func _trusted_companion(activity: Variant) -> bool:
@@ -80,11 +78,8 @@ static func send_to_companion(nonce: String = "") -> String:
 	var path: String = _save_path() # 在生成临时授权前确认当前玩家存档已成功保存。
 	if path.is_empty():
 		return "请先进入有效存档，再重试。"
-	var FileProvider = JavaClassWrapper.wrap("androidx.core.content.FileProvider") # 游戏 APK 已附带。
-	var File = JavaClassWrapper.wrap("java.io.File") # 只引用上面的唯一正式存档路径。
-	var original = File.File(path) # 不修改原始数据，不生成公共目录副本。
-	var uri = FileProvider.getUriForFile(activity, FILE_PROVIDER, original) # 唯一可读内容。
-	if uri == null or JavaClassWrapper.get_exception() != null:
+	var uri: Variant = SaveExportSnapshot.android_uri(activity, path) # 与系统分享共用当前包的冻结副本。
+	if uri == null:
 		return "无法准备存档，请重试。"
 	var Intent = JavaClassWrapper.wrap("android.content.Intent") # Android 显式目标传输。
 	var ClipData = JavaClassWrapper.wrap("android.content.ClipData") # 明确附加 URI 读取授权。

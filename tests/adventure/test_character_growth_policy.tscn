@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/adventure/test_character_growth_policy.gd" id="1"]
+[node name="GrowthPolicyTest" type="Node"]
+script = ExtResource("1")

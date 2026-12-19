@@ -138,7 +138,7 @@ tracks/10/keys = {
 "method": &"squash_all_area_zombie"
 }, {
 "args": [],
-"method": &"character_death"
+"method": &"finish_squash"
 }]
 }
 tracks/11/type = "method"

@@ -5,6 +5,7 @@ extends Node
 const DOOM := CharacterRegistry.PlantType.P016DoomShroom
 ## 读取图书馆与研究室实际使用的候选。
 const LibraryRules = preload("res://scripts/adventure/library/library_rules.gd")
+const ClassicCases = preload("res://tests/adventure/doom_classic_cases.gd")
 ## 每转两本，焚和涤只在三转，荡只在四转。
 const BOOKS := [["day", "screen"], ["fear", "might"], ["cross", "purge"], ["burst", "final"]]
 ## 当前已记录的失败数。
@@ -35,6 +36,7 @@ func _run() -> void:
 	Global.save_service.stop_autosave()
 	_catalog()
 	if await _open_board():
+		await ClassicCases.run(self)
 		await _day_and_crater()
 		await _full_screen()
 		await _fear()
@@ -163,11 +165,11 @@ func _clear() -> void:
 			cell.delete_crater_update_plant_cell_data()
 	await _frames(3)
 
-## [param plant] 真正清醒时从原生亡语引爆，留出物理监听更新时间。
+## [param plant] 真正清醒后触发同一个正式引爆入口，连锁夹具不额外等待一秒。
 func _explode(plant: Plant016DoomShroom) -> void:
 	plant.sleep_component.wake_permanently()
 	await _frames(3)
-	plant.character_death()
+	plant._detonate()
 	await _frames(4)
 
 ## 昼经自然引信消耗但无坑。无转职白天等待原生唤醒后保留弹坑。
@@ -190,18 +192,20 @@ func _day_and_crater() -> void:
 		_check(is_instance_valid(cell.crater), "vanilla creates native crater after wake")
 	await _clear()
 
-## 尽覆盖原生矩形之外的可见普通敌人，对友军和视口之外保留边界。
+## 尽覆盖原生圆形之外的可见普通敌人，对友军和视口之外保留边界。
 func _full_screen() -> void:
 	var far: Zombie000Base = _spawn(_at(5, 8)) # 与原株相隔多行多列。
 	var friend: Zombie000Base = _spawn(_at(1, 4), 10000, true) # 友军仍可见，但不属可击中的阵营。
 	var offscreen: Zombie000Base = _spawn(_at(0, 8), 10000) # 真实战场内的待入场敌人。
 	var view: Rect2 = _game.get_viewport_rect() # 用实际视口坐标置于最右边之外。
 	offscreen.global_position.x = (_game.get_canvas_transform().affine_inverse() * Vector2(view.end.x + 250.0, 0.0)).x
+	# Register a real pending entry: a manually positioned enemy outside the cull boundary must not be retired before the blast assertion.
+	offscreen.begin_right_entry(minf(_game.zombie_manager.zombie_range_pos_x.y, (_game.get_canvas_transform().affine_inverse() * Vector2(view.end.x, 0.0)).x))
 	var plant: Plant016DoomShroom = _plant(_at(0, 1), ["screen"])
 	if is_instance_valid(plant):
 		await _explode(plant)
 		_check(not is_instance_valid(far) or far.is_death, "screen reaches far visible lane and column")
-		_check(friend.hp_component.curr_hp == 10000 and offscreen.hp_component.curr_hp == 10000, "screen excludes allies and offscreen unit")
+		_check(is_instance_valid(friend) and is_instance_valid(offscreen) and friend.hp_component.curr_hp == 10000 and offscreen.hp_component.curr_hp == 10000, "screen excludes allies and offscreen unit")
 	await _clear()
 
 ## 惧从正常命中启动四种公共状态，五秒后只保留永久效果。
@@ -333,7 +337,7 @@ func _profile() -> void:
 		var direct: int = plant.battle_damage(plant.bomb_component.bomb_value * 2) # 首爆加两份半伤的精确期望。
 		var expected: int = health - direct - 2 * KILLS * roundi(direct * 0.5)
 		var started: int = Time.get_ticks_usec() # 从原生死亡触发计算首段耗时。
-		plant.character_death()
+		plant._detonate()
 		var first: int = Time.get_ticks_usec() - started
 		var pause_hp: int = hp.curr_hp # 开始首批之后仍有确认待处理的伤害。
 		_check(pause_hp > expected, "dense chain is pending before menu pause")

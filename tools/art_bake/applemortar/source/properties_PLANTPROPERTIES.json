@@ -1,0 +1,80 @@
+[
+  {
+    "objclass": "AppleMortarProps",
+    "aliases": [
+      "AppleMortarDefault"
+    ],
+    "objdata": {
+      "Cost": 250,
+      "BeghouledCost": 2500,
+      "Hitpoints": 300.0,
+      "StartingCooldown": 10.0,
+      "PacketCooldown": 8.0,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "PlantFoodActivationSound": "Play_Plant_CabbagePult_Nitro",
+      "ArtCenter": {
+        "x": 99,
+        "y": 115
+      },
+      "ProjectileLobHeight": 500,
+      "ProjectileTimeOfFlight": 1.2,
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(AppleMortarDefault@ProjectileTypes)",
+          "InitialMinCooldownTime": 1.0,
+          "CooldownTimeMin": 1.75,
+          "CooldownTimeMax": 2.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -95.0
+          }
+        },
+        {
+          "Type": "special",
+          "Projectile": "RTID(AppleMortarPlantfoodDefault@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 0.0,
+            "y": -40.0
+          }
+        }
+      ],
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage3"
+        },
+        {
+          "Type": "area",
+          "Value": "3by3"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge3"
+        }
+      ],
+      "ZenGardenSproutWeight": 50,
+      "ZenGardenBoostCost": 12,
+      "ZenGardenSmallDurationOverrideSeconds": 3600,
+      "ZenGardenPlantDurationOverrideSeconds": 14400,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "bloominghearts",
+        "kernelpult",
+        "cabbagepult"
+      ],
+      "IdleAnimationWeights": {
+        "idle": 10,
+        "idle2": 5,
+        "idle3": 1
+      }
+    }
+  }
+]

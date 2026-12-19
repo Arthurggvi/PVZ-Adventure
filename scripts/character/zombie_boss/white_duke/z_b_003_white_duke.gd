@@ -13,8 +13,19 @@ var _graves: WhiteDukeGraveService
 var _active_action: WhiteDukeBehaviorTree.Action = WhiteDukeBehaviorTree.Action.NONE
 var _released := false
 var _speed := 1.0
+## 遭遇配置提供的专属动作控制器。墓地与试炼不创建此节点。
+var _direction: Node
+## 白爵士生成的所有普通援军和复生单位不得产生死亡奖励；本体击败奖励不受影响。
+func summon_allows_loot_drops() -> bool:
+	return false
+
 func ready_norm() -> void:
 	super.ready_norm()
+	if is_instance_valid(_direction):
+		_set_invulnerable(true)
+		set_physics_process(false)
+		_begin_battle.call_deferred()
+		return
 	visual.player.animation_finished.connect(_on_animation_finished)
 	signal_update_speed.connect(_on_speed_changed)
 	_set_invulnerable(true)
@@ -36,11 +47,16 @@ func _begin_battle() -> void:
 	if lane < 0:
 		return
 	signal_status_update.emit()
+	if is_instance_valid(_direction):
+		_direction.call(&"begin", self, _game)
+		return
 	_graves = WhiteDukeGraveService.new()
 	_graves.name = "WhiteDukeGraveService"
 	add_child(_graves)
 	_graves.configure(self,_game,config)
 	skills.configure(self,_game,config,_graves)
+	if config.trial_presence_effect:
+		visual.enable_trial_presence()
 	state = State.ENTER
 	visual.play_teleport_in()
 func _is_active() -> bool:
@@ -143,6 +159,9 @@ func _on_animation_finished(action: StringName) -> void:
 func _apply_boss_visual_phase(phase: int, animated: bool) -> void:
 	if phase < 2 or not is_instance_valid(visual):
 		return
+	if is_instance_valid(_direction):
+		_direction.call(&"change_phase", animated)
+		return
 	visual.set_phase2(true)
 	if not animated or not _is_active() or not is_instance_valid(_graves):
 		return
@@ -177,6 +196,9 @@ func character_death() -> void:
 	if is_instance_valid(_graves):
 		_graves.stop()
 	super.character_death()
+	if is_instance_valid(_direction):
+		_direction.call(&"depart")
+		return
 	visual.play_teleport_out()
 	EventBus.push_event("canvas_layer_effect_once",[CanvasLayerEffect.E_CanvasLayerEffectType.Doom,.65])
 	SoundManager.play_character_SFX(&"bossexplosion")
@@ -194,3 +216,26 @@ func play_teleport_arrive_visual() -> void:
 
 func play_teleport_depart_visual() -> void:
 	visual.play_teleport_out()
+
+## [param configuration] 本物种独立遭遇技能配置，入树前安装，不影响共享场景。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if not configuration is WhiteDukeConfig or is_inside_tree():
+		return false
+	config=configuration.duplicate(true) as WhiteDukeConfig
+	if config.has_method(&"create_stage_direction"):
+		_direction=config.call(&"create_stage_direction") as Node
+		if _direction == null:
+			return false
+		add_child(_direction)
+		_direction.call(&"prepare", self)
+	return true
+
+
+## 专属离场以最后的光幕熄灭为结算边界。
+func delays_victory_for_defeat_presentation() -> bool:
+	return is_instance_valid(_direction) and not is_queued_for_deletion()
+
+
+## 奖励与胜利采用同一离场边界。
+func drop_diamond_after_presentation() -> bool:
+	return delays_victory_for_defeat_presentation()

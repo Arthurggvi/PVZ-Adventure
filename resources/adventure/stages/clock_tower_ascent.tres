@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="StageDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_definition.gd" id="Stage"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="Environment"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_phase_definition.gd" id="Phase"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/board.gd" id="Grid"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="Surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="Terrain"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Boss"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/clock_tower_ascent_normal.tres" id="NormalWaves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/clock_tower_ascent_nightmare.tres" id="NightmareWaves"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Gradient" id="Clear"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Transparent"]
+gradient = SubResource("Clear")
+width = 2
+height = 2
+
+[sub_resource type="Resource" id="Plate0"]
+script = ExtResource("Surface")
+surface_id = &"calibre"
+
+[sub_resource type="Resource" id="Soil"]
+script = ExtResource("Terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[sub_resource type="Resource" id="Dial"]
+script = ExtResource("Grid")
+board_id = &"clock_tower.ascent"
+dimensions = Vector2i(7, 7)
+grid_surface_id = &"calibre"
+default_terrain_id = &"grass"
+spawn_x = 1430.0
+surfaces = Array[ExtResource("Surface")]([SubResource("Plate0")])
+terrains = Array[ExtResource("Terrain")]([SubResource("Soil")])
+accelerate_entry_from_last_column = true
+project_surface_combat_lanes = true
+
+[sub_resource type="Resource" id="Tower"]
+script = ExtResource("Environment")
+board_definition = SubResource("Dial")
+background_texture = SubResource("Transparent")
+background = 1
+music = 1
+daytime = false
+daytime_sun = false
+lawn_mowers = false
+initial_sun = 350
+accelerate_offscreen_zombies = true
+
+[sub_resource type="Resource" id="TurnKey"]
+script = ExtResource("Entry")
+entry_id = &"clock_tower.ascent.normal.key"
+rule = 3
+asset_kind = 2
+asset_id = &"clock_tower.ascent.nightmare_key"
+quantity_min = 1
+quantity_max = 1
+cap_quantity_at_max = true
+
+[sub_resource type="Resource" id="NormalClear"]
+script = ExtResource("Table")
+table_id = &"clock_tower.ascent.normal.clear"
+entries = Array[ExtResource("Entry")]([SubResource("TurnKey")])
+
+[sub_resource type="Resource" id="NightClear"]
+script = ExtResource("Table")
+table_id = &"clock_tower.ascent.nightmare.clear"
+allow_empty = true
+
+[sub_resource type="Resource" id="Phase_normal"]
+script = ExtResource("Phase")
+phase_id = &"clock_tower.ascent.normal"
+kind = 1
+wave_profile = ExtResource("NormalWaves")
+drop_table = SubResource("NormalClear")
+battle_music_path = "res://resources/adventure/audio/clock_tower_normal.ogg"
+
+[sub_resource type="Resource" id="LastHour"]
+script = ExtResource("Boss")
+encounter_id = &"clock_tower.ascent.nightmare.time_lord"
+boss_type = 11
+timing = 4
+wave = 60
+max_health_override = 300000
+require_defeat = true
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+skill_summon_tier = &"base"
+mainline_clear_zombies_on_defeat = true
+
+[sub_resource type="Resource" id="Phase_nightmare"]
+script = ExtResource("Phase")
+phase_id = &"clock_tower.ascent.nightmare"
+kind = 2
+wave_profile = ExtResource("NightmareWaves")
+drop_table = SubResource("NightClear")
+boss_encounters = Array[ExtResource("Boss")]([SubResource("LastHour")])
+battle_music_path = "res://resources/adventure/audio/clock_tower_nightmare.ogg"
+boss_music_path = "res://resources/adventure/audio/clock_tower_boss.ogg"
+
+[resource]
+script = ExtResource("Stage")
+stage_id = &"clock_tower.ascent"
+battle_scene = "res://scenes/adventure/clock_tower_battle.tscn"
+return_scene = "res://scenes/main/01StartMenuCoastal.tscn"
+environment = SubResource("Tower")
+nightmare_key_id = &"clock_tower.ascent.nightmare_key"
+nightmare_key_count = 1
+nightmare_key_use = 1
+phases = Array[ExtResource("Phase")]([SubResource("Phase_normal"), SubResource("Phase_nightmare")])

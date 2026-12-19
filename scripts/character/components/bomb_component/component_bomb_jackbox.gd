@@ -53,7 +53,7 @@ func _start_bomb_fx():
 ## 引爆时一次读取原范围，按原规则结算小丑、植物及罐子的目标。
 func _bomb_all_enemy():
 	CombatExplosion.resolve_targets(
-		CombatExplosion.query_collider(blast_shape, area_2d_bomb.collision_mask), owner.get_instance_id(),
+		CombatExplosion.query_collider(blast_shape, CombatExplosion.combat_actor_mask(area_2d_bomb.collision_mask)), owner.get_instance_id(),
 		owner.lane, bomb_lane, owner.is_hypno, bomb_value if use_numeric_blast else 0,
 		not use_numeric_blast, true)
 

@@ -1,0 +1,399 @@
+[
+  {
+    "objclass": "CoconutCannonProps",
+    "aliases": [
+      "CoconutCannonDefault"
+    ],
+    "objdata": {
+      "Cost": 400,
+      "BeghouledCost": 3000,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 5.0,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "MinimumSpeedScaleWhilePushing": 0.3,
+      "NumPushedZombiesForMinSpeed": 4,
+      "ExplodeAtXPosition": 750.0,
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(CannonballDefault@ProjectileTypes)",
+          "CooldownTimeMin": 15.0,
+          "CooldownTimeMax": 15.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(PlantfoodCannonballDefault@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        }
+      ],
+      "ArtCenter": {
+        "x": 99,
+        "y": 115
+      },
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage5"
+        },
+        {
+          "Type": "area",
+          "Value": "3by3"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge4"
+        }
+      ],
+      "ZenGardenSproutWeight": 25,
+      "ZenGardenBoostCost": 10,
+      "ZenGardenSmallDurationOverrideSeconds": 1800,
+      "ZenGardenPlantDurationOverrideSeconds": 10800,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "citron",
+        "magnifyinggrass",
+        "peashooter"
+      ]
+    }
+  },
+  {
+    "objclass": "CitronProps",
+    "aliases": [
+      "CitronDefault"
+    ],
+    "objdata": {
+      "Cost": 350,
+      "BeghouledCost": 3000,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 5.0,
+      "PlantFoodPlayCount": 1,
+      "PlantGridType": "ground",
+      "PlantFoodActivationSound": "Plant_Citron_Nitro",
+      "ArtCenter": {
+        "x": 100,
+        "y": 115
+      },
+      "HitRectAdjust": {
+        "mX": 20,
+        "mY": 15,
+        "mWidth": -15,
+        "mHeight": 0
+      },
+      "ChargeTimeMultiplier": 1.0,
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(PlasmaBall@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 20.0,
+            "y": -20.0
+          },
+          "ProjectileLaunchSound": "Plant_Citron_Attack",
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(GiantPlasmaBall@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 20.0,
+            "y": -20.0
+          },
+          "TriggerType": "manual"
+        }
+      ],
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage5"
+        },
+        {
+          "Type": "area",
+          "Value": "single"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge4"
+        }
+      ],
+      "ZenGardenSproutWeight": 25,
+      "ZenGardenBoostCost": 12,
+      "ZenGardenSmallDurationOverrideSeconds": 3600,
+      "ZenGardenPlantDurationOverrideSeconds": 14400,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "coconutcannon",
+        "magnifyinggrass",
+        "peashooter"
+      ]
+    }
+  },
+  {
+    "objclass": "MagnifyingGrassProps",
+    "aliases": [
+      "MagnifyingGrassDefault"
+    ],
+    "objdata": {
+      "Cost": 50,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 5.0,
+      "PlantGridType": "ground",
+      "PlantFoodDurationSeconds": 3.0,
+      "PlantFoodActivationSound": "Play_Plant_MagGrass_Nitro",
+      "Actions": [
+        {
+          "# This space INTENTIONALLY left blank!": 0
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(MagnifyingGrassPoweredShot@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 35.0,
+            "y": -32.0
+          },
+          "TriggerType": "manual"
+        }
+      ],
+      "ArtCenter": {
+        "x": 99,
+        "y": 115
+      },
+      "SunMoneyPerShot": 50,
+      "SunSuckInTime": 0.25,
+      "PlantFoodBeamDPS": 200.0,
+      "PlantFoodBeamMovementRate": 1500,
+      "PlantFoodBeamStartOffset": {
+        "mX": 15,
+        "mY": -30
+      },
+      "PlantFoodOriginArtOffset": {
+        "mX": -90,
+        "mY": -125
+      },
+      "PlantFoodBeamStartArtOffset": {
+        "mX": -3.0,
+        "mY": 98.0
+      },
+      "PlantFoodBeamEndArtOffset": {
+        "mX": 211.0,
+        "mY": 98.0
+      },
+      "PlantFoodHitEffectPivotOffset": {
+        "mX": 94.0,
+        "mY": 94.0
+      },
+      "SunproducerTypes": [
+        "sunflower",
+        "twinsunflower",
+        "sunshroom",
+        "primalsunflower",
+        "moonflower"
+      ],
+      "SunproducerOriginatingPlantOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 30
+      },
+      "SunproducerTargetMagnifyingGrassOffset": {
+        "x": -15,
+        "y": 0,
+        "z": 30
+      },
+      "SunproducerBeamStartOffset": {
+        "mX": 58.0,
+        "mY": 94.0
+      },
+      "SunproducerBeamEndOffset": {
+        "mX": 130.0,
+        "mY": 94.0
+      },
+      "SunproducerExtendTime": 0.15,
+      "SunproducerContractTime": 0.15,
+      "PlantFoodBeamMaxTargetingDistance": 900,
+      "PlantFoodPulseDamage": 100,
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage5"
+        },
+        {
+          "Type": "range",
+          "Value": "straight"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge4"
+        }
+      ],
+      "ZenGardenSproutWeight": 50,
+      "ZenGardenBoostCost": 10,
+      "ZenGardenSmallDurationOverrideSeconds": 1800,
+      "ZenGardenPlantDurationOverrideSeconds": 10800,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "strawburst",
+        "citron",
+        "peashooter"
+      ]
+    }
+  },
+  {
+    "objclass": "StrawburstProps",
+    "aliases": [
+      "StrawburstDefault"
+    ],
+    "objdata": {
+      "Cost": 400,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 5.0,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "MinimumSpeedScaleWhilePushing": 0.3,
+      "NumPushedZombiesForMinSpeed": 4,
+      "ExplodeAtXPosition": 750.0,
+      "Powers": {
+        "List": [
+          {
+            "Type": "StrawburstGrowth",
+            "Props": "StrawburstGrowthLvl1"
+          }
+        ]
+      },
+      "NormalLaunchProps": {
+        "LobHeight": 400,
+        "LobHeightVariance": 0.1,
+        "TimeOfFlight": 1.2,
+        "TimeOfFlightVariance": 0.1
+      },
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileSmall@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileMedium@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileLarge@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileSelfDestructSmall@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileSelfDestructMedium@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        },
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(StrawburstProjectileSelfDestructLarge@ProjectileTypes)",
+          "CooldownTimeMin": 5.0,
+          "CooldownTimeMax": 5.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -35.0
+          },
+          "TriggerType": "manual"
+        }
+      ],
+      "ArtCenter": {
+        "x": 99,
+        "y": 115
+      },
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage5"
+        },
+        {
+          "Type": "area",
+          "Value": "3by3"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge4"
+        }
+      ],
+      "ZenGardenSproutWeight": 25,
+      "ZenGardenBoostCost": 15,
+      "ZenGardenSmallDurationOverrideSeconds": 5400,
+      "ZenGardenPlantDurationOverrideSeconds": 21600,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "coconutcannon",
+        "citron",
+        "peashooter"
+      ]
+    }
+  }
+]

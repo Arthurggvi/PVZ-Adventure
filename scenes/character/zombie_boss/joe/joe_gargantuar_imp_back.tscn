@@ -1,0 +1,66 @@
+[gd_scene load_steps=5 format=3]
+
+; 乔的纯视觉巨人分片；属性来自原生024巨人，贴图和idle动画直接复用。
+[ext_resource type="Texture2D" uid="uid://ddxjngjxjdtdk" path="res://assets/reanim/Zombie_imp_arm1.png" id="12_elb77"]
+[ext_resource type="Texture2D" uid="uid://bg2catlsjn2ti" path="res://assets/reanim/Zombie_imp_body1.png" id="20_ap8s0"]
+[ext_resource type="Texture2D" uid="uid://d1go0q5nsl4id" path="res://assets/reanim/Zombie_imp_head.png" id="21_dyoa7"]
+[ext_resource type="Texture2D" uid="uid://bxfjkhuk7tayi" path="res://assets/reanim/Zombie_imp_jaw.png" id="22_dmd7j"]
+
+[node name="Imp1" type="Node2D"]
+
+[node name="Zombie_imp_innerarm_upper" type="Sprite2D" parent="."]
+position = Vector2(59.242855, -32.8)
+rotation = -0.08244557
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("12_elb77")
+centered = false
+
+[node name="Zombie_imp_innerleg_foot" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_innerleg_lower" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_innerleg_upper" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_outerleg_foot" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_outerleg_lower" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_outerleg_upper" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_body2" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Zombie_imp_body1" type="Sprite2D" parent="."]
+position = Vector2(65.03809, -48.41905)
+rotation = 0.2285549
+scale = Vector2(0.9981429, 0.998)
+skew = -0.08951038
+texture = ExtResource("20_ap8s0")
+centered = false
+
+[node name="Zombie_imp_head" type="Sprite2D" parent="."]
+position = Vector2(52.980953, -60.261906)
+rotation = -0.11028809
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("21_dyoa7")
+centered = false
+
+[node name="Zombie_imp_jaw" type="Sprite2D" parent="."]
+position = Vector2(61.45238, -36.57619)
+rotation = -0.17611243
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("22_dmd7j")
+centered = false

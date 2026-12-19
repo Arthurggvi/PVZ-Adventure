@@ -19,7 +19,8 @@ const GRAB_SPEED: float = 2.0
 func grab_zombie(zombie: Zombie000Base, on_kill: Callable = Callable()) -> bool:
 	if not is_instance_valid(zombie) or zombie.is_death or zombie.is_queued_for_deletion() \
 			or zombie.curr_be_attack_status == Zombie000Base.E_BeAttackStatusZombie.IsDraggedUnder \
-			or not is_instance_valid(zombie.swim_box_component):
+			or not is_instance_valid(zombie.swim_box_component) \
+			or not zombie.hurt_box_component.is_in_battle_view():
 		return false
 	var art_origin: Node2D = zombie.body.get_node(^"BodyCorrect") # 僵尸原版分件的局部绘制原点。
 	var grab_offset := Vector2(-28, 23) # 从普通泳圈僵尸分件原点到藤蔓原点的偏移。

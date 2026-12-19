@@ -1,0 +1,151 @@
+## R5-C laboratory ownership manager. A lease is revoked before any native mutation.
+## Conservative one-way retirement; no automatic reentry and no production dependency.
+extends Node
+
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/native_phase.gd")
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _phase:=Phase.new()
+var _active: Dictionary[int, Dictionary]={}
+var _recipes: Dictionary={}
+var _libraries: Dictionary={}
+var _retired: Dictionary[int,bool]={}
+var _proxies: Array[WeakRef]=[]
+var receipts: Array[Dictionary]=[]
+var admissions: int=0
+var invalid: int=0
+
+func _ready() -> void:
+	process_priority=100
+
+func count() -> int:
+	return _active.size()
+
+## Actual snapshot of prepared appearance. Only stable land walk and native auto callback.
+func acquire(actor: Zombie000Base) -> bool:
+	var id: int=actor.get_instance_id()
+	if _active.has(id) or _retired.has(id) or int(actor.zombie_type) not in [1,8]:
+		return false
+	if actor.adventure_tier_id!=&"tier5" or not actor.is_inside_tree() or actor.is_queued_for_deletion():
+		return false
+	var current: Dictionary=_phase.current(actor)
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var body: Node2D=actor.get_node("Body")
+	if not _phase.admits(actor,current) or tree.callback_mode_process==AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL \
+			or not body.visible or body.material!=null or body.modulate!=Color.WHITE or actor.move_component.is_forced_moving():
+		return false
+	var parts: Array[Dictionary]=_fixture.parts(actor)
+	var signature: Array=[int(actor.zombie_type),str(current.clip),str(body.transform)]
+	for part: Dictionary in parts:
+		signature.append([part.path,part.texture.get_instance_id(),str(part.uv),str(part.color)])
+	var key: String=JSON.stringify(signature)
+	if not _recipes.has(key):
+		var reference: Node2D=_fixture.from_actor(actor)
+		add_child(reference)
+		var recipe: Dictionary=_compiler.compile(reference,StringName(current.clip))
+		reference.free()
+		if recipe.is_empty():return false
+		_recipes[key]=recipe
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	var original: AnimationLibrary=player.get_animation_library(&"")
+	var library_id: int=original.get_instance_id()
+	if not _libraries.has(library_id):
+		_libraries[library_id]=_phase.logic_library(original).library
+	var ground: Node2D=actor.get_node("Body/BodyCorrect/_ground")
+	var before: Vector2=ground.position
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"",_libraries[library_id])
+	tree.clear_caches()
+	tree.advance(0.0)
+	var after: Dictionary=_phase.current(actor)
+	if after!=current or ground.position.distance_to(before)>0.0001:
+		invalid+=1
+		push_error("R5C admission changed native phase or ground")
+		return false
+	var proxy: MultiMeshInstance2D=_compiler.proxy(_recipes[key])
+	proxy.z_index=body.z_index
+	actor.add_child(proxy)
+	actor.move_child(proxy,body.get_index())
+	_compiler.seek(proxy,float(after.phase))
+	body.hide()
+	var callback: Callable=_revoke.bind(id)
+	_active[id]={"actor":actor,"proxy":proxy,"original":original,"clip":current.clip,"callback":callback}
+	actor.native_visual_required.connect(callback)
+	actor.tree_exiting.connect(_on_exit.bind(id),CONNECT_ONE_SHOT)
+	_proxies.append(weakref(proxy))
+	admissions+=1
+	return true
+
+## Called synchronously BEFORE a mutation. Remove receipt first to prevent nested double handoff.
+func _revoke(reason: StringName,id: int) -> void:
+	if not _active.has(id):return
+	var item: Dictionary=_active[id]
+	_active.erase(id)
+	_retired[id]=true
+	var actor: Zombie000Base=item.actor
+	if not is_instance_valid(actor):return
+	if actor.native_visual_required.is_connected(item.callback):
+		actor.native_visual_required.disconnect(item.callback)
+	var current: Dictionary=_phase.current(actor)
+	if current.clip!=item.clip or current.fading!=&"":
+		invalid+=1
+		push_error("R5C late handoff: "+str(current)+" reason "+str(reason))
+		return
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+	var original: AnimationLibrary=item.original
+	var ground: Node2D=actor.get_node("Body/BodyCorrect/_ground")
+	var before: Vector2=ground.position
+	_hydrate(actor,original.get_animation(StringName(current.clip)),float(current.phase))
+	player.remove_animation_library(&"")
+	player.add_animation_library(&"",original)
+	tree.clear_caches()
+	# No extra advance; restore visual values only, do not fire gameplay method tracks.
+	var after: Dictionary=_phase.current(actor)
+	if after!=current or ground.position.distance_to(before)>0.0001:
+		invalid+=1
+		push_error("R5C handoff changed logical state")
+	actor.get_node("Body").show()
+	item.proxy.hide()
+	item.proxy.queue_free()
+	receipts.append({"actor":id,"reason":str(reason),"phase":current.phase,"frame":Engine.get_physics_frames(),"clip":str(current.clip)})
+
+func _hydrate(actor: Zombie000Base,clip: Animation,phase: float) -> void:
+	for track: int in clip.get_track_count():
+		var path: NodePath=clip.track_get_path(track)
+		if clip.track_get_type(track)!=Animation.TYPE_VALUE or not str(path).begins_with("Body/BodyCorrect/") or str(path).begins_with("Body/BodyCorrect/_ground:"):
+			continue
+		var target: Node=actor.get_node(NodePath(path.get_concatenated_names()))
+		target.set_indexed(NodePath(path.get_concatenated_subnames()),clip.value_track_interpolate(track,phase))
+
+## Late detector is a diagnostic tripwire, not a replacement for pre-mutation ownership transfer.
+func _process(_delta: float) -> void:
+	for id: int in _active.keys():
+		var item: Dictionary=_active[id]
+		var actor: Zombie000Base=item.actor
+		if not is_instance_valid(actor) or actor.is_queued_for_deletion():
+			continue
+		var current: Dictionary=_phase.current(actor)
+		if not _phase.admits(actor,current) or current.clip!=item.clip:
+			invalid+=1
+			push_error("R5C unsupported state escaped synchronous gate: "+str(current))
+			continue
+		_compiler.seek(item.proxy,float(current.phase))
+
+func _on_exit(id: int) -> void:
+	_active.erase(id)
+	_retired.erase(id)
+
+func is_active(actor: Zombie000Base) -> bool:
+	return _active.has(actor.get_instance_id())
+
+func finish() -> void:
+	assert(_active.is_empty() and invalid==0)
+	for ref: WeakRef in _proxies:
+		assert(ref.get_ref()==null)
+	_proxies.clear()
+	_recipes.clear()
+	_libraries.clear()
+	_retired.clear()

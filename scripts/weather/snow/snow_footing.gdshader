@@ -8,7 +8,7 @@ uniform bool front_edge = false;
 uniform float wind_breakup = 0.0;
 // 接触的世界像素，保持同一位置的雪缘纹形稳定。
 varying vec2 world_position;
-// 松雪、压实、滚动和权重，来自 CPU 雪面数据。
+// R 为松雪厚度、G 为滚动权重、A 为透明度。
 varying vec4 contact_style;
 
 void vertex() {
@@ -18,8 +18,8 @@ void vertex() {
 
 void fragment() {
 	float x = UV.x * 2.0 - 1.0; // 横向从左端 -1 到右端 1。
-	float roll = contact_style.b; // 滚动压痕使用中间长且近似平坦的触地带。
-	float fade = 1.0 - smoothstep(mix(0.12, 0.68, roll), 1.0, abs(x));
+	float roll = contact_style.g; // 滚动物下方是较长的贴地带。
+	float fade = 1.0 - smoothstep(mix(0.12, 0.68, roll), 1.0, abs(x)); // 到贴地带两端时淡出。
 	if (front_edge) {
 		float ripple = sin(world_position.x * 0.42 + world_position.y * 0.11)
 			+ 0.32 * sin(world_position.x * 0.93 - world_position.y * 0.37); // 低幅起伏随实际地块留存。
@@ -28,7 +28,7 @@ void fragment() {
 		float breakup = mix(1.0, smoothstep(-0.95, 0.26, ripple), abs(wind_breakup) * 0.64);
 		vec3 snow = mix(vec3(0.63, 0.72, 0.78), vec3(0.87, 0.91, 0.93), contact_style.r); // 地板松雪的冷灰白范围。
 		float alpha = edge * fade * breakup * contact_style.a * smoothstep(0.025, 0.54, contact_style.r);
-		COLOR = vec4(snow, alpha * mix(0.73, 0.53, contact_style.g));
+		COLOR = vec4(snow, alpha * 0.73);
 	} else {
 		float core = 1.0 - smoothstep(0.06, 0.50, abs(UV.y - 0.47)); // 局限于鞋底和根部的软暗部。
 		float opacity = (0.064 + 0.073 * contact_style.r) * contact_style.a;

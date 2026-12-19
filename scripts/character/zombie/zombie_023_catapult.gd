@@ -20,6 +20,8 @@ var num_real_bullet_node_bullet:int
 
 @export_group("动画状态")
 @export var is_caltrop:= false
+## 原版爆胎到爆炸持续 2.8 个游戏秒。
+var _flat_tire_remaining: float = 0.0
 ## 是否到达攻击位置
 var is_attack_pos := false
 
@@ -57,7 +59,13 @@ func _apply_projectile_tier_art(bullet: Bullet000Base) -> void:
 	if stored_ball != null and shot_ball != null:
 		shot_ball.texture = stored_ball.texture
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if is_death:
+		if _flat_tire_remaining > 0.0:
+			_flat_tire_remaining -= delta
+			if _flat_tire_remaining <= 0.0:
+				zamboni_death_effect()
+		return
 	## 每帧判断是否需要移动到攻击位置
 	if not is_attack_pos:
 		if global_position.x <= global_pos_x_can_attack:
@@ -102,12 +110,16 @@ func hp_stage_zamboni_change(curr_hp_stage:int):
 			tween.tween_property(body, ^"pose_position", body.pose_position, 0.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			tween.set_loops()
 		3:
-			zamboni_death_effect()
+			if not is_caltrop:
+				zamboni_death_effect()
 
 ## 死亡爆炸特效
 func zamboni_death_effect():
-	death_bomb.activate_it()
-	SoundManager.play_character_SFX(&"explosion")
+	if _flat_tire_remaining > 0.0 or is_queued_for_deletion():
+		return
+	if hp_component.death_effects_allowed():
+		death_bomb.activate_it()
+		SoundManager.play_character_SFX(&"explosion")
 	queue_free()
 #endregion
 
@@ -126,7 +138,22 @@ func update_bullet_data():
 			node_bullet[int(float(curr_num_shoot_bullet)/num_real_bullet_node_bullet)].visible = false
 
 ## 被地刺扎
-func be_caltrop():
+func be_caltrop(extra_damage: int = 0) -> void:
+	if is_death or is_caltrop or is_queued_for_deletion():
+		return
 	is_caltrop = true
-	character_death_not_disappear()
+	be_attacked_bullet(1800, BulletRegistry.AttackMode.Real, true, false, maxi(0,extra_damage))
+	if not is_death:
+		is_caltrop = false
+		return
+	_flat_tire_remaining = 2.8
+	var playback: AnimationNodeStateMachinePlayback = $AnimationTree.get("parameters/StateMachine/playback")
+	playback.start(&"Zombie_catapult_bounce")
 	move_component.update_move_factor(true, MoveComponent.E_MoveFactor.IsAnimGap)
+	SoundManager.play_character_SFX(&"balloon_pop")
+
+func _on_hypnotized() -> void:
+	super()
+	is_attack_pos = true
+	attack_component.update_is_attack_factors(curr_num_shoot_bullet < MaxNumBullet,
+		AttackComponentBase.E_IsAttackFactors.Character)

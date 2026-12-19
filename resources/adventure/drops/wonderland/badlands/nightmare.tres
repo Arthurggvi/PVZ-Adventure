@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p012"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.recipe_p012"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p012"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p029"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.recipe_p029"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p029"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="rotten_wood_core"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.rotten_wood_core"
+rule = 1
+asset_kind = 1
+asset_id = &"rotten_wood_core"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="grave_moss"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.grave_moss"
+rule = 1
+asset_kind = 1
+asset_id = &"grave_moss"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="pea_stem"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.pea_stem"
+rule = 1
+asset_kind = 1
+asset_id = &"pea_stem"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_fiber"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.plant_fiber"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_fiber"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.fertilizer_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.4
+
+[sub_resource type="Resource" id="growth_agent_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.growth_agent_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.3
+
+[sub_resource type="Resource" id="fertilizer_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.fertilizer_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.35
+
+[sub_resource type="Resource" id="growth_agent_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.growth_agent_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.25
+
+[sub_resource type="Resource" id="seedling_pot"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.badlands.nightmare.drops.seedling_pot"
+rule = 3
+asset_kind = 1
+asset_id = &"seedling_pot"
+quantity_min = 2
+quantity_max = 2
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.badlands.nightmare.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p012"),
+SubResource("recipe_p029"),
+SubResource("rotten_wood_core"),
+SubResource("grave_moss"),
+SubResource("pea_stem"),
+SubResource("plant_fiber"),
+SubResource("fertilizer_lv2"),
+SubResource("growth_agent_lv2"),
+SubResource("fertilizer_lv3"),
+SubResource("growth_agent_lv3"),
+SubResource("seedling_pot")
+])
+min_material_count = 14
+min_recipe_count = 2
+min_distinct_materials = 4
+weighted_draw_count = 1
+weighted_selection = 1

@@ -1,0 +1,8 @@
+from run_probe import *
+out={}
+for count,order in [(150,"reverse"),(300,"normal"),(300,"reverse")]:
+ name=f"r5f-packet-{count}-{order}"
+ out[name]=run(name,"tools/performance/r5_proxy_lab/packet_probe_f.tscn",True,"R5F_PACKET_COMPLETE",120,[str(w/name/"result.json"),str(count),order])
+ (w/"packet-status.json").write_text(json.dumps(out,indent=2))
+ if not out[name]["ok"]:break
+print("PACKET_RUNS_DONE",sum(x["ok"] for x in out.values()),len(out),flush=True)

@@ -1,0 +1,654 @@
+[gd_resource type="Resource" script_class="BoardDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/board/board_definition.gd" id="board"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_lane_definition.gd" id="lane"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="terrain"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_cell_definition.gd" id="cell"]
+
+[sub_resource type="Resource" id="Ground"]
+script = ExtResource("surface")
+
+[sub_resource type="Resource" id="Grass"]
+script = ExtResource("terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[sub_resource type="Resource" id="Lane_0"]
+script = ExtResource("lane")
+lane_id = &"lane_0"
+spawn_position = Vector2(1205, 249.160)
+mower_position = Vector2(55.966, 249.160)
+
+[sub_resource type="Resource" id="Lane_1"]
+script = ExtResource("lane")
+lane_id = &"lane_1"
+spawn_position = Vector2(1205, 325.042)
+mower_position = Vector2(47.051, 325.042)
+
+[sub_resource type="Resource" id="Lane_2"]
+script = ExtResource("lane")
+lane_id = &"lane_2"
+spawn_position = Vector2(1205, 404.366)
+mower_position = Vector2(37.736, 404.366)
+
+[sub_resource type="Resource" id="Lane_3"]
+script = ExtResource("lane")
+lane_id = &"lane_3"
+spawn_position = Vector2(1205, 487.371)
+mower_position = Vector2(27.993, 487.371)
+
+[sub_resource type="Resource" id="Lane_4"]
+script = ExtResource("lane")
+lane_id = &"lane_4"
+spawn_position = Vector2(1205, 574.320)
+mower_position = Vector2(17.794, 574.320)
+
+[sub_resource type="Resource" id="Lane_5"]
+script = ExtResource("lane")
+lane_id = &"lane_5"
+spawn_position = Vector2(1205, 662.875)
+mower_position = Vector2(7.418, 662.875)
+
+[sub_resource type="Resource" id="Cell_0_0"]
+script = ExtResource("cell")
+cell_id = &"cell_0_0"
+address = Vector2i(0, 0)
+position = Vector2(99.605, 192.188)
+size = Vector2(85.898, 70.972)
+hit_polygon = PackedVector2Array(8.519, 0.000, 85.898, 0.000, 79.054, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_1"]
+script = ExtResource("cell")
+cell_id = &"cell_0_1"
+address = Vector2i(0, 1)
+position = Vector2(178.659, 192.188)
+size = Vector2(85.930, 70.972)
+hit_polygon = PackedVector2Array(6.844, 0.000, 85.930, 0.000, 80.761, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_2"]
+script = ExtResource("cell")
+cell_id = &"cell_0_2"
+address = Vector2i(0, 2)
+position = Vector2(259.420, 192.188)
+size = Vector2(84.255, 70.972)
+hit_polygon = PackedVector2Array(5.169, 0.000, 84.255, 0.000, 80.761, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_3"]
+script = ExtResource("cell")
+cell_id = &"cell_0_3"
+address = Vector2i(0, 3)
+position = Vector2(340.181, 192.188)
+size = Vector2(82.580, 70.972)
+hit_polygon = PackedVector2Array(3.494, 0.000, 82.580, 0.000, 80.760, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_4"]
+script = ExtResource("cell")
+cell_id = &"cell_0_4"
+address = Vector2i(0, 4)
+position = Vector2(420.941, 192.188)
+size = Vector2(80.906, 70.972)
+hit_polygon = PackedVector2Array(1.820, 0.000, 80.906, 0.000, 80.761, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_5"]
+script = ExtResource("cell")
+cell_id = &"cell_0_5"
+address = Vector2i(0, 5)
+position = Vector2(501.702, 192.188)
+size = Vector2(80.761, 70.972)
+hit_polygon = PackedVector2Array(0.145, 0.000, 79.229, 0.000, 80.761, 70.972, 0.000, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_6"]
+script = ExtResource("cell")
+cell_id = &"cell_0_6"
+address = Vector2i(0, 6)
+position = Vector2(580.931, 192.188)
+size = Vector2(82.292, 70.972)
+hit_polygon = PackedVector2Array(0.000, 0.000, 79.086, 0.000, 82.292, 70.972, 1.532, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_7"]
+script = ExtResource("cell")
+cell_id = &"cell_0_7"
+address = Vector2i(0, 7)
+position = Vector2(660.017, 192.188)
+size = Vector2(83.967, 70.972)
+hit_polygon = PackedVector2Array(0.000, 0.000, 79.086, 0.000, 83.967, 70.972, 3.206, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_8"]
+script = ExtResource("cell")
+cell_id = &"cell_0_8"
+address = Vector2i(0, 8)
+position = Vector2(739.103, 192.188)
+size = Vector2(85.642, 70.972)
+hit_polygon = PackedVector2Array(0.000, 0.000, 79.086, 0.000, 85.642, 70.972, 4.881, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_9"]
+script = ExtResource("cell")
+cell_id = &"cell_0_9"
+address = Vector2i(0, 9)
+position = Vector2(818.189, 192.188)
+size = Vector2(87.316, 70.972)
+hit_polygon = PackedVector2Array(0.000, 0.000, 79.086, 0.000, 87.316, 70.972, 6.556, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_0_10"]
+script = ExtResource("cell")
+cell_id = &"cell_0_10"
+address = Vector2i(0, 10)
+position = Vector2(897.275, 192.188)
+size = Vector2(86.401, 70.972)
+hit_polygon = PackedVector2Array(0.000, 0.000, 75.246, 0.000, 86.401, 70.972, 8.230, 70.972)
+ground_anchor_y = 56.972
+
+[sub_resource type="Resource" id="Cell_1_0"]
+script = ExtResource("cell")
+cell_id = &"cell_1_0"
+address = Vector2i(1, 0)
+position = Vector2(90.496, 263.160)
+size = Vector2(88.163, 75.882)
+hit_polygon = PackedVector2Array(9.109, 0.000, 88.163, 0.000, 80.846, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_1"]
+script = ExtResource("cell")
+cell_id = &"cell_1_1"
+address = Vector2i(1, 1)
+position = Vector2(171.342, 263.160)
+size = Vector2(88.078, 75.882)
+hit_polygon = PackedVector2Array(7.317, 0.000, 88.078, 0.000, 82.551, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_2"]
+script = ExtResource("cell")
+cell_id = &"cell_1_2"
+address = Vector2i(1, 2)
+position = Vector2(253.893, 263.160)
+size = Vector2(86.288, 75.882)
+hit_polygon = PackedVector2Array(5.527, 0.000, 86.288, 0.000, 82.552, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_3"]
+script = ExtResource("cell")
+cell_id = &"cell_1_3"
+address = Vector2i(1, 3)
+position = Vector2(336.445, 263.160)
+size = Vector2(84.496, 75.882)
+hit_polygon = PackedVector2Array(3.736, 0.000, 84.496, 0.000, 82.551, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_4"]
+script = ExtResource("cell")
+cell_id = &"cell_1_4"
+address = Vector2i(1, 4)
+position = Vector2(418.996, 263.160)
+size = Vector2(82.706, 75.882)
+hit_polygon = PackedVector2Array(1.945, 0.000, 82.706, 0.000, 82.552, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_5"]
+script = ExtResource("cell")
+cell_id = &"cell_1_5"
+address = Vector2i(1, 5)
+position = Vector2(501.548, 263.160)
+size = Vector2(82.551, 75.882)
+hit_polygon = PackedVector2Array(0.154, 0.000, 80.915, 0.000, 82.551, 75.882, 0.000, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_6"]
+script = ExtResource("cell")
+cell_id = &"cell_1_6"
+address = Vector2i(1, 6)
+position = Vector2(582.463, 263.160)
+size = Vector2(84.188, 75.882)
+hit_polygon = PackedVector2Array(0.000, 0.000, 80.760, 0.000, 84.188, 75.882, 1.636, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_7"]
+script = ExtResource("cell")
+cell_id = &"cell_1_7"
+address = Vector2i(1, 7)
+position = Vector2(663.223, 263.160)
+size = Vector2(85.980, 75.882)
+hit_polygon = PackedVector2Array(0.000, 0.000, 80.761, 0.000, 85.980, 75.882, 3.428, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_8"]
+script = ExtResource("cell")
+cell_id = &"cell_1_8"
+address = Vector2i(1, 8)
+position = Vector2(743.984, 263.160)
+size = Vector2(87.770, 75.882)
+hit_polygon = PackedVector2Array(0.000, 0.000, 80.761, 0.000, 87.770, 75.882, 5.219, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_9"]
+script = ExtResource("cell")
+cell_id = &"cell_1_9"
+address = Vector2i(1, 9)
+position = Vector2(824.745, 263.160)
+size = Vector2(89.561, 75.882)
+hit_polygon = PackedVector2Array(0.000, 0.000, 80.760, 0.000, 89.561, 75.882, 7.009, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_1_10"]
+script = ExtResource("cell")
+cell_id = &"cell_1_10"
+address = Vector2i(1, 10)
+position = Vector2(905.505, 263.160)
+size = Vector2(90.098, 75.882)
+hit_polygon = PackedVector2Array(0.000, 0.000, 78.171, 0.000, 90.098, 75.882, 8.801, 75.882)
+ground_anchor_y = 61.882
+
+[sub_resource type="Resource" id="Cell_2_0"]
+script = ExtResource("cell")
+cell_id = &"cell_2_0"
+address = Vector2i(2, 0)
+position = Vector2(80.975, 339.042)
+size = Vector2(90.367, 79.324)
+hit_polygon = PackedVector2Array(9.521, 0.000, 90.367, 0.000, 82.718, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_1"]
+script = ExtResource("cell")
+cell_id = &"cell_2_1"
+address = Vector2i(2, 1)
+position = Vector2(163.693, 339.042)
+size = Vector2(90.200, 79.324)
+hit_polygon = PackedVector2Array(7.649, 0.000, 90.200, 0.000, 84.423, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_2"]
+script = ExtResource("cell")
+cell_id = &"cell_2_2"
+address = Vector2i(2, 2)
+position = Vector2(248.116, 339.042)
+size = Vector2(88.329, 79.324)
+hit_polygon = PackedVector2Array(5.777, 0.000, 88.329, 0.000, 84.424, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_3"]
+script = ExtResource("cell")
+cell_id = &"cell_2_3"
+address = Vector2i(2, 3)
+position = Vector2(332.540, 339.042)
+size = Vector2(86.456, 79.324)
+hit_polygon = PackedVector2Array(3.905, 0.000, 86.456, 0.000, 84.423, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_4"]
+script = ExtResource("cell")
+cell_id = &"cell_2_4"
+address = Vector2i(2, 4)
+position = Vector2(416.963, 339.042)
+size = Vector2(84.585, 79.324)
+hit_polygon = PackedVector2Array(2.033, 0.000, 84.585, 0.000, 84.424, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_5"]
+script = ExtResource("cell")
+cell_id = &"cell_2_5"
+address = Vector2i(2, 5)
+position = Vector2(501.387, 339.042)
+size = Vector2(84.424, 79.324)
+hit_polygon = PackedVector2Array(0.161, 0.000, 82.712, 0.000, 84.424, 79.324, 0.000, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_6"]
+script = ExtResource("cell")
+cell_id = &"cell_2_6"
+address = Vector2i(2, 6)
+position = Vector2(584.099, 339.042)
+size = Vector2(86.135, 79.324)
+hit_polygon = PackedVector2Array(0.000, 0.000, 82.552, 0.000, 86.135, 79.324, 1.712, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_7"]
+script = ExtResource("cell")
+cell_id = &"cell_2_7"
+address = Vector2i(2, 7)
+position = Vector2(666.651, 339.042)
+size = Vector2(88.007, 79.324)
+hit_polygon = PackedVector2Array(0.000, 0.000, 82.552, 0.000, 88.007, 79.324, 3.583, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_8"]
+script = ExtResource("cell")
+cell_id = &"cell_2_8"
+address = Vector2i(2, 8)
+position = Vector2(749.203, 339.042)
+size = Vector2(89.878, 79.324)
+hit_polygon = PackedVector2Array(0.000, 0.000, 82.551, 0.000, 89.878, 79.324, 5.455, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_9"]
+script = ExtResource("cell")
+cell_id = &"cell_2_9"
+address = Vector2i(2, 9)
+position = Vector2(831.754, 339.042)
+size = Vector2(91.751, 79.324)
+hit_polygon = PackedVector2Array(0.000, 0.000, 82.552, 0.000, 91.751, 79.324, 7.327, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_2_10"]
+script = ExtResource("cell")
+cell_id = &"cell_2_10"
+address = Vector2i(2, 10)
+position = Vector2(914.306, 339.042)
+size = Vector2(93.764, 79.324)
+hit_polygon = PackedVector2Array(0.000, 0.000, 81.297, 0.000, 93.764, 79.324, 9.199, 79.324)
+ground_anchor_y = 65.324
+
+[sub_resource type="Resource" id="Cell_3_0"]
+script = ExtResource("cell")
+cell_id = &"cell_3_0"
+address = Vector2i(3, 0)
+position = Vector2(71.012, 418.366)
+size = Vector2(92.681, 83.005)
+hit_polygon = PackedVector2Array(9.963, 0.000, 92.681, 0.000, 84.676, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_1"]
+script = ExtResource("cell")
+cell_id = &"cell_3_1"
+address = Vector2i(3, 1)
+position = Vector2(155.688, 418.366)
+size = Vector2(92.428, 83.005)
+hit_polygon = PackedVector2Array(8.005, 0.000, 92.428, 0.000, 86.383, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_2"]
+script = ExtResource("cell")
+cell_id = &"cell_3_2"
+address = Vector2i(3, 2)
+position = Vector2(242.071, 418.366)
+size = Vector2(90.469, 83.005)
+hit_polygon = PackedVector2Array(6.045, 0.000, 90.469, 0.000, 86.382, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_3"]
+script = ExtResource("cell")
+cell_id = &"cell_3_3"
+address = Vector2i(3, 3)
+position = Vector2(328.453, 418.366)
+size = Vector2(88.510, 83.005)
+hit_polygon = PackedVector2Array(4.087, 0.000, 88.510, 0.000, 86.383, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_4"]
+script = ExtResource("cell")
+cell_id = &"cell_3_4"
+address = Vector2i(3, 4)
+position = Vector2(414.836, 418.366)
+size = Vector2(86.551, 83.005)
+hit_polygon = PackedVector2Array(2.127, 0.000, 86.551, 0.000, 86.382, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_5"]
+script = ExtResource("cell")
+cell_id = &"cell_3_5"
+address = Vector2i(3, 5)
+position = Vector2(501.218, 418.366)
+size = Vector2(86.383, 83.005)
+hit_polygon = PackedVector2Array(0.169, 0.000, 84.593, 0.000, 86.383, 83.005, 0.000, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_6"]
+script = ExtResource("cell")
+cell_id = &"cell_3_6"
+address = Vector2i(3, 6)
+position = Vector2(585.811, 418.366)
+size = Vector2(88.172, 83.005)
+hit_polygon = PackedVector2Array(0.000, 0.000, 84.423, 0.000, 88.172, 83.005, 1.790, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_7"]
+script = ExtResource("cell")
+cell_id = &"cell_3_7"
+address = Vector2i(3, 7)
+position = Vector2(670.234, 418.366)
+size = Vector2(90.132, 83.005)
+hit_polygon = PackedVector2Array(0.000, 0.000, 84.424, 0.000, 90.132, 83.005, 3.749, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_8"]
+script = ExtResource("cell")
+cell_id = &"cell_3_8"
+address = Vector2i(3, 8)
+position = Vector2(754.658, 418.366)
+size = Vector2(92.090, 83.005)
+hit_polygon = PackedVector2Array(0.000, 0.000, 84.423, 0.000, 92.090, 83.005, 5.708, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_9"]
+script = ExtResource("cell")
+cell_id = &"cell_3_9"
+address = Vector2i(3, 9)
+position = Vector2(839.081, 418.366)
+size = Vector2(94.050, 83.005)
+hit_polygon = PackedVector2Array(0.000, 0.000, 84.424, 0.000, 94.050, 83.005, 7.667, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_3_10"]
+script = ExtResource("cell")
+cell_id = &"cell_3_10"
+address = Vector2i(3, 10)
+position = Vector2(923.505, 418.366)
+size = Vector2(97.611, 83.005)
+hit_polygon = PackedVector2Array(0.000, 0.000, 84.565, 0.000, 97.611, 83.005, 9.626, 83.005)
+ground_anchor_y = 69.005
+
+[sub_resource type="Resource" id="Cell_4_0"]
+script = ExtResource("cell")
+cell_id = &"cell_4_0"
+address = Vector2i(4, 0)
+position = Vector2(60.575, 501.371)
+size = Vector2(95.113, 86.949)
+hit_polygon = PackedVector2Array(10.437, 0.000, 95.113, 0.000, 86.729, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_1"]
+script = ExtResource("cell")
+cell_id = &"cell_4_1"
+address = Vector2i(4, 1)
+position = Vector2(147.304, 501.371)
+size = Vector2(94.767, 86.949)
+hit_polygon = PackedVector2Array(8.384, 0.000, 94.767, 0.000, 88.434, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_2"]
+script = ExtResource("cell")
+cell_id = &"cell_4_2"
+address = Vector2i(4, 2)
+position = Vector2(235.738, 501.371)
+size = Vector2(92.715, 86.949)
+hit_polygon = PackedVector2Array(6.333, 0.000, 92.715, 0.000, 88.435, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_3"]
+script = ExtResource("cell")
+cell_id = &"cell_4_3"
+address = Vector2i(4, 3)
+position = Vector2(324.173, 501.371)
+size = Vector2(90.663, 86.949)
+hit_polygon = PackedVector2Array(4.280, 0.000, 90.663, 0.000, 88.434, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_4"]
+script = ExtResource("cell")
+cell_id = &"cell_4_4"
+address = Vector2i(4, 4)
+position = Vector2(412.607, 501.371)
+size = Vector2(88.611, 86.949)
+hit_polygon = PackedVector2Array(2.229, 0.000, 88.611, 0.000, 88.435, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_5"]
+script = ExtResource("cell")
+cell_id = &"cell_4_5"
+address = Vector2i(4, 5)
+position = Vector2(501.042, 501.371)
+size = Vector2(88.434, 86.949)
+hit_polygon = PackedVector2Array(0.176, 0.000, 86.559, 0.000, 88.434, 86.949, 0.000, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_6"]
+script = ExtResource("cell")
+cell_id = &"cell_4_6"
+address = Vector2i(4, 6)
+position = Vector2(587.601, 501.371)
+size = Vector2(90.310, 86.949)
+hit_polygon = PackedVector2Array(0.000, 0.000, 86.382, 0.000, 90.310, 86.949, 1.875, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_7"]
+script = ExtResource("cell")
+cell_id = &"cell_4_7"
+address = Vector2i(4, 7)
+position = Vector2(673.983, 501.371)
+size = Vector2(92.362, 86.949)
+hit_polygon = PackedVector2Array(0.000, 0.000, 86.383, 0.000, 92.362, 86.949, 3.928, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_8"]
+script = ExtResource("cell")
+cell_id = &"cell_4_8"
+address = Vector2i(4, 8)
+position = Vector2(760.366, 501.371)
+size = Vector2(94.414, 86.949)
+hit_polygon = PackedVector2Array(0.000, 0.000, 86.382, 0.000, 94.414, 86.949, 5.979, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_9"]
+script = ExtResource("cell")
+cell_id = &"cell_4_9"
+address = Vector2i(4, 9)
+position = Vector2(846.748, 501.371)
+size = Vector2(96.466, 86.949)
+hit_polygon = PackedVector2Array(0.000, 0.000, 86.383, 0.000, 96.466, 86.949, 8.032, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_4_10"]
+script = ExtResource("cell")
+cell_id = &"cell_4_10"
+address = Vector2i(4, 10)
+position = Vector2(933.131, 501.371)
+size = Vector2(101.651, 86.949)
+hit_polygon = PackedVector2Array(0.000, 0.000, 87.985, 0.000, 101.651, 86.949, 10.083, 86.949)
+ground_anchor_y = 72.949
+
+[sub_resource type="Resource" id="Cell_5_0"]
+script = ExtResource("cell")
+cell_id = &"cell_5_0"
+address = Vector2i(5, 0)
+position = Vector2(49.946, 588.320)
+size = Vector2(97.358, 88.555)
+hit_polygon = PackedVector2Array(10.629, 0.000, 97.358, 0.000, 88.818, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_1"]
+script = ExtResource("cell")
+cell_id = &"cell_5_1"
+address = Vector2i(5, 1)
+position = Vector2(138.764, 588.320)
+size = Vector2(96.974, 88.555)
+hit_polygon = PackedVector2Array(8.540, 0.000, 96.974, 0.000, 90.525, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_2"]
+script = ExtResource("cell")
+cell_id = &"cell_5_2"
+address = Vector2i(5, 2)
+position = Vector2(229.289, 588.320)
+size = Vector2(94.884, 88.555)
+hit_polygon = PackedVector2Array(6.449, 0.000, 94.884, 0.000, 90.524, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_3"]
+script = ExtResource("cell")
+cell_id = &"cell_5_3"
+address = Vector2i(5, 3)
+position = Vector2(319.813, 588.320)
+size = Vector2(92.794, 88.555)
+hit_polygon = PackedVector2Array(4.360, 0.000, 92.794, 0.000, 90.524, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_4"]
+script = ExtResource("cell")
+cell_id = &"cell_5_4"
+address = Vector2i(5, 4)
+position = Vector2(410.337, 588.320)
+size = Vector2(90.705, 88.555)
+hit_polygon = PackedVector2Array(2.270, 0.000, 90.705, 0.000, 90.525, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_5"]
+script = ExtResource("cell")
+cell_id = &"cell_5_5"
+address = Vector2i(5, 5)
+position = Vector2(500.862, 588.320)
+size = Vector2(90.524, 88.555)
+hit_polygon = PackedVector2Array(0.180, 0.000, 88.614, 0.000, 90.524, 88.555, 0.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_6"]
+script = ExtResource("cell")
+cell_id = &"cell_5_6"
+address = Vector2i(5, 6)
+position = Vector2(589.476, 588.320)
+size = Vector2(92.435, 88.555)
+hit_polygon = PackedVector2Array(0.000, 0.000, 88.435, 0.000, 92.435, 88.555, 1.910, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_7"]
+script = ExtResource("cell")
+cell_id = &"cell_5_7"
+address = Vector2i(5, 7)
+position = Vector2(677.911, 588.320)
+size = Vector2(94.524, 88.555)
+hit_polygon = PackedVector2Array(0.000, 0.000, 88.434, 0.000, 94.524, 88.555, 4.000, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_8"]
+script = ExtResource("cell")
+cell_id = &"cell_5_8"
+address = Vector2i(5, 8)
+position = Vector2(766.345, 588.320)
+size = Vector2(96.615, 88.555)
+hit_polygon = PackedVector2Array(0.000, 0.000, 88.435, 0.000, 96.615, 88.555, 6.090, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_9"]
+script = ExtResource("cell")
+cell_id = &"cell_5_9"
+address = Vector2i(5, 9)
+position = Vector2(854.780, 588.320)
+size = Vector2(98.705, 88.555)
+hit_polygon = PackedVector2Array(0.000, 0.000, 88.434, 0.000, 98.705, 88.555, 8.180, 88.555)
+ground_anchor_y = 74.555
+
+[sub_resource type="Resource" id="Cell_5_10"]
+script = ExtResource("cell")
+cell_id = &"cell_5_10"
+address = Vector2i(5, 10)
+position = Vector2(943.214, 588.320)
+size = Vector2(105.487, 88.555)
+hit_polygon = PackedVector2Array(0.000, 0.000, 91.568, 0.000, 105.487, 88.555, 10.271, 88.555)
+ground_anchor_y = 74.555
+
+[resource]
+script = ExtResource("board")
+board_id = &"wonderland.abandoned_school"
+accelerate_entry_from_last_column = true
+lanes = Array[ExtResource("lane")]([SubResource("Lane_0"), SubResource("Lane_1"), SubResource("Lane_2"), SubResource("Lane_3"), SubResource("Lane_4"), SubResource("Lane_5")])
+surfaces = Array[ExtResource("surface")]([SubResource("Ground")])
+terrains = Array[ExtResource("terrain")]([SubResource("Grass")])
+cells = Array[ExtResource("cell")]([SubResource("Cell_0_0"), SubResource("Cell_0_1"), SubResource("Cell_0_2"), SubResource("Cell_0_3"), SubResource("Cell_0_4"), SubResource("Cell_0_5"), SubResource("Cell_0_6"), SubResource("Cell_0_7"), SubResource("Cell_0_8"), SubResource("Cell_0_9"), SubResource("Cell_0_10"), SubResource("Cell_1_0"), SubResource("Cell_1_1"), SubResource("Cell_1_2"), SubResource("Cell_1_3"), SubResource("Cell_1_4"), SubResource("Cell_1_5"), SubResource("Cell_1_6"), SubResource("Cell_1_7"), SubResource("Cell_1_8"), SubResource("Cell_1_9"), SubResource("Cell_1_10"), SubResource("Cell_2_0"), SubResource("Cell_2_1"), SubResource("Cell_2_2"), SubResource("Cell_2_3"), SubResource("Cell_2_4"), SubResource("Cell_2_5"), SubResource("Cell_2_6"), SubResource("Cell_2_7"), SubResource("Cell_2_8"), SubResource("Cell_2_9"), SubResource("Cell_2_10"), SubResource("Cell_3_0"), SubResource("Cell_3_1"), SubResource("Cell_3_2"), SubResource("Cell_3_3"), SubResource("Cell_3_4"), SubResource("Cell_3_5"), SubResource("Cell_3_6"), SubResource("Cell_3_7"), SubResource("Cell_3_8"), SubResource("Cell_3_9"), SubResource("Cell_3_10"), SubResource("Cell_4_0"), SubResource("Cell_4_1"), SubResource("Cell_4_2"), SubResource("Cell_4_3"), SubResource("Cell_4_4"), SubResource("Cell_4_5"), SubResource("Cell_4_6"), SubResource("Cell_4_7"), SubResource("Cell_4_8"), SubResource("Cell_4_9"), SubResource("Cell_4_10"), SubResource("Cell_5_0"), SubResource("Cell_5_1"), SubResource("Cell_5_2"), SubResource("Cell_5_3"), SubResource("Cell_5_4"), SubResource("Cell_5_5"), SubResource("Cell_5_6"), SubResource("Cell_5_7"), SubResource("Cell_5_8"), SubResource("Cell_5_9"), SubResource("Cell_5_10")])

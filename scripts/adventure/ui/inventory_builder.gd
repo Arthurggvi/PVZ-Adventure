@@ -62,10 +62,10 @@ static func build(owner: Control) -> Dictionary:
 		Art.image(tab, "icons/" + ICONS[idx] + ".png", Vector2(12, (tab.size.y - 58.0) * 0.5), Vector2(58, 58))
 		Art.label(tab, CAPTIONS[idx], Vector2(78, (tab.size.y - 64.0) * 0.5), Vector2(130, 64), 30)
 		tabs[CATEGORIES[idx]] = tab
-	Art.label(canvas, "搜索", Vector2(283, 132), Vector2(83, 49), 21)
+	Art.label(canvas, Global.localization.revision_text("ui.adventure.ui.inventory_builder.build", "搜索"), Vector2(283, 132), Vector2(83, 49), 21)
 	Art.panel(canvas, "controls/search_field.png", Vector2(366, 136), Vector2(430, 50), 12)
 	var search := LineEdit.new()
-	search.placeholder_text = "名称 / UID"
+	search.placeholder_text = Global.localization.revision_text("ui.adventure.ui.inventory_builder.build", "名称 / UID")
 	search.position = Vector2(382, 144)
 	search.size = Vector2(395, 37)
 	search.flat = true
@@ -85,7 +85,7 @@ static func build(owner: Control) -> Dictionary:
 	var page_text := Art.label(canvas, "1 / 1", Vector2(725, 866), Vector2(140, 52), 24)
 	page_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Art.button(canvas, "controls/arrow", Vector2(873, 866), Vector2(46, 52), Callable(owner, "change_page").bind(1))
-	Art.label(canvas, "物品详情", Vector2(1360, 126), Vector2(428, 66), 34)
+	Art.label(canvas, Global.localization.revision_text("ui.adventure.ui.inventory_builder.build", "物品详情"), Vector2(1360, 126), Vector2(428, 66), 34)
 	var detail := Control.new()
 	canvas.add_child(detail)
 	fit_content(detail, DETAIL_NATIVE_SIZE, DETAIL_BOUNDS)

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_016_jackbox.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/carnival/parcel.gd" id="variant"]
+[ext_resource type="Script" path="res://scripts/character/zombie/carnival/parcel_fuse.gd" id="fuse"]
+
+[node name="ZombieCarnivalParcel" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 52
+variant_base_type = 16
+variant_health_factor = 1.5
+sfx_enter_name = &""
+
+[node name="BombComponentJackbox" parent="."]
+script = ExtResource("fuse")

@@ -1,0 +1,54 @@
+extends Node
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("audio-mrp"))
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	var mode: String=args[0]
+	var count: int=int(args[1])
+	var wait_ms: int=int(args[2])
+	var refs: Array[WeakRef]=_play(count)
+	await get_tree().create_timer(float(wait_ms)/1000.0,true,false,true).timeout
+	print("AUDIO_MRP_ACTIVE ",_live(refs)," ",refs.size()," mode=",mode)
+	if mode!="raw":
+		for p: AudioStreamPlayer in get_children():
+			p.stop()
+			p.stream=null
+		if mode=="drain":
+			var start: int=Time.get_ticks_msec()
+			while _live(refs)>0 and Time.get_ticks_msec()-start<1000:
+				await get_tree().process_frame
+			print("AUDIO_MRP_DRAIN ",_live(refs)," ms=",Time.get_ticks_msec()-start)
+			assert(_live(refs)==0)
+	print("AUDIO_MRP_PASS")
+	get_tree().quit(0)
+
+func _live(refs: Array[WeakRef]) -> int:
+	var n: int=0
+	for ref: WeakRef in refs:
+		n+=int(ref.get_ref()!=null)
+	return n
+
+func _play(count: int) -> Array[WeakRef]:
+	var refs: Array[WeakRef]=[]
+	for i: int in count:
+		var p:=AudioStreamPlayer.new()
+		add_child(p)
+		if i==0:
+			var wav:=AudioStreamWAV.load_from_file("res://town.wav")
+			assert(wav!=null)
+			wav.loop_mode=AudioStreamWAV.LOOP_FORWARD
+			wav.loop_end=roundi(wav.get_length()*wav.mix_rate)
+			p.stream=wav
+		else:
+			var ogg:=AudioStreamOggVorbis.load_from_file("res://chomp.ogg" if i%2==1 else "res://melon.ogg")
+			assert(ogg!=null)
+			ogg.loop=true
+			p.stream=ogg
+		p.play()
+		var playback: AudioStreamPlayback=p.get_stream_playback()
+		assert(playback!=null)
+		refs.append(weakref(playback))
+	return refs

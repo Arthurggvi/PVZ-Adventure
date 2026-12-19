@@ -1,0 +1,65 @@
+## 隔离诊断：只摘下不执行脚本、无逻辑轨道的视觉分支，保留 _ground 和原生所有权。
+## 不释放原节点，不用于生产自动交接。
+extends RefCounted
+
+var _records:Array[Dictionary]=[]
+var branches:int=0
+var removed_nodes:int=0
+var skipped:int=0
+var elapsed_usec:int=0
+
+func detach(actor:Zombie000Base)->void:
+	var rig:Node2D=actor.get_node("Body/BodyCorrect")
+	assert(not rig.visible)
+	var player:AnimationPlayer=actor.get_node("AnimationPlayer")
+	var targets:Dictionary={}
+	for name:StringName in player.get_animation_list():
+		var clip:Animation=player.get_animation(name)
+		for i:int in clip.get_track_count():
+			var path:NodePath=clip.track_get_path(i)
+			if path.get_name_count()>=3 and path.get_name(0)==&"Body" and path.get_name(1)==&"BodyCorrect":
+				targets[path.get_name(2)]=true
+	var start:int=Time.get_ticks_usec()
+	var selected:Array[Dictionary]=[]
+	# Save original indexes before altering the tree.
+	for child:Node in rig.get_children():
+		if child.name==&"_ground" or targets.has(child.name) or not _pure(child):
+			skipped+=1
+			continue
+		var owners:Array[Dictionary]=[]
+		_owners(child,owners)
+		selected.append({"parent":rig,"node":child,"index":child.get_index(),"owners":owners})
+	for row:Dictionary in selected:
+		rig.remove_child(row.node)
+		assert(not row.node.is_inside_tree())
+		_records.append(row)
+		branches+=1
+		removed_nodes+=row.owners.size()
+	elapsed_usec+=Time.get_ticks_usec()-start
+
+func _pure(node:Node)->bool:
+	# Exact native types only; no scripts, collisions, special draw callbacks or timers.
+	if node.get_script()!=null or node.get_class() not in ["Node2D","Sprite2D"]:return false
+	for child:Node in node.get_children():
+		if not _pure(child):return false
+	return true
+
+func _owners(node:Node,out:Array[Dictionary])->void:
+	out.append({"node":node,"owner":node.owner})
+	for child:Node in node.get_children():_owners(child,out)
+
+func restore()->void:
+	# Records are in original parent and sibling order.
+	for row:Dictionary in _records:
+		var parent:Node=row.parent
+		var node:Node=row.node
+		assert(is_instance_valid(parent) and is_instance_valid(node) and node.get_parent()==null)
+		parent.add_child(node)
+		parent.move_child(node,row.index)
+		for entry:Dictionary in row.owners:
+			if is_instance_valid(entry.owner):entry.node.owner=entry.owner
+		assert(node.get_index()==row.index)
+	_records.clear()
+
+func report()->Dictionary:
+	return {"branches":branches,"nodes":removed_nodes,"skipped":skipped,"detach_us":elapsed_usec}

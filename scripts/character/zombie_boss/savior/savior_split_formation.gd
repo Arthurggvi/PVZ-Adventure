@@ -18,7 +18,7 @@ static func spawn(original: ZB000Base, game: MainGameManager, prepare_clone: Cal
 		var foot: Vector2 = cell.get_slot_anchor_global_position(CharacterRegistry.PlacePlantInCell.Norm) # 采用格子配置的锚点。
 		positions.append(manager.zombie_boss_root.to_local(foot))
 	var prepare := func(member: ZB000Base, index: int) -> bool: # 每名分身在入树前获得实际行和同组身份。
-		return prepare_clone.call(member, cells[index].row_col.x)
+		return prepare_clone.call(member, cells[index].combat_lane)
 	var members: Array[ZB000Base] = manager.try_create_boss_reinforcements(
 		CharacterRegistry.ZombieBossType.ZB005Savior, positions, prepare, commit_origin)
 	if members.is_empty():
@@ -40,7 +40,7 @@ static func _choose_cells(original: ZB000Base, board: BoardRuntime, manager: Zom
 		if _usable(exact, manager) and not taken.has(exact):
 			formation[index] = exact
 			taken[exact] = true
-			used_lanes[exact.row_col.x] = true
+			used_lanes[exact.combat_lane] = true
 	var available: Array[PlantCell] = board.cells() # 只在分裂时检查当前实际地块。
 	for index: int in PREFERRED.size(): # 缺失位置优先独立行，再按原定行列的距离选格。
 		if formation[index] != null:
@@ -51,7 +51,7 @@ static func _choose_cells(original: ZB000Base, board: BoardRuntime, manager: Zom
 			if not _usable(cell, manager) or taken.has(cell):
 				continue
 			var distance: Vector2i = (cell.row_col - PREFERRED[index]).abs() # 行距优先于列距。
-			var rank := Vector3i(int(used_lanes.has(cell.row_col.x)), distance.x, distance.y) # 同类落点按行列距离排序。
+			var rank := Vector3i(int(used_lanes.has(cell.combat_lane)), distance.x, distance.y) # 同类落点按行列距离排序。
 			if rank < best_rank:
 				best = cell
 				best_rank = rank
@@ -59,14 +59,14 @@ static func _choose_cells(original: ZB000Base, board: BoardRuntime, manager: Zom
 			return []
 		formation[index] = best
 		taken[best] = true
-		used_lanes[best.row_col.x] = true
+		used_lanes[best.combat_lane] = true
 	return formation
 
 ## 只有 [param cell] 位于 [param manager] 有效的出怪行且本帧脚点有限，才能用于准备分身。
 static func _usable(cell: PlantCell, manager: ZombieManager) -> bool:
 	if not is_instance_valid(cell) or cell.is_queued_for_deletion() or not cell.is_inside_tree() \
-			or cell.row_col.x < 0 or cell.row_col.x >= manager.all_zombie_rows.size():
+			or cell.combat_lane < 0 or cell.combat_lane >= manager.all_zombie_rows.size():
 		return false
-	var row: ZombieRow = manager.all_zombie_rows[cell.row_col.x] # 行容器与棋盘可能在切场时先后离树。
+	var row: ZombieRow = manager.all_zombie_rows[cell.combat_lane] # 行容器与棋盘可能在切场时先后离树。
 	return is_instance_valid(row) and row.is_inside_tree() and not row.is_queued_for_deletion() \
 		and cell.get_slot_anchor_global_position(CharacterRegistry.PlacePlantInCell.Norm).is_finite()

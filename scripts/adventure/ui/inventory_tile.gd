@@ -41,7 +41,8 @@ var _collectible_focus_target := 0.0
 ## 绑定在当前格子的亮度动画；快速移入移出时复用当前亮度作为起点。
 var _collectible_focus_tween: Tween
 
-func setup(value: Dictionary, target: int, may_drag: bool, plants_tab: bool = false, active: bool = false) -> void:
+func setup(value: Dictionary, target: int, may_drag: bool, plants_tab: bool = false, active: bool = false,
+		plant_factory: Callable = Callable()) -> void:
 	record = value.duplicate(true)
 	index = target
 	drag_allowed = may_drag
@@ -58,20 +59,23 @@ func setup(value: Dictionary, target: int, may_drag: bool, plants_tab: bool = fa
 			Art.image(self, "slots/empty_plant_symbol.png", Vector2(24, 30), Vector2(38, 36))
 		return
 	if str(record.get("kind", "")) == "plant":
-		var reference := ResourceCardReference.create(ResourceCardReference.CardType.Plant, int(record["plant_type"]))
-		var card: Card = AllCards.create_card(reference, Card.CardContext.Catalog)
-		if card != null:
-			plant_card = card
-			card.plant_spawn_profile = AdventureBattleAdapter.profile_for(record)
-			add_child(card)
-			card.visible = true
-			# 还原卡牌原生尺寸，避免继承源目录容器拉伸后的比例。
-			card.size = card.get_combined_minimum_size()
-			var card_scale: float = size.y / card.size.y # 按格子高度等比填充。
-			card.scale = Vector2.ONE * card_scale
-			card.position = (size - card.size * card_scale) * 0.5 # 两个方向均居中。
-			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card.button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if plant_factory.is_valid():
+			plant_factory.call(self, record, Rect2(Vector2.ZERO, size))
+		else:
+			var reference := ResourceCardReference.create(ResourceCardReference.CardType.Plant, int(record["plant_type"]))
+			var card: Card = AllCards.create_card(reference, Card.CardContext.Catalog)
+			if card != null:
+				plant_card = card
+				card.plant_spawn_profile = AdventureBattleAdapter.profile_for(record)
+				add_child(card)
+				card.visible = true
+				# 还原卡牌原生尺寸，避免继承源目录容器拉伸后的比例。
+				card.size = card.get_combined_minimum_size()
+				var card_scale: float = (size.y - (12 if Global.mobile.enabled else 0)) / card.size.y # 大格子保留边框内边距，避免压住阳光数字。
+				card.scale = Vector2.ONE * card_scale
+				card.position = (size - card.size * card_scale) * 0.5 # 两个方向均居中。
+				card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				card.button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elif str(record.get("kind", "")) == "icon":
 		if record.has("collectible_badge_id"):
 			_setup_collectible()
@@ -106,7 +110,8 @@ func setup(value: Dictionary, target: int, may_drag: bool, plants_tab: bool = fa
 			var icon_size: Vector2 = BACKING_SIZE if uses_scroll else ICON_SIZE
 			var icon_position: Vector2 = (size - icon_size) * 0.5
 			if not icon.is_empty():
-				Art.image(self, icon, icon_position, icon_size)
+				var sprite: TextureRect = Art.image(self, icon, icon_position, icon_size) # 格子与详情使用同一份图标。
+				sprite.self_modulate = ItemArt.tint(str(record.id))
 			if category == "recipe":
 				var recipe_scale: float = icon_size.y / 58.0
 				ItemArt.add_recipe_portrait(self, int(record.get("plant_type", 0)), size * 0.5, 0.42 * recipe_scale)

@@ -47,8 +47,29 @@ func _run() -> void:
 	if not _expect(card != null, "card copy failed"):
 		return
 	card.free()
+	if not _normal_card_background():
+		return
 	print("PASS: lazy startup resources, legacy registry API and card templates")
 	get_tree().quit(0)
+
+## 检查普通卡的场景默认值、进树后重选和旧资源路径都保留原画整幅纹理。
+func _normal_card_background() -> bool:
+	var source := load("res://assets/image/ui/ui_card/SeedPacket_Larger.png") as CompressedTexture2D # 引擎由原图选择目标平台的导入结果。
+	var legacy := load("res://resources/card_bg/01Norm.tres") as AtlasTexture # 旧工程和保存的资源引用沿用此路径和 UID。
+	if not _expect(source != null and legacy != null and legacy.atlas == source and legacy.get_size() == source.get_size()
+			and load("uid://bnlu4gj7hi2m2") == legacy, "legacy packet resolves the complete imported texture"):
+		return false
+	var scene := load("res://scenes/ui/all_cards/card_base.tscn") as PackedScene # 从真实基础卡场景验证默认布局。
+	var card := scene.instantiate() as CardBase # 就绪时按这张普通植物卡的身份重新选背景。
+	var background := card.get_node(^"CardBg") as TextureRect # 入树前尚未执行卡牌的 @onready。
+	var default_matches: bool = background.texture == source # 同时检查场景和字典两条依赖。
+	background.texture = CardBase.CARD_BG_MAP[CardBase.E_CardBg.CB03Gray]
+	card.card_reference = ResourceCardReference.create(ResourceCardReference.CardType.Plant, CharacterRegistry.PlantType.P001PeaShooterSingle)
+	add_child(card)
+	var ready_matches: bool = card.card_bg.texture == source # 正常选卡必须恢复同一实物纹理。
+	card.free()
+	return _expect(default_matches and ready_matches, "default and selected normal card share the source packet")
+
 
 func _expect(condition: bool, description: String) -> bool:
 	if not condition:

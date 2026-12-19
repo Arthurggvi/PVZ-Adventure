@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://resources/adventure/drops/nightmare_consumables/fertilizer_lv1.tres" id="fertilizer_lv1"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/nightmare_consumables/fertilizer_lv2.tres" id="fertilizer_lv2"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/nightmare_consumables/growth_agent_lv1.tres" id="growth_agent_lv1"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/common_materials/zombie_thread.tres" id="zombie_thread"]
 
 [sub_resource type="Resource" id="recipe_p009"]
 script = ExtResource("Entry")
@@ -32,12 +33,12 @@ quantity_min = 1
 quantity_max = 1
 weight = 1
 
-[sub_resource type="Resource" id="recipe_p011"]
+[sub_resource type="Resource" id="recipe_p014"]
 script = ExtResource("Entry")
-entry_id = &"zombie_island.grave_downstream.nightmare.drops.recipe_p011"
+entry_id = &"zombie_island.grave_downstream.nightmare.drops.recipe_p014"
 rule = 2
 asset_kind = 1
-asset_id = &"recipe_p011"
+asset_id = &"recipe_p014"
 quantity_min = 1
 quantity_max = 1
 weight = 1
@@ -46,9 +47,10 @@ weight = 1
 script = ExtResource("Table")
 table_id = &"zombie_island.grave_downstream.nightmare.drops"
 entries = Array[ExtResource("Entry")]([
+ExtResource("zombie_thread"),
 SubResource("recipe_p009"),
 SubResource("recipe_p010"),
-SubResource("recipe_p011"),
+SubResource("recipe_p014"),
 ExtResource("fungal_spores"),
 ExtResource("rotten_wood_core"),
 ExtResource("sun_nectar"),

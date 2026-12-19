@@ -1099,7 +1099,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Body/BodyCorrect:position")
+tracks/0/path = NodePath(".:pogo_pose_origin")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -1157,17 +1157,17 @@ animation = &"Zombie_pogo_walk"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_nvs6p"]
 advance_mode = 2
-advance_expression = "is_pogo"
+advance_expression = "is_pogo and not is_death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_h37l2"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "not is_pogo or is_death"
+advance_expression = "not is_pogo and not is_death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_esao7"]
 xfade_time = 0.1
 advance_mode = 2
-advance_expression = "is_attack"
+advance_expression = "is_attack and not is_death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_d7rm5"]
 xfade_time = 0.1
@@ -1175,14 +1175,10 @@ advance_mode = 2
 advance_expression = "not is_attack and not is_death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8va2f"]
-break_loop_at_end = true
-switch_mode = 2
 advance_mode = 2
 advance_expression = "is_death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_8srko"]
-break_loop_at_end = true
-switch_mode = 2
 advance_mode = 2
 advance_expression = "is_death"
 
@@ -1196,7 +1192,7 @@ states/PogoPose/node = SubResource("AnimationNodeBlendTree_pogo")
 states/PogoPose/position = Vector2(473, 100)
 states/Zombie_pogo_walk/node = SubResource("AnimationNodeAnimation_u56i1")
 states/Zombie_pogo_walk/position = Vector2(473, 195)
-transitions = ["Start", "PogoPose", SubResource("AnimationNodeStateMachineTransition_nvs6p"), "PogoPose", "Zombie_pogo_walk", SubResource("AnimationNodeStateMachineTransition_h37l2"), "Zombie_pogo_walk", "Eat", SubResource("AnimationNodeStateMachineTransition_esao7"), "Eat", "Zombie_pogo_walk", SubResource("AnimationNodeStateMachineTransition_d7rm5"), "Eat", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8va2f"), "Zombie_pogo_walk", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8srko")]
+transitions = ["Start", "PogoPose", SubResource("AnimationNodeStateMachineTransition_nvs6p"), "PogoPose", "Zombie_pogo_walk", SubResource("AnimationNodeStateMachineTransition_h37l2"), "Zombie_pogo_walk", "Eat", SubResource("AnimationNodeStateMachineTransition_esao7"), "Eat", "Zombie_pogo_walk", SubResource("AnimationNodeStateMachineTransition_d7rm5"), "Eat", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8va2f"), "Zombie_pogo_walk", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8srko"), "PogoPose", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8srko"), "Start", "Zombie_pogo_walk", SubResource("AnimationNodeStateMachineTransition_h37l2"), "Start", "Zombie_pogo_death", SubResource("AnimationNodeStateMachineTransition_8srko")]
 graph_offset = Vector2(40, -58)
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_85pd0"]
@@ -1215,6 +1211,7 @@ size = Vector2(30, 10)
 [node name="Zombie019Pogo" node_paths=PackedStringArray("iron_node") instance=ExtResource("1_8oflg")]
 script = ExtResource("2_7w2na")
 eat_brain_glo_pos_x_in_zombie_mode = 50.0
+pogo_pose_origin = Vector2(-42, -129)
 zombie_type = 19
 random_speed_range = Vector2(1, 1)
 iron_type = 3
@@ -1222,7 +1219,7 @@ iron_node = NodePath("Body/BodyCorrect/IronNode")
 is_trigger_tall_nut_stop_jump = true
 
 [node name="BodyCorrect" parent="Body" index="0"]
-position = Vector2(-53, -115)
+position = Vector2(-42, -129)
 
 [node name="_ground" type="Sprite2D" parent="Body/BodyCorrect" index="0"]
 visible = false

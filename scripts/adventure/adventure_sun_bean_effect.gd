@@ -27,9 +27,12 @@ var _death_frame: int = -1
 
 ## 为 [param target] 赋予光能。[param allied] 显式允许肉体改造的魅惑友军。
 ## [param stacks] 和 [param credit] 可继承已有层数和未兑现积分，默认授予一层。
-static func apply_to(target: Character000Base, allied: bool = false, stacks: int = 1, credit: int = 0) -> bool:
+## [param allow_plants] 仅供明确作用双方的来源，沿用植物的负面状态免疫。
+static func apply_to(target: Character000Base, allied: bool = false, stacks: int = 1, credit: int = 0,
+		allow_plants: bool = false) -> bool:
 	var game: MainGameManager = Global.main_game # 不通过全局轮询查找受伤目标。
-	if not is_instance_valid(target) or not (target is Zombie000Base or target is ZB000Base) \
+	if not is_instance_valid(target) or not (target is Zombie000Base or target is ZB000Base \
+			or (allow_plants and target is Plant000Base)) \
 			or not target.can_receive_negative_effects() \
 			or target.is_death or target.is_hypno != allied or target.is_queued_for_deletion() or stacks <= 0 \
 			or not target.is_inside_tree() or not is_instance_valid(target.hp_component) \
@@ -72,8 +75,10 @@ func _ready() -> void:
 
 ## [param amount] 是本次真实损失，含装备与临时护甲；强制卸甲和过量伤害不会进入此信号。
 func _on_damage(amount: int) -> void:
-	if amount <= 0 or _stacks <= 0 or not _same_battle() or _target.is_hypno != _allied \
+	if amount <= 0 or _stacks <= 0 or not _same_battle() or _target.negative_effects_suppressed() or _target.is_hypno != _allied \
 			or (_target.is_death and _death_frame != Engine.get_process_frames()):
+		return
+	if _target is Zombie000Base and not _target.allows_loot_drops:
 		return
 	var finishing_hit: bool = _target.is_death and _death_frame == Engine.get_process_frames() # 只给当前同步末击保留结算窗口。
 	if not finishing_hit and not _battle_active():
@@ -128,5 +133,7 @@ func _battle_active() -> bool:
 ## 大蒜换行只是可逆重挂，保留光能层数和余数；真正离场才回收。
 func _exit_tree() -> void:
 	if _target is Zombie000Base and (_target as Zombie000Base).is_changing_lane:
+		return
+	if is_instance_valid(_target) and _target is Plant000Base and _target.is_being_relocated:
 		return
 	clear()

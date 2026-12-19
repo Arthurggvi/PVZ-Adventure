@@ -5,9 +5,9 @@ extends RefCounted
 const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
 ## 四转标题和描述共用的流动文字效果。
 const FlowingRainbow = preload("res://scripts/adventure/ui/flowing_rainbow_text.gd")
-## 索引 0 为普通道具，1 至 5 依次为白、绿、蓝、紫、金。
+## 索引 0 为普通道具，1 至 5 依次为白、绿、蓝、紫、金，S 级使用孔雀绿。
 const NAME_COLORS := [Color("382719"), Color.WHITE, Color("246333"),
-	Color("205da8"), Color("71368e"), Color("a36a0d")]
+	Color("205da8"), Color("71368e"), Color("a36a0d"), Color("00665f")]
 
 ## 在 [param parent] 的 [param bounds] 中以 [param font_size] 显示 [param caption]，由 [param item_id] 决定颜色。
 ## [param allow_wrap] 启用自动换行，让容器为长文本分配所需高度。

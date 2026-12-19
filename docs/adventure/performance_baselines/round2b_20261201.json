@@ -1,0 +1,565 @@
+{
+  "round": "R2-B",
+  "date": "2026-12-01",
+  "snapshot_head": "4b6a5079c3ec2ed32afd93b84f5099a380901a13",
+  "environment": {
+    "engine": "Godot 4.7.2",
+    "gpu": "RTX 5060 Laptop",
+    "renderer": "Compatibility OpenGL 3.3",
+    "resolution": "1066x600",
+    "max_fps": 60,
+    "seed": 20261201
+  },
+  "fingerprints": {
+    "before": "497f48c81f605fe12cfb1c4a49d3bf5933218d8f44623ede986d9232fcd68192",
+    "after": "2a904abf4ca70bac7d6f7c12bbf4a1a6139ac34e52b516bf42c8a20d883dbda8",
+    "diff": [
+      "scripts/adventure/adventure_zombie_tier_art.gd",
+      "scripts/character/zombie/zombie_sprite_atlas.gd",
+      "scripts/manager/zombie_manager/zombie_atlas_work.gd",
+      "scripts/manager/zombie_manager/zombie_atlas_work.gd.uid",
+      "scripts/manager/zombie_manager/zombie_manager.gd",
+      "scripts/manager/zombie_manager/zombie_update_scheduler.gd",
+      "scripts/ui/transitions/battle_resource_plan.gd"
+    ]
+  },
+  "after_end_fingerprint": "2a904abf4ca70bac7d6f7c12bbf4a1a6139ac34e52b516bf42c8a20d883dbda8",
+  "pairs": [
+    {
+      "before": {
+        "name": "before-matched-01-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "charged_bytes": 2355876,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 2355876
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:veteran",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:base"
+            ],
+            "nodes": 1971.0,
+            "resources": 1929.0,
+            "static_bytes": 362064969.0,
+            "texture_bytes": 67019863,
+            "video_bytes": 94790451
+          },
+          "baseline": true,
+          "before": {
+            "atlas": {
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1911.0,
+            "static_bytes": 353060220.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 92162015
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 745488,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      },
+      "after": {
+        "name": "after-matched-01-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1610388,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1610388
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:veteran",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:base"
+            ],
+            "nodes": 1971.0,
+            "resources": 1927.0,
+            "static_bytes": 359478748.0,
+            "texture_bytes": 65983723,
+            "video_bytes": 93754311
+          },
+          "baseline": false,
+          "before": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1912.0,
+            "static_bytes": 353272475.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 92162015
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 0,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      }
+    },
+    {
+      "before": {
+        "name": "before-matched-02-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "charged_bytes": 2471828,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 2471828
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_004_pole_vaulter.tscn:base",
+              "res://scenes/character/zombie/zombie_003_cone.tscn:base"
+            ],
+            "nodes": 1840.0,
+            "resources": 1987.0,
+            "static_bytes": 361372277.0,
+            "texture_bytes": 67267475,
+            "video_bytes": 101428639
+          },
+          "baseline": true,
+          "before": {
+            "atlas": {
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1911.0,
+            "static_bytes": 353061312.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 92162015
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 745488,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      },
+      "after": {
+        "name": "after-matched-02-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1073592,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1073592
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:veteran"
+            ],
+            "nodes": 1859.0,
+            "resources": 1927.0,
+            "static_bytes": 356272228.0,
+            "texture_bytes": 65269547,
+            "video_bytes": 93040135
+          },
+          "baseline": false,
+          "before": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1912.0,
+            "static_bytes": 353272475.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 92162015
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 0,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      }
+    },
+    {
+      "before": {
+        "name": "before-matched-03-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "charged_bytes": 2384208,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 2384208
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_004_pole_vaulter.tscn:base",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:veteran"
+            ],
+            "nodes": 1837.0,
+            "resources": 1987.0,
+            "static_bytes": 361310533.0,
+            "texture_bytes": 67149787,
+            "video_bytes": 122612871
+          },
+          "baseline": true,
+          "before": {
+            "atlas": {
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1911.0,
+            "static_bytes": 353061932.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 102812975
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 745488,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      },
+      "after": {
+        "name": "after-matched-03-r2b-handoff",
+        "data": {
+          "after": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1610388,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1610388
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:veteran",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:base"
+            ],
+            "nodes": 1971.0,
+            "resources": 1927.0,
+            "static_bytes": 359480916.0,
+            "texture_bytes": 65983723,
+            "video_bytes": 108665655
+          },
+          "baseline": false,
+          "before": {
+            "atlas": {
+              "budget_bytes": 33554432,
+              "charged_bytes": 1282284,
+              "pending": 0,
+              "reserved_bytes": 0,
+              "resident_bytes": 1282284
+            },
+            "keys": [
+              "res://scenes/character/zombie/zombie_007_screendoor.tscn:elite",
+              "res://scenes/character/zombie/zombie_001_norm.tscn:elite"
+            ],
+            "nodes": 1392.0,
+            "resources": 1912.0,
+            "static_bytes": 353272587.0,
+            "texture_bytes": 64391427,
+            "video_bytes": 94292207
+          },
+          "exclusive_atlas_bytes": 745488,
+          "exclusive_atlas_remaining_bytes": 0,
+          "renderer": "NVIDIA GeForce RTX 5060 Laptop GPU"
+        }
+      }
+    }
+  ],
+  "graphical": {
+    "before-matched-01-r2b-handoff": true,
+    "after-matched-01-r2b-handoff": true,
+    "before-matched-02-r2b-handoff": true,
+    "after-matched-02-r2b-handoff": true,
+    "before-matched-03-r2b-handoff": true,
+    "after-matched-03-r2b-handoff": true,
+    "r2b-atlas-test-final": true,
+    "r2b-furnace-equivalence": true,
+    "battle-perf-next-r2b-native": true
+  },
+  "regressions": {
+    "r2b-bobsled-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "R2B_BOBSLED_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-bobsled-final\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_r2b_bobsled_lifetime.tscn",
+        "--resolution",
+        "1066x600",
+        "--audio-driver",
+        "Dummy",
+        "--"
+      ]
+    },
+    "r2b-tier-advanced": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "ZOMBIE_TIER_ADVANCED_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-tier-advanced\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_zombie_tier_advanced.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "r2b-tier-water": {
+      "ok": false,
+      "exit": 1,
+      "failure": "",
+      "errors": [
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: snorkel typed behavior attached",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: Zamboni pressure component installed",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth Zamboni death blast reuses generic CombatExplosion",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fourth bobsled non-ice decay takes three times the normal time",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: sled gains ten percent speed",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth sled ignores missing-ice decay",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: detached bobsled member inherits speed trait",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth dolphin leap uses three actual grid cells",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: riding dolphin grants fifth-tier 50 percent DR",
+        "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: dolphin has one independent leap behavior"
+      ],
+      "marker": "ZOMBIE_WATER_VEHICLE_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-tier-water\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_zombie_tier_water_vehicles.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "hypno-audit-r2b": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "HYPNO_RESULT=PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\hypno-audit-r2b\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_hypno_promotions.tscn",
+        "--headless",
+        "--",
+        "--profile-infection"
+      ]
+    },
+    "r2b-rift-event-audit": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "NATIVE_AUDIT passed=14 failures=0",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-rift-event-audit\\engine.log",
+        "--scene",
+        "res://tests/rift/test_event_native_combat.tscn",
+        "--headless",
+        "--",
+        "--only=gear"
+      ]
+    },
+    "r2b-startup-battle-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "PASS: threaded map",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-startup-battle-test\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_threaded_battle_route.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "r2b-resource-closure": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "RESOURCE_DEPENDENCY_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-resource-closure\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_resource_dependency_closure.tscn",
+        "--headless",
+        "--"
+      ]
+    },
+    "r2b-native-residency": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": [],
+      "marker": "NATIVE_RESIDENCY_PASS",
+      "command": [
+        "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+        "--path",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\snapshot",
+        "--max-fps",
+        "60",
+        "--log-file",
+        "D:\\Dev\\PvZ\\_review\\architecture_round2b_20261201\\r2b-native-residency\\engine.log",
+        "--scene",
+        "res://tests/adventure/test_native_resource_residency.tscn",
+        "--headless",
+        "--"
+      ]
+    }
+  },
+  "baseline_water_failure": {
+    "exit": 1,
+    "errors": [
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: snorkel typed behavior attached",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: Zamboni pressure component installed",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth Zamboni death blast reuses generic CombatExplosion",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fourth bobsled non-ice decay takes three times the normal time",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: sled gains ten percent speed",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth sled ignores missing-ice decay",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: detached bobsled member inherits speed trait",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: fifth dolphin leap uses three actual grid cells",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: riding dolphin grants fifth-tier 50 percent DR",
+      "ERROR: ZOMBIE_WATER_VEHICLE_FAIL: dolphin has one independent leap behavior"
+    ],
+    "identical_to_candidate": true
+  },
+  "furnace_equivalence": {
+    "fields": 687740,
+    "cases": [
+      {
+        "species": 7,
+        "fields": 518205,
+        "mismatches": 0,
+        "passed": true
+      },
+      {
+        "species": 23,
+        "fields": 169535,
+        "mismatches": 0,
+        "passed": true
+      }
+    ]
+  },
+  "changed_files_sha256": {
+    "scripts/character/zombie/zombie_sprite_atlas.gd": {
+      "before": "ea70dc3fb6863941f483e764efdb14a73e70669ac8e78a854bab83f1a031f891",
+      "after": "26cd2160d6526e74c533858bdacf92b81782cf3b649b7c6fd861399f044a9db9"
+    },
+    "scripts/manager/zombie_manager/zombie_update_scheduler.gd": {
+      "before": "5bb85a2f70fee7cc18fb29abb181f625be8b22dffc7af48b9decb5b060abe196",
+      "after": "e42a29bc48a6c1dac8749d05009025f44795d0c794c511c9e4e1f291ab1e0fcd"
+    },
+    "scripts/adventure/adventure_zombie_tier_art.gd": {
+      "before": "79fdd7eeeb34447a870bd399fa8e6839b87adf79ca03231f4f30d89cfb414afb",
+      "after": "48b5cc33ddadf0bff13173f3ecf8169534c08033de1420592b8eef81acdef381"
+    },
+    "scripts/manager/zombie_manager/zombie_manager.gd": {
+      "before": "a1016afe64ac5ac35c0310b633ec0029db7a2797ec89f1586525252816c78252",
+      "after": "00bef09141aa2a76bc6617c56eb2fc9c02ee29cfd6a3dded40faccaf31040ba2"
+    },
+    "scripts/ui/transitions/battle_resource_plan.gd": {
+      "before": "7e41c99405cb4e4ad13cbfc0acef02cc724ff995867fd7ea1f9912de8dbe0dbd",
+      "after": "7a5d2cb0fb66b3415b5e8d91aea897fa035d2a3cdbbffce9346b47061a7fe3b3"
+    },
+    "tests/adventure/compare_furnace_appearance.gd": {
+      "before": "7baef6c748e039309e3159a94bcc3885d34c8ec84c59d0abdbaea4ae3e016a71",
+      "after": "40abeba6d9d8c508f526231f8a7bebecee7b305b3ee9166e90b3747a07c1918d"
+    }
+  },
+  "new_files_sha256": {
+    "scripts/manager/zombie_manager/zombie_atlas_work.gd": "073d23a4c8763865f92da1050f7de2522a7e9101ed8a82150d5893c8d5487088",
+    "tests/adventure/test_r2b_atlas_lifetime.gd": "748cfbf7e0350191505d2c397360e21537f1532f3298e4b57453daaad079def3",
+    "tests/adventure/test_r2b_atlas_lifetime.tscn": "be48f3748bfbf011011357552e9316aa5506b3ecfed5389626878ce4211b25b6",
+    "tests/adventure/test_r2b_appearance_handoff.gd": "8bb46850106c04fbbf1675f5571310a6356091e9c9f36aa2298731a1c2b55194",
+    "tests/adventure/test_r2b_appearance_handoff.tscn": "22e200bf6394d9ea128103f9880b3ccdf7a694777cfdf36d26908d63a8658ffb",
+    "tests/adventure/test_r2b_bobsled_lifetime.gd": "2b0467b2ab0267c620233cdaddb3c3e9f61080e4be8ce1ffaf3804ac5e89d71f",
+    "tests/adventure/test_r2b_bobsled_lifetime.tscn": "486317d34774d0b3852bfd3e45eb5b1ddebaa000c0e9cb7c4f0a0591b54dc664"
+  },
+  "remaining": "old water fixture lacks a real battle; full-wave Boss continuation, same-species tier eviction, advanced promotion closure, ladder full flow, Android physical device, matched crowd P95 remain unverified"
+}

@@ -1,0 +1,145 @@
+{
+  "path": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable\\bin\\godot.windows.editor.x86_64.llvm.exe",
+  "sha256": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+  "bytes": 1370253824,
+  "machine": 34404,
+  "coff_symbols": 289496,
+  "sections": [
+    {
+      "name": ".text",
+      "rva": 4096,
+      "size": 99055616,
+      "file_offset": 1024
+    },
+    {
+      "name": ".rdata",
+      "rva": 99061760,
+      "size": 56361984,
+      "file_offset": 99056640
+    },
+    {
+      "name": ".buildid",
+      "rva": 155426816,
+      "size": 512,
+      "file_offset": 155418624
+    },
+    {
+      "name": ".data",
+      "rva": 155430912,
+      "size": 117248,
+      "file_offset": 155419136
+    },
+    {
+      "name": ".pdata",
+      "rva": 158081024,
+      "size": 1651712,
+      "file_offset": 155536384
+    },
+    {
+      "name": ".tls",
+      "rva": 159735808,
+      "size": 5120,
+      "file_offset": 157188096
+    },
+    {
+      "name": ".rsrc",
+      "rva": 159744000,
+      "size": 144896,
+      "file_offset": 157193216
+    },
+    {
+      "name": ".reloc",
+      "rva": 159891456,
+      "size": 674304,
+      "file_offset": 157338112
+    },
+    {
+      "name": "/4",
+      "rva": 160567296,
+      "size": 5519872,
+      "file_offset": 158012416
+    },
+    {
+      "name": "/18",
+      "rva": 166088704,
+      "size": 512,
+      "file_offset": 163532288
+    },
+    {
+      "name": "/58",
+      "rva": 166092800,
+      "size": 467793920,
+      "file_offset": 163532800
+    },
+    {
+      "name": "/70",
+      "rva": 633888768,
+      "size": 91799040,
+      "file_offset": 631326720
+    },
+    {
+      "name": "/82",
+      "rva": 725688320,
+      "size": 260518400,
+      "file_offset": 723125760
+    },
+    {
+      "name": "/33",
+      "rva": 986210304,
+      "size": 43287040,
+      "file_offset": 983644160
+    },
+    {
+      "name": "/47",
+      "rva": 1029500928,
+      "size": 319498240,
+      "file_offset": 1026931200
+    }
+  ],
+  "version": "4.7.2.stable.custom_build.ed1daf0bf",
+  "compiler": "clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)\nTarget: x86_64-w64-windows-gnu\nThread model: posix\nInstalledDir: D:/Dev/PvZ/_review/native_diagnosis_20261203/engine_build/toolchain/llvm-mingw-20261202-ucrt-x86_64/bin\nConfiguration file: D:/Dev/PvZ/_review/native_diagnosis_20261203/engine_build/toolchain/llvm-mingw-20261202-ucrt-x86_64/bin/x86_64-w64-windows-gnu.cfg",
+  "build": {
+    "command": [
+      "C:\\Users\\Arthu\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-m",
+      "SCons",
+      "platform=windows",
+      "arch=x86_64",
+      "target=editor",
+      "use_mingw=yes",
+      "use_llvm=yes",
+      "mingw_prefix=D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\toolchain\\llvm-mingw-20261202-ucrt-x86_64",
+      "production=yes",
+      "dev_build=no",
+      "optimize=speed_trace",
+      "debug_symbols=yes",
+      "lto=none",
+      "d3d12=no",
+      "angle=no",
+      "accesskit=no",
+      "winrt=no",
+      "-j4"
+    ],
+    "cwd": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable",
+    "compiler_source": [
+      "llvm-mingw.zip",
+      "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip",
+      "89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158"
+    ],
+    "godot_source": [
+      "godot-4.7.2-stable.tar.xz",
+      "https://github.com/godotengine/godot/releases/download/4.7.2-stable/godot-4.7.2-stable.tar.xz",
+      "a18ce0ccec3ecc40b0dd6c4f5132ca934e9fb7c2979717940ff32aee1eb35481"
+    ],
+    "source_commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "differences": "LLVM compiler, noLTO, optionalD3D12/ANGLE/AccessKit/WinRT disabled. Diagnosticfunctionattribution only; not officialbinary AB.",
+    "parallelism_note": "Attempt3 uses four workers after observing 5.1GiB available physical RAM; compiler flags unchanged."
+  },
+  "compatibility_patch": {
+    "path": "thirdparty\\xatlas\\xatlas.cpp",
+    "before_sha256": "0ed0283aad005c94738cb0cc4612dba264379d29dea5b3c9b242f2d4752d5df4",
+    "after_sha256": "b32ccdfe23886f18fd42f8cdd12a578ffe755fdb8977798f555755923276c7e3",
+    "diff": "+#include <stdlib.h> // Explicit allocation/sort declarations for LLVM libc++.",
+    "reason": "Original xatlas translation unit depended on transitive malloc/free/qsort declarations; LLVM libc++ no longer provided them. No function body changed."
+  }
+}

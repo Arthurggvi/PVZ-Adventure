@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RiftFinishProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/ui/commerce/rift_finish_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tier = 3
+plate = "gilt"
+enamel = Color(0.14118, 0.29804, 0.27451, 1)
+trim = Color(0.72157, 0.52941, 0.22353, 1)
+polish = Color(0.94510, 0.80784, 0.50196, 1)
+edge = Color(0.58431, 0.44706, 0.27059, 1)
+caliper = 0.166
+metal = 0.84
+rough = 0.34

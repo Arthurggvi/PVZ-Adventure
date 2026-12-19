@@ -1,0 +1,34 @@
+Android 专项 R2-B / 移动端运行架构审计 / 2026-12-07
+基线 HEAD 3d68bc37；当前工作区有大量其他未提交改动，非冻结发行快照。只读源码审计，未改变正式逻辑/画质/资源/存档；ADB devices -l 无设备。以下确认的是实现和可推导风险，不是实测安卓耗时或设备排名。
+
+一、公共结构（必须先于各关盲目削减素材）
+A. 资源接纳：resource_load_policy.gd: allows_native 对 Android 恒 false；resource_load_frame_backend.gd: poll 每帧最多一未缓存根，调用 Checkpoint.begin -> ResourceLoader.load -> finish，checkpoint_store.gd 同步 JSON write/flush 和文件删除。帧数限额不能保证毫秒限额。将已有 ResourceBatch 作为唯一入口，区分纯CPU准备、主线程资源接纳、实例化及呈现；沿用现有安全门禁，不能直接开启后台GPU调用；断点协议不得弱化或以清日志代替。先分项测量 IO/解析/解码/上传/实例化。
+B. 时钟与吞吐：main_game_manager._toggle_battle_speed 将 Engine.physics_ticks_per_second 与 time_scale 同乘3。目的为保持逻辑步长，不宜回退碰撞精度；正常60Hz时3x目标180Hz。纯表现不得随物理步重复提交；独立区分游戏秒/显示秒/真实秒/逻辑步。school_phase_runtime.remaining 是游戏秒并减 delta，而 phase_projectile_buffer.release_budget 用 remaining * Engine.physics_ticks_per_second，3x 时计算所剩步数约扩大3倍（在无掉步且每步同一游戏步长假设下），因此 minimum release rate 可能偏小；应由当前实际游戏步长及相位合同计算，单独验证积压、软容量、切速和转相，不直接删/合弹。已有三倍速压力文档记录20株四转电豌豆80高血目标实际加速约1.43x，非安卓测量。
+C. 工作预算：battle_frame_work_budget.gd TOTAL_USEC=8500、PREPARE_USEC=2000；使用者包括 ZombieUpdateScheduler 的散队/延迟出生/队员/图集，以及熔炉准备和援军资产。atomic_allowance 可为0但首个原子事务仍推进；低优先级4帧防饥饿。因此不是整帧时间上限，也不包含所有业务、资源批次、GPU/驱动、雪面或输入。以已有账本为基础，接入真正可跨帧的工作；不可把同步伤害、精确物理或已经承诺的生成随意延期。记录实际墙钟、超额、等待、截止期限和资源字节。
+D. 资源寿命：battle_projectile_plan.gd 中任一转职非空即全 BulletRegistry.battle_paths()，且 has_open_plant_sources true；battle_resource_plan.gd 以全库存为候选，正式选卡只在证明闭包时退役；retired_enemy_paths 对后续Boss或物种不在1..8直接空集回退。正确性优先但大量进阶关可能长期保守持有资源。使用现有注册表/转职目录建立可核准的显式生成依赖，按选卡/阶段/动作租约管理；未知仍回退，不能盲清缓存。
+E. 图集：zombie_sprite_atlas.gd 运行时 get_image / decompress / RGBA8 / CPU 合图 / ImageTexture.create_from_image；get_image 视类型/后端可能同步读回，不能假称所有都是GPU读回。zombie_atlas_work 以期限检查与RGBA8图集额度控制，但单步上传不可抢占，源像素与工作图并存不等于已计费纹理。扩大已有离线外观编译；记录峰值CPU+GPU内存、资产身份及回退。白爵士另有固定手部重着色、换相时load和创建纹理的确定路径，可离线编译。
+F. 渲染架构：project.godot canvas_items、1066x600设计坐标、Android keep、60fps、GL Compatibility；设计坐标不等于实际渲染物理像素。场景内多个 OS.has_feature(mobile) 独立策略，家园独享动态3D预算，普通暂停有15/60fps租约。保持这些已有正确能力；统一设备/阶段能力与渲染资源声明、实际通道/目标尺寸/采样与纹理接纳计划，不能凭GPU品牌猜性能、不能先降低原画。单个 SubViewport 数量不是耗时；测活动 pass、屏幕复制、目标重建、提交/同步、驱动内存带宽。全屏读写量按实际像素，不按逻辑坐标估算。
+G. 生命周期：save_service._notification Android pause 调用 _drain_exclusive/save_now；已有 native_mode_battle_clock、battle_touch_input、家园和海滨各自处理后台/恢复。保留存档原子性和触摸取消；量化退后台等待、恢复后资源/音频/渲染任务是否正确恢复，统一场景范围内的可取消工作，不无故释放玩家持有资产或自动续接旧输入。
+H. 验收：既有桌面基线以1066x600、Dummy audio、关闭vsync、不限帧为主；非安卓发行路径。正式包真机同负载对照，实际present间隔、CPU/Render/GPU/IO/上传分项、PSS峰值/回落、温控、长时间运行和逻辑逐目标损血/事件顺序。无ADB设备不宣称通过。
+
+二、逐关源码证据与重构边界（16关+终章）
+1 草坪：作为共享 native AnimationPlayer/AnimationTree、物理、查询、生成、选卡资源闭包基准。先重复1x/3x相同种子真实满阵；固定外观预编译与表现/逻辑分离应覆盖所有关，不造专属实现。
+2 没落营地：battle_weather_director 的 SandStormRenderer 独立推进并发 wind_advanced；移动已跳过鼠标风沙漂移。保留风沙；核对状态时钟、提交批次、事件资源与黑将军动作接纳；区分游戏秒/显示秒。不要重复删已正确关闭的桌面鼠标逻辑。
+3 墓地上游：adventure_gravestone_director.on_wave_started 同步 create_pvz2_tombstone，后续定时器唤醒后遍历墓碑逐只调用出生；tomb_stone_manager 真实占格及场景模板预热已存在。目标是准备/提交和出生的事务预算，保留墓碑同波/时序/资格，不擅自将伤害/生成拆成可丢任务。
+4 墓地下游：共享墓碑路径；weather_lens_controller._process 读取鼠标坐标，weather_lens_wipe.advance 在笔画包围盒CPU逐纹素 get/set pixel 后整张RF ImageTexture.update，静止已早退；每帧还提交水珠uniform。以真实触摸笔画、局部变化、同画质遮罩历史及GPU合成为审计目标。WhiteDukeVisual._hand_texture 固定颜色的手部缓存缺失时 get_image / 逐像素变色 / 新纹理；set_phase2 同步 load 多分件并改关键帧。离线固定色相+阶段资源预备，复用至神殿。
+5 下水道：water_surface_controller 共享水面时间并仅实际材料时运行，水陆接触/潜水魅惑为逻辑权威。重点核查材质提交、实际水体边界及碰撞监听开销，不将真实接触近似化；与致幻洋流公共路径区别验收。
+6 埃德加神殿：白爵士离线变体与双Boss阶段租约、后续Boss使敌方根退役保守回退；撤退、再进入、终末切换时验证阶段资源闭包及所有权。保留双Boss动作与时序，测试同一场景续战而非只退出回地图。
+101 致幻洋流：psychedelic_abyss.tres 启用 screen_refraction_pixels=9；BattleEnvironmentRenderer 背景介质/选择性辉光各一全屏 BackBufferCopy + 1/4轴介质场，BattleEnvironmentLens 另一次最终读屏，选择性辉光Shader声明 mipmap screen sampler。正常active存在三条显式全屏复制链，转换还存在独立复制，不能假称全部在同一帧。先分析画面依赖、相同捕获能否安全复用、局部光场与融合条件；保持实体前后排序、透镜含UI的视觉及点击映射。Lens._process 在静止指针折射时合成鼠标motion；Android触摸应按实际活跃触点/原始事件所有权处理，勿误伤持卡/多指。
+102 圣堂：已有常亮停用LightField/RedMask，release_idle_targets 将两者缩到2x2；黑暗 render_lights 按 bounds/DOWNSCALE 重新扩展；每次可见灯逐条 transform/custom/color 写入 MultiMesh，红光单独目标，shadow_projection按需。真实风险是周期性RT重建与光源/剪影/图集提交。复用实际可变的数据批次/持久目标策略，严格对照常驻内存与重分配峰值，保护影响玩法的 lights_intersect 判定。
+103 边境雪山：snow_environment_controller 每显示帧更新风、天空、镜头、积雪与演员接触；snow_surface_step_clock 按游戏delta估算像素额度，掉帧/3x时额度增大；SnowSurfaceStepJob 每步复制 values/pixels，整步发布时 RG8 全量 texture.update。既有分帧/低档/原子提交有效，但不是主线程真实耗时预算。按既有账本接纳可延后雪面工作，测复制、热点、上传，保持热源顺序、步进和角色覆雪；纯视觉可由独立真实秒驱动但须先区分游戏天气/演出语义。
+104 安息平原：密集单位是共享内核压力载体，不重写草地/粒子。真实波次、同种子负载下比较动画/物理/查询/弹体、帧提交及前景；若背景不是主因则不改。
+105 花园飞艇：garden_airship_flight 已还原显示秒并有移动策略，逐帧 rigging.refresh/contacts.refresh 与 backdrop/foreground/debris/audio 等提交；核查是否可按实际变化提交共享风场/接触快照，保留船体及空气运动。Boss页缓存已有单次预热（试炼首传送）和两页窗口，需审计主线与试炼资源计划一致性、首次动作解码与上传、预热峰值、离场回收，不简单增加缓存页。
+106 蘑菇森林：孢子已有MultiMesh，不按数量判罪；ZombieManager.queue_fungal_body call_deferred -> _finish_fungal_rebirth -> spawn，具有阶段/代数/胜负门禁，但不经普通帧工作队列。需量化集中死亡派生同帧装配，必要时按现有生成事务预算重构，保持原有替代单位登记、未决计数/清场契约；可预制固定外观。
+107 废弃学校：双相 physics 时钟、phase_projectile_buffer release_budget 单位风险（见B）。已有直射/晨星数据化和显示提交分离，不另建弹体框架；追踪/投射仍可能逐载荷扫描候选、复杂弹及原生回退，审计共享查询与物理步骤、保留命中和顺序。现有混合伤害55450 vs56004尚未证明一致，先等价性后性能。
+108 冻土：复用雪山雪面账本；ZombieUpdateScheduler 已有 bobsled crew warmup / crash batch / 同等阶乘员姿态兼容性缓存，不能重复造雪橇系统。测单车散队原子开销、批量车辆与雪面接触并发，保护四人同步出生语义。
+109 熔炉：furnace_renderer 已5个RT、历史乒乓无循环依赖、UPDATE_ONCE、24Hz/18Hz移动光场等；target_bytes仅理论颜色目标。优先量化 disk_detail/disk/deposit/history/最终composite实际GPU时间、读写依赖与是否可复用而不改变余辉。john_cpu_decode 已用 WorkerThreadPool 纯CPU解压/完成才join/取消回收，优先复用它的模式，不另造线程或把GPU调用放后台。将当前各动作准备、GPU接纳、阶段交接和通用账本组合。
+110 恶地：environment 30Hz固定步 while accumulator，由游戏delta驱动；3x与掉帧可能同显示帧多次提交风/材质/尘/草/风滚草/音频。保留同一视觉模拟序列，证明中间状态无玩法观察者后合并呈现提交；审计矿工/跳跳机制和死亡占用生命周期。不是减少尘场或干草数量。
+开发终章：发行预设排除；先把上述公共契约落实再进行整段多场景路线、长时间热稳定、阶段资源和时钟验收。
+
+三、施工排序建议
+R3 首先单位口径、主线程接纳/可延后工作和资源闭包；以草坪+安息平原验证共享内核，学校单独验证相位预算及伤害等价。R4 固定外观和动作准备/资源租约，优先白爵士/神殿、飞艇、熔炉。R5 按真实帧图逐通道测圣堂、洋流、暴雨、雪山/冻土、熔炉。R6 设备矩阵及正式发行包/长时运行。各批可因真机证据调整顺序，不降低效果品质/战斗数值换数据，不引入额外全局单例。

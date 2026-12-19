@@ -1,0 +1,24 @@
+时空乱流专项审计 — 2026-12-09
+范围：基座出生 / 物理弹槽 / 容量 / 附魔组合 / 原生弹药发射 / 亡语复生 / 存档兼容。
+本轮仅新增审计测试及记录，不改生产玩法；工作区同时有其他任务修改，不能视作冻结发布包。
+
+已复现缺陷（阻断）
+P1 复合魔典内部身份与物理槽刻印重复。
+测试：合法复合魔典 compound/classic_crit~0+classic_heavy~0+freeze_hit~0，玉米加农炮装到有 classic_heavy q0 刻印的基座槽0。库存、刻印应用、装备均接受。RiftBattleLoadouts.projectile_at 返回复合魔典与重复重击，RiftAffixCatalog.resolve 对该有效配方拒绝。multiply_effect=1.96，弹药自身容量=11，槽容量=12。
+位置：scripts/rift/battle/rift_classic_formation.gd combine；rift_battle_loadouts.gd records_at/projectile_at；scripts/rift/build/rift_card_inventory.gd socket_capacity；scripts/rift/run/events/rift_event_socket_marks.gd。
+建议统一展开成员、重叠决策及配方解析，费用和战斗共用结果；不要单独特判重击。含复合成员重叠、不同品质、换槽、克隆、事件刻印的测试。
+P1 损坏正式存档的大厅废弃恢复失败。
+test_checkpoint_recovery 62通过3失败：实际确认废弃后未返回新旅程；重载后未满足归档及空活动局预期；新旅程无法创建。日志 storage_invalid。需检查 UI 废弃到 repository / lifecycle / storage 的事务；具体故障点尚未定位。
+旧5/6槽迁移、尾槽弹药回库、重算评分、当前版本拒绝5槽等已有断言通过。
+
+自建审计 tests/rift/test_integrated_payload_audit.gd + .tscn：
+32基座、15射击基座、20弹药、108书；
+双附魔最高档位，按类型/合法物理槽数/取弹策略44,418组，33,561组合法，顺序合法性与effect_map一致性无失败；
+197次离树出生预检覆盖77种基座附魔，五词条组合变化；300次真实弹体生成均接受；
+自然射击同时测得12种基座；杨桃、小喷菇、大喷菇在该同场目标布置未采到自然发射，不认定异常；
+追加原生亡语死亡与复生4/4通过，退出战场前283个弹层子节点及1个待处理事件，退出成功；弹层子节点数不等于活弹数。
+审计合计仅1项失败（复合刻印）；该测试使用真实战场及原生发射入口，直接构造300载荷，不是全组合自然实战或DPS平衡矩阵。
+最终自建日志：C:\Dev\PvZ\_review\rift-integrated-audit-final-22c5df06c28443198be4ae6b48aecf7f\test.log
+既有回归：C:\Dev\PvZ\_review\rift-audit-rerun-2fcf903219194143a095d5fdf7b12ba1
+商店/洗炼17/17，多弹槽原生45/45，对抗17/17，杨桃/裂荚/三线单方向全弹3/3，取弹策略通过。首轮曾出现decode参数数量不一致的编译错误及六位掩码/旧洗炼读档失败；同期工作区变更后复跑通过，不列为现存缺陷。
+限制：非发布包冻结快照；未在Android/Vulkan设备上运行，未验证长局峰值内存及帧率、所有合法三到五书组合、所有事件改造与地形排列组合。不能保证没有原生崩溃。

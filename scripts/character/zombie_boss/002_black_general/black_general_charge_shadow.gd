@@ -1,4 +1,4 @@
-## 二阶段转场的分路冲锋残影，只扫掠施加劣化。
+## 二阶段的分路冲锋残影，扫掠施加劣化。试炼动作派出的残影可留下剪影。
 extends Node2D
 class_name BlackGeneralChargeShadow
 
@@ -31,6 +31,8 @@ var _wake: BlackGeneralChargeWake
 var _ground: MainGameSlope
 ## 持有残影和已留下的拖影、烟带，可由战斗或展示舞台提供。
 var _effects_host: Node2D
+## 离开路径时保留剪影的世界横坐标；INF 表示本次无剪影或已经生成。
+var _silhouette_x: float = INF
 
 ## 取 [param boss] 的外观比例，在 [param row] 路的 [param origin] 等待 [param delay] 秒后冲锋。
 func setup(boss: ZB002BlackGeneral, row: int, origin: Vector2, delay: float) -> void:
@@ -62,11 +64,20 @@ func setup_visual(actor: Node2D, source: BlackGeneralVisual, effects_host: Node2
 		if sprite.name == &"Cape" or String(sprite.name).begins_with("HeldFlag"):
 			sprite.self_modulate.a = 0.48
 
+## 正式出动前安排一个落点。[param host] 持有常驻剪影，[param world_x] 为路径上的落点。
+func leave_silhouette(host: Node2D, world_x: float) -> void:
+	_visual.bind_effects(self, _effects_host, host, Callable(), _ground)
+	_silhouette_x = world_x
+
 ## 用 [param step] 推进等待和移动，扫过 [param cells] 内的植物。
 ## [param boss] 提供冲锋速度和拖尾的生命周期，返回是否到达本行停止线。
 func advance(boss: ZB002BlackGeneral, cells: Array, step: float) -> bool:
 	# 调用者提供移动规则，保留原来每路独立的扫掠和劣化。
-	return advance_visual(step, func(actor: Node2D, elapsed: float) -> bool: return _charge.advance(boss, cells, elapsed, actor))
+	var finished: bool = advance_visual(step, func(actor: Node2D, elapsed: float) -> bool: return _charge.advance(boss, cells, elapsed, actor)) # 完成当帧仍要检查是否扫过落点。
+	if is_finite(_silhouette_x) and global_position.x <= _silhouette_x:
+		_visual.place_charge_silhouette(_silhouette_x, lane)
+		_silhouette_x = INF
+	return finished
 
 ## 用 [param step] 推进分身演出，[param move] 移动分身并报告是否到达终点。
 func advance_visual(step: float, move: Callable) -> bool:

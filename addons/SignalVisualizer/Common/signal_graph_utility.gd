@@ -1,8 +1,6 @@
 @tool
 class_name SignalGraphUtility
 
-static var SignalGraphNode = preload("res://addons/SignalVisualizer/Visualizer/signal_graph_node.tscn")
-static var GraphNodeItem = preload("res://addons/SignalVisualizer/Visualizer/signal_graph_node_item.tscn")
 
 const SOURCE_COLOR: Color = Color.SKY_BLUE
 const DESTINATION_COLOR: Color = Color.CORAL
@@ -66,6 +64,9 @@ static func create_signal_graph_from_node(root_node: Node, is_persistent_only: b
 	return signal_graph
 
 static func generate_signal_graph_nodes(signal_graph: SignalGraph, graph_node: GraphEdit, open_script_callable: Callable):
+	# 仅本次生成持有场景模板；生成后由 GraphEdit 持有实例。
+	var node_scene: PackedScene = load("res://addons/SignalVisualizer/Visualizer/signal_graph_node.tscn") # 节点外观模板。
+	var item_scene: PackedScene = load("res://addons/SignalVisualizer/Visualizer/signal_graph_node_item.tscn") # 信号条目外观模板。
 	var graph_nodes: Dictionary = {}
 	
 	for signal_item in signal_graph.signals:
@@ -73,7 +74,7 @@ static func generate_signal_graph_nodes(signal_graph: SignalGraph, graph_node: G
 		if graph_nodes.has(signal_item.node_name):
 			current_graph_node = graph_nodes[signal_item.node_name]
 		if not current_graph_node:
-			current_graph_node = SignalGraphNode.instantiate()
+			current_graph_node = node_scene.instantiate()
 			current_graph_node.title = signal_item.node_name
 			current_graph_node.name = _get_graph_node_name(signal_item.node_name)
 			graph_node.add_child(current_graph_node)
@@ -84,7 +85,7 @@ static func generate_signal_graph_nodes(signal_graph: SignalGraph, graph_node: G
 		if graph_nodes.has(edge.destination_node_name):
 			destination_graph_node = graph_nodes[edge.destination_node_name]
 		else:
-			destination_graph_node = SignalGraphNode.instantiate()
+			destination_graph_node = node_scene.instantiate()
 			destination_graph_node.title = edge.destination_node_name
 			destination_graph_node.name = _get_graph_node_name(edge.destination_node_name)
 			graph_node.add_child(destination_graph_node)
@@ -103,7 +104,7 @@ static func generate_signal_graph_nodes(signal_graph: SignalGraph, graph_node: G
 			var destination_signal_name = "destination_" + source_signal.signal_name + "_" + edge.method_signature.replace("::", "__")
 			var has_destination = destination_graph_node.has_destination_signal_description(source_signal.signal_name, edge.method_signature)
 			if not has_destination:
-				var destination_signal_item = GraphNodeItem.instantiate()
+				var destination_signal_item = item_scene.instantiate()
 				destination_signal_item.signal_data = SignalGraphNodeItem.Metadata.new(source_signal.signal_name, edge.method_signature, edge.destination_node_name)
 				destination_signal_item.text = edge.method_signature
 				destination_signal_item.name = destination_signal_name

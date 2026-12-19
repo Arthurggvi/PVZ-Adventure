@@ -1,0 +1,80 @@
+{
+  "final": {
+    "capture_start": 10.3,
+    "duration": 12.6,
+    "original_game_mix": {
+      "peak_dbfs": -7.130000114440918,
+      "rms_dbfs": {
+        "idle": -23.729999542236328,
+        "rise": -24.049999237060547,
+        "preblast": -28.81999969482422,
+        "blast": -17.610000610351562,
+        "tail": -24.510000228881836
+      },
+      "clipped_samples": 0
+    },
+    "export_mix": {
+      "peak_dbfs": -2.069999933242798,
+      "rms_dbfs": {
+        "idle": -18.719999313354492,
+        "rise": -18.959999084472656,
+        "preblast": -23.770000457763672,
+        "blast": -12.550000190734863,
+        "tail": -19.399999618530273
+      },
+      "clipped_samples": 0
+    },
+    "gain_db": 5.130000114440918,
+    "main_audio_correlation": 0.9482,
+    "main_offset_ms": 10.17,
+    "files": {
+      "Joe_V7_Final_Full.mp4": {
+        "bytes": 12537349,
+        "sha256": "6f7fda00e6f660271f4da05f7357518be250362742f4cbc3d5da50a84dac548f"
+      },
+      "Joe_V7_Final_Mobile.mp4": {
+        "bytes": 776421,
+        "sha256": "ddb4340216f3238a39527fa419654809fbbae6363d3ade98f36b0192ff08617b"
+      }
+    }
+  },
+  "continue": {
+    "capture_start": 10.4,
+    "duration": 12.6,
+    "original_game_mix": {
+      "peak_dbfs": -8.130000114440918,
+      "rms_dbfs": {
+        "idle": -23.6200008392334,
+        "rise": -24.969999313354492,
+        "preblast": -28.420000076293945,
+        "blast": -18.290000915527344,
+        "tail": -24.860000610351562
+      },
+      "clipped_samples": 0
+    },
+    "export_mix": {
+      "peak_dbfs": -1.9700000286102295,
+      "rms_dbfs": {
+        "idle": -17.6299991607666,
+        "rise": -18.8799991607666,
+        "preblast": -22.3700008392334,
+        "blast": -12.260000228881836,
+        "tail": -18.760000228881836
+      },
+      "clipped_samples": 0
+    },
+    "gain_db": 6.130000114440918,
+    "main_audio_correlation": 0.9389,
+    "main_offset_ms": 6.0,
+    "files": {
+      "Joe_V7_Continue_Full.mp4": {
+        "bytes": 13027827,
+        "sha256": "e9160abbce55447e2c1bb85df57c44a949b479662f159a25d31c37c585c4c9e7"
+      },
+      "Joe_V7_Continue_Mobile.mp4": {
+        "bytes": 807043,
+        "sha256": "ff5c103e56056da67b05e4ed58905085133fbc8957d4b88a49501255915f9086"
+      }
+    }
+  }
+}

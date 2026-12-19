@@ -45,7 +45,7 @@ func _on_before_death(cause: CombatHitScope.DeathCause) -> void:
 	if _consumed:
 		return
 	_consumed = true
-	if _shot != null and _shot.battle.is_active() and not _target.is_hypno \
+	if _shot != null and _shot.battle.is_active() and not _target.is_hypno and _target.hp_component.death_effects_allowed() \
 			and cause not in [CombatHitScope.DeathCause.FIRE, CombatHitScope.DeathCause.HADES]:
 		SnowPeaStatue.capture(_target, _shot, _contact)
 	clear()

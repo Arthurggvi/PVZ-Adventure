@@ -31,9 +31,9 @@ func read_json(name: String) -> Dictionary:
 
 ## 只读取 JSON 清单并返回去重的首屏资源全路径，不加载纹理、不创建全局缓存。
 ## 由场景根脚本的静态资源声明在统一切场准备阶段调用。
-func initial_resource_paths() -> PackedStringArray:
+## [param include_landmark_hover] 只为实际支持鼠标悬停的宿主准备命中索引。
+func initial_resource_paths(include_landmark_hover: bool) -> PackedStringArray:
     var art: Dictionary = read_json("config/art_layout.json") # 高清图块与主体的声明来源。
-    var catalog: Dictionary = read_json("config/landmarks.json") # 命中图与地标显示蒙版的声明来源。
     var effects: Dictionary = read_json("config/fx_regions.json") # 所有已启用可选区域按同一工厂枚举资源。
     var relative_paths: Array[String] = [] # 尚未添加资源根目录的本次准备清单。
     # 只准备初始镜头与邻近留边的原尺寸图块，其他块由相机驻留器加载。
@@ -54,10 +54,10 @@ func initial_resource_paths() -> PackedStringArray:
     for region: Dictionary in effects.get("regions", {}).values():
         for path: String in EFFECT_FACTORY.resource_paths(region): # 工厂返回正式完整路径，包含类型固定的Shader。
             relative_paths.append(path)
-    relative_paths.append(str(art.get("moving_hover_source", "")))
     relative_paths.append(str(art.get("airship_motion_mask", "")))
-    relative_paths.append(str(catalog.get("hit_source", "")))
-    relative_paths.append(str(catalog.get("moving_source", "")))
+    if include_landmark_hover:
+        var catalog: Dictionary = read_json("config/landmarks.json") # 仅桌面悬停索引需要首屏加载。
+        relative_paths.append(str(catalog.get("hit_source", "")))
     var paths := PackedStringArray() # 提交给已有 ResourceBatch 的去重全路径列表。
     # 空路径不会变成目录资源；同一纹理在本批次只准备一次。
     for relative: String in relative_paths:

@@ -1,0 +1,250 @@
+{
+  "round": "R3-A",
+  "date": "2026-12-01",
+  "snapshot_head": "22d07f308f507ce77d661b843c1532ba591eebf7",
+  "scope": "checkpoint IO only; global cap and frame cache candidate not delivered",
+  "benchmark": {
+    "pairs_per_run": 240,
+    "repeats": 3,
+    "runs": {
+      "before": [
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "data": {
+            "max_ms": 6.336,
+            "p50_ms": 0.414,
+            "p95_ms": 5.379,
+            "p99_ms": 5.834,
+            "total_ms": 349.7
+          }
+        },
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "data": {
+            "max_ms": 6.354,
+            "p50_ms": 0.402,
+            "p95_ms": 4.706,
+            "p99_ms": 5.864,
+            "total_ms": 248.797
+          }
+        },
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "data": {
+            "max_ms": 7.766,
+            "p50_ms": 0.333,
+            "p95_ms": 4.45,
+            "p99_ms": 5.483,
+            "total_ms": 222.236
+          }
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "failure": "",
+          "errors": [],
+          "data": {
+            "max_ms": 1.206,
+            "p50_ms": 0.305,
+            "p95_ms": 0.433,
+            "p99_ms": 0.687,
+            "total_ms": 76.45
+          }
+        },
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "failure": "",
+          "errors": [],
+          "data": {
+            "max_ms": 0.923,
+            "p50_ms": 0.197,
+            "p95_ms": 0.372,
+            "p99_ms": 0.506,
+            "total_ms": 55.534
+          }
+        },
+        {
+          "ok": true,
+          "code": 0,
+          "mode": "bench",
+          "failure": "",
+          "errors": [],
+          "data": {
+            "max_ms": 1.058,
+            "p50_ms": 0.288,
+            "p95_ms": 0.405,
+            "p99_ms": 0.866,
+            "total_ms": 69.883
+          }
+        }
+      ]
+    },
+    "medians": {
+      "before": {
+        "total_ms": 248.797,
+        "p50_ms": 0.402,
+        "p95_ms": 4.706,
+        "p99_ms": 5.834,
+        "max_ms": 6.354
+      },
+      "after": {
+        "total_ms": 69.883,
+        "p50_ms": 0.288,
+        "p95_ms": 0.405,
+        "p99_ms": 0.687,
+        "max_ms": 1.058
+      }
+    },
+    "environment": "Windows Godot 4.7.2 headless; isolated profiles; monotonic clock; no actual resource loading inside timed loop; OS cache uncontrolled"
+  },
+  "checkpoint_modes": {
+    "crash": {
+      "ok": true,
+      "code": 1,
+      "mode": "crash",
+      "failure": "",
+      "errors": []
+    },
+    "recover": {
+      "ok": true,
+      "code": 0,
+      "mode": "recover",
+      "failure": "",
+      "errors": []
+    },
+    "ack": {
+      "ok": true,
+      "code": 0,
+      "mode": "ack",
+      "failure": "",
+      "errors": []
+    },
+    "edges": {
+      "ok": true,
+      "code": 0,
+      "mode": "edges",
+      "failure": "",
+      "errors": []
+    },
+    "legacy": {
+      "ok": true,
+      "code": 0,
+      "mode": "legacy",
+      "failure": "",
+      "errors": []
+    },
+    "malformed": {
+      "ok": true,
+      "code": 0,
+      "mode": "malformed",
+      "failure": "",
+      "errors": []
+    }
+  },
+  "io_final_regressions": {
+    "r3a-loading-test-io-final": {
+      "ok": false,
+      "exit": 0,
+      "failure": "",
+      "errors": [
+        "SCRIPT ERROR: Assertion failed."
+      ]
+    },
+    "startup-boot-test-io-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "startup-toolbar-test-io-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "startup-battle-test-io-final-graph": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "startup-battle-test-io-final-headless": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "adventure-persist-test-io-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "retired-ui-test-io-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3a-loading-test-clock-final": {
+      "ok": true,
+      "exit": 0,
+      "marker": "R3A_CHECKPOINT_SLOTS_PASS"
+    }
+  },
+  "deferred_scheduler_isolation": {
+    "startup-battle-test-r3a-old-headless": {
+      "exit": 0,
+      "business_pass": true,
+      "ok": true,
+      "errors": []
+    },
+    "startup-battle-test-r3a-new-headless": {
+      "exit": 0,
+      "business_pass": true,
+      "ok": false,
+      "errors": [
+        "ERROR: Parameter \"t\" is null."
+      ]
+    },
+    "startup-battle-test-r3a-new-graphical": {
+      "exit": 0,
+      "business_pass": true,
+      "ok": true,
+      "errors": []
+    },
+    "startup-battle-test-r3a-no-frame": {
+      "exit": 0,
+      "business_pass": true,
+      "ok": false,
+      "errors": [
+        "ERROR: Parameter \"t\" is null."
+      ]
+    },
+    "startup-battle-test-r3a-io-only": {
+      "exit": 0,
+      "business_pass": true,
+      "ok": true,
+      "errors": []
+    }
+  },
+  "production_files_sha256": {
+    "scripts/ui/transitions/resource_load_checkpoint.gd": {
+      "before": "c23b2433a909c65f3e764d2b336f14fc53d3ee013c79d5d91f49053dfea320d1",
+      "after": "e221cd0e522df7cdeb3836d7d9e6dc02b288b4042f67e2edb5f1b814a0cdd9b8"
+    }
+  },
+  "created_checkpoint_store_sha256": "38aa3bdbaa63d3aa9162d0f320e3189413294a89ae271c672f8a0ad9b7722181",
+  "limitations": "No full-project fingerprint this round; same isolated snapshot and exact modified file checks; not a matched end-to-end latency or Android test. Critical SaveService transactions unchanged. Concurrent global cap/cache recheck deferred."
+}

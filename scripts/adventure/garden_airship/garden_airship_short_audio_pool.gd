@@ -13,6 +13,10 @@ const MERGE_RADIUS_SQUARED: float = 54.0 * 54.0
 const RELEASE_SECONDS: float = 0.035
 ## 虚拟空间与播放器标定。
 const Space := preload("res://scripts/adventure/garden_airship/garden_airship_audio_space.gd")
+## 空间池使用与普通池相同的基础音效分组。
+const GroupBus := preload("res://scripts/autoload/sfx_group_bus.gd")
+## 爆炸沿用普通池的声部上限和限峰总线。
+const ExplosionMix := preload("res://scripts/autoload/explosion_mix.gd")
 
 ## 一个可排入淡出槽的瞬态，保留事件发生时的位置。
 class Shot:
@@ -74,8 +78,15 @@ func play(stream: AudioStream, world_position: Vector2, audio_position: Vector3,
 	var free_slot: Slot # 遍历先找空位，再考虑淡出替换。
 	var weakest: Slot # 听者最难辨认的可替换声音。
 	var weakest_score := INF # 本次遍历中的最低排序分。
+	var remaining: int = ExplosionMix.LIMITS.get(family, 0) # 已排队的爆炸也要预占本类声部。
 	for offset: int in limit: # 关键声音优先从保留区开始找。
 		var slot := _slots[(offset + REGULAR_CAPACITY) % CAPACITY if priority > 0 else offset] # 候选槽。
+		if remaining > 0:
+			if (slot.current != null and slot.current.family == family and slot.player.playing) \
+					or (slot.pending != null and slot.pending.family == family):
+				remaining -= 1
+				if remaining == 0:
+					return false
 		if _merge_with(slot.current, world_position, family, priority, now) \
 				or _merge_with(slot.pending, world_position, family, priority, now):
 			return false
@@ -165,9 +176,15 @@ func _start(slot: Slot, shot: Shot) -> void:
 	var player := slot.player # 播放器在事件间重复使用。
 	player.stop()
 	player.position = shot.audio_position
+	if shot.family == GroupBus.BITE_FAMILY:
+		player.bus = GroupBus.BITE_BUS
+	elif ExplosionMix.LIMITS.has(shot.family):
+		player.bus = ExplosionMix.BUS
+	else:
+		player.bus = &"SFX"
 	player.volume_db = shot.volume_db
 	player.pitch_scale = shot.pitch
-	player.attenuation_filter_cutoff_hz = Space.filter_frequency(shot.audio_position.length())
+	player.attenuation_filter_cutoff_hz = Space.filter_frequency(shot.audio_position)
 	player.stream = shot.stream
 	slot.current = shot
 	player.play()

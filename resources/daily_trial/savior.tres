@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/savior/savior_encounter_rules.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+split_member_hp = 50000
+prayer_interval_reduction = 1.0
+peace_burn_seconds = 2.0
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.savior.encounter"
+boss_type = 5
+timing = 5
+max_health_override = 300000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"tier4"
+natural_waves = 1
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 5.0
+summon_count = 2
+phase_two_summon_count = 3
+max_alive_periodic_summons = 8
+summon_zombie_weights = Dictionary[int, int]({1: 1})
+summon_tier_weights = Dictionary[StringName, int]({&"tier4": 1})
+extra_summon_every = 3
+extra_summon_type = 29
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "savior"
+revision = "1"
+title = "救主"
+description = "圣堂 · 噩梦 · 30 万生命\n半血分裂为三身，各 5 万生命。两阶段祈祷间隔分别为 7 秒和 5 秒。\n小怪与雕像全为四阶，每三批援军额外刷新一只大型融合僵尸。\n备战期常亮，救主登场即熄灯。雕像在黑暗中每 15 秒刷新。\n「没入安乐」的光柱命中植物时施加 2 秒灼烧。"
+stage_number = 102
+phase_kind = 2
+hold_church_lights_until_boss = true
+encounter = SubResource("TrialEncounter")

@@ -260,12 +260,12 @@ centered = false
 position = Vector2(56, -39)
 scale = Vector2(0.5, 0.592593)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_s1mso")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_1mhlx")
 advance_expression_base_node = NodePath("..")
@@ -280,8 +280,9 @@ parameters/StateMachine/BlendTree/TimeScale/scale = 3.0
 "parameters/StateMachine/BlendTree 2/TimeScale/scale" = 3.0
 parameters/TimeScale/scale = 1.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("20_d8wji")
+align_dynamic_lane_shots = true
 attack_bullet_type = 7
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Marker2DBullet")]
 
@@ -292,6 +293,8 @@ script = ExtResource("speed_timer")
 script = ExtResource("21_d8wji")
 can_attack_plant_status = 1
 can_attack_zombie_status = 9
+active_scope = 1
+active_prefer_air = true
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)

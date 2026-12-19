@@ -14,8 +14,12 @@ const Ice = preload("res://scripts/adventure/skills/eve_star_ice.gd")
 const FLIGHT_SOUND: AudioStream = preload("res://assets/adventure/audio/skills/eve_aurora_fall.ogg")
 ## 同步触地的咔响、冰层延展和晶体余音。
 const ICE_SOUND: AudioStream = preload("res://assets/adventure/audio/skills/eve_star_ice_freeze.ogg")
-## 每次施放的独立星弹数量。
-const SHOT_COUNT := 6
+## 玩家等级参数独立保存；固定Boss落星不读取这些值。
+var _shot_count: int = 6
+var _slow_seconds: float = 5.0
+var _charm_chance: float = 0.5
+var _ice_seconds: float = 5.0
+const EveHit = preload("res://scripts/adventure/skills/eve_skill_hit.gd")
 ## 六发起飞依次错开的战斗秒数。
 const LAUNCH_SPACING := 0.083
 ## Boss 的错序落星给每发从入场到爆鸣留出更宽的间隔。
@@ -26,12 +30,6 @@ const FLIGHT_CUE_DELAY := 0.07
 const IMPACT_DAMAGE := 200
 ## 以命中格为中心向两轴各延伸一格。
 const RADIUS := 1
-## 原生抗火特殊减速的战斗秒数。
-const SLOW_SECONDS := 5.0
-## 普通敌对僵尸每次实际落点命中后的独立魅惑概率。
-const CHARM_CHANCE := 0.50
-## 冰从落地到消散的总时长，与减速窗口相当；末段只做透明度演出。
-const ICE_SECONDS := 5.0
 ## 冰缘消散的战斗秒数。
 const ICE_FADE := 0.44
 ## 地表特效覆盖平台底图，低于第一行植株和僵尸。
@@ -89,6 +87,12 @@ var _flight_audio: AudioStream
 var _impact_audio: AudioStream
 ## 已按命中时刻排序的星弹记录。
 var _shots: Array[Shot] = []
+## 北极星专用的星弹画材，固定落星和借用技能维持默认造型。
+var _flight_type: Script = Flight
+## 维持表面拼接的落地画材。
+var _ice_type: Script = Ice
+## 只有本局实际穿着交警制服时播放一次出发哨。
+var _patrol_cue: AudioStream
 ## 从首发起飞计的战斗秒，暂停期间固定。
 var _clock := 0.0
 ## Cut-in 即将收完时允许推进飞行时钟。
@@ -100,9 +104,7 @@ var _reported_impacts: bool = false
 
 ## [param board] 中的 [param cell] 仍为可见、可定位的同一实际地块时返回 true。
 static func is_landing_cell(board: BoardRuntime, cell: PlantCell) -> bool:
-	return is_instance_valid(cell) and not cell.is_queued_for_deletion() and cell.is_visible_in_tree() \
-		and cell.board == board and board.cell_by_id(cell.cell_id) == cell \
-		and cell.size.x > 0.0 and cell.size.y > 0.0
+	return CharacterSkillTargetQuery.is_live_grid_cell(board, cell)
 
 ## 保存 [param context]、[param battle] 和随机 [param cast_seed]，为六发分配初始目标。
 ## 没有可锁定的敌人时，从合法 [param cells] 中优先选取不同的备用格。
@@ -112,8 +114,17 @@ static func is_landing_cell(board: BoardRuntime, cell: PlantCell) -> bool:
 func _init(context: CharacterSkillContext, battle: RepeaterShotContext,
 		cells: Array[PlantCell], cast_seed: int, fixed_impact: Callable = Callable(),
 		flight_audio: AudioStream = FLIGHT_SOUND, impact_audio: AudioStream = ICE_SOUND,
-		fixed_launch_times: PackedFloat32Array = PackedFloat32Array(), fixed_validity: Callable = Callable()) -> void:
+		fixed_launch_times: PackedFloat32Array = PackedFloat32Array(), fixed_validity: Callable = Callable(),
+		shot_count: int = 6, slow_seconds: float = 5.0, charm_chance: float = 0.5) -> void:
 	_context = context
+	if context != null and context.outfit_id() == EquipmentCatalog.EVE_TRAFFIC:
+		_flight_type = load("res://scripts/adventure/skills/city_life/eve_flight.gd")
+		_ice_type = load("res://scripts/adventure/skills/city_life/eve_ice.gd")
+		_patrol_cue = load("res://assets/adventure/audio/skills/city_life/chirp.ogg")
+	_shot_count = shot_count
+	_slow_seconds = slow_seconds
+	_charm_chance = charm_chance
+	_ice_seconds = slow_seconds if context != null else 5.0
 	_battle = battle
 	_fixed_impact = fixed_impact
 	_fixed_launch_times = fixed_launch_times
@@ -127,7 +138,7 @@ func _init(context: CharacterSkillContext, battle: RepeaterShotContext,
 	if context != null:
 		targets = _target_cells()
 	var available: Array[PlantCell] = cells.duplicate() # 无目标时优先无放回地覆盖合法位置。
-	var count: int = SHOT_COUNT if context != null else cells.size() # Boss 逐格使用已分配的真实落点。
+	var count: int = _shot_count if context != null else cells.size() # Boss 逐格使用已分配的真实落点。
 	for index: int in range(count): # 格数不足时仍保留每发独立身份。
 		var shot := Shot.new() # 每发持有同一条发射及落地记录。
 		shot.index = index
@@ -170,7 +181,7 @@ func _lock_target(shot: Shot, targets: Dictionary[int, PlantCell]) -> bool:
 			centers.append(Vector2(other.cell.row_col))
 	var midpoint := Vector2(_context.board.extent - Vector2i.ONE) * 0.5 # 首发优先选择靠棋盘边缘的敌人。
 	var picked := 0 # 当前最佳敌人的实例 ID。
-	var fewest_aims := SHOT_COUNT # 用本轮总发数作为锁定次数的初始上界。
+	var fewest_aims: int = _shot_count # 用本轮总发数作为锁定次数的初始上界。
 	var best_distance := -1.0 # 当前最佳候选与最近爆心的距离平方。
 	for target_id: int in targets: # 相同评分沿用权威敌人列表的顺序。
 		var address := Vector2(targets[target_id].row_col) # 以格数衡量远近，避免透视和平台偏移影响范围分布。
@@ -257,7 +268,7 @@ func _prepare_flight(shot: Shot, view_origin: Vector2) -> void:
 	var distance_in_tiles: float = minf(drop / tile.y, 7.2) # 非常小的地块也在同一轮雨幕内到达。
 	var duration: float = 0.43 + 0.062 * distance_in_tiles # 给后排更长的下坠时间，保持雨幕有节奏地扫过。
 	shot.impact_at = shot.launch_at + duration
-	shot.flight = Flight.new()
+	shot.flight = _flight_type.new()
 	shot.flight.z_as_relative = false
 	shot.flight.z_index = AIR_Z_INDEX
 	add_child(shot.flight)
@@ -344,10 +355,13 @@ func _sample(shot: Shot) -> void:
 		shot.flight_cued = true
 		if ice_age < 0.0:
 			_play_sound(_flight_audio, -8.0, pitch)
+			if _patrol_cue != null:
+				_play_sound(_patrol_cue, -4.0, 1.0)
+				_patrol_cue = null
 	if ice_age >= 0.0 and not shot.impacted:
 		shot.impacted = true
 		var cells: Array[PlantCell] = _footprint(shot.cell) # 同一组格同时决定渲染裁切和本发结算。
-		if ice_age < ICE_SECONDS:
+		if ice_age < _ice_seconds:
 			_show_impact(shot, cells, landing, displacement)
 		if ice_age < 0.18:
 			_play_sound(_impact_audio, -5.5 if _context == null else -7.0, pitch)
@@ -355,7 +369,7 @@ func _sample(shot: Shot) -> void:
 			_resolve_impact(cells)
 		elif _fixed_impact.is_valid():
 			_fixed_impact.call(cells)
-	if ice_age >= ICE_SECONDS:
+	if ice_age >= _ice_seconds:
 		_clear(shot)
 		return
 	if is_instance_valid(shot.flight):
@@ -365,13 +379,13 @@ func _sample(shot: Shot) -> void:
 			shot.flight = null
 	if is_instance_valid(shot.ice):
 		shot.ice.position = landing
-		shot.ice.set_age(ice_age, 1.0 - smoothstep(ICE_SECONDS - ICE_FADE, ICE_SECONDS, ice_age))
+		shot.ice.set_age(ice_age, 1.0 - smoothstep(_ice_seconds - ICE_FADE, _ice_seconds, ice_age))
 
 ## [param shot] 触地时从 [param landing] 向 [param cells] 凝冰；[param displacement] 修正实际的末段切线。
 func _show_impact(shot: Shot, cells: Array[PlantCell], landing: Vector2, displacement: Vector2) -> void:
 	var incoming: Vector2 = shot.flight.impact_tangent(displacement) if is_instance_valid(shot.flight) \
 		else (landing - shot.launch_anchor).normalized() # 裁去空中网格后仍按发射方向生成冰。
-	shot.ice = Ice.new()
+	shot.ice = _ice_type.new()
 	shot.ice.position = landing
 	shot.ice.z_as_relative = false
 	shot.ice.z_index = GROUND_Z_INDEX
@@ -395,13 +409,7 @@ func _resolve_impact(cells: Array[PlantCell]) -> void:
 	for target: Character000Base in _context.hostile_targets(): # 普通僵尸与可受击的僵王共用生命入口。
 		if not CharacterSkillTargetQuery.is_valid_hostile(_context, target) or not _inside(target, cells):
 			continue
-		target.be_attacked_bullet(IMPACT_DAMAGE, BulletRegistry.AttackMode.Norm, true, false, 0, -1, null, scope)
-		var zombie := target as Zombie000Base # 控制沿用寒冷与魅惑系统，不把设施或僵王当作普通僵尸。
-		if not CharacterSkillTargetQuery.can_receive_negative(_context, zombie):
-			continue
-		AdventureDeepCold.apply_to(zombie, _battle, SLOW_SECONDS, 0.0, AdventureIceShroomCast.ALL_ZOMBIE_STATUSES)
-		if _combat_random.randf() < CHARM_CHANCE:
-			AdventurePlantNegativeEffects.apply(zombie, AdventurePlantNegativeEffects.Kind.CHARM)
+		EveHit.apply(_context, target, IMPACT_DAMAGE, scope, _charm_chance, _slow_seconds, 0.0, _combat_random)
 
 ## 播放 [param stream] 的单次撞击或掠风，[param gain] 是分贝，[param pitch] 是音高倍率，随战斗一起暂停及清场。
 func _play_sound(stream: AudioStream, gain: float, pitch: float) -> void:

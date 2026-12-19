@@ -10,27 +10,27 @@ uniform vec2 mask_pixels_per_world = vec2(1.0);
 uniform float contour_width_world : hint_range(0.1, 3.0) = 1.15;
 
 // 裁切之外按透明处理，避免边缘采样延展成贴图矩形；输入始终是 L8 的红通道。
-float region_at(sampler2D mask_texture, vec2 mask_uv) {
-    if (any(lessThan(mask_uv, vec2(0.0))) || any(greaterThan(mask_uv, vec2(1.0)))) {
-        return 0.0;
-    }
-    return texture(mask_texture, mask_uv).r;
+bool in_region(vec2 mask_uv) {
+    return all(greaterThanEqual(mask_uv, vec2(0.0))) && all(lessThanEqual(mask_uv, vec2(1.0)));
 }
 
+// 展开在片元阶段以读取当前精灵的内建纹理；越界时仍不采样裁切蒙版。
+#define REGION_AT(uv) (in_region(uv) ? texture(TEXTURE, uv).r : 0.0)
+
 void fragment() {
-    float region_alpha = region_at(TEXTURE, UV);
+    float region_alpha = REGION_AT(UV);
     // 八方向等半径内缩，从同一份羽化轮廓取得柔和内沿，不向区域之外画光晕。
     vec2 ring_step = TEXTURE_PIXEL_SIZE * mask_pixels_per_world * contour_width_world;
     vec2 diagonal_step = ring_step * 0.70710678;
     float inner_alpha = region_alpha;
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV + vec2(ring_step.x, 0.0)));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV - vec2(ring_step.x, 0.0)));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV + vec2(0.0, ring_step.y)));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV - vec2(0.0, ring_step.y)));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV + diagonal_step));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV - diagonal_step));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV + vec2(diagonal_step.x, -diagonal_step.y)));
-    inner_alpha = min(inner_alpha, region_at(TEXTURE, UV + vec2(-diagonal_step.x, diagonal_step.y)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV + vec2(ring_step.x, 0.0)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV - vec2(ring_step.x, 0.0)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV + vec2(0.0, ring_step.y)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV - vec2(0.0, ring_step.y)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV + diagonal_step));
+    inner_alpha = min(inner_alpha, REGION_AT(UV - diagonal_step));
+    inner_alpha = min(inner_alpha, REGION_AT(UV + vec2(diagonal_step.x, -diagonal_step.y)));
+    inner_alpha = min(inner_alpha, REGION_AT(UV + vec2(-diagonal_step.x, diagonal_step.y)));
     float contour = region_alpha * smoothstep(0.0, 0.8, region_alpha - inner_alpha);
     // 区域内部只加少量近白光，边沿略强；缓慢的小幅呼吸不会盖住底图的明暗与色彩。
     float breathe = 0.975 + 0.025 * sin(effect_seconds * 1.6);

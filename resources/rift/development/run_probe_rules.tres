@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="RiftRunRules" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/run/rift_run_rules.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/rift/build/prototype_catalog.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/rift/development/cycle_probe.tres" id="3"]
+
+[ext_resource type="Resource" path="res://resources/rift/development/progression_probe.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+progression = ExtResource("4")
+content_id = "DEV_P4_BASE_ROSTER_PROBE_11"
+cycle = ExtResource("3")
+development_only = true
+build_catalog = ExtResource("2")
+initial_sun = 200
+loss_resolution = "advance"
+interrupted_battle = "replay_checkpoint"
+formation_between_rooms = "reset"
+noncombat_clear_reward = "explicit_only"
+weights = {"combat": 4, "elite": 1, "shop": 2, "blacksmith": 2, "event": 2}
+rooms = {
+"dev_battle_a": {"kind":"combat","label":"测试战斗 A","stage":104,"encounter":"res://resources/rift/encounters/resting_plain_prototype.tres","xp":20},
+"dev_battle_b": {"kind":"combat","label":"测试战斗 B","stage":104,"encounter":"res://resources/rift/development/encounter_b.tres","xp":20},
+"dev_elite": {"kind":"elite","label":"测试精英","stage":104,"encounter":"res://resources/rift/development/encounter_elite.tres","xp":35},
+"dev_shop": {"kind":"shop","label":"测试商店","actions":["buy_base","buy_ammo","buy_book","shop_upgrade"]},
+"dev_smith": {"kind":"blacksmith","label":"测试铁匠","actions":["smith_enchant","smith_reroll","smith_fusion","smith_upgrade_affix","smith_upgrade_book"]},
+"dev_event": {"kind":"event","label":"测试事件","actions":["event_a","event_b"]}
+}
+actions = {
+"buy_base":{"label":"随机基座（开发）","cost":30,"op":"reward","effects":[{"op":"draw_cards","kind":"base","count":1}]},
+"buy_ammo":{"label":"随机弹药（开发）","cost":30,"op":"reward","effects":[{"op":"draw_cards","kind":"projectile","count":1}]},
+"buy_book":{"label":"购入霜冻书","cost":25,"op":"reward","effects":[{"op":"book","id":"freeze_hit","quality":0}]},
+"shop_upgrade":{"label":"基座升星","cost":40,"op":"upgrade","stars":1},
+"smith_enchant":{"label":"附魔（消费所选书）","cost":10,"op":"enchant"},
+"smith_upgrade_affix":{"label":"测试提升已附词条品质","cost":20,"op":"upgrade_affix"},
+"smith_upgrade_book":{"label":"测试提升所选书品质","cost":20,"op":"upgrade_book"},
+"smith_reroll":{"label":"洗炼（所选词条）","cost":20,"op":"reroll","pool":[{"id":"first_shot","quality":0},{"id":"first_shot","quality":3},{"id":"freeze_hit","quality":1},{"id":"lightweight","quality":0},{"id":"death_spray","quality":0}]},
+"smith_fusion":{"label":"同类同星基座融合","cost":20,"op":"fusion","same_definition":true,"same_stars":true,"stars":1},
+"event_a":{"label":"选项 A（测试奖励）","cost":0,"op":"reward","effects":[{"op":"sun","amount":40},{"op":"book","id":"first_shot","quality":0}]},
+"event_b":{"label":"选项 B（无奖励）","cost":0,"op":"reward","effects":[]}
+}
+level_rewards = {
+"dev_capacity":{"label":"容量 +2","op":"reward","effects":[{"op":"capacity","amount":2}]},
+"dev_income":{"label":"以后战斗胜利阳光 +25","op":"reward","effects":[{"op":"bonus_sun","amount":25}]},
+"dev_cards":{"label":"随机三张构筑卡","op":"reward","effects":[{"op":"draw_cards","count":3}]},
+"dev_books":{"label":"随机三本附魔书","op":"reward","effects":[{"op":"draw_catalog_books","count":3}]}
+}

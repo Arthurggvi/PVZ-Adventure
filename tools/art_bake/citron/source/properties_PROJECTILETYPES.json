@@ -1,0 +1,142 @@
+[
+  {
+    "objclass": "ProjectilePropertySheet",
+    "aliases": [
+      "PlasmaBall"
+    ],
+    "objdata": {
+      "BaseDamage": 800,
+      "DamageFlags": [
+        "shooter"
+      ],
+      "HasShadow": false,
+      "CollisionFlags": [
+        "griditems",
+        "ground_zombies",
+        "off_ground_zombies"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 200.0,
+          "Max": 220.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        }
+      ],
+      "InitialScale": {
+        "Min": 1.25,
+        "Max": 1.25
+      },
+      "AttachedPAM": "POPANIM_EFFECTS_T_CITRON_CITRUS_ORB",
+      "AttachedPAMAnimationToPlay": [
+        "citron_citrus_orb",
+        "citron_citrus_orb2",
+        "citron_citrus_orb3"
+      ],
+      "AttachedPAMOffset": {
+        "x": -100.5,
+        "y": -97
+      },
+      "CollisionRect": {
+        "mX": -28.75,
+        "mY": -27.5,
+        "mWidth": 56.25,
+        "mHeight": 56.25
+      },
+      "ImpactPAM": "POPANIM_EFFECTS_T_CITRON_CITRUS_ORB_HIT",
+      "ImpactPAMAnimationToPlay": [
+        "animation",
+        "animation2",
+        "animation3"
+      ],
+      "ImpactSoundEvent": "Play_Plant_Future_Citron_Impact",
+      "ImpactSoundForce": true,
+      "ImpactOffset": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "objclass": "GiantPlasmaProjectileProps",
+    "aliases": [
+      "GiantPlasmaBall"
+    ],
+    "objdata": {
+      "ClassName": "GiantPlasmaProjectile",
+      "BaseDamage": 2500,
+      "DamageFlags": [
+        "shooter"
+      ],
+      "HasShadow": false,
+      "CollisionFlags": [
+        "griditems",
+        "ground_zombies",
+        "off_ground_zombies"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 200.0,
+          "Max": 220.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        }
+      ],
+      "InitialScale": {
+        "Min": 1.5,
+        "Max": 1.5
+      },
+      "AttachedPAM": "POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB",
+      "AttachedPAMAnimationToPlay": [
+        "Plantfood_Citron_Plasma_Orb"
+      ],
+      "AttachedPAMOffset": {
+        "x": -100.5,
+        "y": -97
+      },
+      "CollisionRect": {
+        "mX": -34.5,
+        "mY": -33.0,
+        "mWidth": 67.5,
+        "mHeight": 67.5
+      },
+      "ImpactPAM": "POPANIM_EFFECTS_CITRON_PLANTFOOD_ORB_HIT",
+      "ImpactPAMAnimationToPlay": [
+        "animation"
+      ],
+      "ImpactSoundEvent": "",
+      "ImpactOffset": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 20.0,
+          "Max": 20.0
+        }
+      ],
+      "MinTossAngle": 30.0,
+      "MaxTossAngle": 85.0,
+      "TossSpeed": 500.0,
+      "TossSpinRadiansPerSecond": -500.0
+    }
+  }
+]

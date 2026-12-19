@@ -28,6 +28,28 @@ enum E_JacksonStatus{
 @export var curr_jackson_status = E_JacksonStatus.Norm
 ## 召唤后的剩余停留秒数；负数表示本次响指尚未触发出怪。
 var _summon_hold_remaining := -1.0
+## Temporary visual ownership (e.g. urban dancer recovery). Logical attack
+## and formation state continues to update. Death always preempts it.
+var _visual_override: StringName = &""
+
+func begin_visual_override(clip: StringName) -> void:
+	_visual_override = clip
+	move_component._walking_end()
+	animation_player.play(clip)
+	animation_player.seek(0.0, true)
+	animation_player.pause()
+
+func end_visual_override() -> void:
+	if _visual_override.is_empty():
+		return
+	_visual_override = &""
+	if curr_jackson_status != E_JacksonStatus.Death:
+		var next := judge_curr_status()
+		if next != curr_jackson_status:
+			change_jackson_anim_status(curr_jackson_status, next)
+		else:
+			enter_status(next)
+
 
 ## 仅在召唤后的停留期间逐帧计时。
 func _ready() -> void:
@@ -106,6 +128,10 @@ func _process(delta: float) -> void:
 ## 进入新状态，切换动画和啃食伤害。
 ## [param new_value] 已写入状态机的新状态。
 func enter_status(new_value:E_JacksonStatus):
+	if new_value == E_JacksonStatus.Death:
+		_visual_override = &""
+	elif not _visual_override.is_empty():
+		return
 	match new_value:
 		E_JacksonStatus.Point:
 			_summon_hold_remaining = -1.0
@@ -144,7 +170,7 @@ func allow_dance():
 ## [param is_follow] 为真时从当前舞团进度 [param start_time] 接入；其余情况从动作起点播放。
 ## [param _speed] 保留舞团调用接口，实际播放速度由角色的速度信号设置。
 func anim_play(anim_name, curr_scale, start_time, _speed, is_follow:=false):
-	if curr_jackson_status != E_JacksonStatus.Norm:
+	if curr_jackson_status != E_JacksonStatus.Norm or not _visual_override.is_empty():
 		return
 	move_component._walking_end()
 	if anim_name == &"point":

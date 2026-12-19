@@ -45,8 +45,6 @@ func is_sleep_environment() -> bool:
 	var current_root: Node = get_tree().current_scene # 当前实际战斗或花园，避免借用旧关卡。
 	if current_root is MainGameManager:
 		return (current_root as MainGameManager).game_para.is_day
-	if current_root is GardenManager:
-		return (current_root as GardenManager).curr_bg_type == GardenManager.E_GardenBgType.GreenHouse
 	return false
 
 ## [param source_id] 为有效来源实例 ID；[param enabled] 为授予或撤销该来源。

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/eve_cross_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/snow_train_conductor_eve.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/eve_cross_meteor_cut_in.svg" id="art_sheet"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/eve_southern_cross_icon.webp" id="art_icon"]
+[ext_resource type="AudioStream" path="res://assets/adventure/audio/skills/eve_cross_enter.ogg" id="art_cue"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+
+[sub_resource type="AtlasTexture" id="Title"]
+atlas = ExtResource("art_sheet")
+region = Rect2(0, 0, 1032, 340)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="EntranceEmblem"]
+atlas = ExtResource("art_sheet")
+region = Rect2(1056, 16, 512, 512)
+filter_clip = true
+
+[resource]
+script = ExtResource("1")
+id = &"eve_polar_night"
+display_name = "南十字星"
+description = "随机瞄准至多4名敌人降下流星，十字范围800伤害，中心双倍，沉默8秒，30%魅惑。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(0.30, 0.84, 0.91, 1)
+cut_in_title = SubResource("Title")
+cut_in_emblem = SubResource("EntranceEmblem")
+icon = ExtResource("art_icon")
+cut_in_sound = ExtResource("art_cue")
+cooldown_seconds = 120.0
+max_rank_cooldown_seconds = 90.0
+starts_on_cooldown = false
+effect = SubResource("Effect")

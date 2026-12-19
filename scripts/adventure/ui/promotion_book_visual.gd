@@ -75,7 +75,10 @@ static func _sprite_bounds(sprite: Sprite2D) -> Rect2:
 		var frame_origin: Vector2 = Vector2(sprite.frame_coords) * drawn.size # 帧在源区域内的左上角。
 		if sprite.region_enabled:
 			frame_origin += sprite.region_rect.position
-		image = image.get_region(Rect2i(Rect2(frame_origin, drawn.size)))
+		var frame := Rect2i(Rect2(frame_origin, drawn.size)) # 空帧和亚像素裁片不参与头像居中。
+		if not frame.has_area():
+			return Rect2()
+		image = image.get_region(frame)
 	var used := Rect2(image.get_used_rect()) # 去掉当前帧周围的透明像素。
 	if sprite.flip_h:
 		used.position.x = drawn.size.x - used.end.x

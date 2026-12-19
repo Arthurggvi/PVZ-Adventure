@@ -1,11 +1,12 @@
 // 单弹五个窄四边形；每枚幻影在 GPU 上回算真实历史路径，无逐帧重建画布。
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/adventure/torchwood_heat.gdshaderinc"
 
 // 游戏飞行时间、入行位移、带方向的出膛速度。
-instance uniform vec4 flight = vec4(0.0, 0.0, 0.0, 300.0);
+uniform vec4 flight = vec4(0.0, 0.0, 0.0, 300.0);
 // 终结尾弹保留同一套拖影网格，仅使用暖色以辨认。
-instance uniform bool final_round = false;
+uniform bool final_round = false;
 varying flat float stamp;
 varying flat float reveal;
 varying flat float charge;
@@ -51,4 +52,5 @@ void fragment() {
 	tint = mix(tint, vec3(0.87, 1.0, 1.0), shine * (stamp < 0.5 ? 0.95 : 0.4));
 	float opacity = stamp < 0.5 ? 1.0 : (1.0 - stamp / 5.0) * (0.66 + 0.30 * charge);
 	COLOR = vec4(tint, reveal * opacity * (0.31 * soft_glow + 0.69 * core));
+	COLOR = torchwood_surface_heat(COLOR, FRAGCOORD.xy, TIME);
 }

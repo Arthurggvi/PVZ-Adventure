@@ -44,7 +44,7 @@ const CRUCIFIX_BIT := 1 << 5
 
 ## 当前环境状态，用于检测结构变化的切相时机。
 var _phase := Phase.LIT
-## 每个亮灯加熄灯周期中的进度，单位未暂停的真实秒。
+## 每个圣堂明暗周期或常黑雕像刷新周期的进度，单位未暂停的真实秒。
 var _cycle_seconds := 0.0
 ## 本阶段的亮灯窗口，切换难度时重新读取。
 var _lit_seconds := NORMAL_LIT_SECONDS
@@ -54,6 +54,8 @@ var _light_seconds := 0.0
 var _has_cycled := false
 ## Boss 登场或进入终末阶段后，本阶段保持环境熄灯。
 var _permanent_blackout := false
+## 是否让备战期保持亮灯，并在 Boss 登场后只运行雕像刷新计时。
+var _hold_lights_until_boss: bool = false
 ## 上一次可处理帧的单调时钟读数，避免倍速和掉帧改变熄灯间隔。
 var _last_ticks: int
 ## 当前已经改样的结构位掩码，每一区域独立等待脱离光照。
@@ -154,15 +156,18 @@ func play_phase(phase: StagePhaseDefinition) -> void:
 func _reset_cycle(phase: StagePhaseDefinition) -> void:
 	_lit_seconds = NIGHTMARE_LIT_SECONDS if phase != null and phase.kind == StagePhaseDefinition.Kind.NIGHTMARE else NORMAL_LIT_SECONDS
 	_permanent_blackout = phase != null and phase.kind == StagePhaseDefinition.Kind.TERMINAL
+	_hold_lights_until_boss = phase != null and phase.hold_church_lights_until_boss
 	_cycle_seconds = 0.0
 	_has_cycled = false
 	_last_ticks = Time.get_ticks_usec()
 
-## [param zombies] 首次发布存活 Boss 的登场时立即熄灯，本阶段的分裂与退场均不会复光。
+## [param zombies] 首次发布存活 Boss 时锁定熄灯，试炼从此刻起开始累计雕像刷新时间。
 func _on_living_bosses_changed(zombies: ZombieManager) -> void:
 	if _permanent_blackout or zombies.get_living_bosses().is_empty():
 		return
 	_permanent_blackout = true
+	if _hold_lights_until_boss:
+		_last_ticks = Time.get_ticks_usec()
 	_present(Phase.BLACKOUT, 1.0)
 
 ## [param fraction] 按本次原地熄灯进度插值 [param darkness_at_start] 和 [param reveal_at_start]。
@@ -214,6 +219,10 @@ func _process(_delta: float) -> void:
 	_plant_remains.advance(seconds)
 	if _permanent_blackout:
 		_present(Phase.BLACKOUT, 1.0)
+		if _hold_lights_until_boss:
+			_advance_statue_refresh(seconds)
+		return
+	if _hold_lights_until_boss:
 		return
 	_cycle_seconds += seconds
 	var cycle_duration: float = _lit_seconds + DARK_SECONDS # 当前难度的一整轮明暗时长。
@@ -237,6 +246,15 @@ func _process(_delta: float) -> void:
 	else:
 		_present(Phase.LIT, 0.0)
 
+## [param seconds] 为非暂停战斗的真实秒数，按完整明暗周期刷新雕像，始终保持熄灯。
+func _advance_statue_refresh(seconds: float) -> void:
+	_cycle_seconds += seconds
+	var interval: float = _lit_seconds + DARK_SECONDS # 沿用对应难度的整轮周期。
+	if _cycle_seconds >= interval:
+		_cycle_seconds = fposmod(_cycle_seconds, interval)
+		if is_instance_valid(_battle.adventure_runtime):
+			_battle.adventure_runtime.on_church_statue_refresh()
+
 ## 随镜头定位地表余热的读取范围，复制图像中未覆盖地板的像素没有余热语义。
 func _sync_residual_bounds() -> void:
 	var floor: Rect2 = _savior_battle.savior_channels.heat_bounds() # 合并各自的裂隙，没有有效网格时返回空矩形。
@@ -256,7 +274,8 @@ func _sync_residual_bounds() -> void:
 ## 提交 [param next_phase]、环境熄灯量 [param darkness] 和局部光权重 [param reveal_strength]。
 ## 复光时先在全黑帧还原原画。进入黑暗时，区域脱离光照后才换样。
 func _present(next_phase: Phase, darkness: float, reveal_strength: float = 1.0) -> void:
-	if next_phase != _phase:
+	var changed_phase: bool = next_phase != _phase # 只在真正切入常亮时归还缓冲，避免逐帧调整。
+	if changed_phase:
 		_phase = next_phase
 		if next_phase == Phase.BLACKOUT:
 			_pending = ((1 << STRUCTURES.size()) - 1) & ~_altered
@@ -284,6 +303,8 @@ func _present(next_phase: Phase, darkness: float, reveal_strength: float = 1.0) 
 	var needs_field: bool = next_phase != Phase.LIT and reveal_strength > 0.0 # 只有可见的局部光需要更新光场。
 	_field.set_rendering(needs_field)
 	if not needs_field:
+		if next_phase == Phase.LIT and changed_phase:
+			_field.release_idle_targets()
 		return
 	var viewport: Viewport = get_viewport() # 战斗和合成共用的主视口。
 	var bounds: Rect2 = viewport.get_visible_rect() # 支持实际窗口拉伸与镜头变换。

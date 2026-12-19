@@ -1,0 +1,23 @@
+[
+  {
+    "objclass": "PlantType",
+    "aliases": [
+      "citron"
+    ],
+    "objdata": {
+      "TypeName": "citron",
+      "PlantFramework": "PlantCitron",
+      "PlantResourceGroups": [
+        "PlantCitron",
+        "PlantCitronAudio"
+      ],
+      "Properties": "RTID(CitronDefault@PlantProperties)",
+      "AnimRigClass": "PlantAnimRig_Citron",
+      "PopAnim": "POPANIM_PLANT_CITRON",
+      "SeedChooserBigVerticalOffset": 0.23,
+      "SeedChooserBigHorizontalOffset": -0.025,
+      "SeedChooserBigScale": 1.5,
+      "HomeWorld": "future"
+    }
+  }
+]

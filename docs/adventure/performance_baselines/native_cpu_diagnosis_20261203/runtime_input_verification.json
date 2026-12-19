@@ -1,0 +1,17 @@
+{
+  "phase": "after",
+  "files": 33329,
+  "bytes": 3098030293,
+  "import_cache_files": 14777,
+  "import_cache_bytes": 2139246431,
+  "seconds": 47.34400000004098,
+  "logical_missing": [],
+  "logical_changed": [],
+  "logical_unexpected": [],
+  "sha256": "9a799b5b0d8033a768ad4620a5336e7b63d20fbbc76a18d0fafdb3de712213c9",
+  "retrospective_limit": "v1/v2 logical resource hashes were frozen, but imported-cache contents were not independently hash-frozen at their run start. This full imported-cache manifest starts prospectively with v3.",
+  "full_missing": [],
+  "full_extra": [],
+  "full_changed": [],
+  "ok": true
+}

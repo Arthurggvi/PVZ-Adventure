@@ -2,6 +2,8 @@
 extends RefCounted
 class_name DamageTransferEffect
 
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
+
 ## 一项护卫来源和它使用的地块宽度。
 class Protection:
 	## 护卫实例。节点引用不延长其寿命。
@@ -44,7 +46,7 @@ func select_protector(victim: Zombie000Base) -> Zombie000Base:
 		_candidates.assign(_sources.values())
 		_dirty = false
 	if _candidates.is_empty() or not is_instance_valid(victim) or victim.is_death \
-			or victim.is_hypno or victim.lane < 0:
+			or victim.lane < 0:
 		return null
 	var chosen: Zombie000Base = null # 当前最近的有效护卫。
 	var chosen_id: int = 0 # 相同距离取较早的实例身份。
@@ -54,7 +56,7 @@ func select_protector(victim: Zombie000Base) -> Zombie000Base:
 	for entry: Protection in _candidates: # 保存候选来源，护甲及位置每次即时判断。
 		var protector: Zombie000Base = entry.protector # 可能在本帧前一击中已失效。
 		if not is_instance_valid(protector) or protector == victim or protector.is_death \
-				or protector.is_hypno or protector.is_queued_for_deletion() or protector.lane < 0:
+				or not FactionRules.are_allies(protector, victim) or protector.is_queued_for_deletion() or protector.lane < 0:
 			continue
 		var lane_distance: int = absi(protector.lane - victim_lane) # 相邻行最多差一。
 		if lane_distance > 1:
@@ -62,15 +64,21 @@ func select_protector(victim: Zombie000Base) -> Zombie000Base:
 		var dx: float = absf(protector.global_position.x - victim_x) # 一格以内才有转伤资格。
 		if dx > entry.width:
 			continue
+		var distance: float = dx + float(lane_distance) * entry.width # 真实格宽统一横纵距离。
+		# 同次只读竞选中，不能胜过已合格护卫的候选无需再查询护甲和受击形状。
+		# 保留原遍历顺序与近似同距规则，不跨命中复用位置或资格。
+		if not (distance < closest or (is_equal_approx(distance, closest) \
+				and (chosen == null or entry.protector_id < chosen_id))):
+			continue
 		var health := protector.hp_component as HpComponentZombie # 已登记护卫持有生命组件。
 		if not is_instance_valid(health) or health.curr_hp_armor1 <= 0:
 			continue
-		var distance: float = dx + float(lane_distance) * entry.width # 真实格宽统一横纵距离。
-		if distance < closest or (is_equal_approx(distance, closest) \
-				and (chosen == null or entry.protector_id < chosen_id)):
-			chosen = protector
-			chosen_id = entry.protector_id
-			closest = distance
+		var hurt_box: HurtBoxComponent = protector.hurt_box_component # 场外护卫不能让场内目标的命中落空。
+		if is_instance_valid(hurt_box) and not hurt_box.is_in_battle_view():
+			continue
+		chosen = protector
+		chosen_id = entry.protector_id
+		closest = distance
 	return chosen
 
 

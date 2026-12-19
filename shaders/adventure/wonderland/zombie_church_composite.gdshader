@@ -20,21 +20,23 @@ const vec3 RED_TINT = vec3(1.0, 0.26, 0.17);
 const float LANTERN_EXPOSURE = 0.255;
 const float RED_LIGHT_MULTIPLIER = 2.0;
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec2 reveal = vec2(0.0); // 常亮和复光间隙都无需采样光场。
 	float red_reveal = 0.0;
 	if (ambient < 1.0 && reveal_strength > 0.0) {
-		vec3 field = texture(light_field, SCREEN_UV).rgb;
+		vec3 field = texture(light_field, game_uv(SCREEN_UV)).rgb;
 		reveal = vec2(field.b / warm_radiance_scale, field.g) * reveal_strength;
 		if (has_red_light) {
-			vec3 red = texture(red_light_field, SCREEN_UV).rgb;
+			vec3 red = texture(red_light_field, game_uv(SCREEN_UV)).rgb;
 			red_reveal = red.b * reveal_strength;
 			reveal.r *= 1.0 - 0.27 * red.g * reveal_strength;
 		}
 	}
 	float visibility = clamp(max(max(reveal.r, reveal.g), red_reveal), 0.0, 1.0);
-	bool may_have_heat = all(greaterThan(SCREEN_UV, residual_bounds.xy))
-		&& all(lessThan(SCREEN_UV, residual_bounds.zw));
+	bool may_have_heat = all(greaterThan(game_uv(SCREEN_UV), residual_bounds.xy))
+		&& all(lessThan(game_uv(SCREEN_UV), residual_bounds.zw));
 	vec3 scene_color = vec3(0.0); // 无覆盖时直接输出不透明纯黑。
 	if (ambient > 0.0 || visibility > 0.0 || may_have_heat) {
 		vec4 world_pixel = textureLod(world_texture, SCREEN_UV, 0.0);

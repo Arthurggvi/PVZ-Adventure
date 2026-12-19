@@ -1,0 +1,11 @@
+{
+  "title": "Factory Warning Buzzer",
+  "author": "qubodup",
+  "source_original": "22 Ton Bridge Crane (up down horn and move), AstraPLanetshine",
+  "license": "CC0 1.0",
+  "page": "https://freesound.org/people/qubodup/sounds/832414/",
+  "audio_preview": "https://cdn.freesound.org/previews/832/832414_71257-hq.mp3",
+  "download_sha256": "36b798f34ec06999ff8de1377055516f1ad4b7423733fdc1db2474f0ad7e69aa",
+  "edits": "V4: one fixed-pitch horn call every 1.400 seconds; identical sampled onset, short release, chamber reflection taps, bounded peak. No grouped three-call rhythm.",
+  "loop_period_seconds": 1.4
+}

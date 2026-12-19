@@ -169,6 +169,20 @@ func _salvos_and_air() -> void:
 		check(projectiles().size() == 1, "burst starts with only the first shot")
 		await wait_frames(26)
 		check(projectiles().size() == 5, "burst releases five shots on the native field")
+		var darts: Array[BulletLinear007Cactus] = projectiles() # 核对同轮伤害和标记分别结算。
+		var victim: Zombie000Base = spawn(Vector2i(0, 6)) # 真实生命组件承接五颗针。
+		if darts.size() == 5 and victim != null:
+			var damage_before: int = victim.hp_component.curr_hp # 首次命中之前的原始血池。
+			var expected: int = darts[0].attack_value # 第一颗未吃到自身刚施加的创伤。
+			for index: int in range(darts.size()): # 额外针只吃有界附伤，不再叠加创伤。
+				if index > 0:
+					check(darts[index].attack_value <= ceili(darts[0].attack_value * 0.1), "extra burst needles have ten percent damage")
+					expected += darts[index].attack_value + mini(20, darts[index].attack_value * 2)
+				darts[index].attack_once(victim)
+			check(victim.hp_component.cactus_wound_stacks == 20 and damage_before - victim.hp_component.curr_hp == expected,
+				"five real hits share one wound application with bounded secondary damage")
+			victim.hp_component.cactus_wound_stacks += 300
+			check(victim.hp_component.cactus_wound_stacks == 50, "wound stacking and inheritance share the target cap")
 	await reset_field()
 	var fan: Plant027Cactus = plant_at(Vector2i(4, 1), [0, 3, 5, 7]) # 低高态分别提供90%和40%额外攻速。
 	if fan != null:
@@ -238,8 +252,8 @@ func _shock_and_thunder() -> void:
 	check(origin.hp_component.curr_hp == 30000 and sibling.hp_component.curr_hp == 30000, "thunder waits for its fifth mark")
 	apply_status(origin, Status.CACTUS_THUNDER, 1, runtime, shot)
 	await wait_frames(3)
-	check(origin.hp_component.curr_hp == 28200 and sibling.hp_component.curr_hp == 28200
-		and adjacent.hp_component.curr_hp == 30000, "one 1800 damage strike covers only the actual cell")
+	check(origin.hp_component.curr_hp == 29940 and sibling.hp_component.curr_hp == 29940
+		and adjacent.hp_component.curr_hp == 30000, "one 60 damage strike covers only the actual cell")
 	if DisplayServer.get_name() != "headless":
 		_check_sky_strike(runtime, game.board.cell_at(Vector2i(4, 4)))
 	var lethal_plant: Plant027Cactus = plant_at(Vector2i(4, 0), [0, 3, 5]) # 用实际第五发杀死同格的一只。
@@ -250,7 +264,7 @@ func _shock_and_thunder() -> void:
 		lethal_plant.attack_component._shoot_bullet()
 		projectiles().back().attack_once(origin)
 		await wait_frames(4)
-		check(sibling.hp_component.curr_hp == 26400 and adjacent.hp_component.curr_hp == 30000,
+		check(sibling.hp_component.curr_hp == 29880 and adjacent.hp_component.curr_hp == 30000,
 			"lethal fifth shot still strikes the original actual cell")
 	await reset_field()
 
@@ -311,12 +325,12 @@ func _stress() -> void:
 			target.global_position.x += float(index / 6) * 7.0
 			targets.append(target)
 	await wait_frames(4)
-	for target: Zombie000Base in targets: # 满栈或超可见栈不改变实际创伤。
+	for target: Zombie000Base in targets: # 多次施加仍共用目标层数上限。
 		apply_status(target, Status.CACTUS_WOUND, 300, runtime, shot)
 		apply_status(target, Status.CACTUS_SHOCK, 1, runtime, shot)
 	if DisplayServer.get_name() != "headless":
 		var quills: Node = targets[0].get_node_or_null(^"CactusWoundQuills") # 真实台面上实际分配的绘制项。
-		check(quills != null and quills._shown == 12 and quills._anchors.size() <= 4
+		check(quills != null and quills._shown == 3 and quills._anchors.size() <= 4
 			and not quills.is_processing(), "wounds preserve a static visual budget")
 	plant.be_shovel_kill()
 	var samples := PackedInt64Array() # 只记录真正执行链的帧。
@@ -327,10 +341,10 @@ func _stress() -> void:
 			await wait_frames(1)
 			if runtime.last_resolution_usec > 20:
 				samples.append(runtime.last_resolution_usec)
-	var loss: int = 0 # 创伤让本次伤害变为301，跳跃则为310。
+	var loss: int = 0 # 微量攻击附伤封顶后本击为3，跳跃为30。
 	for target: Zombie000Base in targets: # 总损失给出完整的无丢弃结果。
 		loss += 30000 - target.hp_component.curr_hp
-	check(loss == 96 * 4 * (301 + 3 * 310), "dense marks retain every jump and all 300 wound stacks")
+	check(loss == 96 * 4 * (3 + 3 * 30), "dense marks retain every jump with capped wound damage")
 	samples.sort()
 	if not samples.is_empty():
 		print("CACTUS_STRESS targets=", targets.size(), " hops=", 96 * 4 * 3, " p95_ms=", samples[floori(samples.size() * 0.95)] / 1000.0)

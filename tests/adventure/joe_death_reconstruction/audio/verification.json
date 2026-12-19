@@ -1,0 +1,42 @@
+{
+  "audio": [
+    {
+      "file": "joe_death_continue.ogg",
+      "decoded_frames": 240000,
+      "duration": 5.0,
+      "sample_peak_dbfs": -2.002,
+      "maximum_peak_time": 2.71104
+    },
+    {
+      "file": "joe_death_continue.wav",
+      "decoded_frames": 240000,
+      "duration": 5.0,
+      "sample_peak_dbfs": -1.8,
+      "maximum_peak_time": 2.72077
+    },
+    {
+      "file": "joe_death_final.ogg",
+      "decoded_frames": 384000,
+      "duration": 8.0,
+      "sample_peak_dbfs": -1.514,
+      "maximum_peak_time": 4.47077
+    },
+    {
+      "file": "joe_death_final.wav",
+      "decoded_frames": 384000,
+      "duration": 8.0,
+      "sample_peak_dbfs": -1.8,
+      "maximum_peak_time": 4.47077
+    }
+  ],
+  "source_hashes_verified": 14,
+  "python_line_counts": {
+    "analyse_audio.py": 41,
+    "audio_lib.py": 110,
+    "build_audio.py": 109,
+    "fetch_sources.py": 33,
+    "finalize_metadata.py": 27,
+    "inspect_sources.py": 18,
+    "verify_audio.py": 35
+  }
+}

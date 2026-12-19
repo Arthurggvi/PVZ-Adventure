@@ -1,0 +1,117 @@
+from pathlib import Path
+import json,re
+root=Path(r"D:\Dev\PvZ\_review\projectile_kernel_gpu_20261202")
+w=root.parent
+originals={}
+def write(rel,s):
+ p=root/rel
+ if rel not in originals:originals[rel]=p.read_bytes().hex() if p.exists() else None
+ p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s,"utf-8",newline="\n")
+def read(rel):return (root/rel).read_text("utf-8")
+def edit(rel,a,b):
+ s=read(rel);assert s.count(a)==1,(rel,a);write(rel,s.replace(a,b))
+# Reuse verified GPU math; no MultiMesh or reordered canvas items on native backend.
+s=read("shaders/adventure/compact_pea_gpu_pose.gdshader")
+s=s.replace("uniform sampler2D pose_keys : filter_nearest, repeat_disable;","uniform sampler2D pose_keys : filter_nearest, repeat_disable;\ninstance uniform vec4 shot_state = vec4(0.0,0.0,4.0,0.0);")
+s=s.replace("INSTANCE_CUSTOM.r+INSTANCE_CUSTOM.g/128.0","shot_state.x")
+s=s.replace("INSTANCE_CUSTOM.a","shot_state.z").replace("INSTANCE_CUSTOM.b","shot_state.y")
+write("shaders/adventure/fire_pea_native_pose.gdshader",s)
+# Native view uses a single phase state; no other runtime animation or per-sprite properties.
+src=read("scripts/bullet/kernel/projectile_gpu_visual_batch.gd")
+state=src[src.index("## 与火炬权威"):src.index("var _buffer")]
+write("scripts/fx/bullet_effect/fire_pea_flight_pose.gd","""## 标准火豆的共享GPU原生姿态。原弹体仍拥有全部碰撞、伤害和相位权限。
+extends MeshInstance2D
+
+"""+state+"""
+## 单位为原生动画秒数，原播放倍率1.5；暂停随原弹体继承。
+var phase := 0.0
+var _palette := 0
+
+func _ready() -> void:
+	set_phase(0.0)
+
+## [param value] 原生播放相位，不是游戏秒数。
+func set_phase(value: float) -> void:
+	phase=fposmod(value,2.0)
+	set_instance_shader_parameter(&"shot_state",Vector4(phase,float(_palette),float(discrete_state(phase)),0.0))
+
+## [param tint] 只切换原生火舌色阶，不改身体乘色。
+func set_flame_tint(tint: Color) -> void:
+	var index: int = PALETTES.find(tint)
+	assert(index>=0,"unknown native fire tint")
+	_palette=index
+	set_phase(phase)
+
+func _process(delta: float) -> void:
+	set_phase(phase+delta*1.5)
+""")
+write("scenes/fx/fire_pea_flight_pose.tscn",'''[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/fire_pea_flight_pose.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/adventure/fire_pea_native_pose.gdshader" id="2"]
+[ext_resource type="ArrayMesh" path="res://resources/fx/fire_pea_pose_mesh.res" id="3"]
+[ext_resource type="Texture2D" path="res://resources/fx/fire_pea_pose_atlas.res" id="4"]
+[ext_resource type="Texture2D" path="res://resources/fx/fire_pea_pose_keys.res" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pose"]
+shader = ExtResource("2")
+shader_parameter/pose_keys = ExtResource("5")
+
+[node name="FirePeaFlightPose" type="MeshInstance2D"]
+material = SubResource("ShaderMaterial_pose")
+mesh = ExtResource("3")
+texture = ExtResource("4")
+script = ExtResource("1")
+''')
+p="scenes/bullet/bullet_006_pea_fire.tscn"
+s=read(p).replace("load_steps=14","load_steps=15")
+s=s.replace('[sub_resource type="Animation" id="Animation_dty4y"]','[ext_resource type="PackedScene" path="res://scenes/fx/fire_pea_flight_pose.tscn" id="18_pose"]\n\n[sub_resource type="Animation" id="Animation_dty4y"]',1)
+s=s.replace("bullet_type = 6\nattack_value = 40","bullet_type = 6\ncompact_flight_scene = ExtResource(\"18_pose\")\nattack_value = 40",1)
+write(p,s)
+p="scripts/bullet/bullet_006_pea_fire.gd"
+s=read(p)
+s=s.replace("var enable_base_splash: bool = true","""var enable_base_splash: bool = true
+## 场景依赖随真实火豆加载；未知视觉能力保持原生后端。
+@export var compact_flight_scene: PackedScene
+## 仅当前标准火豆拥有，不参与任何战斗事务。
+var _flight_pose: MeshInstance2D""")
+s=s.replace('\tanim_lib.play(&"ALL_ANIMS")','\tif not _install_compact_flight():\n\t\tanim_lib.play(&"ALL_ANIMS")',1)
+s+='''
+## 只在真实标准原版火豆启用；不接管继承变种、独立模式或相位表现。
+func _install_compact_flight() -> bool:
+	if "--native-fire-pose" not in OS.get_cmdline_user_args(): return false
+	if compact_flight_scene==null or DisplayServer.get_name()=="headless" or not use_native_payload_status or not enable_base_splash or flight_binding!=null: return false
+	if get_script().resource_path!="res://scripts/bullet/bullet_006_pea_fire.gd": return false
+	var game: MainGameManager = Global.main_game
+	if not is_instance_valid(game) or not game.is_ancestor_of(self) or game.game_para.battle_policy!=null or is_instance_valid(game.battle_phase_policy): return false
+	var skills: CharacterSkillLoadout = AdventureSession.character_skill_loadout_for(game.game_para)
+	if skills!=null and skills.character_id()==&"lilizi": return false
+	if body.material!=null or body.use_parent_material: return false
+	# 同一父项、同一层级、同一弹体身份；不跨弹合批，不改变遮挡。
+	var old: Node2D = body.get_node(^"BulletBodyCorrect")
+	_flight_pose=compact_flight_scene.instantiate() as MeshInstance2D
+	body.add_child(_flight_pose)
+	body.move_child(_flight_pose,old.get_index())
+	if torchwood_infusion!=null: _flight_pose.set_flame_tint(torchwood_infusion.tint())
+	body.remove_child(old)
+	old.queue_free()
+	body.remove_child(anim_lib)
+	anim_lib.queue_free()
+	anim_lib=null
+	return true
+
+## 原生强化仍由基类处理身体颜色；新后端接收相同火舌色阶。
+func show_torchwood_infusion() -> void:
+	super()
+	if is_instance_valid(_flight_pose): _flight_pose.set_flame_tint(torchwood_infusion.tint())
+'''
+write(p,s)
+# Benchmark native actual admission count.
+p="tools/performance/dense_barrage_probe.gd"
+s=read(p)
+s=s.replace("var _peak := 0","var _peak := 0\nvar _native_pose_peak := 0",1)
+s=s.replace("\t_peak = maxi(_peak,_battle.bullets.get_child_count())","\t_peak = maxi(_peak,_battle.bullets.get_child_count())\n\t\tif Engine.get_physics_frames()%60==0:\n\t\t\tvar n:=0\n\t\t\tfor child: Node in _battle.bullets.get_children():\n\t\t\t\tif child is Bullet006PeaFire and is_instance_valid(child._flight_pose): n+=1\n\t\t\t_native_pose_peak=maxi(_native_pose_peak,n)",1)
+s=s.replace('report["actors"] = Stage.actor_counts(_battle)','report["actors"] = Stage.actor_counts(_battle)\n\treport["native_pose_peak"]=_native_pose_peak',1)
+write(p,s)
+(w/"projectile_native_visual_originals.json").write_text(json.dumps(originals),"utf-8")
+print("NATIVE_VISUAL_INSTALLED",len(originals))

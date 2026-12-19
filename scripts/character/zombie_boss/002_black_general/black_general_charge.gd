@@ -2,7 +2,7 @@
 extends RefCounted
 class_name BlackGeneralCharge
 
-## 二阶段转场影子施加的劣化强度，沿用生命组件的最高值规则。
+## 二阶段冲锋残影施加的劣化强度，沿用生命组件的最高值规则。
 const SHADOW_DEGRADATION: float = 0.10
 
 ## 本次冲锋已命中的植物 ID，防止一株高血植物每帧重复受伤。

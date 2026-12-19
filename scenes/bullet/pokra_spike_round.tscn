@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="Base"]
+[ext_resource type="Script" path="res://scripts/bullet/bullet_024_pokra_spike.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/pokra_spike_visual.tscn" id="Visual"]
+
+[sub_resource type="RectangleShape2D" id="Contact"]
+size = Vector2(35,14)
+
+[node name="PokraSpike" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+bullet_type = 24
+attack_value = 100
+max_attack_num = -1
+unique_target_hits = true
+speed = 650.0
+type_bullet_SFX = 0
+
+[node name="BulletShadow" parent="." index="0"]
+visible = false
+
+[node name="PokraSpikeVisual" parent="Body" index="1" instance=ExtResource("Visual")]
+
+[node name="BulletEffect" parent="." index="2"]
+is_bullet_effect = false
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("Contact")

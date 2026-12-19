@@ -21,6 +21,9 @@ var controls: Dictionary = {}
 var _badges: Dictionary = {}
 ## 使用呼吸引导的常驻主入口。
 var _guide_id := ""
+## 按需显示的解锁建筑及其定位范围，保留港口原有的常驻引导。
+var _guided_entry := ""
+var _guided_anchor: Control
 ## 当前呼吸周期内经过的秒数。
 var _guide_elapsed := 0.0
 ## 上次发出的引导强度，避免聚焦或隐藏后重复写入材质。
@@ -77,12 +80,39 @@ func _process(delta: float) -> void:
 	refresh_target()
 	_guide_elapsed = fposmod(_guide_elapsed + delta, GUIDE_PERIOD_SECONDS)
 	var wave: float = 0.5 - 0.5 * cos(TAU * _guide_elapsed / GUIDE_PERIOD_SECONDS) # 余弦首尾平滑，最低亮度仍保留提示。
+	var goal := Rect2() # 任务按钮属于工具栏画布，先转回本层的原画坐标。
+	if Global.mobile.enabled:
+		var tab := AdventureToolbar.mobile_goal_rect() # 含当前挖孔、字号、界面缩放产生的实际占位。
+		if tab.has_area():
+			goal = get_global_transform_with_canvas().affine_inverse() * tab.grow(8.0)
 	for id: String in _badges: # 只给常驻主入口分配呼吸强度。
 		var badge: Control = _badges[id] # 同一牌匾负责焦点过渡和呼吸亮度。
-		var strength: float = badge.advance(delta, lerpf(0.24, 0.72, wave) if id == _guide_id else 0.0) # 共用平滑焦点后得到最终边缘亮度。
+		var strength: float = badge.advance(delta, lerpf(0.24, 0.72, wave) if id == _guide_id or id == _guided_entry else 0.0, goal) # 共用平滑焦点后得到最终边缘亮度。
 		if id == _guide_id and strength != _last_guide_strength:
 			_last_guide_strength = strength
 			guide_changed.emit(id, strength)
+
+## 从 [param id] 的真实命中轮廓取得提示目标。空 ID 同时撤下定位和牌匾脉冲。
+func guide_entry(id: String) -> Control:
+	if id == _guided_entry:
+		return _guided_anchor
+	if is_instance_valid(_guided_anchor):
+		_guided_anchor.queue_free()
+		_guided_anchor = null
+	_guided_entry = id
+	if not controls.has(id):
+		return null
+	var hit: Control = controls[id] # 绘图和点击仍沿用现有建筑。
+	var bounds := Rect2() # 与同一母图单位下的全部点击区域对齐。
+	for outline: PackedVector2Array in hit.outlines:
+		for point: Vector2 in outline:
+			bounds = bounds.expand(point) if bounds.has_area() else Rect2(point, Vector2.ONE)
+	_guided_anchor = Control.new()
+	_guided_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guided_anchor.position = bounds.position
+	_guided_anchor.size = bounds.size
+	add_child(_guided_anchor)
+	return _guided_anchor
 
 ## 同时处理真实 UI 遮挡、键盘焦点与模态；窗口开启后立即取消背景反馈。
 func refresh_target() -> void:

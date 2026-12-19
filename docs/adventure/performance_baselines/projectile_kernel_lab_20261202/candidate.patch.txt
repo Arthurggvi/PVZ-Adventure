@@ -1,0 +1,4347 @@
+READ-ONLY DIFF: each original line is prefixed with |; use candidate_sources.json for exact restoration.
+|--- a/scripts/adventure/research/torchwood_infusion.gd
+|+++ b/scripts/adventure/research/torchwood_infusion.gd
+|@@ -55,14 +55,12 @@
+| 	return infusion
+|
+| ## [param bullet] 真正经过的实体；记录唯一印记后，原伤害只乘一次。
+|-func grant(bullet: Bullet000NormBase) -> void:
+|+func grant(bullet: Variant) -> void:
+| 	if bullet.torchwood_infusion != null:
+| 		return
+| 	bullet.torchwood_infusion = self
+| 	bullet.attack_value = maxi(0, roundi(bullet.attack_value * factor))
+|-	var splash: SpatterComponent = bullet.get_node_or_null("SpatterComponent") as SpatterComponent
+|-	if splash != null:
+|-		splash.apply_damage_multiplier(factor)
+|+	bullet._scale_torchwood_splash(factor) # 同一冻结增幅，节点和数据端口各自持有溅射基数。
+| 	bullet.on_torchwood_amplified(factor)
+| 	bullet.show_torchwood_infusion()
+| 	present(bullet.global_position, bullet.direction)
+|--- a/scripts/adventure/research/umbrella_reflection.gd
+|+++ b/scripts/adventure/research/umbrella_reflection.gd
+|@@ -100,8 +100,8 @@
+| 	return result
+|
+| ## 同一弹体仅反弹一次；保留母弹伤害与已有词条，敌弹改阵营、清除旧攻击归因。
+|-static func reflect(bullet: Bullet000NormBase, guard: Plant038UmbrellaLeaf, point: Vector2) -> bool:
+|-	if bullet.umbrella_reflected or bullet.is_queued_for_deletion() or not bullet.is_attack_active() \
+|+static func reflect(bullet: Variant, guard: Plant038UmbrellaLeaf, point: Vector2) -> bool:
+|+	if bullet.umbrella_reflected or bullet._projectile_retired() or not bullet.is_attack_active() \
+| 			or not Plant038UmbrellaLeaf.active_guard(guard) or not guard.has_rule("umbrella_reflect"):
+| 		return false
+| 	var hostile: bool = bullet.bullet_camp == CharacterRegistry.CharacterType.Zombie
+|@@ -109,7 +109,7 @@
+| 	bullet.global_position = point + Vector2(3.0,0.0)
+| 	var parent := bullet.get_parent() as Node2D
+| 	bullet.direction = parent.global_transform.affine_inverse().basis_xform(Vector2.RIGHT).normalized()
+|-	bullet.body.rotation = bullet.direction.angle()
+|+	bullet._set_body_direction()
+| 	bullet.speed *= float(guard.promotion_rules["umbrella_reflect"].speed_multiplier)
+| 	bullet.start_world_position = bullet.global_position
+| 	bullet.start_pos = bullet.position
+|@@ -126,9 +126,7 @@
+| 	if guard.has_rule("umbrella_magic") and (int(bullet.bullet_type) in PEAS or int(bullet.bullet_type)==8):
+| 		var multiplier: float = float(guard.promotion_rules["umbrella_magic"].damage_multiplier)
+| 		bullet.attack_value = roundi(bullet.attack_value*multiplier)
+|-		var splash := bullet.get_node_or_null(^"SpatterComponent") as SpatterComponent
+|-		if splash != null:
+|-			splash.apply_damage_multiplier(multiplier)
+|+		bullet._scale_torchwood_splash(multiplier)
+| 		bullet.on_torchwood_amplified(multiplier)
+| 		if int(bullet.bullet_type) in PEAS:
+| 			bullet.max_attack_num = -1
+|@@ -138,7 +136,7 @@
+| 			bullet.umbrella_homing = true
+| 			bullet.is_activate_lane = false
+| 	# 保留既有命中账本：反弹不得重置其他同轮子弹共享的命中记录。
+|-	bullet.body.modulate *= Color(1.08,1.26,1.16)
+|+	bullet._multiply_body_tint(Color(1.08,1.26,1.16))
+| 	guard.trigger_guard()
+| 	Visual.emit_at(guard,point,&"reflect")
+| 	if hostile:
+|--- a/scripts/bullet/bullet_000_linear_base.gd
+|+++ b/scripts/bullet/bullet_000_linear_base.gd
+|@@ -1,142 +1,136 @@
+|-extends Bullet000NormBase
+|-class_name BulletLinear000Base
+|-## 直线移动子弹基类
+|-
+|-## 线性移动组件
+|-@onready var movement_component: BulletMovementLinear = $MovementComponent
+|-## 只有被原版卡火炬暂缓的弹体才需要再次检查重叠，普通弹体没有逐帧扫场开销。
+|-var _torchwood_hit_pending: bool = false
+|-const UmbrellaFlight = preload("res://scripts/adventure/research/umbrella_reflection.gd")
+|-## 三线路径换行使用同一条时间曲线；过火只换弹体，不截断正在进行的入行动画。
+|-const ENTRY_Y_SECONDS: float = 0.3
+|-var _entry_y_tween: Tween
+|-var _entry_y_start: float = 0.0
+|-var _entry_y_target: float = 0.0
+|-var _entry_y_elapsed: float = 0.0
+|-
+|-## 对僵尸敌人造成伤害,直线类子弹重写
+|-func _attack_zombie(zombie:Zombie000Base):
+|-	## 从后面攻击僵尸的子弹，正常伤害类型子弹攻击类型修改为真实
+|-	if allow_rear_armor_bypass and direction.x < 0 and bullet_mode ==BulletRegistry.AttackMode.Norm:
+|-		## 攻击敌人
+|-		_hit_zombie(zombie, BulletRegistry.AttackMode.Real)
+|-	else:
+|-		## 攻击敌人
+|-		_hit_zombie(zombie, bullet_mode)
+|-
+|-
+|-func _physics_process(delta: float) -> void:
+|-	# 同场景切换冒险阶段后，旧来源弹体在恢复物理处理时立即回收。
+|-	if not is_attack_active():
+|-		queue_free()
+|-		return
+|-	if _torchwood_hit_pending:
+|-		_retry_torchwood_contact()
+|-		if is_queued_for_deletion():
+|-			return
+|-	if umbrella_homing:
+|-		UmbrellaFlight.steer(self)
+|-	if flight_binding != null and not umbrella_reflected:
+|-		flight_binding.advance(self, delta)
+|-		return
+|-	var previous: Vector2 = global_position # 实际移动前的世界位置，供可选视口射程判定。
+|-	if not movement_component.physics_process_bullet_move(delta):
+|-		return
+|-	if finish_at_viewport_edge(previous, global_position):
+|-		return
+|-
+|-	## 移动超过最大距离后销毁，部分子弹有限制
+|-	if global_position.distance_to(start_world_position) > max_distance:
+|-		_finish_projectile(ExitCause.RANGE)
+|-
+|-## 改变y位置(三线调用)
+|-func change_y(target_y:float):
+|-	restore_y_transition(Vector3(global_position.y, target_y, 0.0))
+|-
+|-## 过火换形时冻结仍未完成的原生支路。负时间表示没有入行轨迹。
+|-func capture_y_transition() -> Vector3:
+|-	if not is_instance_valid(_entry_y_tween) or not _entry_y_tween.is_running():
+|-		return Vector3(0.0, 0.0, -1.0)
+|-	return Vector3(_entry_y_start, _entry_y_target, _entry_y_elapsed)
+|-
+|-## [param state] 保存初始高度、终点高度和原始曲线已消耗的游戏时间。
+|-func restore_y_transition(state: Vector3) -> void:
+|-	if state.z < 0.0 or state.z >= ENTRY_Y_SECONDS:
+|-		return
+|-	if is_instance_valid(_entry_y_tween):
+|-		_entry_y_tween.kill()
+|-	_entry_y_start = state.x
+|-	_entry_y_target = state.y
+|-	_entry_y_elapsed = state.z
+|-	_entry_y_tween = create_tween()
+|-	_entry_y_tween.tween_method(_advance_y_transition, state.z, ENTRY_Y_SECONDS, ENTRY_Y_SECONDS - state.z) \
+|-		.set_trans(Tween.TRANS_LINEAR)
+|-
+|-## 同一正弦缓出曲线在原时间点继续，而不是换弹时重启动画。
+|-func _advance_y_transition(elapsed: float) -> void:
+|-	_entry_y_elapsed = elapsed
+|-	global_position.y = float(Tween.interpolate_value(_entry_y_start, _entry_y_target - _entry_y_start,
+|-		elapsed, ENTRY_Y_SECONDS, Tween.TRANS_SINE, Tween.EASE_OUT))
+|-
+|-## 处理 [param area] 的碰撞；从地面上方撞入斜面时播放本弹体的撞地效果。
+|-func _on_area_2d_attack_area_entered(area: Area2D) -> void:
+|-	if phase_suspended:
+|-		return
+|-	if flight_binding != null:
+|-		super(area) # 抛射适配不触发直射坡面逻辑。
+|-		return
+|-	if handle_linear_terrain_contact(area):
+|-		return
+|-	if area.owner is Character000Base:
+|-		if _can_attack_character(area.owner as Character000Base) and _torchwood_delays_collision():
+|-			_torchwood_hit_pending = true
+|-			return
+|-		super(area)
+|-
+|-## 原版只在前进豌豆/寒冰豌豆的有效碰撞时寻找同路火炬。
+|-func _torchwood_delays_collision() -> bool:
+|-	if not is_can_up or flight_binding != null or direction.x <= 0.0 or is_queued_for_deletion():
+|-		return false
+|-	for torch: Node in get_tree().get_nodes_in_group(&"native_torchwood"):
+|-		if (torch as Plant023TorchWood).should_delay_collision(self):
+|-			return true
+|-	return false
+|-
+|-## 火炬被铲除或已错过时，重判当前真实重叠，避免一次 area_entered 被吞掉后永久漏击。
+|-func _retry_torchwood_contact() -> void:
+|-	if _torchwood_delays_collision():
+|-		return
+|-	_torchwood_hit_pending = false
+|-	var best: Area2D
+|-	for area: Area2D in area_2d_attack.get_overlapping_areas():
+|-		var enemy: Character000Base = area.owner as Character000Base
+|-		if _can_attack_character(enemy) and (best == null or area.global_position.x < best.global_position.x):
+|-			best = area
+|-	if is_instance_valid(best):
+|-		super._on_area_2d_attack_area_entered(best)
+|-
+|-## [param plant] 是实际命中实体；保留普通层优先级并覆盖不占位伴生植物。
+|-func get_first_be_hit_plant_in_cell(plant: Plant000Base) -> Plant000Base:
+|-	return first_plant_in_cell(plant)
+|-
+|-## 从 [param plant] 所在格解析敌方投射物能命中的保护层。[param shell_first] 保留直线和抛射各自的顺序。
+|-static func first_plant_in_cell(plant: Plant000Base, shell_first: bool = true) -> Plant000Base:
+|-	if not is_instance_valid(plant) or not is_instance_valid(plant.plant_cell):
+|-		return null
+|-	var cell: PlantCell = plant.plant_cell # 从当前命中格子解析保护层。
+|-	var shell := CharacterRegistry.PlacePlantInCell.Shell # 直线投射先遇到壳层。
+|-	var normal := CharacterRegistry.PlacePlantInCell.Norm # 抛射优先直击本体。
+|-	for slot: CharacterRegistry.PlacePlantInCell in ([shell, normal] if shell_first else [normal, shell]): # 保持原先覆盖顺序。
+|-		var candidate: Variant = cell.plant_in_cell.get(slot) # 前一回调可能已经移除了该层。
+|-		if is_instance_valid(candidate) and not candidate.is_death and not candidate.is_queued_for_deletion() \
+|-				and not candidate.battle_hidden_from_zombies:
+|-			return candidate as Plant000Base
+|-	var companion: Plant000Base = cell.first_companion_plant(
+|-		func(entry: Plant000Base) -> bool: return not entry.battle_hidden_from_zombies) # 可索敌伴生仍可被直击。
+|-	if companion != null:
+|-		return companion
+|-	var support: Variant = cell.plant_in_cell.get(CharacterRegistry.PlacePlantInCell.Down) # 最后才命中承托物。
+|-	if is_instance_valid(support) and not support.is_death and not support.is_queued_for_deletion() \
+|-			and not support.battle_hidden_from_zombies:
+|-		return support as Plant000Base
+|-	return null
+|+extends Bullet000NormBase
+|+class_name BulletLinear000Base
+|+## 直线移动子弹基类
+|+
+|+## 线性移动组件
+|+@onready var movement_component: BulletMovementLinear = $MovementComponent
+|+## 只有被原版卡火炬暂缓的弹体才需要再次检查重叠，普通弹体没有逐帧扫场开销。
+|+var _torchwood_hit_pending: bool = false
+|+const UmbrellaFlight = preload("res://scripts/adventure/research/umbrella_reflection.gd")
+|+## 三线路径换行使用同一条时间曲线；过火只换弹体，不截断正在进行的入行动画。
+|+const ENTRY_Y_SECONDS: float = 0.3
+|+var _entry_y_tween: Tween
+|+var _entry_y_start: float = 0.0
+|+var _entry_y_target: float = 0.0
+|+var _entry_y_elapsed: float = 0.0
+|+
+|+## 对僵尸敌人造成伤害,直线类子弹重写
+|+func _attack_zombie(zombie:Zombie000Base):
+|+	HitTransaction.linear_zombie_hit(self, zombie)
+|+
+|+
+|+func _physics_process(delta: float) -> void:
+|+	# 同场景切换冒险阶段后，旧来源弹体在恢复物理处理时立即回收。
+|+	if not is_attack_active():
+|+		queue_free()
+|+		return
+|+	if _torchwood_hit_pending:
+|+		_retry_torchwood_contact()
+|+		if is_queued_for_deletion():
+|+			return
+|+	if umbrella_homing:
+|+		UmbrellaFlight.steer(self)
+|+	if flight_binding != null and not umbrella_reflected:
+|+		flight_binding.advance(self, delta)
+|+		return
+|+	var previous: Vector2 = global_position # 实际移动前的世界位置，供可选视口射程判定。
+|+	if not movement_component.physics_process_bullet_move(delta):
+|+		return
+|+	if finish_at_viewport_edge(previous, global_position):
+|+		return
+|+
+|+	## 移动超过最大距离后销毁，部分子弹有限制
+|+	if global_position.distance_to(start_world_position) > max_distance:
+|+		_finish_projectile(ExitCause.RANGE)
+|+
+|+## 改变y位置(三线调用)
+|+func change_y(target_y:float):
+|+	restore_y_transition(Vector3(global_position.y, target_y, 0.0))
+|+
+|+## 过火换形时冻结仍未完成的原生支路。负时间表示没有入行轨迹。
+|+func capture_y_transition() -> Vector3:
+|+	if not is_instance_valid(_entry_y_tween) or not _entry_y_tween.is_running():
+|+		return Vector3(0.0, 0.0, -1.0)
+|+	return Vector3(_entry_y_start, _entry_y_target, _entry_y_elapsed)
+|+
+|+## [param state] 保存初始高度、终点高度和原始曲线已消耗的游戏时间。
+|+func restore_y_transition(state: Vector3) -> void:
+|+	if state.z < 0.0 or state.z >= ENTRY_Y_SECONDS:
+|+		return
+|+	if is_instance_valid(_entry_y_tween):
+|+		_entry_y_tween.kill()
+|+	_entry_y_start = state.x
+|+	_entry_y_target = state.y
+|+	_entry_y_elapsed = state.z
+|+	_entry_y_tween = create_tween()
+|+	_entry_y_tween.tween_method(_advance_y_transition, state.z, ENTRY_Y_SECONDS, ENTRY_Y_SECONDS - state.z) \
+|+		.set_trans(Tween.TRANS_LINEAR)
+|+
+|+## 同一正弦缓出曲线在原时间点继续，而不是换弹时重启动画。
+|+func _advance_y_transition(elapsed: float) -> void:
+|+	_entry_y_elapsed = elapsed
+|+	global_position.y = float(Tween.interpolate_value(_entry_y_start, _entry_y_target - _entry_y_start,
+|+		elapsed, ENTRY_Y_SECONDS, Tween.TRANS_SINE, Tween.EASE_OUT))
+|+
+|+## 处理 [param area] 的碰撞；从地面上方撞入斜面时播放本弹体的撞地效果。
+|+func _on_area_2d_attack_area_entered(area: Area2D) -> void:
+|+	if phase_suspended:
+|+		return
+|+	if flight_binding != null:
+|+		super(area) # 抛射适配不触发直射坡面逻辑。
+|+		return
+|+	if handle_linear_terrain_contact(area):
+|+		return
+|+	if area.owner is Character000Base:
+|+		if _can_attack_character(area.owner as Character000Base) and _torchwood_delays_collision():
+|+			_torchwood_hit_pending = true
+|+			return
+|+		super(area)
+|+
+|+## 原版只在前进豌豆/寒冰豌豆的有效碰撞时寻找同路火炬。
+|+func _torchwood_delays_collision() -> bool:
+|+	if not is_can_up or flight_binding != null or direction.x <= 0.0 or is_queued_for_deletion():
+|+		return false
+|+	for torch: Node in get_tree().get_nodes_in_group(&"native_torchwood"):
+|+		if (torch as Plant023TorchWood).should_delay_collision(self):
+|+			return true
+|+	return false
+|+
+|+## 火炬被铲除或已错过时，重判当前真实重叠，避免一次 area_entered 被吞掉后永久漏击。
+|+func _retry_torchwood_contact() -> void:
+|+	if _torchwood_delays_collision():
+|+		return
+|+	_torchwood_hit_pending = false
+|+	var best: Area2D
+|+	for area: Area2D in area_2d_attack.get_overlapping_areas():
+|+		var enemy: Character000Base = area.owner as Character000Base
+|+		if _can_attack_character(enemy) and (best == null or area.global_position.x < best.global_position.x):
+|+			best = area
+|+	if is_instance_valid(best):
+|+		super._on_area_2d_attack_area_entered(best)
+|+
+|+## [param plant] 是实际命中实体；保留普通层优先级并覆盖不占位伴生植物。
+|+func get_first_be_hit_plant_in_cell(plant: Plant000Base) -> Plant000Base:
+|+	return first_plant_in_cell(plant)
+|+
+|+## 从 [param plant] 所在格解析敌方投射物能命中的保护层。[param shell_first] 保留直线和抛射各自的顺序。
+|+static func first_plant_in_cell(plant: Plant000Base, shell_first: bool = true) -> Plant000Base:
+|+	if not is_instance_valid(plant) or not is_instance_valid(plant.plant_cell):
+|+		return null
+|+	var cell: PlantCell = plant.plant_cell # 从当前命中格子解析保护层。
+|+	var shell := CharacterRegistry.PlacePlantInCell.Shell # 直线投射先遇到壳层。
+|+	var normal := CharacterRegistry.PlacePlantInCell.Norm # 抛射优先直击本体。
+|+	for slot: CharacterRegistry.PlacePlantInCell in ([shell, normal] if shell_first else [normal, shell]): # 保持原先覆盖顺序。
+|+		var candidate: Variant = cell.plant_in_cell.get(slot) # 前一回调可能已经移除了该层。
+|+		if is_instance_valid(candidate) and not candidate.is_death and not candidate.is_queued_for_deletion() \
+|+				and not candidate.battle_hidden_from_zombies:
+|+			return candidate as Plant000Base
+|+	var companion: Plant000Base = cell.first_companion_plant(
+|+		func(entry: Plant000Base) -> bool: return not entry.battle_hidden_from_zombies) # 可索敌伴生仍可被直击。
+|+	if companion != null:
+|+		return companion
+|+	var support: Variant = cell.plant_in_cell.get(CharacterRegistry.PlacePlantInCell.Down) # 最后才命中承托物。
+|+	if is_instance_valid(support) and not support.is_death and not support.is_queued_for_deletion() \
+|+			and not support.battle_hidden_from_zombies:
+|+		return support as Plant000Base
+|+	return null
+|--- a/scripts/bullet/bullet_000_norm_base.gd
+|+++ b/scripts/bullet/bullet_000_norm_base.gd
+|@@ -1,622 +1,534 @@
+|-extends Bullet000Base
+|-class_name Bullet000NormBase
+|-
+|-## 合并豌豆密集命中时，两次普通溅射至少间隔的物理时间，单位为秒。
+|-const PEA_SPLAT_INTERVAL: float = 0.12
+|-## 每个受击角色自己保留的下一次豌豆溅射时刻，角色离场即释放。
+|-const PEA_SPLAT_FRAME_KEY: StringName = &"_next_dense_pea_splat"
+|-
+|-@onready var area_2d_attack: Area2D = $Area2DAttack
+|-
+|-## 子弹击中特效
+|-@onready var bullet_effect: BulletEffect000Base = $BulletEffect
+|-## 子弹基类
+|-@export_group("子弹基础属性")
+|-## 子弹是否旋转
+|-@export var is_rotate := false
+|-## 最大攻击次数(-1表示可以无限攻击)
+|-@export var max_attack_num:=1
+|-## 当前攻击次数
+|-var curr_attack_num:=0
+|-## 一颗子弹对同一僵王只结算一次，避免多个受击区域或追踪补判重复命中。
+|-var _hit_boss_ids: Dictionary[int, bool] = {}
+|-## 穿透弹各次命中的伤害系数，空数组保持原版单次攻击逻辑。
+|-var promotion_hit_factors: PackedFloat32Array = PackedFloat32Array()
+|-## 穿透喷雾按目标实例只命中一次，不以伤害衰减数组冒充去重开关。
+|-var unique_target_hits: bool = false
+|-## 穿透弹已命中的目标实例，避免同一目标多个受击框反复扣血。
+|-var _promotion_hit_ids: Dictionary[int, bool] = {}
+|-## 最近一次真实命中的主伤害，含来源与成长修正，不含独立附伤，避免比例效果再次放大附伤。
+|-var last_impact_damage: int = 0
+|-## 本次攻击的来源快照，可在弹体变换后继续使用；空值保持原生伤害。
+|-var attack_context: PlantAttackContext
+|-## 可选的冻结战场门禁；即使没有共享伤害词条也能阻止跨轮、跨阶段旧弹继续攻击。
+|-var attack_validity: Callable
+|-## 当前命中实际杀死的角色；保护者代伤时可以与直接命中目标不同。
+|-var last_impact_casualty: Character000Base
+|-## One post-impact hook for projectile perks, after normal hit/umbrella routing.
+|-signal impact_resolved(target: Character000Base, impact_position: Vector2)
+|-## 可选的真实命中回执；有订阅者或去重群组时才分配，接触目标与真实承伤者可不同。
+|-signal combat_hit_resolved(receipt: Dictionary, impact_position: Vector2, contact_id: int)
+|-## 可选单弹实际承伤去重及死因归因；未配置保持原版行为。
+|-var hit_scope: CombatHitScope
+|-## 可选独立弹道，原版弹体默认不安装。
+|-var flight_binding: BulletFlightBinding
+|-## 真实反弹后的弹体状态；同一弹体不再重复消费反弹。
+|-var umbrella_reflected: bool = false
+|-var umbrella_homing: bool = false
+|-var umbrella_next_aim_frame: int = 0
+|-## 原生直射背击可绕盾；独立模式按显式伤害协议禁用隐式绕盾。
+|-var allow_rear_armor_bypass: bool = true
+|-## 可选弹药防具专用倍率；仅原生防具分流消费，不放大本体伤害。
+|-var armor_damage_multiplier: float = 1.0
+|-## 独立模式可统一处理命中状态，原版寒冰/黄油/冰瓜仍默认保留自身效果。
+|-var use_native_payload_status: bool = true
+|-## 由公共生命路由填充的本击回执，普通无订阅弹体不分配字典。
+|-var _resolved_receipt: Variant = null
+|-## 弹体真正结束时的原因，穿透途中与跨阶段回收不发出退场表现。
+|-enum ExitCause { IMPACT, TERRAIN, RANGE }
+|-## 原生真实弹道结束事件；普通清场 queue_free 不触发。仅附魔等订阅者消费。
+|-signal projectile_exited(cause: ExitCause, point: Vector2)
+|-## 子弹伤害
+|-@export var attack_value := 20
+|-## Immutable attack origin passed across projectile transformations (e.g. Torchwood).
+|-var source_damage_multiplier: float = 1.0
+|-## 可选真实经过增强区域的弹体入口；不要求攻击者仍存活。
+|-var payload_augmentation: Callable
+|-## 换形后仍向当前真实弹体结算转职命中，不绑定即将释放的旧弹。
+|-var payload_impact_effect: Callable
+|-## 最近经过的原版火炬列，同一株不能把冰豆连续转成火豆。
+|-var last_torchwood_column: int = -1
+|-## 单弹唯一的火炬转职印记；不依赖火炬存活，换形时必须原样传递。
+|-var torchwood_infusion: RefCounted
+|-## 同一次命中的真实承伤者集合，仅强化弹分配；直击与溅射先完成伤害，再一次施加状态。
+|-var _torchwood_contacts: Dictionary[int, bool] = {}
+|-
+|-func note_torchwood_receipt(receipt: Variant) -> void:
+|-	if torchwood_infusion == null or not receipt is Dictionary or not receipt.has("actual_loss") or receipt.get("duplicate_hit", false):
+|-		return
+|-	var recipient: Variant = receipt.get("recipient")
+|-	if is_instance_valid(recipient) and recipient is Character000Base:
+|-		_torchwood_contacts[recipient.get_instance_id()] = true
+|-
+|-func flush_torchwood_receipts() -> void:
+|-	if torchwood_infusion == null or _torchwood_contacts.is_empty():
+|-		return
+|-	# 同一颗爆炸弹经多个护卫保护的目标不会重复叠加引爆值。
+|-	var contacts: Dictionary = _torchwood_contacts
+|-	_torchwood_contacts = {}
+|-	for identity: int in contacts: # 同一承伤身份去重，先验证ID再取节点，不持有旧实体引用。
+|-		if is_instance_id_valid(identity):
+|-			var recipient := instance_from_id(identity) as Character000Base
+|-			if is_instance_valid(recipient):
+|-				torchwood_infusion.after_hit(recipient)
+|-
+|-## 原生换形的新弹继承过火外观；非换形弹在获得强化时应用同一色调。
+|-func show_torchwood_infusion() -> void:
+|-	if is_instance_valid(body):
+|-		body.modulate *= Color.WHITE.lerp(torchwood_infusion.tint(), 0.35) * Color(1.12, 1.12, 1.12, 1.0)
+|-		# 火豆保持原有火舌动画，仅为原素材替换共享颜色映射。
+|-		var flame: CanvasItem = body.get_node_or_null("BulletBodyCorrect/FirePea_flames") as CanvasItem
+|-		if flame != null:
+|-			flame.material = torchwood_infusion.PassVisual.palette(torchwood_infusion.tint())
+|-
+|-## 专属弹体可同步更新自己的冻结范围伤害缓存。
+|-func on_torchwood_amplified(_factor: float) -> void:
+|-	pass
+|-
+|-## 延迟落点的特殊弹自行在真实命中后消费强化。
+|-func uses_deferred_torchwood_impact() -> bool:
+|-	return false
+|-## 子弹默认移动速度
+|-@export var speed: float = 300.0
+|-## 子弹默认移动方向
+|-@export var direction: Vector2 = Vector2.RIGHT
+|-## 子弹伤害模式：普通，穿透，真实
+|-@export var bullet_mode : BulletRegistry.AttackMode
+|-## 子弹移动离出生点最大距离，超过自动销毁
+|-@export var max_distance := 2000.0
+|-## 可选的视口射程上限，单位为逻辑像素。零表示仅使用弹体原有射程。
+|-var range_viewport_inset: float = 0.0
+|-## 子弹初始位置
+|-var start_pos: Vector2
+|-## 首次入树就绪时的世界发射原点，射程判定不与局部初始化坐标混用。
+|-var start_world_position: Vector2
+|-## 默认是否激活行属性，激活后只能攻击本行的僵尸
+|-@export var default_is_activate_lane:=true
+|-var is_activate_lane:bool
+|-## 子弹行属性
+|-var lane :int = -1
+|-@export_subgroup("子弹音效相关")
+|-## 是否触发受击音效(火焰豌豆就不触发)
+|-@export var trigger_be_attack_sfx := true
+|-## 子弹本身音效
+|-@export var type_bullet_SFX :SoundManagerClass.TypeBulletSFX =  SoundManagerClass.TypeBulletSFX.Pea
+|-
+|-
+|-@export_group("子弹攻击相关")
+|-## 可以攻击的敌人状态
+|-@export_flags("1 正常", "2 悬浮", "4 地刺", "8 低矮植物") var can_attack_plant_status:int = 1
+|-@export_flags("1 正常", "2 跳跃", "4 水下", "8 空中", "16 地下") var can_attack_zombie_status:int = 1
+|-
+|-@export_group("子弹升级相关")
+|-## 是否可以升级子弹
+|-@export var is_can_up:=false
+|-
+|-
+|-## 冻结不是攻击失效；保留原生处理模式、位置和命中历史。
+|-var phase_suspended: bool = false
+|-var _phase_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
+|-
+|-## 暂停本弹体及继承处理模式的子节点，不改变全局时钟。
+|-func set_phase_suspended(value: bool) -> void:
+|-	if phase_suspended == value:
+|-		return
+|-	phase_suspended = value
+|-	if value:
+|-		_phase_process_mode = process_mode
+|-		process_mode = Node.PROCESS_MODE_DISABLED
+|-	else:
+|-		process_mode = _phase_process_mode
+|-
+|-func _ready() -> void:
+|-	start_world_position = global_position
+|-	body.rotation = direction.angle()
+|-	if torchwood_infusion != null:
+|-		show_torchwood_infusion()
+|-	if finisher_highlight:
+|-		body.modulate *= Color(1.82, 0.96, 0.52, 1.0) # 加强末发可见，属于原生子弹已有画布节点。
+|-
+|-	if is_rotate:
+|-		var tween = create_tween()
+|-		tween.set_loops()
+|-		tween.tween_property(body, "rotation", TAU, 1.0).as_relative()
+|-	if flight_binding != null:
+|-		flight_binding.begin(self)
+|-	var game: MainGameManager = Global.main_game # 真实同场弹体才登记。
+|-	if is_instance_valid(game) and game.is_ancestor_of(self) and is_instance_valid(game.battle_phase_policy):
+|-		game.battle_phase_policy.register_projectile(self)
+|-
+|-## 直接攻击结算后携带目标、是否首次命中、伤害前有无二类防具；不依赖母株存活。
+|-var _impact_effect: Callable
+|-## 终结末发的表现标志，伤害依旧由通用伤害乘数负责。
+|-var finisher_highlight: bool = false
+|-## 密集豌豆齐射可复用同一目标刚播放的原生溅射；单发和升级弹使用自己的表现。
+|-var merge_pea_splats: bool = false
+|-## 敌方弹体发射时冻结的攻击归因；母体可以先于弹体离场。
+|-var _plant_hit_scope: CombatHitScope
+|-
+|-## 子弹初始化参数种类
+|-enum E_InitParasAttr{
+|-	IsActivateLane,		## 是否激活行属性
+|-	BulletLane, 		## 子弹所在行
+|-	Position,			## 子弹起始位置
+|-	Direction,			## 子弹起始方向
+|-	CanAttackPlantState,	## 子弹可以攻击的敌人(植物)状态
+|-	CanAttackZombieState,	## 子弹可以攻击的敌人(僵尸)状态
+|-	DamageMultiplier,	## Frozen adventure card's attack multiplier; default 1.0
+|-
+|-	## 抛物线子弹\追踪子弹额外属性
+|-	Enemy,				## 子弹选中的敌人
+|-	EnemyGloPos,		## 敌人位置(发射子弹时敌人若已经消失,抛物线依旧可以攻击)
+|-	AttackContext,		## 可选植物攻击上下文；追加枚举值以保留既有参数序号。
+|-	AttackValidity,		## 可选来源门禁，随火炬等弹体变换传递；追加值不改变旧枚举序号。
+|-	ImpactEffect,		## 可选的直接命中效果，兼容原生弹体升级。
+|-	FinisherHighlight,	## 末发的视觉标志，追加后不改变已有参数序号。
+|-	PlantHitScope,		## 敌方弹体的攻击归因，随原生弹体变换传递。
+|-
+|-}
+|-
+|-## 初始化子弹属性
+|-func init_bullet(bullet_paras:Dictionary):
+|-	## 子弹行
+|-	self.is_activate_lane = bullet_paras.get(E_InitParasAttr.IsActivateLane, default_is_activate_lane)
+|-	self.lane = bullet_paras.get(E_InitParasAttr.BulletLane, -1)
+|-	z_index = self.lane * 50 + 45
+|-
+|-	self.start_pos = bullet_paras.get(E_InitParasAttr.Position, Vector2.ZERO)
+|-	position = self.start_pos
+|-
+|-	self.direction = bullet_paras.get(E_InitParasAttr.Direction, Vector2.RIGHT)
+|-	self.can_attack_plant_status = bullet_paras.get(E_InitParasAttr.CanAttackPlantState, can_attack_plant_status)
+|-	self.can_attack_zombie_status = bullet_paras.get(E_InitParasAttr.CanAttackZombieState, can_attack_zombie_status)
+|-	attack_context = bullet_paras.get(E_InitParasAttr.AttackContext) as PlantAttackContext
+|-	var validity: Variant = bullet_paras.get(E_InitParasAttr.AttackValidity, attack_validity) # 变换保留同一来源门禁，未传参数保持原配置。
+|-	if validity is Callable:
+|-		attack_validity = validity
+|-	var impact: Variant = bullet_paras.get(E_InitParasAttr.ImpactEffect, Callable()) # 与来源门禁一同传给升级弹。
+|-	_impact_effect = impact if impact is Callable else Callable()
+|-	finisher_highlight = bool(bullet_paras.get(E_InitParasAttr.FinisherHighlight, false))
+|-	_plant_hit_scope = bullet_paras.get(E_InitParasAttr.PlantHitScope) as CombatHitScope
+|-	source_damage_multiplier = float(bullet_paras.get(E_InitParasAttr.DamageMultiplier, 1.0))
+|-	attack_value = maxi(0, roundi(float(attack_value) * source_damage_multiplier))
+|-	var splash: SpatterComponent = get_node_or_null("SpatterComponent") as SpatterComponent
+|-	if splash != null:
+|-		splash.apply_damage_multiplier(source_damage_multiplier)
+|-
+|-
+|-## 获取子弹属性
+|-func get_bullet_paras()->Dictionary[E_InitParasAttr,Variant]:
+|-	return {
+|-		E_InitParasAttr.IsActivateLane : self.is_activate_lane,
+|-		E_InitParasAttr.BulletLane : self.lane,
+|-		E_InitParasAttr.Position : position,
+|-		E_InitParasAttr.Direction : self.direction,
+|-		E_InitParasAttr.CanAttackPlantState : self.can_attack_plant_status,
+|-		E_InitParasAttr.CanAttackZombieState : self.can_attack_zombie_status,
+|-		E_InitParasAttr.DamageMultiplier : self.source_damage_multiplier,
+|-		E_InitParasAttr.AttackContext : self.attack_context,
+|-		E_InitParasAttr.AttackValidity : self.attack_validity,
+|-		E_InitParasAttr.ImpactEffect : _impact_effect,
+|-		E_InitParasAttr.FinisherHighlight : finisher_highlight,
+|-		E_InitParasAttr.PlantHitScope : _plant_hit_scope,
+|-	}
+|-
+|-## 伤害上下文与额外战场门禁同时有效才允许命中；未配置时保持原生行为。
+|-func is_attack_active() -> bool:
+|-	return (attack_context == null or attack_context.is_active()) \
+|-		and (not attack_validity.is_valid() or bool(attack_validity.call())) \
+|-		and (torchwood_infusion == null or torchwood_infusion.shot.is_active())
+|-
+|-## 在地形沉降时补上 [param displacement] 世界位移，不消耗弹体射程。
+|-func translate_with_board(displacement: Vector2) -> void:
+|-	var host := get_parent() as CanvasItem # 起射坐标保存在弹道容器的局部空间。
+|-	start_pos += host.get_global_transform().affine_inverse().basis_xform(displacement)
+|-	start_world_position += displacement
+|-	global_position += displacement
+|-	if flight_binding != null:
+|-		flight_binding.translate(displacement)
+|-
+|-## 沿本物理步从 [param start] 到 [param finish] 的世界线段检查可见射程。
+|-## 从视口内向外抵达上限时，在实际交点结束飞行并返回 true。
+|-func finish_at_viewport_edge(start: Vector2, finish: Vector2) -> bool:
+|-	if range_viewport_inset <= 0.0 or is_queued_for_deletion():
+|-		return false
+|-	var view: Rect2 = get_viewport_rect() # 实际逻辑视口，包含窗口比例变化。
+|-	var inset: float = minf(range_viewport_inset, minf(view.size.x, view.size.y) * 0.25) # 小视口仍保留可飞行区域。
+|-	var canvas: Transform2D = get_canvas_transform() # 用当前镜头将世界弹道映射到视口。
+|-	var screen_start: Vector2 = canvas * start # 本物理步的视口起点。
+|-	var screen_end: Vector2 = canvas * finish # 本物理步的视口终点。
+|-	if not view.has_point(screen_start) or view.grow(-inset).has_point(screen_end):
+|-		return false
+|-	var fraction: float = minf( # 斜向弹先抵达的边缘决定结束位置。
+|-		_viewport_edge_fraction(screen_start.x, screen_end.x, view.position.x, view.end.x, inset),
+|-		_viewport_edge_fraction(screen_start.y, screen_end.y, view.position.y, view.end.y, inset))
+|-	if fraction > 1.0:
+|-		return false
+|-	global_position = start.lerp(finish, fraction)
+|-	_finish_projectile(ExitCause.RANGE)
+|-	return true
+|-
+|-## 求 [param start] 至 [param finish] 在单一视口轴上到达边缘的插值比例，无运动时返回 [constant INF]。
+|-## [param lower] 和 [param upper] 为可见范围，[param inset] 为向内保留的逻辑像素。
+|-static func _viewport_edge_fraction(start: float, finish: float, lower: float, upper: float, inset: float) -> float:
+|-	var step: float = finish - start # 沿当前视口轴的实际位移。
+|-	if step == 0.0:
+|-		return INF
+|-	var edge: float = upper if step > 0.0 else lower # 沿位移方向选择对应的视口边缘。
+|-	var readable_edge: float = edge - signf(step) * inset # 在预留空间内保持折返点可见。
+|-	if (readable_edge - start) * step < 0.0:
+|-		# 起点已在预留带内时，前往实际边缘内侧，避免将弹体拉回上一段。
+|-		readable_edge = edge - signf(step)
+|-	return maxf(0.0, (readable_edge - start) / step)
+|-
+|-## 返回本场固定障碍在 [param start] 至 [param finish] 上的首个世界交点，无阻挡时返回 [constant Vector2.INF]。
+|-func first_board_projectile_obstacle(start: Vector2, finish: Vector2) -> Vector2:
+|-	var game: MainGameManager = Global.main_game # 子弹与当前棋盘共用的战斗宿主。
+|-	if not is_instance_valid(game) or game.board == null:
+|-		return Vector2.INF
+|-	return game.board.first_linear_projectile_obstacle(start, finish)
+|-
+|-## [param start] 到 [param finish] 是原生运动本步真实世界线段；临时屏障命中后返回true。
+|-## 统一调用原退场协议，不制造角色伤害、瞬发命中或第二套碰撞Area。
+|-func stop_at_projectile_source(start: Vector2, finish: Vector2) -> bool:
+|-	if is_queued_for_deletion(): return true
+|-	var game: MainGameManager = Global.main_game # 旧场景弹体不能撞到新战场的轮廓。
+|-	if not is_instance_valid(game) or game.board == null or not game.board.has_projectile_obstacle_sources() \
+|-			or not game.is_ancestor_of(self):
+|-		return false
+|-	var contact: Vector2 = game.board.first_projectile_obstacle_source(start, finish) # 无固定地形语义扩张。
+|-	if not contact.is_finite(): return false
+|-	finish_at_board_projectile_obstacle(contact)
+|-	return true
+|-
+|-## 若 [param contact] 早于可见射程上限，则在该点处理撞击并播放已有表现。
+|-## 环境实体没有角色受击或角色命中回执。
+|-func finish_at_board_projectile_obstacle(contact: Vector2) -> void:
+|-	if is_queued_for_deletion() or finish_at_viewport_edge(global_position, contact):
+|-		return
+|-	global_position = contact
+|-	var game: MainGameManager = Global.main_game # 把原生接触点交给同场屏障受击波，不重算伤害。
+|-	if is_instance_valid(game) and game.board != null and game.is_ancestor_of(self):
+|-		game.board.notify_projectile_obstacle_contact(contact)
+|-	if is_attack_active():
+|-		if type_bullet_SFX != SoundManagerClass.TypeBulletSFX.Null:
+|-			SoundManager.play_bullet_attack_SFX(type_bullet_SFX, self, global_position)
+|-		if bullet_effect.is_bullet_effect:
+|-			bullet_effect.activate_bullet_effect()
+|-	_finish_projectile(ExitCause.TERRAIN)
+|-
+|-## [param area] 原生直射坡面碰撞；返回是否为坡面，其他受击区继续原有伤害入口。
+|-func handle_linear_terrain_contact(area: Area2D) -> bool:
+|-	var slope: Slope = area.owner as Slope # 坡面的实际世界碰撞区。
+|-	if slope == null:
+|-		return false
+|-	if is_queued_for_deletion() or direction.dot(slope.normal_vector_slope) >= 0.0:
+|-		return true
+|-	if slope.solid_for_projectiles:
+|-		if is_activate_lane and lane >= 0 and slope.all_slope_area_real.find(area) != lane:
+|-			return true
+|-		global_position = Geometry2D.get_closest_point_to_segment(global_position, area.to_global(slope.start_pos_slope), area.to_global(slope.end_pos_slope))
+|-	attack_once(null)
+|-	if slope.solid_for_projectiles and not is_queued_for_deletion():
+|-		_finish_projectile(ExitCause.TERRAIN)
+|-	return true
+|-
+|-## 子弹与敌人碰撞
+|-func _on_area_2d_attack_area_entered(area: Area2D) -> void:
+|-	if phase_suspended:
+|-		return
+|-	# 梯子分支不调用 attack_once，因此碰撞入口也拒绝已经跨轮的来源。
+|-	if not is_attack_active():
+|-		queue_free()
+|-		return
+|-	if flight_binding != null and not flight_binding.lobbed and handle_linear_terrain_contact(area):
+|-		return
+|-	var ladder_entity: Ladder = area.owner as Ladder
+|-	if is_instance_valid(ladder_entity):
+|-		if bullet_camp == CharacterRegistry.CharacterType.Plant \
+|-				and ladder_entity.max_hp > 0 \
+|-				and not ladder_entity.is_queued_for_deletion() \
+|-				and (not is_activate_lane or lane == ladder_entity.lane) \
+|-				and (max_attack_num < 0 or curr_attack_num < max_attack_num):
+|-			ladder_entity.take_damage(attack_value)
+|-			curr_attack_num += 1
+|-			if max_attack_num >= 0 and curr_attack_num >= max_attack_num:
+|-				queue_free()
+|-		return
+|-	var enemy := area.owner as Character000Base
+|-	if not _can_attack_character(enemy):
+|-		return
+|-	if max_attack_num != -1 and curr_attack_num >= max_attack_num:
+|-		return
+|-	attack_once(enemy)
+|-
+|-
+|-## 碰撞和追踪补判共用目标检查；追踪子弹可跳过普通角色行号，僵王始终由空间碰撞决定。
+|-func _can_attack_character(enemy: Character000Base, check_lane: bool = true) -> bool:
+|-	if phase_suspended or not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.is_death or not enemy.phase_allows_hit():
+|-		return false
+|-	if not is_instance_valid(enemy.hurt_box_component) or not enemy.hurt_box_component.can_be_hit():
+|-		return false
+|-	if enemy is FriendlyBattleBarrier:
+|-		return bullet_camp == CharacterRegistry.CharacterType.Zombie \
+|-			and (can_attack_plant_status & Plant000Base.E_BeAttackStatusPlant.IsNorm) != 0
+|-	if enemy is ZB000Base:
+|-		return bullet_camp == CharacterRegistry.CharacterType.Plant \
+|-			and enemy.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
+|-			and (can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) != 0
+|-	## TODO:攻击植物子弹
+|-	if enemy is Plant000Base:
+|-		## 子弹阵营为植物
+|-		if bullet_camp == CharacterRegistry.CharacterType.Plant or enemy.battle_hidden_from_zombies:
+|-			return false
+|-		if not enemy.curr_be_attack_status & can_attack_plant_status:
+|-			return false
+|-	elif enemy is Zombie000Base:
+|-		## 子弹阵营为植物
+|-		if bullet_camp == CharacterRegistry.CharacterType.Zombie or (umbrella_reflected and enemy.is_hypno):
+|-			return false
+|-		## 如果不是可攻击状态敌人
+|-		if not enemy.curr_be_attack_status & can_attack_zombie_status:
+|-			#print("敌人状态：", enemy.curr_be_attack_status, "可以攻击敌人状态：", can_attack_zombie_status)
+|-			return false
+|-	elif enemy is EnemyStructureBase:
+|-		if bullet_camp != CharacterRegistry.CharacterType.Plant \
+|-			or (can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) == 0:
+|-			return false
+|-	else:
+|-		return false
+|-	return not check_lane or not is_activate_lane or lane == enemy.lane
+|-
+|-
+|-## 寒冰类弹丸的权威分类；显式冰弹变种可覆写，普通弹偶然附加减速不视为冰弹。
+|-func is_cold_projectile() -> bool:
+|-	return bullet_type == BulletRegistry.BulletType.Bullet002PeaSnow or bullet_type == BulletRegistry.BulletType.Bullet015WinterMelon
+|-
+|-## [param damage] 已应用弹体穿透档位的主伤；[param _enemy] 当前目标，可为空。
+|-## 子类可纯计算单击成长，默认不变；后续来源上下文仍只修正主伤。
+|-func _modify_impact_damage(damage: int, _enemy: Character000Base) -> int:
+|-	return damage
+|-
+|-## [param _enemy] 即将进入生命路由的实际目标；返回同击附伤和放大后上限，-1 不限制。
+|-## 默认无附伤；只在原有伤害分支前读取一次，不使用共享可变字段保存本次参数。
+|-func _impact_bonus(_enemy: Character000Base) -> Vector2i:
+|-	return Vector2i(0, -1)
+|-
+|-## 对 [param enemy] 按原有角色类型分派一次命中；各子类的原生附加效果继续沿用此入口。
+|-func _attack_enemy(enemy:Character000Base):
+|-	if enemy is FriendlyBattleBarrier:
+|-		var bonus: Vector2i = _impact_bonus(enemy) # 屏障使用真实碰撞坐标及本击伤害参数。
+|-		enemy.note_contact(global_position.y)
+|-		enemy.be_attacked_bullet(attack_value, bullet_mode, false, false, bonus.x, bonus.y, _impact_receipt())
+|-	elif enemy is ZB000Base or enemy is EnemyStructureBase:
+|-		# 僵王直接使用角色伤害入口，不转换成普通僵尸或套用其防具规则。
+|-		var was_alive: bool = not enemy.is_death # 只回报本次实际从存活变为死亡的僵王。
+|-		var bonus: Vector2i = _impact_bonus(enemy) # 局部冻结命中前附伤，Boss 受击窗口仍由角色入口检查。
+|-		enemy.be_attacked_bullet(attack_value, bullet_mode, true, trigger_be_attack_sfx, bonus.x, bonus.y, _impact_receipt(), hit_scope)
+|-		if was_alive and is_instance_valid(enemy) and enemy is ZB000Base and enemy.is_death:
+|-			last_impact_casualty = enemy
+|-	elif enemy is Zombie000Base:
+|-		_attack_zombie(enemy)
+|-	elif enemy is Plant000Base:
+|-		_attack_plant(enemy)
+|-
+|-## [param _enemy] 为已经通过去重与碰撞资格的本次目标。
+|-## 返回本次结束后是否继续飞行；默认遵守原设定的命中上限。
+|-func _continues_after_hit(_enemy: Character000Base) -> bool:
+|-	return max_attack_num == -1 or curr_attack_num < max_attack_num
+|-
+|-## 返回本击的可选生命回执；普通弹体默认不分配或记录。
+|-func _impact_receipt() -> Variant:
+|-	if _resolved_receipt == null and (hit_scope != null or combat_hit_resolved.has_connections() or torchwood_infusion != null):
+|-		_resolved_receipt = {}
+|-	return _resolved_receipt
+|-
+|-## 排除 [param identity] 对应的接触目标，供派生弹跳过产生它的母命中。
+|-func exclude_contact(identity: int) -> void:
+|-	if identity > 0:
+|-		unique_target_hits = true
+|-		_promotion_hit_ids[identity] = true
+|-
+|-## 仅在真实弹道折返开始时重置本程承伤去重，不重新消费任何主弹事件。
+|-func begin_contact_leg() -> void:
+|-	_promotion_hit_ids.clear()
+|-	_hit_boss_ids.clear()
+|-	if hit_scope!=null:
+|-		hit_scope.reset_claims()
+|-
+|-## 子类有独立穿透策略时可保留原命中特效供后续复用。
+|-func _copies_continuing_hit_effect() -> bool:
+|-	return false
+|-
+|-## 对 [param zombie] 使用当前模式；直线子类仍可选择背击模式。
+|-func _attack_zombie(zombie: Zombie000Base):
+|-	_hit_zombie(zombie, bullet_mode)
+|-
+|-## 将 [param zombie] 与 [param mode] 交给既有生命路由，返回本次实际死亡者。
+|-## 防具倍率仅作为伤害参数传递，保留格挡、转伤、穿透和受击闪白。
+|-func _hit_zombie(zombie: Zombie000Base, mode: BulletRegistry.AttackMode) -> Zombie000Base:
+|-	var armor: float = (attack_context.armor_multiplier if attack_context != null else 1.0) * armor_damage_multiplier # 两种明确防具倍率只在原生装备路由生效。
+|-	var bonus: Vector2i = _impact_bonus(zombie) # 保护者分流前冻结原目标数据，不能二次读取新的承伤者。
+|-	last_impact_casualty = _apply_zombie_impact(zombie, mode, armor, bonus)
+|-	if is_instance_valid(zombie) and is_instance_valid(zombie.body):
+|-		zombie.body.body_light()
+|-	return last_impact_casualty as Zombie000Base
+|-
+|-
+|-## [param zombie]、[param mode]、[param armor] 与 [param bonus] 是已冻结的本击参数。
+|-## 返回真实死者；子类可提供回执和结算群组。
+|-func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode,
+|-		armor: float, bonus: Vector2i) -> Zombie000Base:
+|-	return (zombie.hp_component as HpComponentZombie).apply_hit(
+|-		attack_value, mode, true, trigger_be_attack_sfx, true, armor, bonus.x, bonus.y, _impact_receipt(), hit_scope)
+|-
+|-## 对 [param plant] 所在格的有效目标造成伤害；同帧被移除的目标不再调用受击接口。
+|-func _attack_plant(plant:Plant000Base):
+|-	plant = get_first_be_hit_plant_in_cell(plant)
+|-	if not is_instance_valid(plant) or plant.is_death or plant.is_queued_for_deletion():
+|-		return
+|-	var bonus: Vector2i = _impact_bonus(plant) # 壳内实际受击植物确定后，才采样本次附伤。
+|-	plant.be_attacked_bullet(attack_value, bullet_mode, true, trigger_be_attack_sfx, bonus.x, bonus.y, null, _plant_hit_scope)
+|-
+|-
+|-## 直线子弹先对壳类进行攻击
+|-## 抛物线子弹先对Norm进行攻击
+|-func get_first_be_hit_plant_in_cell(plant:Plant000Base)->Plant000Base:
+|-	return plant
+|-
+|-## [param enemy] 本次命中目标，可为空表示撞地或落空。[br]
+|-## 先确认僵王命中次数与受击状态，再进入 [method _attack_enemy] 结算伤害及子类附加效果。
+|-## 命中类型在扣血前保存，致死攻击的命中特效同样显示在机甲前方。
+|-## 僵王命中特效保留命中时的位置；普通目标的特效继续对齐受击组件的全局 X。
+|-func attack_once(enemy:Character000Base):
+|-	if phase_suspended:
+|-		return
+|-	if is_queued_for_deletion():
+|-		return
+|-	# 有来源的旧弹跨轮后直接退出，不能以零伤害继续消耗命中或触发受击。
+|-	if not is_attack_active():
+|-		queue_free()
+|-		return
+|-	if is_instance_valid(enemy) and (unique_target_hits or not promotion_hit_factors.is_empty()):
+|-		if _promotion_hit_ids.has(enemy.get_instance_id()):
+|-			return
+|-		_promotion_hit_ids[enemy.get_instance_id()] = true
+|-	if enemy is ZB000Base:
+|-		if not _can_attack_character(enemy) or _hit_boss_ids.has(enemy.get_instance_id()):
+|-			return
+|-		if max_attack_num != -1 and curr_attack_num >= max_attack_num:
+|-			return
+|-		# 在发出伤害前登记，抵御伤害信号引发的重入；不持有已经释放的僵王引用。
+|-		_hit_boss_ids[enemy.get_instance_id()] = true
+|-	curr_attack_num += 1
+|-	if max_attack_num != -1 and curr_attack_num > max_attack_num:
+|-		return
+|-	# 扣血可能触发目标死亡或释放，提前记录命中类型，供特效位置与层级处理使用。
+|-	var is_boss_hit: bool = is_instance_valid(enemy) and enemy is ZB000Base
+|-	# 穿透衰减只作用于当前命中；恢复基础伤害，后续命中按自身阶数单独计算。
+|-	var original_damage: int = attack_value
+|-	if not promotion_hit_factors.is_empty():
+|-		var factor_index: int = mini(curr_attack_num - 1, promotion_hit_factors.size() - 1)
+|-		attack_value = maxi(0, roundi(float(original_damage) * promotion_hit_factors[factor_index]))
+|-	attack_value = _modify_impact_damage(attack_value, enemy)
+|-	attack_value = roundi(float(attack_value) * CharacterSkillRuntime.cold_projectile_scale_for(self))
+|-	if attack_context != null and is_instance_valid(enemy):
+|-		attack_value = attack_context.modify_damage(attack_value, enemy)
+|-	last_impact_damage = attack_value
+|-	last_impact_casualty = null
+|-	var continues: bool = _continues_after_hit(enemy) # 扣血前判定通行资格，当前附加状态不参与。
+|-	var has_impact: bool = _impact_effect.is_valid() and is_instance_valid(enemy) # 普通子弹不读取附加状态。
+|-	var first_impact: bool = curr_attack_num == 1 # 在伤害入口的同步信号前冻结首次命中资格。
+|-	var had_armor2: bool = has_impact and first_impact and enemy.hp_component is HpComponentZombie \
+|-		and (enemy.hp_component as HpComponentZombie).curr_hp_armor2 > 0 # 打碎防具的这一下仍受防具保护。
+|-	var report: bool = combat_hit_resolved.has_connections() # 只有真实命中订阅者才启用回执通知。
+|-	var receipt: Variant = _impact_receipt() if report or hit_scope != null or torchwood_infusion != null else null # 使用原生子类已有回执，不另走伤害路由。
+|-	var contact_id: int = enemy.get_instance_id() if report and is_instance_valid(enemy) else 0 # 扣血前冻结接触身份。
+|-	if receipt is Dictionary:
+|-		receipt.clear()
+|-	## 对敌人造成伤害
+|-	_attack_enemy(enemy)
+|-	attack_value = original_damage
+|-	if torchwood_infusion != null and not uses_deferred_torchwood_impact():
+|-		note_torchwood_receipt(receipt)
+|-	if report and receipt is Dictionary and not receipt.is_empty() and not bool(receipt.get("duplicate_hit", false)):
+|-		combat_hit_resolved.emit(receipt, global_position, contact_id)
+|-
+|-	if attack_context != null:
+|-		attack_context.resolve_kill(last_impact_casualty) # 同步消费命中资格，最后一击已经切到结算也可奖励。
+|-	if has_impact and is_instance_valid(enemy) and _impact_effect.is_valid():
+|-		_impact_effect.call(enemy, first_impact, had_armor2)
+|-	## 是否有音效
+|-	if type_bullet_SFX != SoundManagerClass.TypeBulletSFX.Null:
+|-		SoundManager.play_bullet_attack_SFX(type_bullet_SFX, self, global_position)
+|-	## 如果有子弹特效
+|-	if bullet_effect.is_bullet_effect and _should_show_impact(enemy):
+|-		# 穿透弹会继续飞行；中途命中特效复制后脱离，原始特效留给最后一次命中。
+|-		var effect: BulletEffect000Base = bullet_effect
+|-		if (not promotion_hit_factors.is_empty() and curr_attack_num < max_attack_num) \
+|-				or (continues and (umbrella_reflected or hit_scope != null or _copies_continuing_hit_effect())):
+|-			effect = bullet_effect.duplicate() as BulletEffect000Base
+|-			add_child(effect)
+|-			effect.owner = self
+|-		# 僵王受击框较大，保留命中处的位置；普通目标按受击组件 X 对齐。
+|-		if not is_boss_hit and is_instance_valid(enemy) and enemy is Character000Base:
+|-			effect.global_position.x = enemy.hurt_box_component.global_position.x
+|-		effect.activate_bullet_effect(is_boss_hit)
+|-
+|-	## 判断是否进入删除队列
+|-	if payload_impact_effect.is_valid():
+|-		payload_impact_effect.call(enemy, global_position, self)
+|-	impact_resolved.emit(enemy, global_position)
+|-	flush_torchwood_receipts()
+|-	if not continues:
+|-		_finish_projectile(ExitCause.TERRAIN if enemy == null else ExitCause.IMPACT)
+|-
+|-## [param _cause] 表示正常弹道的终点。子类可同步提交纯视觉收据，物理对象同一帧回收。
+|-func _finish_projectile(cause: ExitCause) -> void:
+|-	if not is_queued_for_deletion() and projectile_exited.has_connections() and is_attack_active():
+|-		projectile_exited.emit(cause, global_position)
+|-	queue_free()
+|-
+|-## 对 [param enemy] 合并密集豌豆的短时间重复表现。末发与致死打击保留明确反馈。
+|-## 此窗口没有计时节点，且不参与伤害、控制或音效结算。
+|-func _should_show_impact(enemy: Character000Base) -> bool:
+|-	if not merge_pea_splats or not is_instance_valid(enemy):
+|-		return true
+|-	var frame: int = Engine.get_physics_frames() # 已经过的物理步，暂停期间没有新命中。
+|-	if frame < int(enemy.get_meta(PEA_SPLAT_FRAME_KEY, 0)) and not finisher_highlight and not enemy.is_death:
+|-		return false
+|-	var delay: int = ceili(Engine.physics_ticks_per_second * PEA_SPLAT_INTERVAL) # 将表现间隔转换成物理步数。
+|-	enemy.set_meta(PEA_SPLAT_FRAME_KEY, frame + delay)
+|-	return true
+|+extends Bullet000Base
+|+class_name Bullet000NormBase
+|+
+|+const HitTransaction = preload("res://scripts/bullet/kernel/projectile_hit_transaction.gd")
+|+
+|+## 合并豌豆密集命中时，两次普通溅射至少间隔的物理时间，单位为秒。
+|+const PEA_SPLAT_INTERVAL: float = 0.12
+|+## 每个受击角色自己保留的下一次豌豆溅射时刻，角色离场即释放。
+|+const PEA_SPLAT_FRAME_KEY: StringName = &"_next_dense_pea_splat"
+|+
+|+@onready var area_2d_attack: Area2D = $Area2DAttack
+|+
+|+## 子弹击中特效
+|+@onready var bullet_effect: BulletEffect000Base = $BulletEffect
+|+## 子弹基类
+|+@export_group("子弹基础属性")
+|+## 子弹是否旋转
+|+@export var is_rotate := false
+|+## 最大攻击次数(-1表示可以无限攻击)
+|+@export var max_attack_num:=1
+|+## 当前攻击次数
+|+var curr_attack_num:=0
+|+## 一颗子弹对同一僵王只结算一次，避免多个受击区域或追踪补判重复命中。
+|+var _hit_boss_ids: Dictionary[int, bool] = {}
+|+## 穿透弹各次命中的伤害系数，空数组保持原版单次攻击逻辑。
+|+var promotion_hit_factors: PackedFloat32Array = PackedFloat32Array()
+|+## 穿透喷雾按目标实例只命中一次，不以伤害衰减数组冒充去重开关。
+|+var unique_target_hits: bool = false
+|+## 穿透弹已命中的目标实例，避免同一目标多个受击框反复扣血。
+|+var _promotion_hit_ids: Dictionary[int, bool] = {}
+|+## 最近一次真实命中的主伤害，含来源与成长修正，不含独立附伤，避免比例效果再次放大附伤。
+|+var last_impact_damage: int = 0
+|+## 本次攻击的来源快照，可在弹体变换后继续使用；空值保持原生伤害。
+|+var attack_context: PlantAttackContext
+|+## 可选的冻结战场门禁；即使没有共享伤害词条也能阻止跨轮、跨阶段旧弹继续攻击。
+|+var attack_validity: Callable
+|+## 当前命中实际杀死的角色；保护者代伤时可以与直接命中目标不同。
+|+var last_impact_casualty: Character000Base
+|+## One post-impact hook for projectile perks, after normal hit/umbrella routing.
+|+signal impact_resolved(target: Character000Base, impact_position: Vector2)
+|+## 可选的真实命中回执；有订阅者或去重群组时才分配，接触目标与真实承伤者可不同。
+|+signal combat_hit_resolved(receipt: Dictionary, impact_position: Vector2, contact_id: int)
+|+## 可选单弹实际承伤去重及死因归因；未配置保持原版行为。
+|+var hit_scope: CombatHitScope
+|+## 可选独立弹道，原版弹体默认不安装。
+|+var flight_binding: BulletFlightBinding
+|+## 真实反弹后的弹体状态；同一弹体不再重复消费反弹。
+|+var umbrella_reflected: bool = false
+|+var umbrella_homing: bool = false
+|+var umbrella_next_aim_frame: int = 0
+|+## 原生直射背击可绕盾；独立模式按显式伤害协议禁用隐式绕盾。
+|+var allow_rear_armor_bypass: bool = true
+|+## 可选弹药防具专用倍率；仅原生防具分流消费，不放大本体伤害。
+|+var armor_damage_multiplier: float = 1.0
+|+## 独立模式可统一处理命中状态，原版寒冰/黄油/冰瓜仍默认保留自身效果。
+|+var use_native_payload_status: bool = true
+|+## 由公共生命路由填充的本击回执，普通无订阅弹体不分配字典。
+|+var _resolved_receipt: Variant = null
+|+## 弹体真正结束时的原因，穿透途中与跨阶段回收不发出退场表现。
+|+enum ExitCause { IMPACT, TERRAIN, RANGE }
+|+## 原生真实弹道结束事件；普通清场 queue_free 不触发。仅附魔等订阅者消费。
+|+signal projectile_exited(cause: ExitCause, point: Vector2)
+|+## 子弹伤害
+|+@export var attack_value := 20
+|+## Immutable attack origin passed across projectile transformations (e.g. Torchwood).
+|+var source_damage_multiplier: float = 1.0
+|+## 可选真实经过增强区域的弹体入口；不要求攻击者仍存活。
+|+var payload_augmentation: Callable
+|+## 换形后仍向当前真实弹体结算转职命中，不绑定即将释放的旧弹。
+|+var payload_impact_effect: Callable
+|+## 最近经过的原版火炬列，同一株不能把冰豆连续转成火豆。
+|+var last_torchwood_column: int = -1
+|+## 单弹唯一的火炬转职印记；不依赖火炬存活，换形时必须原样传递。
+|+var torchwood_infusion: RefCounted
+|+## 同一次命中的真实承伤者集合，仅强化弹分配；直击与溅射先完成伤害，再一次施加状态。
+|+var _torchwood_contacts: Dictionary[int, bool] = {}
+|+
+|+func note_torchwood_receipt(receipt: Variant) -> void:
+|+	HitTransaction.note_torchwood_receipt(self, receipt)
+|+
+|+func flush_torchwood_receipts() -> void:
+|+	HitTransaction.flush_torchwood_receipts(self)
+|+
+|+## 原生换形的新弹继承过火外观；非换形弹在获得强化时应用同一色调。
+|+func show_torchwood_infusion() -> void:
+|+	if is_instance_valid(body):
+|+		body.modulate *= Color.WHITE.lerp(torchwood_infusion.tint(), 0.35) * Color(1.12, 1.12, 1.12, 1.0)
+|+		# 火豆保持原有火舌动画，仅为原素材替换共享颜色映射。
+|+		var flame: CanvasItem = body.get_node_or_null("BulletBodyCorrect/FirePea_flames") as CanvasItem
+|+		if flame != null:
+|+			flame.material = torchwood_infusion.PassVisual.palette(torchwood_infusion.tint())
+|+
+|+## 专属弹体可同步更新自己的冻结范围伤害缓存。
+|+func on_torchwood_amplified(_factor: float) -> void:
+|+	pass
+|+
+|+## 延迟落点的特殊弹自行在真实命中后消费强化。
+|+func uses_deferred_torchwood_impact() -> bool:
+|+	return false
+|+## 子弹默认移动速度
+|+@export var speed: float = 300.0
+|+## 子弹默认移动方向
+|+@export var direction: Vector2 = Vector2.RIGHT
+|+## 子弹伤害模式：普通，穿透，真实
+|+@export var bullet_mode : BulletRegistry.AttackMode
+|+## 子弹移动离出生点最大距离，超过自动销毁
+|+@export var max_distance := 2000.0
+|+## 可选的视口射程上限，单位为逻辑像素。零表示仅使用弹体原有射程。
+|+var range_viewport_inset: float = 0.0
+|+## 子弹初始位置
+|+var start_pos: Vector2
+|+## 首次入树就绪时的世界发射原点，射程判定不与局部初始化坐标混用。
+|+var start_world_position: Vector2
+|+## 默认是否激活行属性，激活后只能攻击本行的僵尸
+|+@export var default_is_activate_lane:=true
+|+var is_activate_lane:bool
+|+## 子弹行属性
+|+var lane :int = -1
+|+@export_subgroup("子弹音效相关")
+|+## 是否触发受击音效(火焰豌豆就不触发)
+|+@export var trigger_be_attack_sfx := true
+|+## 子弹本身音效
+|+@export var type_bullet_SFX :SoundManagerClass.TypeBulletSFX =  SoundManagerClass.TypeBulletSFX.Pea
+|+
+|+
+|+@export_group("子弹攻击相关")
+|+## 可以攻击的敌人状态
+|+@export_flags("1 正常", "2 悬浮", "4 地刺", "8 低矮植物") var can_attack_plant_status:int = 1
+|+@export_flags("1 正常", "2 跳跃", "4 水下", "8 空中", "16 地下") var can_attack_zombie_status:int = 1
+|+
+|+@export_group("子弹升级相关")
+|+## 是否可以升级子弹
+|+@export var is_can_up:=false
+|+
+|+
+|+## 冻结不是攻击失效；保留原生处理模式、位置和命中历史。
+|+var phase_suspended: bool = false
+|+var _phase_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
+|+
+|+## 暂停本弹体及继承处理模式的子节点，不改变全局时钟。
+|+func set_phase_suspended(value: bool) -> void:
+|+	if phase_suspended == value:
+|+		return
+|+	phase_suspended = value
+|+	if value:
+|+		_phase_process_mode = process_mode
+|+		process_mode = Node.PROCESS_MODE_DISABLED
+|+	else:
+|+		process_mode = _phase_process_mode
+|+
+|+func _ready() -> void:
+|+	start_world_position = global_position
+|+	body.rotation = direction.angle()
+|+	if torchwood_infusion != null:
+|+		show_torchwood_infusion()
+|+	if finisher_highlight:
+|+		body.modulate *= Color(1.82, 0.96, 0.52, 1.0) # 加强末发可见，属于原生子弹已有画布节点。
+|+
+|+	if is_rotate:
+|+		var tween = create_tween()
+|+		tween.set_loops()
+|+		tween.tween_property(body, "rotation", TAU, 1.0).as_relative()
+|+	if flight_binding != null:
+|+		flight_binding.begin(self)
+|+	var game: MainGameManager = Global.main_game # 真实同场弹体才登记。
+|+	if is_instance_valid(game) and game.is_ancestor_of(self) and is_instance_valid(game.battle_phase_policy):
+|+		game.battle_phase_policy.register_projectile(self)
+|+
+|+## 直接攻击结算后携带目标、是否首次命中、伤害前有无二类防具；不依赖母株存活。
+|+var _impact_effect: Callable
+|+## 终结末发的表现标志，伤害依旧由通用伤害乘数负责。
+|+var finisher_highlight: bool = false
+|+## 密集豌豆齐射可复用同一目标刚播放的原生溅射；单发和升级弹使用自己的表现。
+|+var merge_pea_splats: bool = false
+|+## 敌方弹体发射时冻结的攻击归因；母体可以先于弹体离场。
+|+var _plant_hit_scope: CombatHitScope
+|+
+|+## 子弹初始化参数种类
+|+enum E_InitParasAttr{
+|+	IsActivateLane,		## 是否激活行属性
+|+	BulletLane, 		## 子弹所在行
+|+	Position,			## 子弹起始位置
+|+	Direction,			## 子弹起始方向
+|+	CanAttackPlantState,	## 子弹可以攻击的敌人(植物)状态
+|+	CanAttackZombieState,	## 子弹可以攻击的敌人(僵尸)状态
+|+	DamageMultiplier,	## Frozen adventure card's attack multiplier; default 1.0
+|+
+|+	## 抛物线子弹\追踪子弹额外属性
+|+	Enemy,				## 子弹选中的敌人
+|+	EnemyGloPos,		## 敌人位置(发射子弹时敌人若已经消失,抛物线依旧可以攻击)
+|+	AttackContext,		## 可选植物攻击上下文；追加枚举值以保留既有参数序号。
+|+	AttackValidity,		## 可选来源门禁，随火炬等弹体变换传递；追加值不改变旧枚举序号。
+|+	ImpactEffect,		## 可选的直接命中效果，兼容原生弹体升级。
+|+	FinisherHighlight,	## 末发的视觉标志，追加后不改变已有参数序号。
+|+	PlantHitScope,		## 敌方弹体的攻击归因，随原生弹体变换传递。
+|+
+|+}
+|+
+|+## 初始化子弹属性
+|+func init_bullet(bullet_paras:Dictionary):
+|+	## 子弹行
+|+	self.is_activate_lane = bullet_paras.get(E_InitParasAttr.IsActivateLane, default_is_activate_lane)
+|+	self.lane = bullet_paras.get(E_InitParasAttr.BulletLane, -1)
+|+	z_index = self.lane * 50 + 45
+|+
+|+	self.start_pos = bullet_paras.get(E_InitParasAttr.Position, Vector2.ZERO)
+|+	position = self.start_pos
+|+
+|+	self.direction = bullet_paras.get(E_InitParasAttr.Direction, Vector2.RIGHT)
+|+	self.can_attack_plant_status = bullet_paras.get(E_InitParasAttr.CanAttackPlantState, can_attack_plant_status)
+|+	self.can_attack_zombie_status = bullet_paras.get(E_InitParasAttr.CanAttackZombieState, can_attack_zombie_status)
+|+	attack_context = bullet_paras.get(E_InitParasAttr.AttackContext) as PlantAttackContext
+|+	var validity: Variant = bullet_paras.get(E_InitParasAttr.AttackValidity, attack_validity) # 变换保留同一来源门禁，未传参数保持原配置。
+|+	if validity is Callable:
+|+		attack_validity = validity
+|+	var impact: Variant = bullet_paras.get(E_InitParasAttr.ImpactEffect, Callable()) # 与来源门禁一同传给升级弹。
+|+	_impact_effect = impact if impact is Callable else Callable()
+|+	finisher_highlight = bool(bullet_paras.get(E_InitParasAttr.FinisherHighlight, false))
+|+	_plant_hit_scope = bullet_paras.get(E_InitParasAttr.PlantHitScope) as CombatHitScope
+|+	source_damage_multiplier = float(bullet_paras.get(E_InitParasAttr.DamageMultiplier, 1.0))
+|+	attack_value = maxi(0, roundi(float(attack_value) * source_damage_multiplier))
+|+	var splash: SpatterComponent = get_node_or_null("SpatterComponent") as SpatterComponent
+|+	if splash != null:
+|+		splash.apply_damage_multiplier(source_damage_multiplier)
+|+
+|+
+|+## 获取子弹属性
+|+func get_bullet_paras()->Dictionary[E_InitParasAttr,Variant]:
+|+	return {
+|+		E_InitParasAttr.IsActivateLane : self.is_activate_lane,
+|+		E_InitParasAttr.BulletLane : self.lane,
+|+		E_InitParasAttr.Position : position,
+|+		E_InitParasAttr.Direction : self.direction,
+|+		E_InitParasAttr.CanAttackPlantState : self.can_attack_plant_status,
+|+		E_InitParasAttr.CanAttackZombieState : self.can_attack_zombie_status,
+|+		E_InitParasAttr.DamageMultiplier : self.source_damage_multiplier,
+|+		E_InitParasAttr.AttackContext : self.attack_context,
+|+		E_InitParasAttr.AttackValidity : self.attack_validity,
+|+		E_InitParasAttr.ImpactEffect : _impact_effect,
+|+		E_InitParasAttr.FinisherHighlight : finisher_highlight,
+|+		E_InitParasAttr.PlantHitScope : _plant_hit_scope,
+|+	}
+|+
+|+## 伤害上下文与额外战场门禁同时有效才允许命中；未配置时保持原生行为。
+|+func is_attack_active() -> bool:
+|+	return (attack_context == null or attack_context.is_active()) \
+|+		and (not attack_validity.is_valid() or bool(attack_validity.call())) \
+|+		and (torchwood_infusion == null or torchwood_infusion.shot.is_active())
+|+
+|+## 在地形沉降时补上 [param displacement] 世界位移，不消耗弹体射程。
+|+func translate_with_board(displacement: Vector2) -> void:
+|+	var host := get_parent() as CanvasItem # 起射坐标保存在弹道容器的局部空间。
+|+	start_pos += host.get_global_transform().affine_inverse().basis_xform(displacement)
+|+	start_world_position += displacement
+|+	global_position += displacement
+|+	if flight_binding != null:
+|+		flight_binding.translate(displacement)
+|+
+|+## 沿本物理步从 [param start] 到 [param finish] 的世界线段检查可见射程。
+|+## 从视口内向外抵达上限时，在实际交点结束飞行并返回 true。
+|+func finish_at_viewport_edge(start: Vector2, finish: Vector2) -> bool:
+|+	if range_viewport_inset <= 0.0 or is_queued_for_deletion():
+|+		return false
+|+	var view: Rect2 = get_viewport_rect() # 实际逻辑视口，包含窗口比例变化。
+|+	var inset: float = minf(range_viewport_inset, minf(view.size.x, view.size.y) * 0.25) # 小视口仍保留可飞行区域。
+|+	var canvas: Transform2D = get_canvas_transform() # 用当前镜头将世界弹道映射到视口。
+|+	var screen_start: Vector2 = canvas * start # 本物理步的视口起点。
+|+	var screen_end: Vector2 = canvas * finish # 本物理步的视口终点。
+|+	if not view.has_point(screen_start) or view.grow(-inset).has_point(screen_end):
+|+		return false
+|+	var fraction: float = minf( # 斜向弹先抵达的边缘决定结束位置。
+|+		_viewport_edge_fraction(screen_start.x, screen_end.x, view.position.x, view.end.x, inset),
+|+		_viewport_edge_fraction(screen_start.y, screen_end.y, view.position.y, view.end.y, inset))
+|+	if fraction > 1.0:
+|+		return false
+|+	global_position = start.lerp(finish, fraction)
+|+	_finish_projectile(ExitCause.RANGE)
+|+	return true
+|+
+|+## 求 [param start] 至 [param finish] 在单一视口轴上到达边缘的插值比例，无运动时返回 [constant INF]。
+|+## [param lower] 和 [param upper] 为可见范围，[param inset] 为向内保留的逻辑像素。
+|+static func _viewport_edge_fraction(start: float, finish: float, lower: float, upper: float, inset: float) -> float:
+|+	var step: float = finish - start # 沿当前视口轴的实际位移。
+|+	if step == 0.0:
+|+		return INF
+|+	var edge: float = upper if step > 0.0 else lower # 沿位移方向选择对应的视口边缘。
+|+	var readable_edge: float = edge - signf(step) * inset # 在预留空间内保持折返点可见。
+|+	if (readable_edge - start) * step < 0.0:
+|+		# 起点已在预留带内时，前往实际边缘内侧，避免将弹体拉回上一段。
+|+		readable_edge = edge - signf(step)
+|+	return maxf(0.0, (readable_edge - start) / step)
+|+
+|+## 返回本场固定障碍在 [param start] 至 [param finish] 上的首个世界交点，无阻挡时返回 [constant Vector2.INF]。
+|+func first_board_projectile_obstacle(start: Vector2, finish: Vector2) -> Vector2:
+|+	var game: MainGameManager = Global.main_game # 子弹与当前棋盘共用的战斗宿主。
+|+	if not is_instance_valid(game) or game.board == null:
+|+		return Vector2.INF
+|+	return game.board.first_linear_projectile_obstacle(start, finish)
+|+
+|+## [param start] 到 [param finish] 是原生运动本步真实世界线段；临时屏障命中后返回true。
+|+## 统一调用原退场协议，不制造角色伤害、瞬发命中或第二套碰撞Area。
+|+func stop_at_projectile_source(start: Vector2, finish: Vector2) -> bool:
+|+	if is_queued_for_deletion(): return true
+|+	var game: MainGameManager = Global.main_game # 旧场景弹体不能撞到新战场的轮廓。
+|+	if not is_instance_valid(game) or game.board == null or not game.board.has_projectile_obstacle_sources() \
+|+			or not game.is_ancestor_of(self):
+|+		return false
+|+	var contact: Vector2 = game.board.first_projectile_obstacle_source(start, finish) # 无固定地形语义扩张。
+|+	if not contact.is_finite(): return false
+|+	finish_at_board_projectile_obstacle(contact)
+|+	return true
+|+
+|+## 若 [param contact] 早于可见射程上限，则在该点处理撞击并播放已有表现。
+|+## 环境实体没有角色受击或角色命中回执。
+|+func finish_at_board_projectile_obstacle(contact: Vector2) -> void:
+|+	if is_queued_for_deletion() or finish_at_viewport_edge(global_position, contact):
+|+		return
+|+	global_position = contact
+|+	var game: MainGameManager = Global.main_game # 把原生接触点交给同场屏障受击波，不重算伤害。
+|+	if is_instance_valid(game) and game.board != null and game.is_ancestor_of(self):
+|+		game.board.notify_projectile_obstacle_contact(contact)
+|+	if is_attack_active():
+|+		if type_bullet_SFX != SoundManagerClass.TypeBulletSFX.Null:
+|+			SoundManager.play_bullet_attack_SFX(type_bullet_SFX, self, global_position)
+|+		if bullet_effect.is_bullet_effect:
+|+			bullet_effect.activate_bullet_effect()
+|+	_finish_projectile(ExitCause.TERRAIN)
+|+
+|+## [param area] 原生直射坡面碰撞；返回是否为坡面，其他受击区继续原有伤害入口。
+|+func handle_linear_terrain_contact(area: Area2D) -> bool:
+|+	var slope: Slope = area.owner as Slope # 坡面的实际世界碰撞区。
+|+	if slope == null:
+|+		return false
+|+	if is_queued_for_deletion() or direction.dot(slope.normal_vector_slope) >= 0.0:
+|+		return true
+|+	if slope.solid_for_projectiles:
+|+		if is_activate_lane and lane >= 0 and slope.all_slope_area_real.find(area) != lane:
+|+			return true
+|+		global_position = Geometry2D.get_closest_point_to_segment(global_position, area.to_global(slope.start_pos_slope), area.to_global(slope.end_pos_slope))
+|+	attack_once(null)
+|+	if slope.solid_for_projectiles and not is_queued_for_deletion():
+|+		_finish_projectile(ExitCause.TERRAIN)
+|+	return true
+|+
+|+## 子弹与敌人碰撞
+|+func _on_area_2d_attack_area_entered(area: Area2D) -> void:
+|+	if phase_suspended:
+|+		return
+|+	# 梯子分支不调用 attack_once，因此碰撞入口也拒绝已经跨轮的来源。
+|+	if not is_attack_active():
+|+		queue_free()
+|+		return
+|+	if flight_binding != null and not flight_binding.lobbed and handle_linear_terrain_contact(area):
+|+		return
+|+	var ladder_entity: Ladder = area.owner as Ladder
+|+	if is_instance_valid(ladder_entity):
+|+		if bullet_camp == CharacterRegistry.CharacterType.Plant \
+|+				and ladder_entity.max_hp > 0 \
+|+				and not ladder_entity.is_queued_for_deletion() \
+|+				and (not is_activate_lane or lane == ladder_entity.lane) \
+|+				and (max_attack_num < 0 or curr_attack_num < max_attack_num):
+|+			ladder_entity.take_damage(attack_value)
+|+			curr_attack_num += 1
+|+			if max_attack_num >= 0 and curr_attack_num >= max_attack_num:
+|+				queue_free()
+|+		return
+|+	var enemy := area.owner as Character000Base
+|+	if not _can_attack_character(enemy):
+|+		return
+|+	if max_attack_num != -1 and curr_attack_num >= max_attack_num:
+|+		return
+|+	attack_once(enemy)
+|+
+|+
+|+## 碰撞和追踪补判共用目标检查；追踪子弹可跳过普通角色行号，僵王始终由空间碰撞决定。
+|+func _can_attack_character(enemy: Character000Base, check_lane: bool = true) -> bool:
+|+	return HitTransaction.eligible(self, enemy, check_lane)
+|+
+|+
+|+## 寒冰类弹丸的权威分类；显式冰弹变种可覆写，普通弹偶然附加减速不视为冰弹。
+|+func is_cold_projectile() -> bool:
+|+	return bullet_type == BulletRegistry.BulletType.Bullet002PeaSnow or bullet_type == BulletRegistry.BulletType.Bullet015WinterMelon
+|+
+|+## [param damage] 已应用弹体穿透档位的主伤；[param _enemy] 当前目标，可为空。
+|+## 子类可纯计算单击成长，默认不变；后续来源上下文仍只修正主伤。
+|+func _modify_impact_damage(damage: int, _enemy: Character000Base) -> int:
+|+	return damage
+|+
+|+## [param _enemy] 即将进入生命路由的实际目标；返回同击附伤和放大后上限，-1 不限制。
+|+## 默认无附伤；只在原有伤害分支前读取一次，不使用共享可变字段保存本次参数。
+|+func _impact_bonus(_enemy: Character000Base) -> Vector2i:
+|+	return Vector2i(0, -1)
+|+
+|+## 对 [param enemy] 按原有角色类型分派一次命中；各子类的原生附加效果继续沿用此入口。
+|+func _attack_enemy(enemy:Character000Base):
+|+	HitTransaction.dispatch(self, enemy)
+|+
+|+## [param _enemy] 为已经通过去重与碰撞资格的本次目标。
+|+## 返回本次结束后是否继续飞行；默认遵守原设定的命中上限。
+|+func _continues_after_hit(_enemy: Character000Base) -> bool:
+|+	return max_attack_num == -1 or curr_attack_num < max_attack_num
+|+
+|+## 返回本击的可选生命回执；普通弹体默认不分配或记录。
+|+func _impact_receipt() -> Variant:
+|+	if _resolved_receipt == null and (hit_scope != null or combat_hit_resolved.has_connections() or torchwood_infusion != null):
+|+		_resolved_receipt = {}
+|+	return _resolved_receipt
+|+
+|+## 排除 [param identity] 对应的接触目标，供派生弹跳过产生它的母命中。
+|+func exclude_contact(identity: int) -> void:
+|+	if identity > 0:
+|+		unique_target_hits = true
+|+		_promotion_hit_ids[identity] = true
+|+
+|+## 仅在真实弹道折返开始时重置本程承伤去重，不重新消费任何主弹事件。
+|+func begin_contact_leg() -> void:
+|+	_promotion_hit_ids.clear()
+|+	_hit_boss_ids.clear()
+|+	if hit_scope!=null:
+|+		hit_scope.reset_claims()
+|+
+|+## 子类有独立穿透策略时可保留原命中特效供后续复用。
+|+func _copies_continuing_hit_effect() -> bool:
+|+	return false
+|+
+|+## 对 [param zombie] 使用当前模式；直线子类仍可选择背击模式。
+|+func _attack_zombie(zombie: Zombie000Base):
+|+	_hit_zombie(zombie, bullet_mode)
+|+
+|+## 将 [param zombie] 与 [param mode] 交给既有生命路由，返回本次实际死亡者。
+|+## 防具倍率仅作为伤害参数传递，保留格挡、转伤、穿透和受击闪白。
+|+func _hit_zombie(zombie: Zombie000Base, mode: BulletRegistry.AttackMode) -> Zombie000Base:
+|+	return HitTransaction.zombie_hit(self, zombie, mode)
+|+
+|+
+|+## [param zombie]、[param mode]、[param armor] 与 [param bonus] 是已冻结的本击参数。
+|+## 返回真实死者；子类可提供回执和结算群组。
+|+func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode,
+|+		armor: float, bonus: Vector2i) -> Zombie000Base:
+|+	return HitTransaction.apply_zombie(self, zombie, mode, armor, bonus)
+|+
+|+## 对 [param plant] 所在格的有效目标造成伤害；同帧被移除的目标不再调用受击接口。
+|+func _attack_plant(plant:Plant000Base):
+|+	plant = get_first_be_hit_plant_in_cell(plant)
+|+	if not is_instance_valid(plant) or plant.is_death or plant.is_queued_for_deletion():
+|+		return
+|+	var bonus: Vector2i = _impact_bonus(plant) # 壳内实际受击植物确定后，才采样本次附伤。
+|+	plant.be_attacked_bullet(attack_value, bullet_mode, true, trigger_be_attack_sfx, bonus.x, bonus.y, null, _plant_hit_scope)
+|+
+|+
+|+## 直线子弹先对壳类进行攻击
+|+## 抛物线子弹先对Norm进行攻击
+|+func get_first_be_hit_plant_in_cell(plant:Plant000Base)->Plant000Base:
+|+	return plant
+|+
+|+## [param enemy] 本次命中目标，可为空表示撞地或落空。[br]
+|+## 先确认僵王命中次数与受击状态，再进入 [method _attack_enemy] 结算伤害及子类附加效果。
+|+## 命中类型在扣血前保存，致死攻击的命中特效同样显示在机甲前方。
+|+## 僵王命中特效保留命中时的位置；普通目标的特效继续对齐受击组件的全局 X。
+|+func attack_once(enemy:Character000Base):
+|+	HitTransaction.resolve(self, enemy)
+|+
+|+## 统一事务的节点端口；不改变原生排队释放语义。
+|+func _projectile_retired() -> bool:
+|+	return is_queued_for_deletion()
+|+
+|+## 寒冰技能仍通过原有角色技能入口，不在共享命中事务里复制规则。
+|+func _cold_impact_scale() -> float:
+|+	return CharacterSkillRuntime.cold_projectile_scale_for(self)
+|+
+|+## 保留原生音效、命中层级和穿透复制规则。
+|+func _emit_impact_feedback(enemy: Character000Base, is_boss_hit: bool, continues: bool) -> void:
+|+	## 是否有音效
+|+	if type_bullet_SFX != SoundManagerClass.TypeBulletSFX.Null:
+|+		SoundManager.play_bullet_attack_SFX(type_bullet_SFX, self, global_position)
+|+	## 如果有子弹特效
+|+	if bullet_effect.is_bullet_effect and _should_show_impact(enemy):
+|+		# 穿透弹会继续飞行；中途命中特效复制后脱离，原始特效留给最后一次命中。
+|+		var effect: BulletEffect000Base = bullet_effect
+|+		if (not promotion_hit_factors.is_empty() and curr_attack_num < max_attack_num) \
+|+				or (continues and (umbrella_reflected or hit_scope != null or _copies_continuing_hit_effect())):
+|+			effect = bullet_effect.duplicate() as BulletEffect000Base
+|+			add_child(effect)
+|+			effect.owner = self
+|+		# 僵王受击框较大，保留命中处的位置；普通目标按受击组件 X 对齐。
+|+		if not is_boss_hit and is_instance_valid(enemy) and enemy is Character000Base:
+|+			effect.global_position.x = enemy.hurt_box_component.global_position.x
+|+		effect.activate_bullet_effect(is_boss_hit)
+|+
+|+## [param _cause] 表示正常弹道的终点。子类可同步提交纯视觉收据，物理对象同一帧回收。
+|+func _finish_projectile(cause: ExitCause) -> void:
+|+	if not is_queued_for_deletion() and projectile_exited.has_connections() and is_attack_active():
+|+		projectile_exited.emit(cause, global_position)
+|+	queue_free()
+|+
+|+## 对 [param enemy] 合并密集豌豆的短时间重复表现。末发与致死打击保留明确反馈。
+|+## 此窗口没有计时节点，且不参与伤害、控制或音效结算。
+|+func _should_show_impact(enemy: Character000Base) -> bool:
+|+	if not merge_pea_splats or not is_instance_valid(enemy):
+|+		return true
+|+	var frame: int = Engine.get_physics_frames() # 已经过的物理步，暂停期间没有新命中。
+|+	if frame < int(enemy.get_meta(PEA_SPLAT_FRAME_KEY, 0)) and not finisher_highlight and not enemy.is_death:
+|+		return false
+|+	var delay: int = ceili(Engine.physics_ticks_per_second * PEA_SPLAT_INTERVAL) # 将表现间隔转换成物理步数。
+|+	enemy.set_meta(PEA_SPLAT_FRAME_KEY, frame + delay)
+|+	return true
+|+
+|+## 过火的溅射增幅；子类额外表现仍由原 on_torchwood_amplified 入口处理。
+|+func _scale_torchwood_splash(factor: float) -> void:
+|+	var splash: SpatterComponent = get_node_or_null("SpatterComponent") as SpatterComponent # 原生实体的真实溅射组件。
+|+	if splash != null:
+|+		splash.apply_damage_multiplier(factor)
+|+
+|+## 反弹的表现端口；共享反弹规则只更新方向及颜色。
+|+func _set_body_direction() -> void:
+|+	body.rotation = direction.angle()
+|+
+|+func _multiply_body_tint(tint: Color) -> void:
+|+	body.modulate *= tint
+|+
+|+## 表现开关允许原生防火临时撤销火焰，不改变该弹后续表现。
+|+func _effect_allowed() -> bool:
+|+	return bullet_effect.is_bullet_effect
+|+
+|+func _set_effect_allowed(value: bool) -> void:
+|+	bullet_effect.is_bullet_effect = value
+|+
+|+## 火炬读取弹体真实几何，不再依赖其必须有同名 CollisionShape2D 子节点。
+|+func _can_use_linear_torch() -> bool:
+|+	return self is BulletLinear000Base and flight_binding == null
+|+
+|+func _projectile_bounds() -> Rect2:
+|+	var collider := get_node_or_null("Area2DAttack/CollisionShape2D") as CollisionShape2D
+|+	return collider.global_transform * collider.shape.get_rect() if collider != null and collider.shape != null else Rect2()
+|--- a/scripts/bullet/bullet_006_pea_fire.gd
+|+++ b/scripts/bullet/bullet_006_pea_fire.gd
+|@@ -1,88 +1,54 @@
+|-extends BulletLinear000Base
+|-class_name Bullet006PeaFire
+|-
+|-## 火豌豆自身的循环表现动画。
+|-@onready var anim_lib: AnimationPlayer = $Body/AnimLib
+|-## 命中或撞地后结算周围目标的溅射组件。
+|-@onready var spatter_component: SpatterComponent = $SpatterComponent
+|-## 冒险转职火豆禁用原版固定溅射；原版火豆保持默认效果。
+|-var enable_base_splash: bool = true
+|-## 原生溅射几何所有火豆共用一份不可变资源，密集射击不反复分配形状。
+|-static var _native_splash_shape: RectangleShape2D
+|-
+|-func _ready() -> void:
+|-	super()
+|-	anim_lib.play(&"ALL_ANIMS")
+|-	if use_native_payload_status:
+|-		# 原版火焰向前延伸100逻辑像素；本工程标准草坪列间距也是80。
+|-		var collider: CollisionShape2D = spatter_component.get_node("Area2DSpatter/CollisionShape2D") as CollisionShape2D
+|-		if _native_splash_shape == null:
+|-			_native_splash_shape = RectangleShape2D.new()
+|-			_native_splash_shape.size = Vector2(100.0, 40.0)
+|-		collider.shape = _native_splash_shape
+|-		collider.position.x = 40.0 if direction.x >= 0.0 else -40.0
+|-		spatter_component.spatter_lane_up_down = 0
+|-		spatter_component.can_attack_zombie_status = can_attack_zombie_status
+|-
+|-## 原版车辆、仍持铁门或梯子的僵尸防火；破盾后恢复正常火焰资格。
+|-static func is_fire_resistant(enemy: Character000Base) -> bool:
+|-	if not enemy is Zombie000Base:
+|-		return false
+|-	if enemy is Zombie013Zamboni or enemy is Zombie023Catapult:
+|-		return true
+|-	return enemy.zombie_type in [CharacterRegistry.ZombieType.Z007ScreenDoor, CharacterRegistry.ZombieType.Z022Ladder] \
+|-		and enemy.hp_component is HpComponentZombie and enemy.hp_component.curr_hp_armor2 > 0
+|-
+|-## 原版防火命中没有引燃特效或引燃音效；贯穿弹随后命中普通僵尸仍播放火焰。
+|-func attack_once(enemy: Character000Base) -> void:
+|-	if not use_native_payload_status or not is_fire_resistant(enemy):
+|-		super(enemy)
+|-		return
+|-	var previous_sfx: SoundManagerClass.TypeBulletSFX = type_bullet_SFX
+|-	var previous_trigger: bool = trigger_be_attack_sfx
+|-	var previous_effect: bool = bullet_effect.is_bullet_effect
+|-	type_bullet_SFX = SoundManagerClass.TypeBulletSFX.Pea
+|-	trigger_be_attack_sfx = true
+|-	bullet_effect.is_bullet_effect = false
+|-	super(enemy)
+|-	type_bullet_SFX = previous_sfx
+|-	trigger_be_attack_sfx = previous_trigger
+|-	bullet_effect.is_bullet_effect = previous_effect
+|-
+|-## [param enemy] 基类确认的命中目标；为空时仍允许撞地溅射，但不会尝试解冻。[br]
+|-## 解冻先于扣血，防止解冻回调覆盖致死伤害启动的死亡动画速度。
+|-func _attack_enemy(enemy:Character000Base):
+|-	# 命中前冻结防火资格：本次打破铁门也不能顺带引爆火焰。
+|-	var resistant: bool = use_native_payload_status and is_fire_resistant(enemy)
+|-	if use_native_payload_status and not resistant and _can_attack_character(enemy):
+|-		enemy.cancel_ice()
+|-	super(enemy)
+|-	if enable_base_splash and not resistant:
+|-		var receipt: Variant = _impact_receipt() if hit_scope != null else null # 贯穿弹代伤重复不再次产生溅射。
+|-		if not receipt is Dictionary or not bool(receipt.get("duplicate_hit", false)):
+|-			spatter_component.spatter_all_area_zombie(enemy, lane if use_native_payload_status else -1)
+|-
+|-
+|-## [param zombie] 直击的僵尸；探险家只有实际受到火焰伤害时才会重燃。
+|-func _attack_zombie(zombie: Zombie000Base) -> void:
+|-	if not use_native_payload_status:
+|-		super(zombie) # 独立模式已按实际承伤回执处理解冻与重燃，不重复读血池。
+|-		return
+|-	# 减伤或免疫可能使一次火豌豆命中没有造成伤害。
+|-	var hp_before: int = zombie.hp_component.get_all_hp()
+|-	super(zombie)
+|-	if is_instance_valid(zombie) and zombie is Zombie027Explorer \
+|-		and zombie.hp_component.get_all_hp() < hp_before:
+|-		zombie.relight_from_fire()
+|-
+|-## [param zombie]、[param mode]、[param armor] 与 [param bonus] 沿用原生直击参数。
+|-## 火豆只为本次实际伤害携带火焰死因；红焰、狱焰继承此入口，代伤保持同一来源。
+|-func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode,
+|-		armor: float, bonus: Vector2i) -> Zombie000Base:
+|-	if use_native_payload_status and is_fire_resistant(zombie):
+|-		return super(zombie, mode, armor, bonus)
+|-	if use_native_payload_status and enable_base_splash:
+|-		mode = BulletRegistry.AttackMode.Penetration
+|-	return (zombie.hp_component as HpComponentZombie).apply_hit(attack_value, mode, true,
+|-		trigger_be_attack_sfx, true, armor, bonus.x, bonus.y, _impact_receipt(),
+|-		hit_scope if hit_scope != null else CombatHitScope.for_cause(CombatHitScope.DeathCause.FIRE))
+|+extends BulletLinear000Base
+|+class_name Bullet006PeaFire
+|+const FireRules = preload("res://scripts/bullet/kernel/projectile_fire_rules.gd")
+|+
+|+## 火豌豆自身的循环表现动画。
+|+@onready var anim_lib: AnimationPlayer = $Body/AnimLib
+|+## 命中或撞地后结算周围目标的溅射组件。
+|+@onready var spatter_component: SpatterComponent = $SpatterComponent
+|+## 冒险转职火豆禁用原版固定溅射；原版火豆保持默认效果。
+|+var enable_base_splash: bool = true
+|+## 原生溅射几何所有火豆共用一份不可变资源，密集射击不反复分配形状。
+|+static var _native_splash_shape: RectangleShape2D
+|+
+|+func _ready() -> void:
+|+	super()
+|+	anim_lib.play(&"ALL_ANIMS")
+|+	if use_native_payload_status:
+|+		# 原版火焰向前延伸100逻辑像素；本工程标准草坪列间距也是80。
+|+		var collider: CollisionShape2D = spatter_component.get_node("Area2DSpatter/CollisionShape2D") as CollisionShape2D
+|+		if _native_splash_shape == null:
+|+			_native_splash_shape = RectangleShape2D.new()
+|+			_native_splash_shape.size = Vector2(100.0, 40.0)
+|+		collider.shape = _native_splash_shape
+|+		collider.position.x = 40.0 if direction.x >= 0.0 else -40.0
+|+		spatter_component.spatter_lane_up_down = 0
+|+		spatter_component.can_attack_zombie_status = can_attack_zombie_status
+|+
+|+## 原版车辆、仍持铁门或梯子的僵尸防火；破盾后恢复正常火焰资格。
+|+static func is_fire_resistant(enemy: Character000Base) -> bool:
+|+	return FireRules.resistant(enemy)
+|+
+|+## 原版防火命中没有引燃特效或引燃音效；贯穿弹随后命中普通僵尸仍播放火焰。
+|+func attack_once(enemy: Character000Base) -> void:
+|+	FireRules.resolve(self, enemy)
+|+
+|+## [param enemy] 基类确认的命中目标；为空时仍允许撞地溅射，但不会尝试解冻。[br]
+|+## 解冻先于扣血，防止解冻回调覆盖致死伤害启动的死亡动画速度。
+|+func _attack_enemy(enemy:Character000Base):
+|+	FireRules.attack_enemy(self, enemy)
+|+
+|+
+|+## [param zombie] 直击的僵尸；探险家只有实际受到火焰伤害时才会重燃。
+|+func _attack_zombie(zombie: Zombie000Base) -> void:
+|+	FireRules.zombie_hit(self, zombie)
+|+
+|+## [param zombie]、[param mode]、[param armor] 与 [param bonus] 沿用原生直击参数。
+|+## 火豆只为本次实际伤害携带火焰死因；红焰、狱焰继承此入口，代伤保持同一来源。
+|+func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode,
+|+		armor: float, bonus: Vector2i) -> Zombie000Base:
+|+	return FireRules.apply_zombie(self, zombie, mode, armor, bonus)
+|+
+|+## 真实原生溅射监听快照；统一规则不自己推测重叠范围。
+|+func _resolve_fire_splash(enemy: Character000Base) -> void:
+|+	spatter_component.spatter_all_area_zombie(enemy, lane if use_native_payload_status else -1)
+|--- a/scripts/bullet/component/spatter_component.gd
+|+++ b/scripts/bullet/component/spatter_component.gd
+|@@ -1,104 +1,50 @@
+|-extends Node2D
+|-class_name SpatterComponent
+|-## 子弹溅射伤害组件
+|-
+|-## 实际溅射区域，以重叠受击框限定伤害范围。
+|-@onready var area_2d_spatter: Area2D = $Area2DSpatter
+|-
+|-## 总溅射伤害
+|-@export var sum_attack_value:int=40
+|-## 溅射伤害范围
+|-@export var range_attack_value:Vector2i=Vector2i(1, 13)
+|-## 溅射到的上下行,默认为-1,无关行属性
+|-@export var spatter_lane_up_down := -1
+|-## 原生溅射默认穿透；独立模式可在入树前显式投影防具路由。
+|-var damage_mode: BulletRegistry.AttackMode = BulletRegistry.AttackMode.Penetration
+|-## 实例级溅射结算门面；默认空，原版不改变分摊/伤害路径。
+|-var hit_override: Callable
+|-@export_group("攻击相关")
+|-## 可以攻击的敌人状态
+|-@export_flags("1 正常", "2 悬浮", "4 地刺", "8 低矮") var can_attack_plant_status:int = 9
+|-## 允许溅射的普通僵尸状态；僵王按正常状态处理。
+|-@export_flags("1 正常", "2 跳跃", "4 水下", "8 空中", "16 地下") var can_attack_zombie_status:int = 1
+|-
+|-## Scale the entire splash distribution from the firing card, once per projectile.
+|-## Both sum and per-target bounds scale, preserving crowd-sharing semantics.
+|-func apply_damage_multiplier(factor: float) -> void:
+|-	sum_attack_value = maxi(0, roundi(float(sum_attack_value) * factor))
+|-	range_attack_value = Vector2i(
+|-		maxi(0, roundi(float(range_attack_value.x) * factor)),
+|-		maxi(0, roundi(float(range_attack_value.y) * factor)))
+|-
+|-## [param direct_hit_enemy] 本次直击目标，不再分摊溅射；可为空，表示子弹落空后溅射。[br]
+|-## [param lane] 弹道行，-1 表示不限制行。先筛选、去重，再按实际候选角色数量分摊伤害。
+|-## 如有 [param resolve_hit]，将筛选后的目标和原生分摊值交给该次弹体结算。
+|-func spatter_all_area_zombie(direct_hit_enemy: Character000Base, lane: int = -1, resolve_hit: Callable = Callable()):
+|-	# 保留 Variant 引用，避免结算期间其他目标被释放后发生类型赋值错误。
+|-	var targets: Array = []
+|-	# 同一角色的多个受击框只占一个分摊名额。
+|-	var seen_ids: Dictionary[int, bool] = {}
+|-	# 溅射依然以实际重叠范围为准。
+|-	for area: Area2D in area_2d_spatter.get_overlapping_areas():
+|-		# 非角色区域会转换为空并在目标检查中跳过。
+|-		var enemy := area.owner as Character000Base
+|-		if enemy == direct_hit_enemy or not _can_spatter_character(enemy, lane):
+|-			continue
+|-		# 当前角色的唯一编号，用于区域去重。
+|-		var instance_id: int = enemy.get_instance_id()
+|-		if not seen_ids.has(instance_id):
+|-			seen_ids[instance_id] = true
+|-			targets.append(enemy)
+|-	if targets.is_empty():
+|-		return
+|-	# 本轮伤害取筛选完成时的目标数量，结算中的死亡不会重新分配已发出的伤害。
+|-	var damage_per_enemy: int = _splash_damage_for_count(targets.size())
+|-	var projectile: Bullet000NormBase = get_parent() as Bullet000NormBase # 冰瓜溅射与直击同一来源，只放大一次分摊结果。
+|-	if projectile != null:
+|-		damage_per_enemy = roundi(float(damage_per_enemy) * CharacterSkillRuntime.cold_projectile_scale_for(projectile))
+|-	# 前一个目标的死亡可能释放或改变后续目标，执行前再次检查。
+|-	for target_reference: Variant in targets:
+|-		if not is_instance_valid(target_reference):
+|-			continue
+|-		# 仅有效引用才转换为角色类型。
+|-		var enemy := target_reference as Character000Base
+|-		if _can_spatter_character(enemy, lane):
+|-			if hit_override.is_valid():
+|-				hit_override.call(enemy, damage_per_enemy)
+|-			elif resolve_hit.is_valid():
+|-				resolve_hit.call(enemy, damage_per_enemy)
+|-			else:
+|-				var receipt: Variant = {} if projectile != null and projectile.torchwood_infusion != null else null
+|-				attack_enemy(enemy, damage_per_enemy, receipt)
+|-				if receipt != null and is_instance_valid(projectile):
+|-					projectile.note_torchwood_receipt(receipt)
+|-
+|-
+|-## 共用组件默认仍采用既有均分规则；原版火豆可独立覆写。
+|-func _splash_damage_for_count(count: int) -> int:
+|-	return clampi(int(float(sum_attack_value) / count), range_attack_value.x, range_attack_value.y)
+|-
+|-## [param enemy] 已重叠的角色；[param lane] 弹道行。返回有效受击目标，僵王不比较根节点行号。
+|-func _can_spatter_character(enemy: Character000Base, lane: int) -> bool:
+|-	if not is_instance_valid(enemy) or enemy.is_death or enemy.is_queued_for_deletion() \
+|-		or not enemy.is_inside_tree() or not is_instance_valid(enemy.hurt_box_component) \
+|-		or not enemy.hurt_box_component.can_be_hit():
+|-		return false
+|-	if enemy is ZB000Base:
+|-		return enemy.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
+|-			and (can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) != 0
+|-	if enemy is Plant000Base:
+|-		if (enemy.curr_be_attack_status & can_attack_plant_status) == 0:
+|-			return false
+|-	elif enemy is Zombie000Base:
+|-		if (enemy.curr_be_attack_status & can_attack_zombie_status) == 0:
+|-			return false
+|-	elif enemy is EnemyStructureBase:
+|-		if (can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) == 0:
+|-			return false
+|-	else:
+|-		return false
+|-	return spatter_lane_up_down == -1 or lane == -1 or absi(lane - enemy.lane) <= spatter_lane_up_down
+|-
+|-## [param enemy] 已通过筛选的目标；[param damage_per_enemy] 本次分摊伤害，不包含直接命中伤害。
+|-func attack_enemy(enemy:Character000Base, damage_per_enemy:int, receipt: Variant = null):
+|-	enemy.be_attacked_bullet(damage_per_enemy,damage_mode,true,false,0,-1,receipt,CombatHitScope.for_area())
+|+extends Node2D
+|+class_name SpatterComponent
+|+const SplashTransaction = preload("res://scripts/bullet/kernel/projectile_splash_transaction.gd")
+|+## 子弹溅射伤害组件
+|+
+|+## 实际溅射区域，以重叠受击框限定伤害范围。
+|+@onready var area_2d_spatter: Area2D = $Area2DSpatter
+|+
+|+## 总溅射伤害
+|+@export var sum_attack_value:int=40
+|+## 溅射伤害范围
+|+@export var range_attack_value:Vector2i=Vector2i(1, 13)
+|+## 溅射到的上下行,默认为-1,无关行属性
+|+@export var spatter_lane_up_down := -1
+|+## 原生溅射默认穿透；独立模式可在入树前显式投影防具路由。
+|+var damage_mode: BulletRegistry.AttackMode = BulletRegistry.AttackMode.Penetration
+|+## 实例级溅射结算门面；默认空，原版不改变分摊/伤害路径。
+|+var hit_override: Callable
+|+@export_group("攻击相关")
+|+## 可以攻击的敌人状态
+|+@export_flags("1 正常", "2 悬浮", "4 地刺", "8 低矮") var can_attack_plant_status:int = 9
+|+## 允许溅射的普通僵尸状态；僵王按正常状态处理。
+|+@export_flags("1 正常", "2 跳跃", "4 水下", "8 空中", "16 地下") var can_attack_zombie_status:int = 1
+|+
+|+## Scale the entire splash distribution from the firing card, once per projectile.
+|+## Both sum and per-target bounds scale, preserving crowd-sharing semantics.
+|+func apply_damage_multiplier(factor: float) -> void:
+|+	sum_attack_value = maxi(0, roundi(float(sum_attack_value) * factor))
+|+	range_attack_value = Vector2i(
+|+		maxi(0, roundi(float(range_attack_value.x) * factor)),
+|+		maxi(0, roundi(float(range_attack_value.y) * factor)))
+|+
+|+## [param direct_hit_enemy] 本次直击目标，不再分摊溅射；可为空，表示子弹落空后溅射。[br]
+|+## [param lane] 弹道行，-1 表示不限制行。先筛选、去重，再按实际候选角色数量分摊伤害。
+|+## 如有 [param resolve_hit]，将筛选后的目标和原生分摊值交给该次弹体结算。
+|+func spatter_all_area_zombie(direct_hit_enemy: Character000Base, lane: int = -1, resolve_hit: Callable = Callable()):
+|+	SplashTransaction.resolve(self, get_parent() as Bullet000NormBase, area_2d_spatter.get_overlapping_areas(), direct_hit_enemy, lane, resolve_hit)
+|+
+|+
+|+## 共用组件默认仍采用既有均分规则；原版火豆可独立覆写。
+|+func _splash_damage_for_count(count: int) -> int:
+|+	return clampi(int(float(sum_attack_value) / count), range_attack_value.x, range_attack_value.y)
+|+
+|+## [param enemy] 已重叠的角色；[param lane] 弹道行。返回有效受击目标，僵王不比较根节点行号。
+|+func _can_spatter_character(enemy: Character000Base, lane: int) -> bool:
+|+	return SplashTransaction.eligible(self, enemy, lane)
+|+
+|+## [param enemy] 已通过筛选的目标；[param damage_per_enemy] 本次分摊伤害，不包含直接命中伤害。
+|+func attack_enemy(enemy:Character000Base, damage_per_enemy:int, receipt: Variant = null):
+|+	enemy.be_attacked_bullet(damage_per_enemy,damage_mode,true,false,0,-1,receipt,CombatHitScope.for_area())
+|--- a/scripts/bullet/component/spatter_component_fire_pea.gd
+|+++ b/scripts/bullet/component/spatter_component_fire_pea.gd
+|@@ -1,4 +1,5 @@
+| extends SpatterComponent
+|+const FireRules = preload("res://scripts/bullet/kernel/projectile_fire_rules.gd")
+| ## 火豌豆实际造成的溅射伤害也能点燃探险家的火把。
+|
+|
+|@@ -24,18 +25,9 @@
+| 	if projectile != null and projectile.last_torchwood_column >= 0 and not projectile.promotion_hit_factors.is_empty():
+| 		var index: int = clampi(projectile.curr_attack_num - 1, 0, projectile.promotion_hit_factors.size() - 1)
+| 		base = maxi(0, roundi(float(base) * projectile.promotion_hit_factors[index]))
+|-	var splash: int = base / 3
+|-	if splash * count > base:
+|-		splash = maxi(1, base * base / (splash * count * 3))
+|-	return splash
+|+	return FireRules.splash_damage(base, count)
+|
+| ## [param enemy] 溅射命中的有效目标。
+| ## [param damage_per_enemy] 本次分摊的溅射伤害。
+| func attack_enemy(enemy: Character000Base, damage_per_enemy: int, receipt: Variant = null) -> void:
+|-	# 实际扣血量用于区分有效火伤和免疫、格挡。
+|-	var hp_before: int = enemy.hp_component.get_all_hp()
+|-	enemy.be_attacked_bullet(damage_per_enemy, damage_mode, true, false,
+|-		0, -1, receipt, CombatHitScope.for_cause(CombatHitScope.DeathCause.FIRE))
+|-	if is_instance_valid(enemy) and enemy is Zombie027Explorer \
+|-		and enemy.hp_component.get_all_hp() < hp_before:
+|-		enemy.relight_from_fire()
+|+	FireRules.splash_hit(enemy, damage_per_enemy, damage_mode, receipt)
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_batch_visual.gd
+|@@ -0,0 +1,93 @@
+|+## 标准弹药共享姿态采样和行层级提交；每颗弹独立时间，不持有独立 AnimationPlayer。
+|+extends Node2D
+|+
+|+const Batch = preload("res://scripts/bullet/kernel/projectile_visual_batch.gd")
+|+const ATLAS_PATH = "res://assets/adventure/projectiles/compact_pea_atlas.png"
+|+const PALETTE_SHADER_PATH = "res://shaders/adventure/compact_pea_batch.gdshader"
+|+const SOURCE_PATHS: Array[String] = [
+|+	"res://assets/image/projectile/ProjectilePea.png",
+|+	"res://assets/image/projectile/pea_shadows.png",
+|+	"res://assets/reanim/FirePea_spark.png",
+|+	"res://assets/reanim/FirePea_flame1.png",
+|+	"res://assets/reanim/FirePea.png",
+|+	"res://assets/reanim/FirePea_flame2.png",
+|+	"res://assets/reanim/FirePea_flame3.png",
+|+]
+|+## 单一动画模板只读取原轨道，隐藏且不自动推进。
+|+var _sampler: AnimationPlayer
+|+var _parts: Array[Sprite2D] = []
+|+var _correct: Node2D
+|+## 单帧同相位复用姿态；没有相位量化。
+|+var _poses: Dictionary[float,Array] = {}
+|+var _batches: Dictionary[int,Node2D] = {}
+|+var _atlas: Texture2D
+|+var _material: ShaderMaterial
+|+var _quad: QuadMesh
+|+
+|+func configure(kernel: Node) -> void:
+|+	var source: Node2D = Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet006PeaFire).instantiate()
+|+	var body: Node2D = source.get_node("Body")
+|+	source.remove_child(body)
+|+	source.free()
+|+	body.hide()
+|+	add_child(body)
+|+	_correct=body.get_node("BulletBodyCorrect")
+|+	for child: Node in _correct.get_children():
+|+		if child is Sprite2D: _parts.append(child)
+|+	_sampler=body.get_node("AnimLib")
+|+	_sampler.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+|+	_sampler.play(&"ALL_ANIMS")
+|+	# 隔离候选使用磁盘无损图集；发行接入须改为正常导入资源租约。
+|+	_atlas=ImageTexture.create_from_image(Image.load_from_file(ATLAS_PATH))
+|+	_material=ShaderMaterial.new()
+|+	_material.shader=load(PALETTE_SHADER_PATH) as Shader
+|+	_quad=QuadMesh.new()
+|+	_quad.size=Vector2.ONE
+|+	for row: int in kernel.game.board.extent.x:
+|+		_add_batch(row*50+44)
+|+		_add_batch(row*50+45)
+|+
+|+## 同一 z 层保持本批发射顺序和原分件顺序；跨原生批次排序仍须验收。
+|+func _add_batch(layer: int) -> void:
+|+	var batch: Node2D = Batch.new()
+|+	add_child(batch)
+|+	batch.configure(_atlas,_material,_quad,layer)
+|+	_batches[layer]=batch
+|+
+|+## 精确推进共享原生动画到每颗弹的相位；同帧同出生相位只求值一次。
+|+func _pose(age: float) -> Array:
+|+	var time: float = fposmod(age*1.5,2.0)
+|+	if _poses.has(time): return _poses[time]
+|+	_sampler.seek(time,true)
+|+	var result: Array = []
+|+	for part: Sprite2D in _parts:
+|+		if not part.visible or part.texture==null: continue
+|+		var index: int = SOURCE_PATHS.find(part.texture.resource_path)
+|+		assert(index>=2,"unknown original fire sprite")
+|+		var rect: Rect2 = part.get_rect()
+|+		var geometry := Transform2D(Vector2(rect.size.x,0),Vector2(0,rect.size.y),rect.get_center())
+|+		var pose: Transform2D = _correct.transform*part.transform*geometry
+|+		result.append([pose,part.self_modulate*part.modulate,index,part.name==&"FirePea_flames"])
+|+	_poses[time]=result
+|+	return result
+|+
+|+## 独立视觉时间及原生位姿数据上传到各行批次。
+|+func present(shots: Array[RefCounted]) -> void:
+|+	_poses.clear()
+|+	for batch: Node2D in _batches.values(): batch.begin()
+|+	for shot: RefCounted in shots:
+|+		if shot._projectile_retired(): continue
+|+		if not _batches.has(shot.z_index):
+|+			continue
+|+		var shadow := Transform2D(Vector2(21,0),Vector2(0,9),shot.position+Vector2(0,50))
+|+		_batches[shot.z_index-1].append_pose(shadow,Color.WHITE,1,Color.TRANSPARENT)
+|+		var root_pose := Transform2D(shot.body_angle,shot.position)
+|+		var batch: Node2D = _batches[shot.z_index]
+|+		if int(shot.bullet_type)==1:
+|+			var pea := Transform2D(Vector2(28,0),Vector2(0,28),Vector2.ZERO)
+|+			batch.append_pose(root_pose*pea,shot.body_tint,0,Color.TRANSPARENT)
+|+		else:
+|+			for part: Array in _pose(shot.age):
+|+				var tint: Color = shot.flame_tint if bool(part[3]) else Color.TRANSPARENT
+|+				batch.append_pose(root_pose*part[0],shot.body_tint*part[1],part[2],tint)
+|+	for batch: Node2D in _batches.values(): batch.publish()
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_fire_rules.gd
+|@@ -0,0 +1,72 @@
+|+## 标准火豆受击能力；原生火豆与紧凑火豆共用。
+|+extends RefCounted
+|+const Hit = preload("res://scripts/bullet/kernel/projectile_hit_transaction.gd")
+|+
+|+## [param shot] 统一弹体端口；不重复防具、火焰死因及减伤实现。
+|+static func apply_zombie(shot: Variant, zombie: Zombie000Base, mode: BulletRegistry.AttackMode, armor: float, bonus: Vector2i) -> Zombie000Base:
+|+	var blocked: bool = shot.use_native_payload_status and resistant(zombie) # 本击原生抗火资格。
+|+	if not blocked and shot.use_native_payload_status and shot.enable_base_splash:
+|+		mode = BulletRegistry.AttackMode.Penetration
+|+	var scope: CombatHitScope = shot.hit_scope # 原有命中群组必须优先。
+|+	if not blocked and scope == null:
+|+		scope = CombatHitScope.for_cause(CombatHitScope.DeathCause.FIRE)
+|+	return (zombie.hp_component as HpComponentZombie).apply_hit(shot.attack_value, mode, true, shot.trigger_be_attack_sfx, true, armor, bonus.x, bonus.y, shot._impact_receipt(), scope)
+|+
+|+## [param base] 为本次实际溅射基数，[param count] 为快照目标数，保留整数分配。
+|+static func splash_damage(base: int, count: int) -> int:
+|+	var splash: int = base / 3 # 原生先取三分之一。
+|+	if splash * count > base:
+|+		splash = maxi(1, base * base / (splash * count * 3))
+|+	return splash
+|+
+|+## [param enemy] 实际溅射承伤者；保持重燃与火焰死因。
+|+static func splash_hit(enemy: Character000Base, damage: int, mode: BulletRegistry.AttackMode, receipt: Variant) -> void:
+|+	var hp_before: int = enemy.hp_component.get_all_hp() # 探险家原生重燃阈值。
+|+	enemy.be_attacked_bullet(damage, mode, true, false, 0, -1, receipt, CombatHitScope.for_cause(CombatHitScope.DeathCause.FIRE))
+|+	if is_instance_valid(enemy) and enemy is Zombie027Explorer and enemy.hp_component.get_all_hp() < hp_before:
+|+		enemy.relight_from_fire()
+|+
+|+static func resistant(enemy: Character000Base) -> bool:
+|+	if not enemy is Zombie000Base:
+|+		return false
+|+	if enemy is Zombie013Zamboni or enemy is Zombie023Catapult:
+|+		return true
+|+	return enemy.zombie_type in [CharacterRegistry.ZombieType.Z007ScreenDoor, CharacterRegistry.ZombieType.Z022Ladder] \
+|+		and enemy.hp_component is HpComponentZombie and enemy.hp_component.curr_hp_armor2 > 0
+|+
+|+## 防火检查发生在扣血前，防具破碎的这一击仍遵守防火规则。
+|+static func resolve(shot: Variant, enemy: Character000Base) -> void:
+|+	if not shot.use_native_payload_status or not resistant(enemy):
+|+		Hit.resolve(shot, enemy)
+|+		return
+|+	var prior_sound: int = shot.type_bullet_SFX
+|+	var prior_trigger: bool = shot.trigger_be_attack_sfx
+|+	var prior_effect: bool = shot._effect_allowed()
+|+	shot.type_bullet_SFX = SoundManagerClass.TypeBulletSFX.Pea
+|+	shot.trigger_be_attack_sfx = true
+|+	shot._set_effect_allowed(false)
+|+	Hit.resolve(shot, enemy)
+|+	shot.type_bullet_SFX = prior_sound
+|+	shot.trigger_be_attack_sfx = prior_trigger
+|+	shot._set_effect_allowed(prior_effect)
+|+
+|+## 原生解冻、直接命中、溅射共用同一顺序。
+|+static func attack_enemy(shot: Variant, enemy: Character000Base) -> void:
+|+	var blocked: bool = shot.use_native_payload_status and resistant(enemy)
+|+	if shot.use_native_payload_status and not blocked and shot._can_attack_character(enemy):
+|+		enemy.cancel_ice()
+|+	Hit.dispatch(shot, enemy)
+|+	if shot.enable_base_splash and not blocked:
+|+		var receipt: Variant = shot._impact_receipt() if shot.hit_scope != null else null
+|+		if not receipt is Dictionary or not bool(receipt.get("duplicate_hit", false)):
+|+			shot._resolve_fire_splash(enemy)
+|+
+|+## 火豆对探险家的实际生命变化决定重燃。
+|+static func zombie_hit(shot: Variant, zombie: Zombie000Base) -> void:
+|+	if not shot.use_native_payload_status:
+|+		Hit.linear_zombie_hit(shot, zombie)
+|+		return
+|+	var before: int = zombie.hp_component.get_all_hp() # 原生重燃阈值。
+|+	Hit.linear_zombie_hit(shot, zombie)
+|+	if is_instance_valid(zombie) and zombie is Zombie027Explorer and zombie.hp_component.get_all_hp() < before:
+|+		zombie.relight_from_fire()
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_hit_transaction.gd
+|@@ -0,0 +1,161 @@
+|+## 原生命中事务的唯一顺序；原生节点与紧凑记录都从这里进入现有生命路由。
+|+extends RefCounted
+|+
+|+static func resolve(shot: Variant, enemy: Character000Base) -> void:
+|+	if shot.phase_suspended:
+|+		return
+|+	if shot._projectile_retired():
+|+		return
+|+	# 有来源的旧弹跨轮后直接退出，不能以零伤害继续消耗命中或触发受击。
+|+	if not shot.is_attack_active():
+|+		shot.queue_free()
+|+		return
+|+	if is_instance_valid(enemy) and (shot.unique_target_hits or not shot.promotion_hit_factors.is_empty()):
+|+		if shot._promotion_hit_ids.has(enemy.get_instance_id()):
+|+			return
+|+		shot._promotion_hit_ids[enemy.get_instance_id()] = true
+|+	if enemy is ZB000Base:
+|+		if not shot._can_attack_character(enemy) or shot._hit_boss_ids.has(enemy.get_instance_id()):
+|+			return
+|+		if shot.max_attack_num != -1 and shot.curr_attack_num >= shot.max_attack_num:
+|+			return
+|+		# 在发出伤害前登记，抵御伤害信号引发的重入；不持有已经释放的僵王引用。
+|+		shot._hit_boss_ids[enemy.get_instance_id()] = true
+|+	shot.curr_attack_num += 1
+|+	if shot.max_attack_num != -1 and shot.curr_attack_num > shot.max_attack_num:
+|+		return
+|+	# 扣血可能触发目标死亡或释放，提前记录命中类型，供特效位置与层级处理使用。
+|+	var is_boss_hit: bool = is_instance_valid(enemy) and enemy is ZB000Base
+|+	# 穿透衰减只作用于当前命中；恢复基础伤害，后续命中按自身阶数单独计算。
+|+	var original_damage: int = shot.attack_value
+|+	if not shot.promotion_hit_factors.is_empty():
+|+		var factor_index: int = mini(shot.curr_attack_num - 1, shot.promotion_hit_factors.size() - 1)
+|+		shot.attack_value = maxi(0, roundi(float(original_damage) * shot.promotion_hit_factors[factor_index]))
+|+	shot.attack_value = shot._modify_impact_damage(shot.attack_value, enemy)
+|+	shot.attack_value = roundi(float(shot.attack_value) * shot._cold_impact_scale())
+|+	if shot.attack_context != null and is_instance_valid(enemy):
+|+		shot.attack_value = shot.attack_context.modify_damage(shot.attack_value, enemy)
+|+	shot.last_impact_damage = shot.attack_value
+|+	shot.last_impact_casualty = null
+|+	var continues: bool = shot._continues_after_hit(enemy) # 扣血前判定通行资格，当前附加状态不参与。
+|+	var has_impact: bool = shot._impact_effect.is_valid() and is_instance_valid(enemy) # 普通子弹不读取附加状态。
+|+	var first_impact: bool = shot.curr_attack_num == 1 # 在伤害入口的同步信号前冻结首次命中资格。
+|+	var had_armor2: bool = has_impact and first_impact and enemy.hp_component is HpComponentZombie \
+|+		and (enemy.hp_component as HpComponentZombie).curr_hp_armor2 > 0 # 打碎防具的这一下仍受防具保护。
+|+	var report: bool = shot.combat_hit_resolved.has_connections() # 只有真实命中订阅者才启用回执通知。
+|+	var receipt: Variant = shot._impact_receipt() if report or shot.hit_scope != null or shot.torchwood_infusion != null else null # 使用原生子类已有回执，不另走伤害路由。
+|+	var contact_id: int = enemy.get_instance_id() if report and is_instance_valid(enemy) else 0 # 扣血前冻结接触身份。
+|+	if receipt is Dictionary:
+|+		receipt.clear()
+|+	## 对敌人造成伤害
+|+	shot._attack_enemy(enemy)
+|+	shot.attack_value = original_damage
+|+	if shot.torchwood_infusion != null and not shot.uses_deferred_torchwood_impact():
+|+		shot.note_torchwood_receipt(receipt)
+|+	if report and receipt is Dictionary and not receipt.is_empty() and not bool(receipt.get("duplicate_hit", false)):
+|+		shot.combat_hit_resolved.emit(receipt, shot.global_position, contact_id)
+|+
+|+	if shot.attack_context != null:
+|+		shot.attack_context.resolve_kill(shot.last_impact_casualty) # 同步消费命中资格，最后一击已经切到结算也可奖励。
+|+	if has_impact and is_instance_valid(enemy) and shot._impact_effect.is_valid():
+|+		shot._impact_effect.call(enemy, first_impact, had_armor2)
+|+	shot._emit_impact_feedback(enemy, is_boss_hit, continues)
+|+	## 判断是否进入删除队列
+|+	if shot.payload_impact_effect.is_valid():
+|+		shot.payload_impact_effect.call(enemy, shot.global_position, shot)
+|+	shot.impact_resolved.emit(enemy, shot.global_position)
+|+	shot.flush_torchwood_receipts()
+|+	if not continues:
+|+		shot._finish_projectile(1 if enemy == null else 0)
+|+
+|+static func eligible(shot: Variant, enemy: Character000Base, check_lane: bool = true) -> bool:
+|+	if shot.phase_suspended or not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or enemy.is_death or not enemy.phase_allows_hit():
+|+		return false
+|+	if not is_instance_valid(enemy.hurt_box_component) or not enemy.hurt_box_component.can_be_hit():
+|+		return false
+|+	if enemy is FriendlyBattleBarrier:
+|+		return shot.bullet_camp == CharacterRegistry.CharacterType.Zombie \
+|+			and (shot.can_attack_plant_status & Plant000Base.E_BeAttackStatusPlant.IsNorm) != 0
+|+	if enemy is ZB000Base:
+|+		return shot.bullet_camp == CharacterRegistry.CharacterType.Plant \
+|+			and enemy.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
+|+			and (shot.can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) != 0
+|+	## TODO:攻击植物子弹
+|+	if enemy is Plant000Base:
+|+		## 子弹阵营为植物
+|+		if shot.bullet_camp == CharacterRegistry.CharacterType.Plant or enemy.battle_hidden_from_zombies:
+|+			return false
+|+		if not enemy.curr_be_attack_status & shot.can_attack_plant_status:
+|+			return false
+|+	elif enemy is Zombie000Base:
+|+		## 子弹阵营为植物
+|+		if shot.bullet_camp == CharacterRegistry.CharacterType.Zombie or (shot.umbrella_reflected and enemy.is_hypno):
+|+			return false
+|+		## 如果不是可攻击状态敌人
+|+		if not enemy.curr_be_attack_status & shot.can_attack_zombie_status:
+|+			#print("敌人状态：", enemy.curr_be_attack_status, "可以攻击敌人状态：", can_attack_zombie_status)
+|+			return false
+|+	elif enemy is EnemyStructureBase:
+|+		if shot.bullet_camp != CharacterRegistry.CharacterType.Plant \
+|+			or (shot.can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) == 0:
+|+			return false
+|+	else:
+|+		return false
+|+	return not check_lane or not shot.is_activate_lane or shot.lane == enemy.lane
+|+
+|+static func dispatch(shot: Variant, enemy: Character000Base) -> void:
+|+	if enemy is FriendlyBattleBarrier:
+|+		var bonus: Vector2i = shot._impact_bonus(enemy) # 屏障使用真实碰撞坐标及本击伤害参数。
+|+		enemy.note_contact(shot.global_position.y)
+|+		enemy.be_attacked_bullet(shot.attack_value, shot.bullet_mode, false, false, bonus.x, bonus.y, shot._impact_receipt())
+|+	elif enemy is ZB000Base or enemy is EnemyStructureBase:
+|+		# 僵王直接使用角色伤害入口，不转换成普通僵尸或套用其防具规则。
+|+		var was_alive: bool = not enemy.is_death # 只回报本次实际从存活变为死亡的僵王。
+|+		var bonus: Vector2i = shot._impact_bonus(enemy) # 局部冻结命中前附伤，Boss 受击窗口仍由角色入口检查。
+|+		enemy.be_attacked_bullet(shot.attack_value, shot.bullet_mode, true, shot.trigger_be_attack_sfx, bonus.x, bonus.y, shot._impact_receipt(), shot.hit_scope)
+|+		if was_alive and is_instance_valid(enemy) and enemy is ZB000Base and enemy.is_death:
+|+			shot.last_impact_casualty = enemy
+|+	elif enemy is Zombie000Base:
+|+		shot._attack_zombie(enemy)
+|+	elif enemy is Plant000Base:
+|+		shot._attack_plant(enemy)
+|+
+|+static func zombie_hit(shot: Variant, zombie: Zombie000Base, mode: BulletRegistry.AttackMode) -> Zombie000Base:
+|+	var armor: float = (shot.attack_context.armor_multiplier if shot.attack_context != null else 1.0) * shot.armor_damage_multiplier # 两种明确防具倍率只在原生装备路由生效。
+|+	var bonus: Vector2i = shot._impact_bonus(zombie) # 保护者分流前冻结原目标数据，不能二次读取新的承伤者。
+|+	shot.last_impact_casualty = shot._apply_zombie_impact(zombie, mode, armor, bonus)
+|+	if is_instance_valid(zombie) and is_instance_valid(zombie.body):
+|+		zombie.body.body_light()
+|+	return shot.last_impact_casualty as Zombie000Base
+|+
+|+## 普通命中只进入现有生命组件，节点端口与数据端口不分别实现伤害。
+|+static func apply_zombie(shot: Variant, zombie: Zombie000Base, mode: BulletRegistry.AttackMode, armor: float, bonus: Vector2i) -> Zombie000Base:
+|+	return (zombie.hp_component as HpComponentZombie).apply_hit(shot.attack_value, mode, true, shot.trigger_be_attack_sfx, true, armor, bonus.x, bonus.y, shot._impact_receipt(), shot.hit_scope)
+|+
+|+## 直线背击沿用原生防具规则。
+|+static func linear_zombie_hit(shot: Variant, zombie: Zombie000Base) -> void:
+|+	var mode: BulletRegistry.AttackMode = shot.bullet_mode # 原生普通伤害向后时绕二类防具。
+|+	if shot.allow_rear_armor_bypass and shot.direction.x < 0.0 and mode == BulletRegistry.AttackMode.Norm:
+|+		mode = BulletRegistry.AttackMode.Real
+|+	zombie_hit(shot, zombie, mode)
+|+
+|+## 本次直接及溅射回执共享真实承伤身份。
+|+static func note_torchwood_receipt(shot: Variant, receipt: Variant) -> void:
+|+	if shot.torchwood_infusion == null or not receipt is Dictionary or not receipt.has("actual_loss") or receipt.get("duplicate_hit", false):
+|+		return
+|+	var recipient: Variant = receipt.get("recipient") # 真正承伤者，非接触目标。
+|+	if is_instance_valid(recipient) and recipient is Character000Base:
+|+		shot._torchwood_contacts[recipient.get_instance_id()] = true
+|+
+|+## 同一颗弹的承伤回执在全部真实伤害完成后消费。
+|+static func flush_torchwood_receipts(shot: Variant) -> void:
+|+	if shot.torchwood_infusion == null or shot._torchwood_contacts.is_empty():
+|+		return
+|+	var contacts: Dictionary = shot._torchwood_contacts # 先交换账本，再容许回调重入。
+|+	var fresh: Dictionary[int, bool] = {} # 新账本保持原生强类型。
+|+	shot._torchwood_contacts = fresh
+|+	for identity: int in contacts:
+|+		if is_instance_id_valid(identity):
+|+			var recipient := instance_from_id(identity) as Character000Base
+|+			if is_instance_valid(recipient):
+|+				shot.torchwood_infusion.after_hit(recipient)
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_kernel.gd
+|@@ -0,0 +1,158 @@
+|+## 战场唯一紧凑弹体内核。实验开关只在隔离验收进程启用，不作为正式默认路径。
+|+extends Node2D
+|+
+|+const Record = preload("res://scripts/bullet/kernel/projectile_pea_record.gd")
+|+const Visuals = preload("res://scripts/bullet/kernel/projectile_batch_visual.gd")
+|+const NODE_NAME := &"ProjectileKernel"
+|+## 仅同局内存身份；不接入存档。
+|+var game: MainGameManager
+|+var host: Node2D
+|+var board: BoardRuntime
+|+var round_index: int
+|+var phase: StagePhaseDefinition
+|+var records: Array[RefCounted] = []
+|+var serial := 0
+|+var attack_shape: CircleShape2D
+|+var fire_shape: RectangleShape2D
+|+var visuals: Node2D
+|+var _effects: Dictionary[int,Node2D] = {}
+|+var _failed := false
+|+## 测试记录逻辑发射和转换，不冒充 Node 实例数。
+|+signal compact_created(kind: int)
+|+var emitted := 0
+|+var converted := 0
+|+
+|+## 准入只在明确诊断开关与已支持的攻击合同中发生。
+|+static func try_emit(attack: Variant, kind: int, params: Dictionary) -> bool:
+|+	if kind not in [1,6] or not attack.owner is Plant000Base or attack.signal_bullet_instantiated.has_connections(): return false
+|+	var battle: MainGameManager = Global.main_game
+|+	if not is_instance_valid(battle) or battle.board==null or battle.game_para.battle_policy!=null or is_instance_valid(battle.battle_phase_policy) or is_instance_valid(battle.main_game_slope): return false
+|+	if battle.board.definition==null or battle.board.definition.project_surface_combat_lanes: return false
+|+	var loadout: CharacterSkillLoadout = AdventureSession.character_skill_loadout_for(battle.game_para)
+|+	if loadout!=null and loadout.character_id()==&"lilizi": return false
+|+	var key = Bullet000NormBase.E_InitParasAttr
+|+	var heading: Vector2 = params.get(key.Direction,Vector2.RIGHT)
+|+	if not params.get(key.IsActivateLane,true) or absf(heading.y)>0.00001 or not is_equal_approx(absf(heading.x),1.0): return false
+|+	if params.has(key.ImpactEffect) or params.has(key.PlantHitScope) and params[key.PlantHitScope]!=null: return false
+|+	var service: Node = battle.bullets.get_node_or_null(NodePath(NODE_NAME))
+|+	if service==null:
+|+		service=(load("res://scripts/bullet/kernel/projectile_kernel.gd") as Script).new()
+|+		service.name=NODE_NAME
+|+		service.configure(battle)
+|+		battle.bullets.add_child(service)
+|+	if not service.active(): return false
+|+	service.emit_shot(kind,params)
+|+	return true
+|+
+|+## 场景独占所有形状及视觉模板；原生资源租约仍由注册表维护。
+|+func configure(battle: MainGameManager) -> void:
+|+	game=battle
+|+	host=battle.bullets
+|+	board=battle.board
+|+	round_index=battle.curr_game_round
+|+	phase=AdventureSession.get_active_phase(battle.game_para)
+|+	attack_shape=CircleShape2D.new()
+|+	attack_shape.radius=10.0
+|+	fire_shape=RectangleShape2D.new()
+|+	fire_shape.size=Vector2(100,40)
+|+
+|+func _ready() -> void:
+|+	for kind: int in [1,6]:
+|+		var template: Node2D = Global.bullet_registry.get_bullet_scenes(kind).instantiate()
+|+		_effects[kind]=template.get_node("BulletEffect").duplicate() as Node2D
+|+		template.free()
+|+	if DisplayServer.get_name()!="headless":
+|+		visuals=Visuals.new()
+|+		add_child(visuals)
+|+		visuals.configure(self)
+|+
+|+func active() -> bool:
+|+	return not _failed and is_instance_valid(game) and game==Global.main_game and game.board==board and game.curr_game_round==round_index and AdventureSession.get_active_phase(game.game_para)==phase and game.main_game_progress==MainGameManager.E_MainGameProgress.MAIN_GAME and not is_queued_for_deletion()
+|+
+|+## 发射仅分配数据和原生必要碰撞租约，飞行表现按共享帧提交。
+|+func emit_shot(kind: int, params: Dictionary) -> void:
+|+	serial+=1
+|+	var shot: RefCounted = Record.new()
+|+	shot.configure(self,serial,kind,params)
+|+	records.append(shot)
+|+	_install_areas(shot)
+|+	emitted+=1
+|+	compact_created.emit(kind)
+|+
+|+## 使用 Godot 同一监测/被监测区域机制，省去逐弹 CollisionShape2D 与逻辑根树。
+|+func _new_area(shot: Variant, shape: Shape2D, point: Vector2, mask: int) -> Area2D:
+|+	var area := Area2D.new()
+|+	area.collision_layer=8
+|+	area.collision_mask=mask
+|+	area.position=point
+|+	var owner_id: int = area.create_shape_owner(area)
+|+	area.shape_owner_add_shape(owner_id,shape)
+|+	area.set_meta(&"compact_pea_contact",shot)
+|+	return area
+|+
+|+func _install_areas(shot: Variant) -> void:
+|+	shot.attack_area=_new_area(shot,attack_shape,shot.position,513)
+|+	shot.attack_area.area_entered.connect(shot.contact)
+|+	host.add_child(shot.attack_area)
+|+	if int(shot.bullet_type)==6:
+|+		shot.splash_offset=40.0 if shot.direction.x>=0.0 else -40.0
+|+		shot.splash_area=_new_area(shot,fire_shape,shot.position+Vector2(shot.splash_offset,0),512)
+|+		host.add_child(shot.splash_area)
+|+
+|+## 原生火炬回调仅锁定旧租约，等物理刷新结束再重新登记火豆。
+|+func replace_fire(shot: Variant) -> void:
+|+	release_areas(shot)
+|+	_commit_fire.call_deferred(shot)
+|+
+|+func _commit_fire(shot: Variant) -> void:
+|+	if shot.retired or not active() or not shot.is_attack_active():
+|+		shot.retired=true
+|+		return
+|+	shot.commit_fire()
+|+	_install_areas(shot)
+|+	converted+=1
+|+	compact_created.emit(6)
+|+
+|+func release_areas(shot: Variant) -> void:
+|+	for area: Area2D in [shot.attack_area,shot.splash_area]:
+|+		if is_instance_valid(area) and not area.is_queued_for_deletion():
+|+			if area.has_meta(&"compact_pea_contact"): area.remove_meta(&"compact_pea_contact")
+|+			area.queue_free()
+|+	shot.attack_area=null
+|+	shot.splash_area=null
+|+
+|+## 保持创建顺序；移除结束记录不使用 swap-remove，以免改变命中事件次序。
+|+func _physics_process(delta: float) -> void:
+|+	var write: int = 0
+|+	for index: int in records.size():
+|+		var shot: RefCounted = records[index]
+|+		if not shot.retired: shot.advance(delta)
+|+		if not shot.retired:
+|+			records[write]=shot
+|+			write+=1
+|+	records.resize(write)
+|+
+|+func _process(delta: float) -> void:
+|+	for shot: RefCounted in records:
+|+		if not shot._projectile_retired(): shot.age+=delta
+|+	if is_instance_valid(visuals): visuals.present(records)
+|+
+|+## 真实命中才创建已有命中特效；与节点端口使用同一播放代码。
+|+func present_hit(kind: int, point: Vector2, layer: int, boss: bool) -> void:
+|+	var effect: BulletEffect000Base = _effects[kind].duplicate() as BulletEffect000Base
+|+	effect.activate_detached(host,point,layer,boss)
+|+
+|+## 非准入能力拒绝实验，不允许静默缺失。
+|+func reject_unsupported(reason: String) -> void:
+|+	if _failed: return
+|+	_failed=true
+|+	push_error("COMPACT_UNSUPPORTED "+reason)
+|+
+|+func _exit_tree() -> void:
+|+	for shot: RefCounted in records:
+|+		shot.retired=true
+|+		release_areas(shot)
+|+	records.clear()
+|+	for effect: Node2D in _effects.values():
+|+		if is_instance_valid(effect): effect.free()
+|+	_effects.clear()
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_pea_record.gd
+|@@ -0,0 +1,161 @@
+|+## 标准豌豆数据端口：原生物理监听保持接触快照和物理回调阶段。
+|+extends "res://scripts/bullet/kernel/projectile_record_state.gd"
+|+
+|+const Umbrella = preload("res://scripts/adventure/research/umbrella_reflection.gd")
+|+
+|+## 从发射参数冻结伤害和身份；没有真正的弹体根节点。
+|+func configure(owner_kernel: Variant, id: int, kind: int, params: Dictionary) -> void:
+|+	kernel = owner_kernel
+|+	identity = id
+|+	bullet_type = kind as BulletRegistry.BulletType
+|+	var key = Bullet000NormBase.E_InitParasAttr
+|+	position = params.get(key.Position,Vector2.ZERO)
+|+	start_pos = position
+|+	start_world_position = global_position
+|+	lane = int(params.get(key.BulletLane,-1))
+|+	z_index = lane*50+45
+|+	direction = params.get(key.Direction,Vector2.RIGHT)
+|+	body_angle = direction.angle()
+|+	is_activate_lane = params.get(key.IsActivateLane,true)
+|+	can_attack_plant_status = params.get(key.CanAttackPlantState,1)
+|+	can_attack_zombie_status = params.get(key.CanAttackZombieState,1)
+|+	source_damage_multiplier = params.get(key.DamageMultiplier,1.0)
+|+	attack_context = params.get(key.AttackContext)
+|+	attack_validity = params.get(key.AttackValidity,Callable())
+|+	attack_value = maxi(0,roundi((40.0 if kind==6 else 20.0)*source_damage_multiplier))
+|+	sum_attack_value = attack_value
+|+	if kind==6:
+|+		is_can_up=false
+|+		type_bullet_SFX=SoundManagerClass.TypeBulletSFX.PeaFire
+|+		trigger_be_attack_sfx=false
+|+	if bool(params.get(key.FinisherHighlight,false)):
+|+		body_tint *= Color(1.82,0.96,0.52,1)
+|+
+|+## 所有者和物理接触点共用原生坐标空间。
+|+func get_parent() -> Node2D:
+|+	return kernel.host
+|+
+|+func is_attack_active() -> bool:
+|+	return not retired and kernel.active() and (attack_context==null or attack_context.is_active()) and (not attack_validity.is_valid() or bool(attack_validity.call())) and (torchwood_infusion==null or torchwood_infusion.shot.is_active())
+|+
+|+func _can_use_linear_torch() -> bool:
+|+	return true
+|+
+|+func _projectile_bounds() -> Rect2:
+|+	return attack_area.global_transform * kernel.attack_shape.get_rect() if is_instance_valid(attack_area) else Rect2()
+|+
+|+## 真实入区由 PhysicsServer2D 发出；同一回调中的碰撞规则沿用原版。
+|+func contact(area: Area2D) -> void:
+|+	if _projectile_retired() or phase_suspended:
+|+		return
+|+	if not is_attack_active():
+|+		queue_free()
+|+		return
+|+	var enemy := area.owner as Character000Base
+|+	var ladder := area.owner as Ladder
+|+	if is_instance_valid(ladder):
+|+		if ladder.max_hp>0 and not ladder.is_queued_for_deletion() and (not is_activate_lane or lane==ladder.lane) and (max_attack_num<0 or curr_attack_num<max_attack_num):
+|+			ladder.take_damage(attack_value)
+|+			curr_attack_num+=1
+|+			if max_attack_num>=0 and curr_attack_num>=max_attack_num: queue_free()
+|+		return
+|+	if not _can_attack_character(enemy):
+|+		return
+|+	if _delays_torch():
+|+		pending_torch_hit=true
+|+		return
+|+	if max_attack_num<0 or curr_attack_num<max_attack_num: attack_once(enemy)
+|+
+|+func attack_once(enemy: Character000Base) -> void:
+|+	if bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+		Fire.resolve(self,enemy)
+|+	else:
+|+		Hit.resolve(self,enemy)
+|+
+|+## 原版卡火炬：先保留碰撞资格，再在原物理步重试。
+|+func _delays_torch() -> bool:
+|+	if not is_can_up or direction.x<=0.0 or _projectile_retired(): return false
+|+	for node: Node in kernel.host.get_tree().get_nodes_in_group(&"native_torchwood"):
+|+		if (node as Plant023TorchWood).should_delay_collision(self): return true
+|+	return false
+|+
+|+func _retry_torch() -> void:
+|+	if _delays_torch(): return
+|+	pending_torch_hit=false
+|+	var best: Area2D
+|+	for area: Area2D in attack_area.get_overlapping_areas():
+|+		if _can_attack_character(area.owner as Character000Base) and (best==null or area.global_position.x<best.global_position.x):
+|+			best=area
+|+	if is_instance_valid(best):
+|+		var enemy := best.owner as Character000Base
+|+		if _can_attack_character(enemy) and (max_attack_num<0 or curr_attack_num<max_attack_num): attack_once(enemy)
+|+
+|+## 本步运动与原生顺序一致：先反弹、再固定/临时障碍、最后射程。
+|+func advance(delta: float) -> void:
+|+	if not is_attack_active():
+|+		queue_free()
+|+		return
+|+	if pending_morph: return
+|+	if pending_torch_hit:
+|+		_retry_torch()
+|+		if _projectile_retired(): return
+|+	var destination: Vector2 = position+direction*speed*delta
+|+	var finish: Vector2 = kernel.host.to_global(destination)
+|+	if not umbrella_reflected:
+|+		var result: Dictionary = Umbrella.contact(kernel.host.get_tree(),global_position,finish,lane if is_activate_lane else -1)
+|+		if not result.is_empty() and Umbrella.clear_path(kernel.game,global_position,result.point,int(bullet_type),lane if is_activate_lane else -1):
+|+			if Umbrella.reflect(self,result.guard,result.point): return
+|+	var board: BoardRuntime = kernel.game.board
+|+	if board.has_linear_projectile_obstacles():
+|+		var point: Vector2 = board.first_linear_projectile_obstacle(global_position,finish,bullet_type)
+|+		if point.is_finite():
+|+			global_position=point
+|+			board.notify_projectile_obstacle_contact(point)
+|+			_emit_impact_feedback(null,false,false)
+|+			_finish_projectile(1)
+|+			return
+|+	position=destination
+|+	if global_position.distance_to(start_world_position)>max_distance: _finish_projectile(2)
+|+
+|+## 同一规则接收火炬经过；暂未接纳的随机弹和外部载荷不可静默忽略。
+|+func torch_contact(torch: Plant023TorchWood) -> void:
+|+	if _projectile_retired() or not torch.can_torch_act(): return
+|+	if torch.payload_modifier.is_valid() or torch._promotion_rules.has("torchwood_loki"):
+|+		kernel.reject_unsupported("nonstandard torchwood contact")
+|+		return
+|+	if torch.try_infuse(self): return
+|+	if torch.can_convert(self):
+|+		pending_morph=true
+|+		last_torchwood_column=torch.plant_cell.row_col.y
+|+		kernel.replace_fire(self)
+|+
+|+## 原生换形提交时间不提前；只重新注册两个碰撞租约，逻辑身份不变化。
+|+func commit_fire() -> void:
+|+	bullet_type=BulletRegistry.BulletType.Bullet006PeaFire
+|+	attack_value*=2
+|+	sum_attack_value=attack_value
+|+	is_can_up=false
+|+	trigger_be_attack_sfx=false
+|+	type_bullet_SFX=SoundManagerClass.TypeBulletSFX.PeaFire
+|+	body_tint=Color.WHITE
+|+	if torchwood_infusion!=null: show_torchwood_infusion()
+|+	age=0.0
+|+	pending_torch_hit=false
+|+	pending_morph=false
+|+
+|+func _emit_impact_feedback(enemy: Character000Base, boss: bool, _continues: bool) -> void:
+|+	if type_bullet_SFX!=SoundManagerClass.TypeBulletSFX.Null:
+|+		SoundManager.play_bullet_attack_SFX(type_bullet_SFX,kernel.host,global_position)
+|+	if not effect_enabled: return
+|+	var point: Vector2 = global_position
+|+	if not boss and is_instance_valid(enemy): point.x=enemy.hurt_box_component.global_position.x
+|+	kernel.present_hit(bullet_type,point,z_index,boss)
+|+
+|+func _finish_projectile(cause: int) -> void:
+|+	if not _projectile_retired() and projectile_exited.has_connections() and is_attack_active(): projectile_exited.emit(cause,global_position)
+|+	queue_free()
+|+
+|+func queue_free() -> void:
+|+	if retired: return
+|+	retired=true
+|+	kernel.release_areas(self)
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_record_state.gd
+|@@ -0,0 +1,178 @@
+|+## 紧凑投射物战斗状态：不拥有独立场景树，由本局内核和原生碰撞租约推进。
+|+extends RefCounted
+|+
+|+const Hit = preload("res://scripts/bullet/kernel/projectile_hit_transaction.gd")
+|+const Fire = preload("res://scripts/bullet/kernel/projectile_fire_rules.gd")
+|+const Splash = preload("res://scripts/bullet/kernel/projectile_splash_transaction.gd")
+|+
+|+## 稳定的本局单调身份，释放后不复用。
+|+var identity: int
+|+## 唯一本局所有者；离场时由内核撤销租约。
+|+var kernel: Variant
+|+## 原生枚举保持稳定。
+|+var bullet_type: BulletRegistry.BulletType = BulletRegistry.BulletType.Bullet001Pea
+|+var bullet_camp: CharacterRegistry.CharacterType = CharacterRegistry.CharacterType.Plant
+|+var bullet_mode: BulletRegistry.AttackMode = BulletRegistry.AttackMode.Norm
+|+## 每颗弹的冻结发射倍率、实际基础伤害和来源快照。
+|+var source_damage_multiplier := 1.0
+|+var attack_value := 20
+|+var attack_context: PlantAttackContext
+|+var attack_validity: Callable
+|+var hit_scope: CombatHitScope
+|+var armor_damage_multiplier := 1.0
+|+## 原生资格、方向和命中计数。
+|+var is_activate_lane := true
+|+var lane := -1
+|+var direction := Vector2.RIGHT
+|+var speed := 300.0
+|+var max_distance := 2000.0
+|+var max_attack_num := 1
+|+var curr_attack_num := 0
+|+var can_attack_zombie_status := 1
+|+var can_attack_plant_status := 1
+|+var allow_rear_armor_bypass := true
+|+var use_native_payload_status := true
+|+var enable_base_splash := true
+|+var is_can_up := true
+|+var umbrella_reflected := false
+|+var umbrella_homing := false
+|+var phase_suspended := false
+|+## 火炬唯一过火印记及实际火豆溅射基数。
+|+var last_torchwood_column := -1
+|+var torchwood_infusion: RefCounted
+|+var sum_attack_value := 40
+|+var spatter_lane_up_down := 0
+|+var damage_mode: BulletRegistry.AttackMode = BulletRegistry.AttackMode.Penetration
+|+## 独立命中身份账本；复杂命中因子可由统一协议携带。
+|+var unique_target_hits := false
+|+var promotion_hit_factors := PackedFloat32Array()
+|+var _promotion_hit_ids: Dictionary[int, bool] = {}
+|+var _hit_boss_ids: Dictionary[int, bool] = {}
+|+var _torchwood_contacts: Dictionary[int, bool] = {}
+|+var _resolved_receipt: Variant = null
+|+var last_impact_damage := 0
+|+var last_impact_casualty: Character000Base
+|+var _impact_effect: Callable
+|+var payload_impact_effect: Callable
+|+var hit_override: Callable
+|+## 真实逐弹事件；目前只接纳不需要原生节点订阅的弹药。
+|+signal impact_resolved(target: Character000Base, point: Vector2)
+|+signal combat_hit_resolved(receipt: Dictionary, point: Vector2, contact_id: int)
+|+signal projectile_exited(cause: int, point: Vector2)
+|+## 音效与表现状态不反写战斗数据。
+|+var trigger_be_attack_sfx := true
+|+var type_bullet_SFX: int = SoundManagerClass.TypeBulletSFX.Pea
+|+var effect_enabled := true
+|+var body_tint := Color.WHITE
+|+var flame_tint := Color(0,0,0,0)
+|+var body_angle := 0.0
+|+var age := 0.0
+|+var start_pos := Vector2.ZERO
+|+var start_world_position := Vector2.ZERO
+|+var z_index := 45
+|+## 实际攻击租约及火豆溅射租约。位置数据由内核记录拥有。
+|+var attack_area: Area2D
+|+var splash_area: Area2D
+|+var splash_offset := 40.0
+|+var _position := Vector2.ZERO
+|+var position: Vector2:
+|+	get: return _position
+|+	set(value):
+|+		_position = value
+|+		if is_instance_valid(attack_area): attack_area.position = value
+|+		if is_instance_valid(splash_area): splash_area.position = value + Vector2(splash_offset,0)
+|+var global_position: Vector2:
+|+	get: return kernel.host.to_global(position)
+|+	set(value): position = kernel.host.to_local(value)
+|+## 同步锁定旧租约，换形延迟提交期间不能再命中。
+|+var retired := false
+|+var pending_morph := false
+|+var pending_torch_hit := false
+|+
+|+## 数据端口使用共享的原生目标资格。
+|+func _can_attack_character(enemy: Character000Base, check_lane: bool = true) -> bool:
+|+	return Hit.eligible(self, enemy, check_lane)
+|+
+|+func _projectile_retired() -> bool:
+|+	return retired or pending_morph
+|+
+|+func _cold_impact_scale() -> float:
+|+	return 1.0 # 首批端口只接纳非寒冰弹药。
+|+
+|+func _modify_impact_damage(damage: int, _enemy: Character000Base) -> int:
+|+	return damage
+|+
+|+func _impact_bonus(_enemy: Character000Base) -> Vector2i:
+|+	return Vector2i(0,-1)
+|+
+|+func _continues_after_hit(_enemy: Character000Base) -> bool:
+|+	return max_attack_num == -1 or curr_attack_num < max_attack_num
+|+
+|+func _impact_receipt() -> Variant:
+|+	if _resolved_receipt == null and (hit_scope != null or combat_hit_resolved.has_connections() or torchwood_infusion != null):
+|+		_resolved_receipt = {}
+|+	return _resolved_receipt
+|+
+|+func uses_deferred_torchwood_impact() -> bool:
+|+	return false
+|+
+|+func note_torchwood_receipt(receipt: Variant) -> void:
+|+	Hit.note_torchwood_receipt(self,receipt)
+|+
+|+func flush_torchwood_receipts() -> void:
+|+	Hit.flush_torchwood_receipts(self)
+|+
+|+func _effect_allowed() -> bool:
+|+	return effect_enabled
+|+
+|+func _set_effect_allowed(value: bool) -> void:
+|+	effect_enabled = value
+|+
+|+func _attack_enemy(enemy: Character000Base) -> void:
+|+	if bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+		Fire.attack_enemy(self,enemy)
+|+	else:
+|+		Hit.dispatch(self,enemy)
+|+
+|+func _attack_zombie(zombie: Zombie000Base) -> void:
+|+	if bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+		Fire.zombie_hit(self,zombie)
+|+	else:
+|+		Hit.linear_zombie_hit(self,zombie)
+|+
+|+func _apply_zombie_impact(zombie: Zombie000Base, mode: BulletRegistry.AttackMode, armor: float, bonus: Vector2i) -> Zombie000Base:
+|+	if bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+		return Fire.apply_zombie(self,zombie,mode,armor,bonus)
+|+	return Hit.apply_zombie(self,zombie,mode,armor,bonus)
+|+
+|+func _attack_plant(_plant: Plant000Base) -> void:
+|+	assert(false, "compact plant projectile cannot attack plants")
+|+
+|+func _resolve_fire_splash(enemy: Character000Base) -> void:
+|+	Splash.resolve(self,self,splash_area.get_overlapping_areas(),enemy,lane,Callable())
+|+
+|+func _can_spatter_character(enemy: Character000Base, row: int) -> bool:
+|+	return Splash.eligible(self,enemy,row) and not Fire.resistant(enemy) and (not enemy is Zombie000Base or not enemy.is_hypno)
+|+
+|+func _splash_damage_for_count(count: int) -> int:
+|+	return Fire.splash_damage(sum_attack_value,count)
+|+
+|+func attack_enemy(enemy: Character000Base, damage: int, receipt: Variant = null) -> void:
+|+	Fire.splash_hit(enemy,damage,damage_mode,receipt)
+|+
+|+func _scale_torchwood_splash(factor: float) -> void:
+|+	if bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+		sum_attack_value = maxi(0,roundi(float(sum_attack_value)*factor))
+|+
+|+func on_torchwood_amplified(_factor: float) -> void:
+|+	pass
+|+
+|+func _set_body_direction() -> void:
+|+	body_angle = direction.angle()
+|+
+|+func _multiply_body_tint(tint: Color) -> void:
+|+	body_tint *= tint
+|+
+|+func show_torchwood_infusion() -> void:
+|+	body_tint *= Color.WHITE.lerp(torchwood_infusion.tint(),0.35)*Color(1.12,1.12,1.12,1.0)
+|+	flame_tint = torchwood_infusion.tint()
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_splash_transaction.gd
+|@@ -0,0 +1,63 @@
+|+## 原生溅射目标快照和分配；节点或数据端口均使用同一真实重叠集合。
+|+extends RefCounted
+|+
+|+static func resolve(port: Variant, shot: Variant, areas: Array[Area2D], direct_hit_enemy: Character000Base, lane: int, resolve_hit: Callable) -> void:
+|+	# 保留 Variant 引用，避免结算期间其他目标被释放后发生类型赋值错误。
+|+	var targets: Array = []
+|+	# 同一角色的多个受击框只占一个分摊名额。
+|+	var seen_ids: Dictionary[int, bool] = {}
+|+	# 溅射依然以实际重叠范围为准。
+|+	for area: Area2D in areas:
+|+		# 非角色区域会转换为空并在目标检查中跳过。
+|+		var enemy := area.owner as Character000Base
+|+		if enemy == direct_hit_enemy or not port._can_spatter_character(enemy, lane):
+|+			continue
+|+		# 当前角色的唯一编号，用于区域去重。
+|+		var instance_id: int = enemy.get_instance_id()
+|+		if not seen_ids.has(instance_id):
+|+			seen_ids[instance_id] = true
+|+			targets.append(enemy)
+|+	if targets.is_empty():
+|+		return
+|+	# 本轮伤害取筛选完成时的目标数量，结算中的死亡不会重新分配已发出的伤害。
+|+	var damage_per_enemy: int = port._splash_damage_for_count(targets.size())
+|+	var projectile: Variant = shot # 冰瓜溅射与直击同一来源，只放大一次分摊结果。
+|+	if projectile != null:
+|+		damage_per_enemy = roundi(float(damage_per_enemy) * projectile._cold_impact_scale())
+|+	# 前一个目标的死亡可能释放或改变后续目标，执行前再次检查。
+|+	for target_reference: Variant in targets:
+|+		if not is_instance_valid(target_reference):
+|+			continue
+|+		# 仅有效引用才转换为角色类型。
+|+		var enemy := target_reference as Character000Base
+|+		if port._can_spatter_character(enemy, lane):
+|+			if port.hit_override.is_valid():
+|+				port.hit_override.call(enemy, damage_per_enemy)
+|+			elif resolve_hit.is_valid():
+|+				resolve_hit.call(enemy, damage_per_enemy)
+|+			else:
+|+				var receipt: Variant = {} if projectile != null and projectile.torchwood_infusion != null else null
+|+				port.attack_enemy(enemy, damage_per_enemy, receipt)
+|+				if receipt != null and is_instance_valid(projectile):
+|+					projectile.note_torchwood_receipt(receipt)
+|+
+|+static func eligible(port: Variant, enemy: Character000Base, lane: int) -> bool:
+|+	if not is_instance_valid(enemy) or enemy.is_death or enemy.is_queued_for_deletion() \
+|+		or not enemy.is_inside_tree() or not is_instance_valid(enemy.hurt_box_component) \
+|+		or not enemy.hurt_box_component.can_be_hit():
+|+		return false
+|+	if enemy is ZB000Base:
+|+		return enemy.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
+|+			and (port.can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) != 0
+|+	if enemy is Plant000Base:
+|+		if (enemy.curr_be_attack_status & port.can_attack_plant_status) == 0:
+|+			return false
+|+	elif enemy is Zombie000Base:
+|+		if (enemy.curr_be_attack_status & port.can_attack_zombie_status) == 0:
+|+			return false
+|+	elif enemy is EnemyStructureBase:
+|+		if (port.can_attack_zombie_status & Zombie000Base.E_BeAttackStatusZombie.IsNorm) == 0:
+|+			return false
+|+	else:
+|+		return false
+|+	return port.spatter_lane_up_down == -1 or lane == -1 or absi(lane - enemy.lane) <= port.spatter_lane_up_down
+|--- /dev/null
+|+++ b/scripts/bullet/kernel/projectile_visual_batch.gd
+|@@ -0,0 +1,49 @@
+|+## 同一行层级共享实例缓冲；容量按需求扩展，不限制任何真实弹数。
+|+extends MultiMeshInstance2D
+|+
+|+const STRIDE := 16
+|+var _buffer := PackedFloat32Array()
+|+var _used := 0
+|+
+|+func configure(atlas: Texture2D, palette: ShaderMaterial, quad: QuadMesh, layer: int) -> void:
+|+	texture=atlas
+|+	material=palette
+|+	z_index=layer
+|+	multimesh=MultiMesh.new()
+|+	multimesh.transform_format=MultiMesh.TRANSFORM_2D
+|+	multimesh.use_colors=true
+|+	multimesh.use_custom_data=true
+|+	multimesh.mesh=quad
+|+	_resize(64)
+|+	multimesh.visible_instance_count=0
+|+
+|+func _resize(capacity: int) -> void:
+|+	multimesh.instance_count=capacity
+|+	_buffer.resize(capacity*STRIDE)
+|+
+|+func begin() -> void:
+|+	_used=0
+|+
+|+## [param pose] 包含原生裁片位置、尺寸、旋转、缩放及 skew。
+|+func append_pose(pose: Transform2D, tint: Color, index: int, flame: Color) -> void:
+|+	if _used>=multimesh.instance_count: _resize(multimesh.instance_count*2)
+|+	var at: int = _used*STRIDE
+|+	_buffer[at]=pose.x.x
+|+	_buffer[at+1]=pose.y.x
+|+	_buffer[at+3]=pose.origin.x
+|+	_buffer[at+4]=pose.x.y
+|+	_buffer[at+5]=pose.y.y
+|+	_buffer[at+7]=pose.origin.y
+|+	_buffer[at+8]=tint.r
+|+	_buffer[at+9]=tint.g
+|+	_buffer[at+10]=tint.b
+|+	_buffer[at+11]=tint.a
+|+	_buffer[at+12]=float(index)/8.0
+|+	_buffer[at+13]=flame.r if flame.a>0.0 else 0.0
+|+	_buffer[at+14]=flame.g if flame.a>0.0 else 0.0
+|+	_buffer[at+15]=flame.b if flame.a>0.0 else 0.0
+|+	_used+=1
+|+
+|+func publish() -> void:
+|+	if _used>0: multimesh.buffer=_buffer
+|+	multimesh.visible_instance_count=_used
+|--- a/scripts/character/components/attack_behavior_component/component_attack_bullet_base.gd
+|+++ b/scripts/character/components/attack_behavior_component/component_attack_bullet_base.gd
+|@@ -1,289 +1,304 @@
+|-## 发射子弹的原生攻击组件；攻击专用倍率只影响攻击时钟和攻击动画分支。
+|-extends AttackComponentBase
+|-class_name AttackComponentBulletBase
+|-
+|-## 常规攻击混合树中独立的攻击分支，不改变待机、生产或成长动画的父级时标。
+|-const ATTACK_ANIMATION_RATE_PROPERTY: StringName = &"parameters/TimeScale 2/scale"
+|-## 同株动画树，原生超时仍通过 OneShot 请求触发射击。
+|-@onready var animation_tree: AnimationTree = get_node_or_null("../AnimationTree") as AnimationTree
+|-## 保留进度、手动暂停与零速语义的原生攻击冷却。
+|-@onready var bullet_attack_cd_timer: SpeedTimer = $BulletAttackCdTimer
+|-## 角色原有速度因素乘积；与攻击专用来源分开保存，避免给其他行为加速。
+|-var _owner_speed_product: float = 1.0
+|-## 以来源实例 ID 保存相对攻速加成，撤销来源不会覆盖其他来源。
+|-var _attack_rates := CombatAttackRate.new()
+|-## 攻击来源的合成倍率，1 表示没有额外攻速。
+|-var _attack_rate_multiplier: float = 1.0
+|-## 场景是否具有独立攻击分支；缺少该属性时只调整攻击时钟。
+|-var _has_attack_animation_rate: bool = false
+|-## 就绪时读取一次的攻击分支原始倍率，刷新或重挂不会重复乘算。
+|-var _attack_animation_base: float = 1.0
+|-## 持续范围攻击的单次执行入口，空值使用原生动画发射；不创建额外计时器。
+|-var _continuous_attack: Callable
+|-## 持续模式在基础攻速下的脉冲周期，单位为秒。
+|-var _continuous_interval: float = 0.5
+|-
+|-## 可攻击的植物状态位，初始化时继承检测组件设置。
+|-var can_attack_plant_status: int = 1
+|-## 可攻击的僵尸状态位，初始化时继承检测组件设置。
+|-var can_attack_zombie_status: int = 1
+|-## 是否按行约束子弹命中，初始化时继承检测组件设置。
+|-var is_lane: bool = true
+|-## 动画树中请求一次原生攻击的参数路径。
+|-@export var attack_para: StringName = &"parameters/OneShot/request"
+|-## 正常速度下的基础攻击间隔，单位为秒。
+|-@export var attack_cd: float = 1.5
+|-## 原生射击创建的子弹类型。
+|-@export var attack_bullet_type: BulletRegistry.BulletType = BulletRegistry.BulletType.Bullet001Pea
+|-## 一次射击使用的弹口，各弹口与检测区域方向一一对应。
+|-@export var markers_2d_bullet: Array[Marker2D]
+|-@export_group("发射子弹音效")
+|-## 原生射击播放的角色音效名。
+|-@export var attack_sfx: StringName = &"Throw"
+|-## 子弹已实例化但尚未初始化时发出，供单株效果补充弹体行为。
+|-signal signal_bullet_instantiated(bullet: Bullet000Base)
+|-## 一次原生射击开始时发出，不按弹口数量重复发送。
+|-signal signal_shoot_bullet
+|-## 物种可提供一次齐射实现，保留同一套攻击时钟与动画触发入口。
+|-enum PayloadTargetRequirement { LIVE_TARGET, UNBOUND }
+|-var _override_target_requirement: PayloadTargetRequirement = PayloadTargetRequirement.LIVE_TARGET
+|-## 直接替换回调默认要求真实目标；能力与回调由安装方法一次提交。
+|-var _shoot_override: Callable
+|-var shoot_override: Callable:
+|-	get:
+|-		return _shoot_override
+|-	set(value):
+|-		install_shoot_override(value, PayloadTargetRequirement.LIVE_TARGET)
+|-
+|-func install_shoot_override(callback: Callable, requirement: PayloadTargetRequirement) -> void:
+|-	if _shoot_override == callback and _override_target_requirement == requirement:
+|-		return
+|-	_shoot_override = callback
+|-	_override_target_requirement = requirement
+|-	if is_node_ready() and owner is Character000Base and is_instance_valid(owner.battle_phase_policy):
+|-		refresh_phase_permissions()
+|-## 原生离手通道，独立双头武器可在不同刻点消费同组取弹。
+|-var payload_release_channel: int=0
+|-## 可选节奏策略，只替代原生计时调度，不替代索敌、动画或速度系统。
+|-var cadence: BulletAttackCadence
+|-## 当前战斗的子弹容器，子弹初始化位置以该容器局部坐标表示。
+|-var bullets: Node2D
+|-
+|-## 初始化原生攻击周期，缓存攻击分支原值，再合成已有角色和攻击来源倍率。
+|-func _ready() -> void:
+|-	super()
+|-	bullet_attack_cd_timer.base_wait_time = attack_cd
+|-	for property: Dictionary in (animation_tree.get_property_list() if animation_tree!=null else []): # 只读取真实存在的动态动画参数。
+|-		if StringName(property.get("name", "")) == ATTACK_ANIMATION_RATE_PROPERTY:
+|-			_has_attack_animation_rate = true
+|-			_attack_animation_base = float(animation_tree.get(ATTACK_ANIMATION_RATE_PROPERTY))
+|-			break
+|-	owner_update_speed(GlobalUtils.get_dic_product(owner.influence_speed_factors))
+|-	if is_instance_valid(Global.main_game):
+|-		bullets = Global.main_game.bullets
+|-	can_attack_plant_status = detect_component.can_attack_plant_status
+|-	can_attack_zombie_status = detect_component.can_attack_zombie_status
+|-	is_lane = detect_component.is_lane
+|-
+|-## [param speed_product] 为角色原有速度乘积；攻击来源不会反写角色速度或其他行为计时器。
+|-func owner_update_speed(speed_product: float):
+|-	_owner_speed_product = speed_product
+|-	_refresh_attack_rate()
+|-
+|-## [param source_id] 来源身份，[param bonus] 非负相对攻速加成，0或负数撤销。
+|-func set_attack_rate_source(source_id: int,bonus: float) -> void:
+|-	if _attack_rates.set_bonus(source_id,bonus):
+|-		_attack_rate_multiplier=_attack_rates.multiplier()
+|-		_refresh_attack_rate()
+|-
+|-## [param source_id] 独立攻速减速来源，[param rate] 0至1，1撤销；不改变其他行为时标。
+|-func set_attack_slowdown_source(source_id: int,rate: float) -> void:
+|-	if _attack_rates.set_scale(source_id,rate):
+|-		_attack_rate_multiplier=_attack_rates.multiplier()
+|-		_refresh_attack_rate()
+|-
+|-## SpeedTimer 自行保留进度及暂停状态；独立攻击分支只乘一次攻击倍率，父级时标保持原生控制。
+|-func _refresh_attack_rate() -> void:
+|-	if not is_instance_valid(bullet_attack_cd_timer):
+|-		return
+|-	var rate: float = _owner_speed_product * _attack_rate_multiplier # 普通攻击与持续伤害共用攻速合成。
+|-	bullet_attack_cd_timer.set_speed_scale(rate)
+|-	if _has_attack_animation_rate:
+|-		animation_tree.set(ATTACK_ANIMATION_RATE_PROPERTY, _attack_animation_base * _attack_rate_multiplier)
+|-
+|-## [param interval] 是基础攻速下的正周期；[param callback] 为空时恢复原生动画攻击。
+|-## 持续模式保留原生目标条件，同一个SpeedTimer保持暂停、零速和离树语义。
+|-func configure_continuous_attack(interval: float, callback: Callable) -> void:
+|-	if callback.is_valid() and (not is_finite(interval) or interval <= 0.0):
+|-		push_error("持续攻击周期必须为有限正数")
+|-		return
+|-	_continuous_attack = callback
+|-	_continuous_interval = interval
+|-	bullet_attack_cd_timer.stop()
+|-	bullet_attack_cd_timer.base_wait_time = interval if callback.is_valid() else attack_cd
+|-	_refresh_attack_rate()
+|-	set_requires_target(true)
+|-
+|-## 仅归还 [param callback] 对应的持续模式，旧控制器离场不能覆盖后来安装的回调。
+|-func clear_continuous_attack(callback: Callable) -> void:
+|-	if _continuous_attack == callback:
+|-		configure_continuous_attack(attack_cd, Callable())
+|-
+|-## 本基类的原生固定弹口只依赖射向；派生武器以自身能力覆盖，禁止脚本路径判断。
+|-func supports_native_unbound_payload() -> bool:
+|-	return true
+|-
+|-func supports_unbound_phase_charge() -> bool:
+|-	if _continuous_attack.is_valid():
+|-		return false
+|-	if shoot_override.is_valid():
+|-		return _override_target_requirement == PayloadTargetRequirement.UNBOUND
+|-	return supports_native_unbound_payload()
+|-
+|-## 原生投射物在数据阶段使用的瞄准契约；投手/追踪由派生组件声明。
+|-func phase_payload_aim() -> PhaseAttackPayload.Aim:
+|-	return PhaseAttackPayload.Aim.FIXED
+|-
+|-## 只有没有逐弹配置监听器时，才可直接快照原生参数并延后实例化。
+|-func _try_store_native(scene: PackedScene, params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant], entry_y: float = INF) -> bool:
+|-	if not phase_charges_unbound() or signal_bullet_instantiated.has_connections():
+|-		return false
+|-	var policy: BattlePhasePolicy = owner.battle_phase_policy
+|-	return policy.store_native_projectile(scene, params, phase_payload_aim(), entry_y)
+|-
+|-## 开始原生攻击；持续模式完整等待一个缩放后的周期，普通模式保留首次随机等待。
+|-func attack_start():
+|-	if is_instance_valid(bullet_attack_cd_timer):
+|-		bullet_attack_cd_timer.phase_paused = false
+|-	super()
+|-	if cadence != null:
+|-		cadence.resume(bullet_attack_cd_timer)
+|-		return
+|-	if bullet_attack_cd_timer.is_stopped():
+|-		if _continuous_attack.is_valid():
+|-			bullet_attack_cd_timer.start_scaled(_continuous_interval)
+|-		else:
+|-			bullet_attack_cd_timer.start_scaled(maxf(randf_range(0, attack_cd / 3.0), 0.001))
+|-			# 修改后续基础周期不会重置当前短等待，也不会留下迟到重启的协程。
+|-			bullet_attack_cd_timer.base_wait_time = attack_cd
+|-
+|-## 结束原生攻击并取消当前等待，不清除角色或技能来源倍率。
+|-func attack_end():
+|-	super()
+|-	if owner is Character000Base and not owner.phase_allows_attack():
+|-		if is_instance_valid(bullet_attack_cd_timer):
+|-			bullet_attack_cd_timer.phase_paused = true
+|-		set_cancel_attack()
+|-		return
+|-	if is_instance_valid(bullet_attack_cd_timer):
+|-		bullet_attack_cd_timer.phase_paused = false
+|-	if cadence != null:
+|-		cadence.suspend(bullet_attack_cd_timer)
+|-	else:
+|-		bullet_attack_cd_timer.stop()
+|-	set_cancel_attack()
+|-
+|-## 同一时钟只执行一种攻击：持续脉冲直接结算，普通发射仍等待动画方法轨道。
+|-func _on_bullet_attack_cd_timer_timeout() -> void:
+|-	if owner is Character000Base and not owner.phase_allows_attack():
+|-		return
+|-	if owner is Plant000Base and owner.is_cold_frozen():
+|-		if cadence != null:
+|-			cadence.tick(bullet_attack_cd_timer) # 同帧到期仍保存资格，原生零速计时器保持暂停。
+|-			cadence.cancel_request()
+|-		return # 冻结与到期同帧时也不发布持续脉冲或新的攻击动画。
+|-	if _continuous_attack.is_valid():
+|-		if is_enabling and is_attack_res:
+|-			_continuous_attack.call()
+|-		return
+|-	if cadence == null or cadence.tick(bullet_attack_cd_timer):
+|-		request_attack_animation()
+|-
+|-## 请求物种原生射击动画；高低形态等差异由原组件覆盖，不复制调度器。
+|-func request_attack_animation() -> void:
+|-	animation_tree.set(attack_para, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|-
+|-## [param channel] 原生离手通道；外部配方接管时绝不再执行固定原版弹药。
+|-func dispatch_external_payload(channel: int=0) -> bool:
+|-	if owner is Character000Base and not owner.phase_allows_attack():
+|-		return false
+|-	if not shoot_override.is_valid():
+|-		return false
+|-	payload_release_channel=channel
+|-	shoot_override.call()
+|-	return true
+|-
+|-## 返回实际攻击动作是否仍在进行；多分支和独立播放器由原生组件报告各自的状态。
+|-func attack_animation_busy() -> bool:
+|-	return _is_attack_one_shot_active(attack_para)
+|-
+|-## 根据 [param request_path] 读取同一 OneShot 的活动标志。动画树未就绪或参数不可用时返回假。
+|-func _is_attack_one_shot_active(request_path: StringName) -> bool:
+|-	if not is_instance_valid(animation_tree):
+|-		return false
+|-	var active_path := StringName(str(request_path).trim_suffix("/request") + "/active") # 与发起动作的请求位于同一节点。
+|-	var active: Variant = animation_tree.get(active_path) # OneShot 提供布尔值，缺失的属性读成空值。
+|-	return active is bool and active
+|-
+|-## 保留物种覆盖的取消入口，基础组件不强制打断正在播放的攻击动画。
+|-func set_cancel_attack():
+|-	pass
+|-
+|-## 动画调用的一次射击；冻结植物与暂停行动的僵尸不发射，物种齐射覆盖仍使用原入口。
+|-func _shoot_bullet():
+|-	if owner is Character000Base and not owner.phase_allows_attack():
+|-		return
+|-	if owner is Plant000Base and owner.is_cold_frozen():
+|-		if cadence != null:
+|-			cadence.cancel_request()
+|-		return # 阻止冻结前已经排队的动画回调越过零速控制。
+|-	if _continuous_attack.is_valid():
+|-		return
+|-	if owner is Zombie000Base and owner.is_action_suspended():
+|-		return
+|-	if dispatch_external_payload():
+|-		return
+|-	signal_shoot_bullet.emit()
+|-	for i: int in range(markers_2d_bullet.size()): # 每个弹口独立创建并初始化一颗子弹。
+|-		var scene: PackedScene = Global.bullet_registry.get_bullet_scenes(attack_bullet_type)
+|-		if phase_charges_unbound() and not signal_bullet_instantiated.has_connections():
+|-			var params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(markers_2d_bullet[i].global_position, detect_component.ray_area_direction[i])
+|-			if _try_store_native(scene, params):
+|-				play_throw_sfx(markers_2d_bullet[i].global_position)
+|-				continue
+|-			# 不生成一个伪目标的抛射弹；数据缓冲拒绝时由适配器保护该次瞄准。
+|-			if phase_payload_aim() != PhaseAttackPayload.Aim.FIXED:
+|-				continue
+|-		var bullet: Bullet000Base = scene.instantiate() # 保留原生逐弹观察者的调用顺序。
+|-		signal_bullet_instantiated.emit(bullet)
+|-		var bullet_paras: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(markers_2d_bullet[i].global_position, detect_component.ray_area_direction[i])
+|-		bullet.init_bullet(bullet_paras)
+|-		bullets.add_child(bullet)
+|-		play_throw_sfx(markers_2d_bullet[i].global_position)
+|-
+|-## [param marker_2d_bullet_glo_pos] 为弹口世界坐标；[param ray_direction] 为该弹口的射击方向。
+|-## 返回原生命中参数及本次攻击上下文；非植物来源不生成植物词条快照。
+|-func get_bullet_paras(marker_2d_bullet_glo_pos: Vector2, ray_direction: Vector2) -> Dictionary[Bullet000NormBase.E_InitParasAttr, Variant]:
+|-	return {
+|-		Bullet000NormBase.E_InitParasAttr.IsActivateLane: is_lane,
+|-		Bullet000NormBase.E_InitParasAttr.BulletLane: owner.lane,
+|-		Bullet000NormBase.E_InitParasAttr.Position: bullets.to_local(marker_2d_bullet_glo_pos),
+|-		Bullet000NormBase.E_InitParasAttr.Direction: ray_direction,
+|-		Bullet000NormBase.E_InitParasAttr.CanAttackPlantState: can_attack_plant_status,
+|-		Bullet000NormBase.E_InitParasAttr.CanAttackZombieState: can_attack_zombie_status,
+|-		Bullet000NormBase.E_InitParasAttr.DamageMultiplier: (
+|-			(owner as Plant000Base).battle_damage_multiplier
+|-			if owner is Plant000Base else 1.0),
+|-		Bullet000NormBase.E_InitParasAttr.AttackContext: (
+|-			(owner as Plant000Base).capture_attack_context()
+|-			if owner is Plant000Base else null),
+|-		Bullet000NormBase.E_InitParasAttr.PlantHitScope: (
+|-			CombatHitScope.for_plant_attack(owner) if owner is Zombie000Base or owner is ZB000Base else null),
+|-	}
+|-
+|-## 播放当前原生攻击音效。[param point] 为实际弹口，无参数的齐射用首个弹口。
+|-func play_throw_sfx(point: Vector2 = Vector2.INF) -> void:
+|-	var origin: Vector2 = point # 不从逻辑列号估算动态甲板上的枪口。
+|-	if not origin.is_finite() and not markers_2d_bullet.is_empty():
+|-		origin = markers_2d_bullet[0].global_position
+|-	SoundManager.play_character_SFX(attack_sfx, owner, origin)
+|+## 发射子弹的原生攻击组件；攻击专用倍率只影响攻击时钟和攻击动画分支。
+|+extends AttackComponentBase
+|+class_name AttackComponentBulletBase
+|+
+|+## 常规攻击混合树中独立的攻击分支，不改变待机、生产或成长动画的父级时标。
+|+const ATTACK_ANIMATION_RATE_PROPERTY: StringName = &"parameters/TimeScale 2/scale"
+|+## 同株动画树，原生超时仍通过 OneShot 请求触发射击。
+|+@onready var animation_tree: AnimationTree = get_node_or_null("../AnimationTree") as AnimationTree
+|+## 保留进度、手动暂停与零速语义的原生攻击冷却。
+|+@onready var bullet_attack_cd_timer: SpeedTimer = $BulletAttackCdTimer
+|+## 角色原有速度因素乘积；与攻击专用来源分开保存，避免给其他行为加速。
+|+var _owner_speed_product: float = 1.0
+|+## 以来源实例 ID 保存相对攻速加成，撤销来源不会覆盖其他来源。
+|+var _attack_rates := CombatAttackRate.new()
+|+## 攻击来源的合成倍率，1 表示没有额外攻速。
+|+var _attack_rate_multiplier: float = 1.0
+|+## 场景是否具有独立攻击分支；缺少该属性时只调整攻击时钟。
+|+var _has_attack_animation_rate: bool = false
+|+## 就绪时读取一次的攻击分支原始倍率，刷新或重挂不会重复乘算。
+|+var _attack_animation_base: float = 1.0
+|+## 持续范围攻击的单次执行入口，空值使用原生动画发射；不创建额外计时器。
+|+var _continuous_attack: Callable
+|+## 持续模式在基础攻速下的脉冲周期，单位为秒。
+|+var _continuous_interval: float = 0.5
+|+
+|+## 可攻击的植物状态位，初始化时继承检测组件设置。
+|+var can_attack_plant_status: int = 1
+|+## 可攻击的僵尸状态位，初始化时继承检测组件设置。
+|+var can_attack_zombie_status: int = 1
+|+## 是否按行约束子弹命中，初始化时继承检测组件设置。
+|+var is_lane: bool = true
+|+## 动画树中请求一次原生攻击的参数路径。
+|+@export var attack_para: StringName = &"parameters/OneShot/request"
+|+## 正常速度下的基础攻击间隔，单位为秒。
+|+@export var attack_cd: float = 1.5
+|+## 原生射击创建的子弹类型。
+|+@export var attack_bullet_type: BulletRegistry.BulletType = BulletRegistry.BulletType.Bullet001Pea
+|+## 一次射击使用的弹口，各弹口与检测区域方向一一对应。
+|+@export var markers_2d_bullet: Array[Marker2D]
+|+@export_group("发射子弹音效")
+|+## 原生射击播放的角色音效名。
+|+@export var attack_sfx: StringName = &"Throw"
+|+## 子弹已实例化但尚未初始化时发出，供单株效果补充弹体行为。
+|+signal signal_bullet_instantiated(bullet: Bullet000Base)
+|+## 一次原生射击开始时发出，不按弹口数量重复发送。
+|+signal signal_shoot_bullet
+|+## 物种可提供一次齐射实现，保留同一套攻击时钟与动画触发入口。
+|+enum PayloadTargetRequirement { LIVE_TARGET, UNBOUND }
+|+var _override_target_requirement: PayloadTargetRequirement = PayloadTargetRequirement.LIVE_TARGET
+|+## 直接替换回调默认要求真实目标；能力与回调由安装方法一次提交。
+|+var _shoot_override: Callable
+|+var shoot_override: Callable:
+|+	get:
+|+		return _shoot_override
+|+	set(value):
+|+		install_shoot_override(value, PayloadTargetRequirement.LIVE_TARGET)
+|+
+|+func install_shoot_override(callback: Callable, requirement: PayloadTargetRequirement) -> void:
+|+	if _shoot_override == callback and _override_target_requirement == requirement:
+|+		return
+|+	_shoot_override = callback
+|+	_override_target_requirement = requirement
+|+	if is_node_ready() and owner is Character000Base and is_instance_valid(owner.battle_phase_policy):
+|+		refresh_phase_permissions()
+|+## 原生离手通道，独立双头武器可在不同刻点消费同组取弹。
+|+var payload_release_channel: int=0
+|+## 可选节奏策略，只替代原生计时调度，不替代索敌、动画或速度系统。
+|+var cadence: BulletAttackCadence
+|+## 当前战斗的子弹容器，子弹初始化位置以该容器局部坐标表示。
+|+var bullets: Node2D
+|+
+|+## 初始化原生攻击周期，缓存攻击分支原值，再合成已有角色和攻击来源倍率。
+|+func _ready() -> void:
+|+	super()
+|+	bullet_attack_cd_timer.base_wait_time = attack_cd
+|+	for property: Dictionary in (animation_tree.get_property_list() if animation_tree!=null else []): # 只读取真实存在的动态动画参数。
+|+		if StringName(property.get("name", "")) == ATTACK_ANIMATION_RATE_PROPERTY:
+|+			_has_attack_animation_rate = true
+|+			_attack_animation_base = float(animation_tree.get(ATTACK_ANIMATION_RATE_PROPERTY))
+|+			break
+|+	owner_update_speed(GlobalUtils.get_dic_product(owner.influence_speed_factors))
+|+	if is_instance_valid(Global.main_game):
+|+		bullets = Global.main_game.bullets
+|+	can_attack_plant_status = detect_component.can_attack_plant_status
+|+	can_attack_zombie_status = detect_component.can_attack_zombie_status
+|+	is_lane = detect_component.is_lane
+|+
+|+## [param speed_product] 为角色原有速度乘积；攻击来源不会反写角色速度或其他行为计时器。
+|+func owner_update_speed(speed_product: float):
+|+	_owner_speed_product = speed_product
+|+	_refresh_attack_rate()
+|+
+|+## [param source_id] 来源身份，[param bonus] 非负相对攻速加成，0或负数撤销。
+|+func set_attack_rate_source(source_id: int,bonus: float) -> void:
+|+	if _attack_rates.set_bonus(source_id,bonus):
+|+		_attack_rate_multiplier=_attack_rates.multiplier()
+|+		_refresh_attack_rate()
+|+
+|+## [param source_id] 独立攻速减速来源，[param rate] 0至1，1撤销；不改变其他行为时标。
+|+func set_attack_slowdown_source(source_id: int,rate: float) -> void:
+|+	if _attack_rates.set_scale(source_id,rate):
+|+		_attack_rate_multiplier=_attack_rates.multiplier()
+|+		_refresh_attack_rate()
+|+
+|+## SpeedTimer 自行保留进度及暂停状态；独立攻击分支只乘一次攻击倍率，父级时标保持原生控制。
+|+func _refresh_attack_rate() -> void:
+|+	if not is_instance_valid(bullet_attack_cd_timer):
+|+		return
+|+	var rate: float = _owner_speed_product * _attack_rate_multiplier # 普通攻击与持续伤害共用攻速合成。
+|+	bullet_attack_cd_timer.set_speed_scale(rate)
+|+	if _has_attack_animation_rate:
+|+		animation_tree.set(ATTACK_ANIMATION_RATE_PROPERTY, _attack_animation_base * _attack_rate_multiplier)
+|+
+|+## [param interval] 是基础攻速下的正周期；[param callback] 为空时恢复原生动画攻击。
+|+## 持续模式保留原生目标条件，同一个SpeedTimer保持暂停、零速和离树语义。
+|+func configure_continuous_attack(interval: float, callback: Callable) -> void:
+|+	if callback.is_valid() and (not is_finite(interval) or interval <= 0.0):
+|+		push_error("持续攻击周期必须为有限正数")
+|+		return
+|+	_continuous_attack = callback
+|+	_continuous_interval = interval
+|+	bullet_attack_cd_timer.stop()
+|+	bullet_attack_cd_timer.base_wait_time = interval if callback.is_valid() else attack_cd
+|+	_refresh_attack_rate()
+|+	set_requires_target(true)
+|+
+|+## 仅归还 [param callback] 对应的持续模式，旧控制器离场不能覆盖后来安装的回调。
+|+func clear_continuous_attack(callback: Callable) -> void:
+|+	if _continuous_attack == callback:
+|+		configure_continuous_attack(attack_cd, Callable())
+|+
+|+## 本基类的原生固定弹口只依赖射向；派生武器以自身能力覆盖，禁止脚本路径判断。
+|+func supports_native_unbound_payload() -> bool:
+|+	return true
+|+
+|+func supports_unbound_phase_charge() -> bool:
+|+	if _continuous_attack.is_valid():
+|+		return false
+|+	if shoot_override.is_valid():
+|+		return _override_target_requirement == PayloadTargetRequirement.UNBOUND
+|+	return supports_native_unbound_payload()
+|+
+|+## 原生投射物在数据阶段使用的瞄准契约；投手/追踪由派生组件声明。
+|+func phase_payload_aim() -> PhaseAttackPayload.Aim:
+|+	return PhaseAttackPayload.Aim.FIXED
+|+
+|+## 只有没有逐弹配置监听器时，才可直接快照原生参数并延后实例化。
+|+func _try_store_native(scene: PackedScene, params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant], entry_y: float = INF) -> bool:
+|+	if not phase_charges_unbound() or signal_bullet_instantiated.has_connections():
+|+		return false
+|+	var policy: BattlePhasePolicy = owner.battle_phase_policy
+|+	return policy.store_native_projectile(scene, params, phase_payload_aim(), entry_y)
+|+
+|+## 开始原生攻击；持续模式完整等待一个缩放后的周期，普通模式保留首次随机等待。
+|+func attack_start():
+|+	if is_instance_valid(bullet_attack_cd_timer):
+|+		bullet_attack_cd_timer.phase_paused = false
+|+	super()
+|+	if cadence != null:
+|+		cadence.resume(bullet_attack_cd_timer)
+|+		return
+|+	if bullet_attack_cd_timer.is_stopped():
+|+		if _continuous_attack.is_valid():
+|+			bullet_attack_cd_timer.start_scaled(_continuous_interval)
+|+		else:
+|+			bullet_attack_cd_timer.start_scaled(maxf(randf_range(0, attack_cd / 3.0), 0.001))
+|+			# 修改后续基础周期不会重置当前短等待，也不会留下迟到重启的协程。
+|+			bullet_attack_cd_timer.base_wait_time = attack_cd
+|+
+|+## 结束原生攻击并取消当前等待，不清除角色或技能来源倍率。
+|+func attack_end():
+|+	super()
+|+	if owner is Character000Base and not owner.phase_allows_attack():
+|+		if is_instance_valid(bullet_attack_cd_timer):
+|+			bullet_attack_cd_timer.phase_paused = true
+|+		set_cancel_attack()
+|+		return
+|+	if is_instance_valid(bullet_attack_cd_timer):
+|+		bullet_attack_cd_timer.phase_paused = false
+|+	if cadence != null:
+|+		cadence.suspend(bullet_attack_cd_timer)
+|+	else:
+|+		bullet_attack_cd_timer.stop()
+|+	set_cancel_attack()
+|+
+|+## 同一时钟只执行一种攻击：持续脉冲直接结算，普通发射仍等待动画方法轨道。
+|+func _on_bullet_attack_cd_timer_timeout() -> void:
+|+	if owner is Character000Base and not owner.phase_allows_attack():
+|+		return
+|+	if owner is Plant000Base and owner.is_cold_frozen():
+|+		if cadence != null:
+|+			cadence.tick(bullet_attack_cd_timer) # 同帧到期仍保存资格，原生零速计时器保持暂停。
+|+			cadence.cancel_request()
+|+		return # 冻结与到期同帧时也不发布持续脉冲或新的攻击动画。
+|+	if _continuous_attack.is_valid():
+|+		if is_enabling and is_attack_res:
+|+			_continuous_attack.call()
+|+		return
+|+	if cadence == null or cadence.tick(bullet_attack_cd_timer):
+|+		request_attack_animation()
+|+
+|+## 请求物种原生射击动画；高低形态等差异由原组件覆盖，不复制调度器。
+|+func request_attack_animation() -> void:
+|+	animation_tree.set(attack_para, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|+
+|+## [param channel] 原生离手通道；外部配方接管时绝不再执行固定原版弹药。
+|+func dispatch_external_payload(channel: int=0) -> bool:
+|+	if owner is Character000Base and not owner.phase_allows_attack():
+|+		return false
+|+	if not shoot_override.is_valid():
+|+		return false
+|+	payload_release_channel=channel
+|+	shoot_override.call()
+|+	return true
+|+
+|+## 返回实际攻击动作是否仍在进行；多分支和独立播放器由原生组件报告各自的状态。
+|+func attack_animation_busy() -> bool:
+|+	return _is_attack_one_shot_active(attack_para)
+|+
+|+## 根据 [param request_path] 读取同一 OneShot 的活动标志。动画树未就绪或参数不可用时返回假。
+|+func _is_attack_one_shot_active(request_path: StringName) -> bool:
+|+	if not is_instance_valid(animation_tree):
+|+		return false
+|+	var active_path := StringName(str(request_path).trim_suffix("/request") + "/active") # 与发起动作的请求位于同一节点。
+|+	var active: Variant = animation_tree.get(active_path) # OneShot 提供布尔值，缺失的属性读成空值。
+|+	return active is bool and active
+|+
+|+## 保留物种覆盖的取消入口，基础组件不强制打断正在播放的攻击动画。
+|+func set_cancel_attack():
+|+	pass
+|+
+|+## 动画调用的一次射击；冻结植物与暂停行动的僵尸不发射，物种齐射覆盖仍使用原入口。
+|+func _shoot_bullet():
+|+	if owner is Character000Base and not owner.phase_allows_attack():
+|+		return
+|+	if owner is Plant000Base and owner.is_cold_frozen():
+|+		if cadence != null:
+|+			cadence.cancel_request()
+|+		return # 阻止冻结前已经排队的动画回调越过零速控制。
+|+	if _continuous_attack.is_valid():
+|+		return
+|+	if owner is Zombie000Base and owner.is_action_suspended():
+|+		return
+|+	if dispatch_external_payload():
+|+		return
+|+	signal_shoot_bullet.emit()
+|+	for i: int in range(markers_2d_bullet.size()): # 每个弹口独立创建并初始化一颗子弹。
+|+		var scene: PackedScene = Global.bullet_registry.get_bullet_scenes(attack_bullet_type)
+|+		if phase_charges_unbound() and not signal_bullet_instantiated.has_connections():
+|+			var params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(markers_2d_bullet[i].global_position, detect_component.ray_area_direction[i])
+|+			if _try_store_native(scene, params):
+|+				play_throw_sfx(markers_2d_bullet[i].global_position)
+|+				continue
+|+			# 不生成一个伪目标的抛射弹；数据缓冲拒绝时由适配器保护该次瞄准。
+|+			if phase_payload_aim() != PhaseAttackPayload.Aim.FIXED:
+|+				continue
+|+		if _compact_probe_enabled() and not signal_bullet_instantiated.has_connections() and attack_bullet_type in [1,6]:
+|+			var compact_params: Dictionary = get_bullet_paras(markers_2d_bullet[i].global_position,detect_component.ray_area_direction[i])
+|+			if _try_compact_projectile(attack_bullet_type,compact_params):
+|+				play_throw_sfx(markers_2d_bullet[i].global_position)
+|+				continue
+|+		var bullet: Bullet000Base = scene.instantiate() # 保留原生逐弹观察者的调用顺序。
+|+		signal_bullet_instantiated.emit(bullet)
+|+		var bullet_paras: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(markers_2d_bullet[i].global_position, detect_component.ray_area_direction[i])
+|+		bullet.init_bullet(bullet_paras)
+|+		bullets.add_child(bullet)
+|+		play_throw_sfx(markers_2d_bullet[i].global_position)
+|+
+|+## [param marker_2d_bullet_glo_pos] 为弹口世界坐标；[param ray_direction] 为该弹口的射击方向。
+|+## 返回原生命中参数及本次攻击上下文；非植物来源不生成植物词条快照。
+|+func get_bullet_paras(marker_2d_bullet_glo_pos: Vector2, ray_direction: Vector2) -> Dictionary[Bullet000NormBase.E_InitParasAttr, Variant]:
+|+	return {
+|+		Bullet000NormBase.E_InitParasAttr.IsActivateLane: is_lane,
+|+		Bullet000NormBase.E_InitParasAttr.BulletLane: owner.lane,
+|+		Bullet000NormBase.E_InitParasAttr.Position: bullets.to_local(marker_2d_bullet_glo_pos),
+|+		Bullet000NormBase.E_InitParasAttr.Direction: ray_direction,
+|+		Bullet000NormBase.E_InitParasAttr.CanAttackPlantState: can_attack_plant_status,
+|+		Bullet000NormBase.E_InitParasAttr.CanAttackZombieState: can_attack_zombie_status,
+|+		Bullet000NormBase.E_InitParasAttr.DamageMultiplier: (
+|+			(owner as Plant000Base).battle_damage_multiplier
+|+			if owner is Plant000Base else 1.0),
+|+		Bullet000NormBase.E_InitParasAttr.AttackContext: (
+|+			(owner as Plant000Base).capture_attack_context()
+|+			if owner is Plant000Base else null),
+|+		Bullet000NormBase.E_InitParasAttr.PlantHitScope: (
+|+			CombatHitScope.for_plant_attack(owner) if owner is Zombie000Base or owner is ZB000Base else null),
+|+	}
+|+
+|+## 播放当前原生攻击音效。[param point] 为实际弹口，无参数的齐射用首个弹口。
+|+func play_throw_sfx(point: Vector2 = Vector2.INF) -> void:
+|+	var origin: Vector2 = point # 不从逻辑列号估算动态甲板上的枪口。
+|+	if not origin.is_finite() and not markers_2d_bullet.is_empty():
+|+		origin = markers_2d_bullet[0].global_position
+|+	SoundManager.play_character_SFX(attack_sfx, owner, origin)
+|+
+|+## 隔离验收开关；正式发行不启用未通过时序验收的内核。
+|+func _compact_probe_enabled() -> bool:
+|+	return "--projectile-kernel-probe" in OS.get_cmdline_user_args()
+|+
+|+## 同一发射参数作为新旧后端入口；观察者存在时仍保留原生实例化时序。
+|+func _try_compact_projectile(kind: int, params: Dictionary) -> bool:
+|+	if not _compact_probe_enabled(): return false
+|+	var script: Script = load("res://scripts/bullet/kernel/projectile_kernel.gd")
+|+	return bool(script.try_emit(self,kind,params))
+|--- a/scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd
+|+++ b/scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd
+|@@ -1,224 +1,227 @@
+|-## 裂荚射手原版双向射击：一个时钟、两个索敌方向、两个独立头部动作。
+|-extends AttackComponentBulletBase
+|-class_name AttackComponentBulletSplitPea
+|-const UmbrellaAim = preload("res://scripts/adventure/research/umbrella_reflection.gd")
+|-
+|-## 后头原生攻击动画请求。
+|-const SECOND_ATTACK_REQUEST := &"parameters/OneShot 2/request"
+|-## 后头独立动画倍率，与前头攻击倍率共用同一攻速来源。
+|-const REAR_RATE_PROPERTY := &"parameters/TimeScale 3/scale"
+|-## 原版共享计数器的两个索敌时点相隔 25 个百分之一秒。
+|-const REAR_GAP: float = 0.25
+|-## 原版每轮从 150 个计时单位减去 0～14 个单位。
+|-const PERIOD_JITTER_TICKS: int = 14
+|-## 前头原始动作倍率，使前后头首次离手时刻对齐。
+|-const CLASSIC_FRONT_RATE: float = 6.0
+|-## 后头原始动作倍率，单次动作必须短于双发间隔。
+|-const CLASSIC_REAR_RATE: float = 4.5
+|-## 配方模式保留旧的双动作状态机及其表现时标。
+|-const RIFT_REAR_RATE: float = 3.0
+|-## true 表示下一时点只检查后头；false 表示同时分别检查两头。
+|-var _rear_only_phase: bool = false
+|-## 普通裂荚的逻辑离手队列；配方模式保留原有动画回调。
+|-const Volley = preload("res://scripts/character/components/attack_behavior_component/split_pea_volley.gd")
+|-## 本株普通战斗的离手时序及冻结增弹；配方模式为空。
+|-var _volley: Volley
+|-
+|-
+|-## [param events] 为入树前已验证的转职选择；同一植株只安装一个队列。
+|-func configure_promotions(events: Array[Dictionary]) -> void:
+|-	if _volley != null:
+|-		return
+|-	_volley = Volley.new()
+|-	_volley.configure(self, events, _fire_native)
+|-	add_child(_volley)
+|-
+|-
+|-## 普通战斗选用单次后头动作；配方基座仍使用原有双动作释放事务。
+|-func _ready() -> void:
+|-	if is_instance_valid(animation_tree):
+|-		animation_tree.set(&"parameters/RearMode/blend_amount", 0.0 if cadence == null else 1.0)
+|-		if cadence == null:
+|-			animation_tree.set(ATTACK_ANIMATION_RATE_PROPERTY, CLASSIC_FRONT_RATE)
+|-	super()
+|-	if cadence == null:
+|-		if _volley == null:
+|-			configure_promotions([])
+|-		bullet_attack_cd_timer.one_shot = true
+|-		_ensure_classic_clock.call_deferred()
+|-
+|-
+|-## 同步前后头的攻击专用速度，不重复乘角色全局动画速度。
+|-func _refresh_attack_rate() -> void:
+|-	super()
+|-	if is_instance_valid(animation_tree):
+|-		var base_rate: float = CLASSIC_REAR_RATE if cadence == null else RIFT_REAR_RATE # 后头模式对应的原始倍率。
+|-		animation_tree.set(REAR_RATE_PROPERTY, base_rate * _attack_rate_multiplier)
+|-
+|-
+|-## 仅忽略是否有目标这一因素。展示、死亡及其他禁用原因仍阻止原版时钟。
+|-func _classic_can_run() -> bool:
+|-	if not is_enabling or not is_inside_tree() or not is_instance_valid(bullets):
+|-		return false
+|-	if not owner is Plant000Base or owner.is_death or owner.character_init_type != Character000Base.E_CharacterInitType.IsNorm:
+|-		return false
+|-	for factor: E_IsAttackFactors in is_attack_factors: # 保留启用、角色及动画门禁。
+|-		if factor != E_IsAttackFactors.RayEnemy and not is_attack_factors[factor]:
+|-			return false
+|-	return true
+|-
+|-
+|-## 无敌人时原版计数器也继续走；新植株从随机计数位置开始。
+|-func _ensure_classic_clock() -> void:
+|-	if not _classic_can_run() or not bullet_attack_cd_timer.is_stopped():
+|-		return
+|-	var remaining: float = float(randi_range(0, roundi(attack_cd * 100.0))) * 0.01 # 首次随机剩余基础秒数。
+|-	_rear_only_phase = remaining <= REAR_GAP
+|-	var delay: float = remaining if _rear_only_phase else remaining - REAR_GAP # 下一次原版索敌事件。
+|-	bullet_attack_cd_timer.start_scaled(maxf(0.001, delay))
+|-
+|-
+|-## 原生双头独立计数器支持无目标生产；外部配方保留原门禁。
+|-func supports_native_unbound_payload() -> bool:
+|-	return cadence == null
+|-
+|-## 普通战斗继续对外报告索敌状态，但不因敌人进入区域而重置计数器。
+|-func attack_start() -> void:
+|-	if cadence != null:
+|-		super()
+|-		return
+|-	bullet_attack_cd_timer.phase_paused = false
+|-	signal_change_is_attack.emit(true)
+|-	_ensure_classic_clock()
+|-
+|-
+|-## 没有敌人不停止时钟；确实禁用时清理未完成的攻击请求。
+|-func attack_end() -> void:
+|-	if cadence != null:
+|-		super()
+|-		return
+|-	signal_change_is_attack.emit(false)
+|-	if is_instance_valid(owner) and not owner.is_death and not owner.phase_allows_attack():
+|-		bullet_attack_cd_timer.phase_paused = true
+|-		# 双头真实离手表保留，不在胶片执行；未发生攻击不重新计数。
+|-		return
+|-	bullet_attack_cd_timer.phase_paused = false
+|-	if _classic_can_run():
+|-		_ensure_classic_clock()
+|-	else:
+|-		bullet_attack_cd_timer.stop()
+|-		set_cancel_attack()
+|-
+|-
+|-## 普通模式在两个时点各自索敌，配方模式继续由现有调度器驱动。
+|-func _on_bullet_attack_cd_timer_timeout() -> void:
+|-	if cadence != null:
+|-		super()
+|-		return
+|-	if not _classic_can_run():
+|-		return
+|-	if owner.is_cold_frozen():
+|-		bullet_attack_cd_timer.start_scaled(0.001)
+|-		return
+|-	if not _rear_only_phase:
+|-		_request_classic_head(0)
+|-		_request_classic_head(1)
+|-		_rear_only_phase = true
+|-		bullet_attack_cd_timer.start_scaled(REAR_GAP)
+|-	else:
+|-		_request_classic_head(1)
+|-		_rear_only_phase = false
+|-		var period: float = attack_cd - float(randi_range(0, PERIOD_JITTER_TICKS)) * 0.01 # 本轮完整攻击周期（基础秒）。
+|-		bullet_attack_cd_timer.start_scaled(maxf(0.001, period - REAR_GAP))
+|-
+|-
+|-## [param channel] 为前头 0 或后头 1；只读该方向的原生检测区域和受击资格。
+|-func _has_direction_target(channel: int) -> bool:
+|-	if phase_charges_unbound():
+|-		return channel >= 0 and channel < markers_2d_bullet.size()
+|-	if not detect_component.is_enabling or channel >= detect_component.all_ray_area.size():
+|-		return false
+|-	var ray: Area2D = detect_component.all_ray_area[channel] # 本头自己的检测区域。
+|-	for area: Area2D in ray.get_overlapping_areas(): # 仅扫描本方向实际重叠的受击检测框。
+|-		var enemy := area.owner as Character000Base # 同行有效敌对角色。
+|-		if enemy is Zombie000Base and (enemy.is_hypno or enemy.retiring_from_battle):
+|-			continue
+|-		if detect_component._judge_enemy_is_can_be_attack(enemy):
+|-			return true
+|-	if channel == 1 and get_tree().has_group(&"umbrella_reflectors"):
+|-		var game: MainGameManager = Global.main_game
+|-		if is_instance_valid(game):
+|-			var origin: Vector2 = markers_2d_bullet[channel].global_position
+|-			for target: Character000Base in game.detect_component_global.field_homing_targets(can_attack_zombie_status):
+|-				if target.lane == owner.lane and UmbrellaAim.aim(game,origin,Vector2.LEFT,target,owner.lane,1,0.999).is_finite():
+|-					return true
+|-	return false
+|-
+|-
+|-## [param channel] 本次尝试攻击的头。没有目标时既不播放动作也不发射空弹。
+|-func _request_classic_head(channel: int) -> void:
+|-	if _has_direction_target(channel):
+|-		if _volley != null:
+|-			_volley.arm(channel, _rear_only_phase)
+|-		var request: StringName = attack_para if channel == 0 else SECOND_ATTACK_REQUEST # 对应头部 OneShot。
+|-		animation_tree.set(request, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|-
+|-
+|-## 配方模式的完整攻击组保持两个原生通道，避免改变取弹协议。
+|-func request_attack_animation() -> void:
+|-	super()
+|-	animation_tree.set(SECOND_ATTACK_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|-
+|-
+|-## 两个头部动作任一活跃即报告繁忙，供配方调度器判断。
+|-func attack_animation_busy() -> bool:
+|-	return super() or _is_attack_one_shot_active(SECOND_ATTACK_REQUEST)
+|-
+|-
+|-## 禁用普通植株时取消未离手的动画；保留配方模式原有取消协议。
+|-func set_cancel_attack() -> void:
+|-	if _volley != null:
+|-		_volley.cancel()
+|-	if cadence == null and is_instance_valid(animation_tree):
+|-		animation_tree.set(attack_para, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+|-		animation_tree.set(SECOND_ATTACK_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+|-
+|-
+|-## 前头动画离手。
+|-func _shoot_bullet() -> void:
+|-	_release_head(0)
+|-
+|-
+|-## 后头动画离手；原版第二颗豌豆来自下一个独立索敌时点。
+|-func _shoot_bullet_2() -> void:
+|-	_release_head(1)
+|-
+|-
+|-## [param channel] 本头的弹口及配方通道；原生子弹沿用统一伤害、事件和火炬等弹体接口。
+|-func _release_head(channel: int) -> void:
+|-	if not is_instance_valid(owner) or owner.is_death or owner.is_cold_frozen() or not is_enabling:
+|-		return
+|-	if cadence != null or shoot_override.is_valid():
+|-		dispatch_external_payload(channel)
+|-	# 普通模式实际发弹由获准的逻辑队列驱动，动画回调不再消费弹药。
+|-
+|-
+|-## [param channel] 单颗原生豌豆；[param damage_weight] 仅缩放本颗弹伤害，保留统一事件入口。
+|-func _fire_native(channel: int, damage_weight: float) -> void:
+|-	if not _classic_can_run() or owner.is_cold_frozen():
+|-		return
+|-	signal_shoot_bullet.emit()
+|-	var scene: PackedScene = Global.bullet_registry.get_bullet_scenes(attack_bullet_type)
+|-	var origin: Vector2 = markers_2d_bullet[channel].global_position # 动画后的真实离手点。
+|-	var direction: Vector2 = detect_component.ray_area_direction[channel] # 与索敌方向相同的弹道。
+|-	var params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(origin, direction)
+|-	var key := Bullet000NormBase.E_InitParasAttr.DamageMultiplier
+|-	params[key] = float(params[key]) * damage_weight # 实弹和迷雾延迟实例化共用伤害快照。
+|-	if _try_store_native(scene, params):
+|-		play_throw_sfx(origin)
+|-		return
+|-	var bullet: Bullet000Base = scene.instantiate() # 标准豌豆弹体。
+|-	signal_bullet_instantiated.emit(bullet)
+|-	bullet.init_bullet(params)
+|-	bullets.add_child(bullet)
+|-	play_throw_sfx(origin)
+|+## 裂荚射手原版双向射击：一个时钟、两个索敌方向、两个独立头部动作。
+|+extends AttackComponentBulletBase
+|+class_name AttackComponentBulletSplitPea
+|+const UmbrellaAim = preload("res://scripts/adventure/research/umbrella_reflection.gd")
+|+
+|+## 后头原生攻击动画请求。
+|+const SECOND_ATTACK_REQUEST := &"parameters/OneShot 2/request"
+|+## 后头独立动画倍率，与前头攻击倍率共用同一攻速来源。
+|+const REAR_RATE_PROPERTY := &"parameters/TimeScale 3/scale"
+|+## 原版共享计数器的两个索敌时点相隔 25 个百分之一秒。
+|+const REAR_GAP: float = 0.25
+|+## 原版每轮从 150 个计时单位减去 0～14 个单位。
+|+const PERIOD_JITTER_TICKS: int = 14
+|+## 前头原始动作倍率，使前后头首次离手时刻对齐。
+|+const CLASSIC_FRONT_RATE: float = 6.0
+|+## 后头原始动作倍率，单次动作必须短于双发间隔。
+|+const CLASSIC_REAR_RATE: float = 4.5
+|+## 配方模式保留旧的双动作状态机及其表现时标。
+|+const RIFT_REAR_RATE: float = 3.0
+|+## true 表示下一时点只检查后头；false 表示同时分别检查两头。
+|+var _rear_only_phase: bool = false
+|+## 普通裂荚的逻辑离手队列；配方模式保留原有动画回调。
+|+const Volley = preload("res://scripts/character/components/attack_behavior_component/split_pea_volley.gd")
+|+## 本株普通战斗的离手时序及冻结增弹；配方模式为空。
+|+var _volley: Volley
+|+
+|+
+|+## [param events] 为入树前已验证的转职选择；同一植株只安装一个队列。
+|+func configure_promotions(events: Array[Dictionary]) -> void:
+|+	if _volley != null:
+|+		return
+|+	_volley = Volley.new()
+|+	_volley.configure(self, events, _fire_native)
+|+	add_child(_volley)
+|+
+|+
+|+## 普通战斗选用单次后头动作；配方基座仍使用原有双动作释放事务。
+|+func _ready() -> void:
+|+	if is_instance_valid(animation_tree):
+|+		animation_tree.set(&"parameters/RearMode/blend_amount", 0.0 if cadence == null else 1.0)
+|+		if cadence == null:
+|+			animation_tree.set(ATTACK_ANIMATION_RATE_PROPERTY, CLASSIC_FRONT_RATE)
+|+	super()
+|+	if cadence == null:
+|+		if _volley == null:
+|+			configure_promotions([])
+|+		bullet_attack_cd_timer.one_shot = true
+|+		_ensure_classic_clock.call_deferred()
+|+
+|+
+|+## 同步前后头的攻击专用速度，不重复乘角色全局动画速度。
+|+func _refresh_attack_rate() -> void:
+|+	super()
+|+	if is_instance_valid(animation_tree):
+|+		var base_rate: float = CLASSIC_REAR_RATE if cadence == null else RIFT_REAR_RATE # 后头模式对应的原始倍率。
+|+		animation_tree.set(REAR_RATE_PROPERTY, base_rate * _attack_rate_multiplier)
+|+
+|+
+|+## 仅忽略是否有目标这一因素。展示、死亡及其他禁用原因仍阻止原版时钟。
+|+func _classic_can_run() -> bool:
+|+	if not is_enabling or not is_inside_tree() or not is_instance_valid(bullets):
+|+		return false
+|+	if not owner is Plant000Base or owner.is_death or owner.character_init_type != Character000Base.E_CharacterInitType.IsNorm:
+|+		return false
+|+	for factor: E_IsAttackFactors in is_attack_factors: # 保留启用、角色及动画门禁。
+|+		if factor != E_IsAttackFactors.RayEnemy and not is_attack_factors[factor]:
+|+			return false
+|+	return true
+|+
+|+
+|+## 无敌人时原版计数器也继续走；新植株从随机计数位置开始。
+|+func _ensure_classic_clock() -> void:
+|+	if not _classic_can_run() or not bullet_attack_cd_timer.is_stopped():
+|+		return
+|+	var remaining: float = float(randi_range(0, roundi(attack_cd * 100.0))) * 0.01 # 首次随机剩余基础秒数。
+|+	_rear_only_phase = remaining <= REAR_GAP
+|+	var delay: float = remaining if _rear_only_phase else remaining - REAR_GAP # 下一次原版索敌事件。
+|+	bullet_attack_cd_timer.start_scaled(maxf(0.001, delay))
+|+
+|+
+|+## 原生双头独立计数器支持无目标生产；外部配方保留原门禁。
+|+func supports_native_unbound_payload() -> bool:
+|+	return cadence == null
+|+
+|+## 普通战斗继续对外报告索敌状态，但不因敌人进入区域而重置计数器。
+|+func attack_start() -> void:
+|+	if cadence != null:
+|+		super()
+|+		return
+|+	bullet_attack_cd_timer.phase_paused = false
+|+	signal_change_is_attack.emit(true)
+|+	_ensure_classic_clock()
+|+
+|+
+|+## 没有敌人不停止时钟；确实禁用时清理未完成的攻击请求。
+|+func attack_end() -> void:
+|+	if cadence != null:
+|+		super()
+|+		return
+|+	signal_change_is_attack.emit(false)
+|+	if is_instance_valid(owner) and not owner.is_death and not owner.phase_allows_attack():
+|+		bullet_attack_cd_timer.phase_paused = true
+|+		# 双头真实离手表保留，不在胶片执行；未发生攻击不重新计数。
+|+		return
+|+	bullet_attack_cd_timer.phase_paused = false
+|+	if _classic_can_run():
+|+		_ensure_classic_clock()
+|+	else:
+|+		bullet_attack_cd_timer.stop()
+|+		set_cancel_attack()
+|+
+|+
+|+## 普通模式在两个时点各自索敌，配方模式继续由现有调度器驱动。
+|+func _on_bullet_attack_cd_timer_timeout() -> void:
+|+	if cadence != null:
+|+		super()
+|+		return
+|+	if not _classic_can_run():
+|+		return
+|+	if owner.is_cold_frozen():
+|+		bullet_attack_cd_timer.start_scaled(0.001)
+|+		return
+|+	if not _rear_only_phase:
+|+		_request_classic_head(0)
+|+		_request_classic_head(1)
+|+		_rear_only_phase = true
+|+		bullet_attack_cd_timer.start_scaled(REAR_GAP)
+|+	else:
+|+		_request_classic_head(1)
+|+		_rear_only_phase = false
+|+		var period: float = attack_cd - float(randi_range(0, PERIOD_JITTER_TICKS)) * 0.01 # 本轮完整攻击周期（基础秒）。
+|+		bullet_attack_cd_timer.start_scaled(maxf(0.001, period - REAR_GAP))
+|+
+|+
+|+## [param channel] 为前头 0 或后头 1；只读该方向的原生检测区域和受击资格。
+|+func _has_direction_target(channel: int) -> bool:
+|+	if phase_charges_unbound():
+|+		return channel >= 0 and channel < markers_2d_bullet.size()
+|+	if not detect_component.is_enabling or channel >= detect_component.all_ray_area.size():
+|+		return false
+|+	var ray: Area2D = detect_component.all_ray_area[channel] # 本头自己的检测区域。
+|+	for area: Area2D in ray.get_overlapping_areas(): # 仅扫描本方向实际重叠的受击检测框。
+|+		var enemy := area.owner as Character000Base # 同行有效敌对角色。
+|+		if enemy is Zombie000Base and (enemy.is_hypno or enemy.retiring_from_battle):
+|+			continue
+|+		if detect_component._judge_enemy_is_can_be_attack(enemy):
+|+			return true
+|+	if channel == 1 and get_tree().has_group(&"umbrella_reflectors"):
+|+		var game: MainGameManager = Global.main_game
+|+		if is_instance_valid(game):
+|+			var origin: Vector2 = markers_2d_bullet[channel].global_position
+|+			for target: Character000Base in game.detect_component_global.field_homing_targets(can_attack_zombie_status):
+|+				if target.lane == owner.lane and UmbrellaAim.aim(game,origin,Vector2.LEFT,target,owner.lane,1,0.999).is_finite():
+|+					return true
+|+	return false
+|+
+|+
+|+## [param channel] 本次尝试攻击的头。没有目标时既不播放动作也不发射空弹。
+|+func _request_classic_head(channel: int) -> void:
+|+	if _has_direction_target(channel):
+|+		if _volley != null:
+|+			_volley.arm(channel, _rear_only_phase)
+|+		var request: StringName = attack_para if channel == 0 else SECOND_ATTACK_REQUEST # 对应头部 OneShot。
+|+		animation_tree.set(request, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|+
+|+
+|+## 配方模式的完整攻击组保持两个原生通道，避免改变取弹协议。
+|+func request_attack_animation() -> void:
+|+	super()
+|+	animation_tree.set(SECOND_ATTACK_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+|+
+|+
+|+## 两个头部动作任一活跃即报告繁忙，供配方调度器判断。
+|+func attack_animation_busy() -> bool:
+|+	return super() or _is_attack_one_shot_active(SECOND_ATTACK_REQUEST)
+|+
+|+
+|+## 禁用普通植株时取消未离手的动画；保留配方模式原有取消协议。
+|+func set_cancel_attack() -> void:
+|+	if _volley != null:
+|+		_volley.cancel()
+|+	if cadence == null and is_instance_valid(animation_tree):
+|+		animation_tree.set(attack_para, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+|+		animation_tree.set(SECOND_ATTACK_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+|+
+|+
+|+## 前头动画离手。
+|+func _shoot_bullet() -> void:
+|+	_release_head(0)
+|+
+|+
+|+## 后头动画离手；原版第二颗豌豆来自下一个独立索敌时点。
+|+func _shoot_bullet_2() -> void:
+|+	_release_head(1)
+|+
+|+
+|+## [param channel] 本头的弹口及配方通道；原生子弹沿用统一伤害、事件和火炬等弹体接口。
+|+func _release_head(channel: int) -> void:
+|+	if not is_instance_valid(owner) or owner.is_death or owner.is_cold_frozen() or not is_enabling:
+|+		return
+|+	if cadence != null or shoot_override.is_valid():
+|+		dispatch_external_payload(channel)
+|+	# 普通模式实际发弹由获准的逻辑队列驱动，动画回调不再消费弹药。
+|+
+|+
+|+## [param channel] 单颗原生豌豆；[param damage_weight] 仅缩放本颗弹伤害，保留统一事件入口。
+|+func _fire_native(channel: int, damage_weight: float) -> void:
+|+	if not _classic_can_run() or owner.is_cold_frozen():
+|+		return
+|+	signal_shoot_bullet.emit()
+|+	var scene: PackedScene = Global.bullet_registry.get_bullet_scenes(attack_bullet_type)
+|+	var origin: Vector2 = markers_2d_bullet[channel].global_position # 动画后的真实离手点。
+|+	var direction: Vector2 = detect_component.ray_area_direction[channel] # 与索敌方向相同的弹道。
+|+	var params: Dictionary[Bullet000NormBase.E_InitParasAttr, Variant] = get_bullet_paras(origin, direction)
+|+	var key := Bullet000NormBase.E_InitParasAttr.DamageMultiplier
+|+	params[key] = float(params[key]) * damage_weight # 实弹和迷雾延迟实例化共用伤害快照。
+|+	if _try_store_native(scene, params):
+|+		play_throw_sfx(origin)
+|+		return
+|+	if _try_compact_projectile(attack_bullet_type,params):
+|+		play_throw_sfx(origin)
+|+		return
+|+	var bullet: Bullet000Base = scene.instantiate() # 标准豌豆弹体。
+|+	signal_bullet_instantiated.emit(bullet)
+|+	bullet.init_bullet(params)
+|+	bullets.add_child(bullet)
+|+	play_throw_sfx(origin)
+|--- a/scripts/character/plant/plant_023_torch_wood.gd
+|+++ b/scripts/character/plant/plant_023_torch_wood.gd
+|@@ -1,94 +1,98 @@
+|-extends Plant000Base
+|-class_name Plant023TorchWood
+|-
+|-## 只在正式战场登记；弹体命中时才检查原版火炬优先判定。
+|-const BATTLE_GROUP: StringName = &"native_torchwood"
+|-const Transfer = preload("res://scripts/bullet/torchwood_projectile_transfer.gd")
+|-## 乱流的经过增强保持独立，不借用原版弹种转换。
+|-var payload_modifier: Callable
+|-const Infusion = preload("res://scripts/adventure/research/torchwood_infusion.gd")
+|-const Loki = preload("res://scripts/adventure/research/torchwood_loki_payload.gd")
+|-## 入树前冻结单株所有选中分支。
+|-var _promotion_rules: Dictionary = {}
+|-## 同株同阶段共享不可变强化快照，避免每颗弹复制技能书。
+|-var _cached_infusion: RefCounted
+|-
+|-func configure_promotion(event: Dictionary) -> void:
+|-	_promotion_rules[str(event.kind)] = event.duplicate(true)
+|-
+|-## 实际经过火焰的任意友方原生弹，首个有转职的火炬消费唯一机会。
+|-func try_infuse(bullet: Bullet000NormBase) -> bool:
+|-	if _promotion_rules.is_empty() or bullet.torchwood_infusion != null or bullet.bullet_camp != CharacterRegistry.CharacterType.Plant \
+|-		or bullet.is_queued_for_deletion() or not bullet.is_attack_active() or is_death or is_sleeping or is_hypno or is_queued_for_deletion():
+|-		return false
+|-	if bullet.is_activate_lane and bullet.lane != lane:
+|-		return false
+|-	var infusion: RefCounted = capture_infusion()
+|-	if infusion == null:
+|-		return false
+|-	infusion.grant(bullet)
+|-	if infusion.randomize_payload:
+|-		return Loki.morph(bullet)
+|-	return false
+|-
+|-## 有效转职火炬才参与自定义扫掠弹体的过火检查。
+|-func ready_norm() -> void:
+|-	super()
+|-	add_to_group(BATTLE_GROUP)
+|-	if not _promotion_rules.is_empty():
+|-		add_to_group(&"promoted_torchwood")
+|-		# 使用原火焰资产表现已点亮的转职火炬，不增加常驻粒子。
+|-		var flame: Sprite2D = get_node_or_null("Body/BodyCorrect/Torchwood_fire1") as Sprite2D
+|-		if flame != null:
+|-			# 共享调色材质保留原火焰动画和明暗，冷色分支也真正改变色相。
+|-			flame.material = Infusion.PassVisual.palette(Infusion.tint_for(_promotion_rules))
+|-
+|-## 仅有效植物提供快照；快照不依赖之后的母株存活。
+|-func can_torch_act() -> bool:
+|-	return not is_death and not is_sleeping and not is_hypno and not is_queued_for_deletion() \
+|-		and process_mode != Node.PROCESS_MODE_DISABLED and not is_cold_frozen()
+|-
+|-func capture_infusion() -> RefCounted:
+|-	if _promotion_rules.is_empty() or payload_modifier.is_valid() or not can_torch_act():
+|-		return null
+|-	if _cached_infusion == null or not _cached_infusion.shot.is_active() or _cached_infusion.shot.lane != lane:
+|-		_cached_infusion = Infusion.capture(self, _promotion_rules)
+|-	return _cached_infusion
+|-
+|-## 同一行、同一格仅转化一次；专属弹体按其显式 is_can_up 资格处理。
+|-func can_convert(bullet: Bullet000NormBase) -> bool:
+|-	return not payload_modifier.is_valid() and can_torch_act() \
+|-		and is_instance_valid(plant_cell) and is_instance_valid(bullet) \
+|-		and not bullet.is_queued_for_deletion() and bullet.is_attack_active() \
+|-		and bullet is BulletLinear000Base and bullet.flight_binding == null \
+|-		and bullet.bullet_camp == CharacterRegistry.CharacterType.Plant \
+|-		and bullet.is_can_up and bullet.lane == lane \
+|-		and bullet.last_torchwood_column != plant_cell.row_col.y \
+|-		and bullet.bullet_type in [BulletRegistry.BulletType.Bullet001Pea, BulletRegistry.BulletType.Bullet002PeaSnow]
+|-
+|-## 经典卡火炬：直线向前豌豆在接近树桩的前40像素暂缓僵尸碰撞。
+|-## 使用真实火焰碰撞框；不能让邻行、已过火或特殊弹体挡掉命中。
+|-func should_delay_collision(bullet: Bullet000NormBase) -> bool:
+|-	if not can_convert(bullet) or bullet.direction.x <= 0.0 or absf(bullet.direction.y) > 0.01:
+|-		return false
+|-	var collider: CollisionShape2D = $Area2DUpBullet/CollisionShape2D
+|-	var zone: Rect2 = collider.global_transform * collider.shape.get_rect()
+|-	var shot: CollisionShape2D = bullet.get_node_or_null("Area2DAttack/CollisionShape2D") as CollisionShape2D
+|-	if shot == null or shot.shape == null:
+|-		return false
+|-	var rect: Rect2 = shot.global_transform * shot.shape.get_rect()
+|-	var ahead: Rect2 = Rect2(rect.position + Vector2(40.0, 0.0), rect.size)
+|-	return rect.intersects(zone) or ahead.intersection(zone).size.x > 10.0 and ahead.intersects(zone)
+|-
+|-## 保留乱流增强入口，原生弹体的队列状态在同一物理回调同步锁定。
+|-func _on_area_2d_up_bullet_area_entered(area: Area2D) -> void:
+|-	var bullet: Bullet000NormBase = area.owner as Bullet000NormBase
+|-	if not is_instance_valid(bullet) or bullet.is_queued_for_deletion() or not can_torch_act():
+|-		return
+|-	if payload_modifier.is_valid():
+|-		payload_modifier.call(bullet)
+|-		return
+|-	if try_infuse(bullet):
+|-		return
+|-	if can_convert(bullet):
+|-		Transfer.replace(bullet, plant_cell.row_col.y)
+|+extends Plant000Base
+|+class_name Plant023TorchWood
+|+
+|+## 只在正式战场登记；弹体命中时才检查原版火炬优先判定。
+|+const BATTLE_GROUP: StringName = &"native_torchwood"
+|+const Transfer = preload("res://scripts/bullet/torchwood_projectile_transfer.gd")
+|+## 乱流的经过增强保持独立，不借用原版弹种转换。
+|+var payload_modifier: Callable
+|+const Infusion = preload("res://scripts/adventure/research/torchwood_infusion.gd")
+|+const Loki = preload("res://scripts/adventure/research/torchwood_loki_payload.gd")
+|+## 入树前冻结单株所有选中分支。
+|+var _promotion_rules: Dictionary = {}
+|+## 同株同阶段共享不可变强化快照，避免每颗弹复制技能书。
+|+var _cached_infusion: RefCounted
+|+
+|+func configure_promotion(event: Dictionary) -> void:
+|+	_promotion_rules[str(event.kind)] = event.duplicate(true)
+|+
+|+## 实际经过火焰的任意友方原生弹，首个有转职的火炬消费唯一机会。
+|+func try_infuse(bullet: Variant) -> bool:
+|+	if _promotion_rules.is_empty() or bullet.torchwood_infusion != null or bullet.bullet_camp != CharacterRegistry.CharacterType.Plant \
+|+		or bullet._projectile_retired() or not bullet.is_attack_active() or is_death or is_sleeping or is_hypno or is_queued_for_deletion():
+|+		return false
+|+	if bullet.is_activate_lane and bullet.lane != lane:
+|+		return false
+|+	var infusion: RefCounted = capture_infusion()
+|+	if infusion == null:
+|+		return false
+|+	infusion.grant(bullet)
+|+	if infusion.randomize_payload:
+|+		return Loki.morph(bullet)
+|+	return false
+|+
+|+## 有效转职火炬才参与自定义扫掠弹体的过火检查。
+|+func ready_norm() -> void:
+|+	super()
+|+	add_to_group(BATTLE_GROUP)
+|+	if not _promotion_rules.is_empty():
+|+		add_to_group(&"promoted_torchwood")
+|+		# 使用原火焰资产表现已点亮的转职火炬，不增加常驻粒子。
+|+		var flame: Sprite2D = get_node_or_null("Body/BodyCorrect/Torchwood_fire1") as Sprite2D
+|+		if flame != null:
+|+			# 共享调色材质保留原火焰动画和明暗，冷色分支也真正改变色相。
+|+			flame.material = Infusion.PassVisual.palette(Infusion.tint_for(_promotion_rules))
+|+
+|+## 仅有效植物提供快照；快照不依赖之后的母株存活。
+|+func can_torch_act() -> bool:
+|+	return not is_death and not is_sleeping and not is_hypno and not is_queued_for_deletion() \
+|+		and process_mode != Node.PROCESS_MODE_DISABLED and not is_cold_frozen()
+|+
+|+func capture_infusion() -> RefCounted:
+|+	if _promotion_rules.is_empty() or payload_modifier.is_valid() or not can_torch_act():
+|+		return null
+|+	if _cached_infusion == null or not _cached_infusion.shot.is_active() or _cached_infusion.shot.lane != lane:
+|+		_cached_infusion = Infusion.capture(self, _promotion_rules)
+|+	return _cached_infusion
+|+
+|+## 同一行、同一格仅转化一次；专属弹体按其显式 is_can_up 资格处理。
+|+func can_convert(bullet: Variant) -> bool:
+|+	return not payload_modifier.is_valid() and can_torch_act() \
+|+		and is_instance_valid(plant_cell) and is_instance_valid(bullet) \
+|+		and not bullet._projectile_retired() and bullet.is_attack_active() \
+|+		and bullet._can_use_linear_torch() \
+|+		and bullet.bullet_camp == CharacterRegistry.CharacterType.Plant \
+|+		and bullet.is_can_up and bullet.lane == lane \
+|+		and bullet.last_torchwood_column != plant_cell.row_col.y \
+|+		and bullet.bullet_type in [BulletRegistry.BulletType.Bullet001Pea, BulletRegistry.BulletType.Bullet002PeaSnow]
+|+
+|+## 经典卡火炬：直线向前豌豆在接近树桩的前40像素暂缓僵尸碰撞。
+|+## 使用真实火焰碰撞框；不能让邻行、已过火或特殊弹体挡掉命中。
+|+func should_delay_collision(bullet: Variant) -> bool:
+|+	if not can_convert(bullet) or bullet.direction.x <= 0.0 or absf(bullet.direction.y) > 0.01:
+|+		return false
+|+	var collider: CollisionShape2D = $Area2DUpBullet/CollisionShape2D
+|+	var zone: Rect2 = collider.global_transform * collider.shape.get_rect()
+|+	var rect: Rect2 = bullet._projectile_bounds() # 原生节点和数据租约使用同一实际形状。
+|+	if not rect.has_area():
+|+		return false
+|+	var ahead: Rect2 = Rect2(rect.position + Vector2(40.0, 0.0), rect.size)
+|+	return rect.intersects(zone) or ahead.intersection(zone).size.x > 10.0 and ahead.intersects(zone)
+|+
+|+## 保留乱流增强入口，原生弹体的队列状态在同一物理回调同步锁定。
+|+func _on_area_2d_up_bullet_area_entered(area: Area2D) -> void:
+|+	if area.has_meta(&"compact_pea_contact"):
+|+		var port: Variant = area.get_meta(&"compact_pea_contact") # 数据弹的原生碰撞租约。
+|+		if is_instance_valid(port):
+|+			port.torch_contact(self)
+|+		return
+|+	var bullet: Bullet000NormBase = area.owner as Bullet000NormBase
+|+	if not is_instance_valid(bullet) or bullet._projectile_retired() or not can_torch_act():
+|+		return
+|+	if payload_modifier.is_valid():
+|+		payload_modifier.call(bullet)
+|+		return
+|+	if try_infuse(bullet):
+|+		return
+|+	if can_convert(bullet):
+|+		Transfer.replace(bullet, plant_cell.row_col.y)
+|--- a/scripts/fx/bullet_effect/bullet_effect_000_base.gd
+|+++ b/scripts/fx/bullet_effect/bullet_effect_000_base.gd
+|@@ -19,3 +19,15 @@
+| 	# 僵王命中使用绝对层级，避免容器的 z_index 再次叠加；普通命中保持相对层级。
+| 	z_as_relative = not is_boss_hit
+| 	z_index = BOSS_HIT_EFFECT_Z_INDEX if is_boss_hit else bullet_z_index
+|+
+|+## 纯表现端口；数据弹没有实体父节点，仍沿用原本的层级与动画。
+|+func activate_detached(host: Node2D, point: Vector2, layer: int, boss: bool) -> void:
+|+	host.add_child(self)
+|+	global_position = point
+|+	z_as_relative = not boss
+|+	z_index = BOSS_HIT_EFFECT_Z_INDEX if boss else layer
+|+	_play_impact()
+|+
+|+## 子类的既有播放事务；没有真实特效的基类为空。
+|+func _play_impact() -> void:
+|+	pass
+|--- a/scripts/fx/bullet_effect/bullet_effect_001_norm.gd
+|+++ b/scripts/fx/bullet_effect/bullet_effect_001_norm.gd
+|@@ -11,6 +11,10 @@
+| ## [param is_boss_hit] 原样传给基类设置显示层级，不改变粒子播放时长。
+| func activate_bullet_effect(is_boss_hit: bool = false) -> void:
+| 	super(is_boss_hit)
+|+	_play_impact()
+|+
+|+## 原生与独立表现共同播放原素材。
+|+func _play_impact() -> void:
+| 	if impact_visual_scene != null:
+| 		var visual: Node2D = impact_visual_scene.instantiate() as Node2D # 只在命中时分配同一原生粒子和碎屑。
+| 		add_child(visual)
+|--- a/scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd
+|+++ b/scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd
+|@@ -20,6 +20,10 @@
+| ## [param is_boss_hit] 原样传给基类，保证火豌豆命中僵王时同样显示在机甲前方。
+| func activate_bullet_effect(is_boss_hit: bool = false) -> void:
+| 	super(is_boss_hit)
+|+	_play_impact()
+|+
+|+## 原生与独立表现共同播放原素材。
+|+func _play_impact() -> void:
+| 	ensure_visual()
+| 	visible = true
+| 	animation_player.play("fire_done")
+|--- /dev/null
+|+++ b/shaders/adventure/compact_pea_batch.gdshader
+|@@ -0,0 +1,30 @@
+|+shader_type canvas_item;
+|+varying vec4 pose_tint;
+|+varying vec3 flame_tint;
+|+void vertex() {
+|+    int index = int(round(INSTANCE_CUSTOM.r * 8.0));
+|+    vec4 region = vec4(0.0);
+|+    if (index == 0) region = vec4(0.0078125, 0.015625, 0.109375, 0.21875);
+|+    if (index == 1) region = vec4(0.1328125, 0.015625, 0.08203125, 0.0703125);
+|+    if (index == 2) region = vec4(0.23046875, 0.015625, 0.0703125, 0.1171875);
+|+    if (index == 3) region = vec4(0.31640625, 0.015625, 0.2265625, 0.3046875);
+|+    if (index == 4) region = vec4(0.55859375, 0.015625, 0.1484375, 0.296875);
+|+    if (index == 5) region = vec4(0.72265625, 0.015625, 0.2265625, 0.3046875);
+|+    if (index == 6) region = vec4(0.0078125, 0.3515625, 0.2265625, 0.3046875);
+|+    UV = region.xy + UV * region.zw;
+|+    pose_tint = COLOR;
+|+    flame_tint = INSTANCE_CUSTOM.gba;
+|+}
+|+void fragment() {
+|+    vec4 src = texture(TEXTURE, UV) * pose_tint;
+|+    if (dot(flame_tint, flame_tint) > 0.001) {
+|+        float energy = max(src.r, max(src.g, src.b));
+|+        float hot = clamp(src.g * 0.72 + src.b * 0.45, 0.0, 1.0);
+|+        vec3 cool_edge = flame_tint * (0.45 + energy * 0.32);
+|+        vec3 core = mix(cool_edge, flame_tint * 1.12, smoothstep(0.20, 0.75, hot));
+|+        core = mix(core, vec3(1.0, 0.97, 0.85), smoothstep(0.70, 1.0, hot) * 0.85);
+|+        COLOR = vec4(core, src.a);
+|+    } else {
+|+        COLOR = src;
+|+    }
+|+}
+|--- a/tools/performance/dense_barrage_probe.gd
+|+++ b/tools/performance/dense_barrage_probe.gd
+|@@ -1,104 +1,126 @@
+|-## 熔炉四路密集弹幕专项；独立存档、固定阵容、原生攻击和受伤。
+|-extends Node
+|-
+|-const Stage = preload("res://tests/adventure/joe_acceptance_stage.gd")
+|-const Metrics = preload("res://tools/performance/metrics.gd")
+|-var _battle: MainGameManager
+|-var _created := 0
+|-var _fire := 0
+|-var _hits := 0
+|-var _peak := 0
+|-
+|-func _ready() -> void:
+|-	get_tree().current_scene = null
+|-	process_mode = Node.PROCESS_MODE_ALWAYS
+|-	_run.call_deferred()
+|-
+|-func _profile(kind: int, stars: int, prefix: String, suffixes: Array) -> PlantSpawnProfile:
+|-	var record := PlantCardInstance.new()
+|-	record.uid = "PC%06d" % kind
+|-	record.plant_type = kind
+|-	record.stars = stars
+|-	for index: int in suffixes.size():
+|-		record.set_promotion(index + 1, "promotion_" + prefix + "_" + suffixes[index])
+|-	return PlantSpawnProfile.create(record.to_dict(), AdventureResearchBattleEffects.new())
+|-
+|-func _plant(row: int, col: int, kind: int, profile: PlantSpawnProfile) -> void:
+|-	var cell: PlantCell = _battle.board.cell_at(Vector2i(row,col))
+|-	var plant: Plant000Base = cell.create_plant(kind,false,false,false,false,profile,PlantCell.PlacementOrigin.LevelSetup)
+|-	assert(is_instance_valid(plant), "plant fixture")
+|-
+|-func _bullet(child: Node) -> void:
+|-	if child is Bullet000NormBase:
+|-		_created += 1
+|-		if child.bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|-			_fire += 1
+|-
+|-func _hit(_loss: int) -> void:
+|-	_hits += 1
+|-
+|-func _run() -> void:
+|-	assert(OS.get_user_data_dir().contains("furnace-review"))
+|-	seed(20261202)
+|-	Engine.max_fps = 0
+|-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+|-	_battle = await Stage.open(self,false,false,false)
+|-	assert(is_instance_valid(_battle))
+|-	get_tree().paused = true
+|-	for cell: PlantCell in _battle.board.cells():
+|-		for plant: Plant000Base in cell.living_plants():
+|-			plant.be_shovel_kill()
+|-	for zombie: Zombie000Base in _battle.zombie_manager.all_zombies_1d.duplicate():
+|-		zombie.retire_from_battle()
+|-	get_tree().paused = false
+|-	for frame: int in 5:
+|-		await get_tree().process_frame
+|-	var pea := _profile(29,9,"split_pea",["2","22","222"])
+|-	var guard := _profile(38,9,"umbrella",["reflect","no_entry","flower_guard"])
+|-	var torch := _profile(23,7,"torchwood",["electrocute","detonate"])
+|-	var sun := _profile(2,9,"sunflower",["light_conversion","synergy","resonance"])
+|-	for row: int in 4:
+|-		_plant(row,0,38,guard)
+|-		for col: int in range(1,5):
+|-			if col==4 and row in [1,2]:
+|-				_plant(row,col,38,guard)
+|-			elif row!=3 or col<=2:
+|-				_plant(row,col,29,pea)
+|-		_plant(row,5,23,torch)
+|-		for col: int in range(6,10 if row!=0 else 7):
+|-			_plant(row,col,2,sun)
+|-	_battle.bullets.child_entered_tree.connect(_bullet)
+|-	var types: Array[int] = [1,5,7,8]
+|-	for row: int in 4:
+|-		var base: float = _battle.board.cell_at(Vector2i(row,10)).get_spawn_global_position().x
+|-		for index: int in 12:
+|-			var zombie: Zombie000Base = _battle.zombie_manager.create_skill_zombie(types[index%4],row,base+float(index*8),&"tier5")
+|-			assert(is_instance_valid(zombie))
+|-			zombie.move_component.set_move_rate_source(get_instance_id(),0.0)
+|-			zombie.hp_component.received_attack.connect(_hit)
+|-			if index%4==3:
+|-				await get_tree().process_frame
+|-	print("DENSE_READY ",Stage.actor_counts(_battle))
+|-	for frame: int in 120:
+|-		await get_tree().process_frame
+|-	var metrics := Metrics.new()
+|-	var start: int = Engine.get_physics_frames()
+|-	var shots_before: int = _created
+|-	var fire_before: int = _fire
+|-	var hits_before: int = _hits
+|-	metrics.begin()
+|-	while Engine.get_physics_frames() - start < 360:
+|-		await get_tree().process_frame
+|-		metrics.tick()
+|-		_peak = maxi(_peak,_battle.bullets.get_child_count())
+|-	var report: Dictionary = metrics.finish()
+|-	report["shots"] = _created-shots_before
+|-	report["fire"] = _fire-fire_before
+|-	report["hits"] = _hits-hits_before
+|-	report["peak_bullets_children"] = _peak
+|-	report["actors"] = Stage.actor_counts(_battle)
+|-	print("DENSE_REPORT ",JSON.stringify(report))
+|-	assert(_fire>10 and _hits>10,"actual combat")
+|-	await Stage.close(self,_battle)
+|-	print("DENSE_PASS")
+|-	get_tree().quit()
+|+## 熔炉四路密集弹幕专项；独立存档、固定阵容、原生攻击和受伤。
+|+extends Node
+|+
+|+const Stage = preload("res://tests/adventure/joe_acceptance_stage.gd")
+|+const Metrics = preload("res://tools/performance/metrics.gd")
+|+var _battle: MainGameManager
+|+var _created := 0
+|+var _fire := 0
+|+var _hits := 0
+|+var _peak := 0
+|+var _trace: Array[Array] = []
+|+var _trace_start := -1
+|+
+|+func _ready() -> void:
+|+	get_tree().current_scene = null
+|+	process_mode = Node.PROCESS_MODE_ALWAYS
+|+	_run.call_deferred()
+|+
+|+func _profile(kind: int, stars: int, prefix: String, suffixes: Array) -> PlantSpawnProfile:
+|+	var record := PlantCardInstance.new()
+|+	record.uid = "PC%06d" % kind
+|+	record.plant_type = kind
+|+	record.stars = stars
+|+	for index: int in suffixes.size():
+|+		record.set_promotion(index + 1, "promotion_" + prefix + "_" + suffixes[index])
+|+	return PlantSpawnProfile.create(record.to_dict(), AdventureResearchBattleEffects.new())
+|+
+|+func _plant(row: int, col: int, kind: int, profile: PlantSpawnProfile) -> void:
+|+	var cell: PlantCell = _battle.board.cell_at(Vector2i(row,col))
+|+	var plant: Plant000Base = cell.create_plant(kind,false,false,false,false,profile,PlantCell.PlacementOrigin.LevelSetup)
+|+	assert(is_instance_valid(plant), "plant fixture")
+|+
+|+func _compact_created(kind: int) -> void:
+|+	_created+=1
+|+	if kind==6: _fire+=1
+|+
+|+func _bullet(child: Node) -> void:
+|+	if child.has_signal(&"compact_created"):
+|+		child.connect(&"compact_created",_compact_created)
+|+	if child is Bullet000NormBase:
+|+		_created += 1
+|+		if child.bullet_type == BulletRegistry.BulletType.Bullet006PeaFire:
+|+			_fire += 1
+|+
+|+func _hit(loss: int, fixture_id: int) -> void:
+|+	_hits += 1
+|+	if _trace_start>=0:
+|+		_trace.append([Engine.get_physics_frames()-_trace_start,fixture_id,loss])
+|+
+|+func _run() -> void:
+|+	assert(OS.get_user_data_dir().contains("furnace-review"))
+|+	seed(20261202)
+|+	Engine.max_fps = 0
+|+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+|+	_battle = await Stage.open(self,false,false,false)
+|+	assert(is_instance_valid(_battle))
+|+	get_tree().paused = true
+|+	for cell: PlantCell in _battle.board.cells():
+|+		for plant: Plant000Base in cell.living_plants():
+|+			plant.be_shovel_kill()
+|+	for zombie: Zombie000Base in _battle.zombie_manager.all_zombies_1d.duplicate():
+|+		zombie.retire_from_battle()
+|+	get_tree().paused = false
+|+	for frame: int in 5:
+|+		await get_tree().process_frame
+|+	var pea := _profile(29,9,"split_pea",["2","22","222"])
+|+	var guard := _profile(38,9,"umbrella",["reflect","no_entry","flower_guard"])
+|+	var torch := _profile(23,7,"torchwood",["electrocute","detonate"])
+|+	var sun := _profile(2,9,"sunflower",["light_conversion","synergy","resonance"])
+|+	for row: int in 4:
+|+		_plant(row,0,38,guard)
+|+		for col: int in range(1,5):
+|+			if col==4 and row in [1,2]:
+|+				_plant(row,col,38,guard)
+|+			elif row!=3 or col<=2:
+|+				_plant(row,col,29,pea)
+|+		_plant(row,5,23,torch)
+|+		for col: int in range(6,10 if row!=0 else 7):
+|+			_plant(row,col,2,sun)
+|+	_battle.bullets.child_entered_tree.connect(_bullet)
+|+	var types: Array[int] = [1,5,7,8]
+|+	for row: int in 4:
+|+		var base: float = _battle.board.cell_at(Vector2i(row,10)).get_spawn_global_position().x
+|+		for index: int in 12:
+|+			var zombie: Zombie000Base = _battle.zombie_manager.create_skill_zombie(types[index%4],row,base+float(index*8),&"tier5")
+|+			assert(is_instance_valid(zombie))
+|+			zombie.move_component.set_move_rate_source(get_instance_id(),0.0)
+|+			zombie.hp_component.received_attack.connect(_hit.bind(row*12+index))
+|+			if index%4==3:
+|+				await get_tree().process_frame
+|+	print("DENSE_READY ",Stage.actor_counts(_battle))
+|+	for frame: int in 120:
+|+		await get_tree().process_frame
+|+	var metrics := Metrics.new()
+|+	var start: int = Engine.get_physics_frames()
+|+	_trace_start=start
+|+	var shots_before: int = _created
+|+	var fire_before: int = _fire
+|+	var hits_before: int = _hits
+|+	metrics.begin()
+|+	while Engine.get_physics_frames() - start < 360:
+|+		await get_tree().process_frame
+|+		metrics.tick()
+|+		_peak = maxi(_peak,_battle.bullets.get_child_count())
+|+	var report: Dictionary = metrics.finish()
+|+	report["shots"] = _created-shots_before
+|+	report["fire"] = _fire-fire_before
+|+	report["hits"] = _hits-hits_before
+|+	report["peak_bullets_children"] = _peak
+|+	report["actors"] = Stage.actor_counts(_battle)
+|+	var trace_text: String = JSON.stringify(_trace)
+|+	report["trace_sha256"] = trace_text.sha256_text()
+|+	var evidence: FileAccess = FileAccess.open("user://dense_kernel_trace.json",FileAccess.WRITE)
+|+	evidence.store_string(trace_text)
+|+	evidence.close()
+|+	var kernel: Node = _battle.bullets.get_node_or_null(^"ProjectileKernel")
+|+	if kernel!=null:
+|+		report["kernel_emitted"]=kernel.emitted
+|+		report["kernel_converted"]=kernel.converted
+|+		report["kernel_live"]=kernel.records.size()
+|+		assert(not kernel._failed)
+|+	print("DENSE_REPORT ",JSON.stringify(report))
+|+	assert(_fire>10 and _hits>10,"actual combat")
+|+	await Stage.close(self,_battle)
+|+	print("DENSE_PASS")
+|+	get_tree().quit()

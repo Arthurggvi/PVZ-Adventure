@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AdventureStageOverride" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="override"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/wonderland_mushroom_forest.tres" id="board"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/board.webp" id="art"]
+[ext_resource type="Script" path="res://scripts/resources/level/battle_music_profile.gd" id="music_profile"]
+[ext_resource type="AudioStream" path="res://resources/adventure/audio/mushroom_forest_normal.ogg" id="music_normal"]
+[ext_resource type="AudioStream" path="res://resources/adventure/audio/mushroom_forest_nightmare.ogg" id="music_nightmare"]
+
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_mushroom_forest_normal.tres" id="normal_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_mushroom_forest_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/mushroom_forest/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/mushroom_forest/nightmare.tres" id="MainlineNightmareDrops"]
+
+[sub_resource type="Resource" id="ForestPreviewMusic"]
+script = ExtResource("music_profile")
+normal_music = ExtResource("music_normal")
+
+[sub_resource type="Resource" id="ForestEnvironment"]
+script = ExtResource("environment")
+board_definition = ExtResource("board")
+background_texture = ExtResource("art")
+accelerate_offscreen_zombies = true
+background = 1
+daytime = false
+daytime_sun = false
+lawn_mowers = false
+battle_music_profile = SubResource("ForestPreviewMusic")
+
+[resource]
+script = ExtResource("override")
+battle_scene = "res://scenes/adventure/mushroom_forest_battle.tscn"
+environment = SubResource("ForestEnvironment")
+normal_wave_profile = ExtResource("normal_waves")
+nightmare_wave_profile = ExtResource("nightmare_waves")
+replace_normal_bosses = true
+replace_nightmare_bosses = true
+replace_nightmare_events = true
+normal_battle_music = ExtResource("music_normal")
+nightmare_battle_music = ExtResource("music_nightmare")
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+; 乔的纯视觉巨人分片；属性来自原生024巨人，贴图和idle动画直接复用。
+[ext_resource type="Texture2D" uid="uid://ddxjngjxjdtdk" path="res://assets/reanim/Zombie_imp_arm1.png" id="12_elb77"]
+[ext_resource type="Texture2D" uid="uid://d278vc0q05kvc" path="res://assets/reanim/Zombie_gargantuar_whiterope.png" id="25_djpk8"]
+[ext_resource type="Texture2D" uid="uid://s58kvgbmcik2" path="res://assets/reanim/Zombie_imp_arm2.png" id="26_knvox"]
+
+[node name="Imp2" type="Node2D"]
+
+[node name="Zombie_gargantuar_whiterope" type="Sprite2D" parent="."]
+position = Vector2(14.214286, -25.614286)
+rotation = 6.1722326
+scale = Vector2(1.0429047, 1.0058572)
+skew = -0.10222572
+texture = ExtResource("25_djpk8")
+centered = false
+
+[node name="Zombie_imp_innerarm_lower" type="Sprite2D" parent="."]
+position = Vector2(49.97619, -34.24762)
+rotation = 0.30127677
+scale = Vector2(0.998, 0.9970476)
+texture = ExtResource("26_knvox")
+centered = false
+
+[node name="Zombie_imp_outerarm_upper" type="Sprite2D" parent="."]
+position = Vector2(75.59047, -30.47619)
+rotation = 0.18434042
+scale = Vector2(0.99804765, 0.99804765)
+texture = ExtResource("12_elb77")
+centered = false
+
+[node name="Zombie_imp_outerarm_lower" type="Sprite2D" parent="."]
+position = Vector2(63.480953, -28.371428)
+rotation = 0.23337564
+scale = Vector2(0.997, 0.997)
+texture = ExtResource("26_knvox")
+centered = false

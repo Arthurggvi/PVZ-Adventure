@@ -26,8 +26,8 @@ static func attach(host: Plant000Base, grab: GrapComponent, rules: Dictionary[St
 
 ## [param plant] 为死亡通知中的真实对象；只有本宿主的自然死亡能消耗寄生。
 func _on_plant_dying(plant: Plant000Base) -> void:
-	if plant != _host or not plant.is_can_death_language or not plant.death_recording_enabled \
-			or plant.has_node(NodePath(AdventurePlantNullification.NODE_NAME)) \
+	if plant != _host or not plant.can_trigger_death_reward() \
+			or plant.is_activity_blocked() \
 			or plant.plant_cell.get_spawn_terrain_type() != CharacterRegistry.ZombieRowType.Pool:
 		return
 	var grabs: AdventureTanglekelpGrabs = AdventureTanglekelpGrabs.capture(plant, _rules) # 此时还可读取宿主的真实占格。

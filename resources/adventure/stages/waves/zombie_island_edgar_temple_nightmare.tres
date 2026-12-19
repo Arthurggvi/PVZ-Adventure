@@ -11,19 +11,25 @@ first_wave = 1
 last_wave = 10
 minimum_regular_power = 38
 zombie_weights = Dictionary[int, int]({
-1: 8,
-3: 6,
-4: 3,
-5: 3,
-6: 3,
-7: 3,
-8: 2,
-9: 2,
-24: 1
+1: 400,
+3: 300,
+4: 150,
+5: 150,
+6: 150,
+7: 150,
+8: 100,
+9: 100,
+24: 23
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Second"]
 script = ExtResource("band")
@@ -32,19 +38,25 @@ first_wave = 11
 last_wave = 20
 minimum_regular_power = 58
 zombie_weights = Dictionary[int, int]({
-1: 8,
-3: 6,
-4: 3,
-5: 3,
-6: 3,
-7: 3,
-8: 2,
-9: 2,
-24: 1
+1: 400,
+3: 300,
+4: 150,
+5: 150,
+6: 150,
+7: 150,
+8: 100,
+9: 100,
+24: 23
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Third"]
 script = ExtResource("band")
@@ -53,19 +65,25 @@ first_wave = 21
 last_wave = 30
 minimum_regular_power = 88
 zombie_weights = Dictionary[int, int]({
-1: 6,
-3: 5,
-4: 3,
-5: 4,
-6: 4,
-7: 4,
-8: 3,
-9: 3,
-24: 2
+1: 600,
+3: 500,
+4: 300,
+5: 400,
+6: 400,
+7: 400,
+8: 300,
+9: 300,
+24: 87
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Fourth"]
 script = ExtResource("band")
@@ -74,19 +92,25 @@ first_wave = 31
 last_wave = 40
 minimum_regular_power = 135
 zombie_weights = Dictionary[int, int]({
-1: 6,
-3: 5,
-4: 3,
-5: 4,
-6: 4,
-7: 4,
-8: 3,
-9: 3,
-24: 2
+1: 150,
+3: 125,
+4: 75,
+5: 100,
+6: 100,
+7: 100,
+8: 75,
+9: 75,
+24: 22
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Late"]
 script = ExtResource("band")
@@ -95,19 +119,25 @@ first_wave = 41
 last_wave = 49
 minimum_regular_power = 220
 zombie_weights = Dictionary[int, int]({
-1: 6,
-3: 5,
-4: 3,
-5: 4,
-6: 4,
-7: 4,
-8: 3,
-9: 3,
-24: 2
+1: 600,
+3: 500,
+4: 300,
+5: 400,
+6: 400,
+7: 400,
+8: 300,
+9: 300,
+24: 87
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Final"]
 script = ExtResource("band")
@@ -116,19 +146,25 @@ first_wave = 50
 last_wave = 50
 minimum_regular_power = 300
 zombie_weights = Dictionary[int, int]({
-1: 6,
-3: 5,
-4: 3,
-5: 4,
-6: 4,
-7: 4,
-8: 3,
-9: 3,
-24: 2
+1: 300,
+3: 250,
+4: 150,
+5: 200,
+6: 200,
+7: 200,
+8: 150,
+9: 150,
+24: 47
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
+species_tier_weights = {
+24: {
+&"base": 1,
+&"veteran": 1
+}
+}
 
 [sub_resource type="Resource" id="Flag10"]
 script = ExtResource("spawn")
@@ -137,7 +173,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="Flag20"]
@@ -147,7 +183,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="Flag30"]
@@ -157,7 +193,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="Flag40"]
@@ -167,7 +203,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 
 [sub_resource type="Resource" id="Flag50"]
@@ -177,7 +213,7 @@ zombie_weights = Dictionary[int, int]({
 2: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"elite": 1
+&"veteran": 1
 })
 
 [resource]
@@ -187,7 +223,7 @@ wave_count = 50
 use_classic_spawn_timing = true
 classic_opening_seconds = 35.0
 wave_interval_multiplier = 1.5
-spawn_count_multiplier = 0.7
+spawn_count_multiplier = 0.49
 opening_spawn_count_multiplier = 0.5
 flag_waves = Array[int]([10, 20, 30, 40])
 scheduled_spawns = Array[ExtResource("spawn")]([SubResource("Flag10"), SubResource("Flag20"), SubResource("Flag30"), SubResource("Flag40"), SubResource("Flag50")])

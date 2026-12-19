@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="Bullet"]
+[ext_resource type="Script" path="res://scripts/bullet/heath_seeker_dart.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/heath_seeker_dart_visual.tscn" id="Flight"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/heath_seeker_hit.gd" id="Impact"]
+[ext_resource type="PackedScene" path="res://scenes/fx/heath_seeker_hit_visual.tscn" id="ImpactVisual"]
+
+[sub_resource type="RectangleShape2D" id="HitShape"]
+size = Vector2(20, 10)
+
+[node name="HeathSeekerDart" instance=ExtResource("Bullet")]
+script = ExtResource("Behavior")
+linear_flight = false
+max_attack_num = 3
+max_distance = 4000.0
+default_is_activate_lane = false
+type_bullet_SFX = 0
+can_attack_zombie_status = 11
+
+[node name="HeathSeekerDartVisual" parent="Body" index="1" instance=ExtResource("Flight")]
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+
+[node name="HeathSeekerHitVisual" parent="BulletEffect" index="1" instance=ExtResource("ImpactVisual")]
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+position = Vector2(-5, 0)
+shape = SubResource("HitShape")

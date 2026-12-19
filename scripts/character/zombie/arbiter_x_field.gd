@@ -4,6 +4,7 @@ extends Node
 class_name ArbiterXField
 
 ## 光束每个循环开始时延迟开启，保留飞船接近和充能动画。
+const Relations = preload("res://scripts/battle/combat_relations.gd")
 const FIRST_START: float = 1.0
 ## 每轮保护的有效动作秒数。
 const ACTIVE_END: float = 4.6
@@ -44,6 +45,8 @@ func activate(source: Zombie000Base) -> void:
 	_source = source
 	_presentation = source.get_node_or_null(^"ArbiterPresentation") as ArbiterXPresentation
 	_manager = Global.main_game.zombie_manager if is_instance_valid(Global.main_game) else null
+	if not source.signal_character_be_hypno.is_connected(_on_faction_changed):
+		source.signal_character_be_hypno.connect(_on_faction_changed)
 	set_physics_process(is_instance_valid(_manager))
 
 ## 每个动作帧仅推进状态，实际僵尸集合不在每帧重新枚举。
@@ -68,7 +71,7 @@ func _physics_process(delta: float) -> void:
 ## 当前机体必须仍属于活跃战局；换关后不再使用已销毁全局引用。
 func _is_valid_source() -> bool:
 	return is_instance_valid(_source) and is_instance_valid(_manager) \
-		and not _source.is_death and not _source.is_hypno and not _source.is_queued_for_deletion() \
+		and not _source.is_death and not _source.is_queued_for_deletion() \
 		and is_instance_valid(_manager.main_game) and _manager.main_game.is_ancestor_of(_source) \
 		and _manager.is_game_running()
 
@@ -95,16 +98,17 @@ func _refresh_targets() -> void:
 		return
 	_seen.clear()
 	for ally: Zombie000Base in _manager.all_zombies_1d:
-		if not is_instance_valid(ally) or ally == _source or ally.is_hypno \
+		if not is_instance_valid(ally) or ally == _source or not Relations.are_allies(_source, ally) \
 				or ally.is_death or ally.is_queued_for_deletion():
 			continue
-		var behind: float = ally.global_position.x - _source.global_position.x
+		var behind: float = (ally.global_position.x - _source.global_position.x) * _source.direction_x_root
 		if absi(ally.lane - _source.lane) > 1 or behind < 0.0 or behind > width * 6.0:
 			continue
 		var id: int = ally.get_instance_id()
 		_seen[id] = true
 		if not _affected.has(id):
 			_affected[id] = ally
+			ally.signal_character_be_hypno.connect(_remove.bind(id))
 			ally.hp_component.damage_reduction.set_uncapped_source(get_instance_id(), REDUCTION)
 			# 第一次受光束保护时才生成动画；后续扫描仅更新范围和生命周期。
 			var aura: Sprite2D = Sprite2D.new()
@@ -124,13 +128,16 @@ func _refresh_targets() -> void:
 		if not _seen.has(id):
 			_remove(id)
 
-## 精确撤销本光场的来源，不影响其余僵尸等阶、技能的减伤。
+## 按 [param id] 撤销本光场的来源。目标和光效可能已经随同批援军离树。
 func _remove(id: int) -> void:
-	var ally: Zombie000Base = _affected.get(id)
+	var ally: Variant = _affected.get(id) # 先验活，再读取可能已经释放的节点。
 	if is_instance_valid(ally) and is_instance_valid(ally.hp_component):
+		var callback: Callable = _remove.bind(id)
+		if ally.signal_character_be_hypno.is_connected(callback):
+			ally.signal_character_be_hypno.disconnect(callback)
 		ally.hp_component.damage_reduction.set_uncapped_source(get_instance_id(), 0.0)
 	_affected.erase(id)
-	var glow: Sprite2D = _glows.get(id)
+	var glow: Variant = _glows.get(id) # 附属光效可能随目标一起释放。
 	_glows.erase(id)
 	if is_instance_valid(glow):
 		glow.queue_free()
@@ -151,3 +158,8 @@ func clear() -> void:
 ## 提前解除全部来源，防止 ExitTree 后列表保留旧僵尸引用。
 func _exit_tree() -> void:
 	clear()
+
+func _on_faction_changed() -> void:
+	_remove_all()
+	if _active:
+		_refresh_targets()

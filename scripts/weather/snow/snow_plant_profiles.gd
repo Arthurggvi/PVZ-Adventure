@@ -11,7 +11,7 @@ const PEA_BASE: Array[StringName] = [&"Frontleaf", &"Backleaf"]
 ## 返回 [param species] 可作为扬雪位置的真实节点名；没有适合的部件时返回空数组。
 static func for_species(species: int) -> Array[StringName]:
 	match species:
-		Plant.P001PeaShooterSingle, Plant.P008PeaShooterDouble, Plant.P049PeaShooterDoubleReverse:
+		Plant.P001PeaShooterSingle, Plant.P008PeaShooterDouble:
 			return _pea_sources([&"Anim_face"])
 		Plant.P006SnowPea:
 			return _pea_sources([&"Anim_face", &"SnowPea_crystals1"])
@@ -42,7 +42,9 @@ static func for_species(species: int) -> Array[StringName]:
 		Plant.P018Squash:
 			return [&"Squash_body", &"Squash_stem"]
 		Plant.P027Cactus:
-			return [&"Cactus_flower", &"Cactus_arm1_1", &"Cactus_arm2_1"]
+			# 转职布料包住原臂时，以实际可见的帽子和手套作为抖雪源。
+			return [&"Cactus_flower", &"Cactus_arm1_1", &"Cactus_arm2_1",
+				&"CactusPromotionOutfit", &"CactusPromotionMitten"]
 		Plant.P026Plantern:
 			return [&"Plantern_leaf1", &"Plantern_leaf2", &"Plantern_leaf3"]
 		Plant.P038UmbrellaLeaf:
@@ -98,8 +100,6 @@ static func for_species(species: int) -> Array[StringName]:
 		Plant.P052ElectricPeashooter:
 			# 图集 Rig 中顶叶、头部和根叶；放电特效不在选定范围。
 			return [&"Layer01", &"Layer08", &"Layer03", &"Layer04"]
-		Plant.P1000Sprout:
-			return [&"Sprout", &"Sprout_petal"]
 		_:
 			# 常燃、浸水和一次性效果没有稳定的扬雪源。
 			return []

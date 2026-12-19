@@ -34,8 +34,7 @@ func _alive() -> bool:
 		and is_instance_valid(_game) and _game.zombie_manager.is_game_running() \
 		and _game.is_ancestor_of(_boss) and not _boss.is_queued_for_deletion()
 
-## The only boss-target selector: never place or select revivals in col 0/1.
-## Ordinary wave tombstones retain their own, unchanged candidate policy.
+## 白爵士墓碑生成、补刷与复生共用本遭遇的列保护。[param requested] 为空时枚举所有可用列。
 func _target_columns(requested: Array[int] = []) -> Array[int]:
 	var result: Array[int] = []
 	if not is_instance_valid(_game):
@@ -46,13 +45,19 @@ func _target_columns(requested: Array[int] = []) -> Array[int]:
 			result.append(col)
 	return result
 
+## 依本场选址与生命配置召出最多 [param count] 座墓碑；[param columns] 可进一步限制目标列。
 func create_graves(count: int, columns: Array[int] = []) -> Array[TombStone]:
 	if not _alive() or count <= 0:
 		return []
 	var targets := _target_columns(columns)
 	if targets.is_empty():
 		return []
-	return _game.plant_cell_manager.tomb_stone_manager.spawn_boss_graves(count, targets)
+	if _settings.max_graves>0:
+		count=mini(count,maxi(0,_settings.max_graves-_all_stones().size()))
+	if count<=0:
+		return []
+	return _game.plant_cell_manager.tomb_stone_manager.spawn_boss_graves(count, targets, _settings.minimum_grave_column,
+		_settings.grave_crush_chance, _settings.grave_health_ratio)
 
 func graves_in_columns(columns: Array[int] = []) -> Array[TombStone]:
 	return _all_stones(columns)
@@ -134,7 +139,7 @@ func _process(delta: float) -> void:
 	_boss_timer -= delta * _boss.action_rate()
 	if _boss_timer <= 0:
 		_boss_timer += _settings.grave_boss_revive_seconds
-		if stones.is_empty() and not _archive.recent(INF).is_empty():
+		if stones.is_empty() and _archive.has_history():
 			stones = _ensure_stones(stones)
 		if not stones.is_empty():
 			_enqueue_random(stones.pick_random())
@@ -142,11 +147,11 @@ func _process(delta: float) -> void:
 
 ## 在 [param stone] 排入随机阵亡僵尸。[param autonomous] 表示墓碑自己的触发，随原墓碑失效。
 func _enqueue_random(stone: TombStone, autonomous: bool = false) -> void:
-	var corpses: Array[Dictionary] = _archive.recent(INF)
-	if corpses.is_empty():
-		return
-	if _pending.size() < 120:
-		_pending.append({"corpse": corpses.pick_random(), "stone": weakref(stone),
+	if _pending.size() >= 120:
+		return # 原队列满时不抽签。
+	var corpse: Dictionary = _archive.pick_random_snapshot() # 仅持有真正选中的独立死亡快照。
+	if not corpse.is_empty():
+		_pending.append({"corpse": corpse, "stone": weakref(stone),
 			"buff": false, "autonomous": autonomous})
 
 ## 释放可用墓碑上的任务，白爵士的任务在原墓碑被毁时改用同场可用墓碑。
@@ -159,7 +164,8 @@ func _drain() -> void:
 			break
 		var task: Dictionary = _pending[i]
 		var stone: TombStone = (task["stone"] as WeakRef).get_ref() as TombStone
-		if not is_instance_valid(stone) or stone.is_queued_for_deletion():
+		if not is_instance_valid(stone) or stone.is_queued_for_deletion() \
+				or stone.row_col.y < _settings.minimum_grave_column:
 			if task["autonomous"]:
 				_pending.remove_at(i)
 				continue
@@ -173,7 +179,8 @@ func _drain() -> void:
 		var record: Dictionary = task["corpse"]
 		var on_created: Callable = _on_grave_emergence.bind(task["buff"]) # 所有白爵士墓碑出土共用入场效果。
 		var zombie: Zombie000Base = stone.spawn_from_grave(record["type"],
-			AdventureZombieTierBinding.new(_boss.encounter_summon_tier(record["tier"])), 0.5, on_created, false)
+			AdventureZombieTierBinding.new(_boss.encounter_summon_tier(record["tier"])), 0.5, on_created, false, 1.0,
+			_boss.summon_allows_loot_drops()) # 普通墓碑被白爵士用于复生时同样继承本体权限。
 		_pending.remove_at(i)
 		if is_instance_valid(zombie):
 			spawned += 1

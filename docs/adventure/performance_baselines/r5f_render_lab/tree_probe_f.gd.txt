@@ -1,0 +1,111 @@
+## 六物种真实原生工厂。保持 GPU 姿态代理相同，只对照离树纯视觉分支。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_e.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+const Detach=preload("res://tools/performance/r5_proxy_lab/detached_rig_f.gd")
+var _battle:=Battle.new()
+var _phase:=Phase.new()
+var _lease:Node
+var _game:MainGameManager
+var _actors:Array[Zombie000Base]=[]
+var _rigs:=Detach.new()
+var _path:String
+var _report:Dictionary={}
+
+func _ready()->void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run()->void:
+	assert(OS.get_user_data_dir().contains("r5f-tree"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args:PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==3)
+	_path=args[0]
+	var total:int=int(args[1])
+	var detached:bool=args[2]=="detached"
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	assert(_lease.open_catalog())
+	for i:int in total:
+		var actor:Zombie000Base=_battle.spawn(_game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	for actor:Zombie000Base in _actors:
+		_lease.prepare(actor)
+	_lease.seal()
+	var initial:Array=_states()
+	var before_nodes:int=int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	await _capture("before")
+	if detached:
+		for actor:Zombie000Base in _actors:
+			if _lease.is_active(actor):_rigs.detach(actor)
+		assert(_states()==initial,"detach changed logical state")
+	await _capture("after_detach")
+	_report["rig"]=_rigs.report()
+	_report["nodes_before"]=before_nodes
+	_report["nodes_after"]=Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	for i:int in _actors.size():
+		_actors[i].global_position.x=800.0+float((i*19)%160)
+		_actors[i].move_component.update_previous_ground_global_x()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),15)
+	var steps:int=Engine.get_physics_frames()
+	var samples:Array[float]=[]
+	var prev:int=Time.get_ticks_usec()
+	for i:int in 180:
+		await get_tree().process_frame
+		var now:int=Time.get_ticks_usec()
+		samples.append(float(now-prev)/1000.0);prev=now
+	samples.sort()
+	get_tree().paused=true
+	_report["window"]={"p50_ms":samples[90],"p95_ms":samples[170],"p99_ms":samples[178],"physics_steps":Engine.get_physics_frames()-steps,
+		"proxies":_lease.count(),"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"static_bytes":Performance.get_monitor(Performance.MEMORY_STATIC)}
+	assert(_lease.invalid==0)
+	_report["states"]=_states()
+	await _capture("end")
+	var start:int=Time.get_ticks_usec()
+	_rigs.restore()
+	_report["restore_ms"]=float(Time.get_ticks_usec()-start)/1000.0
+	assert(_states()==_report.states,"restore changed logical state")
+	await _capture("restored")
+	# Explicit native handoff after all original paths/owners have been restored.
+	for actor:Zombie000Base in _actors:
+		if _lease.is_active(actor):actor.require_native_visual(&"diagnostic_restore")
+	assert(_lease.count()==0 and _lease.invalid==0)
+	await _capture("native")
+	_report["invalid"]=_lease.invalid
+	_report["total"]=total
+	_report["mode"]=args[2]
+	get_tree().current_scene=null
+	_actors.clear();_game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	var file:FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(_report));file.close()
+	print("R5F_TREE_COMPLETE ",JSON.stringify(_report.window))
+	get_tree().quit(0)
+
+func _states()->Array:
+	var states:Array=[]
+	for actor:Zombie000Base in _actors:
+		var phase:Dictionary=_phase.current(actor)
+		states.append([actor.global_position.x,actor.global_position.y,actor.hp_component.get_all_hp(),str(phase.clip),phase.phase,str(actor.get_node("Body/BodyCorrect/_ground").position)])
+	return states
+
+func _capture(label:String)->void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	assert(get_viewport().get_texture().get_image().save_png(_path.get_base_dir().path_join(label+".png"))==OK)

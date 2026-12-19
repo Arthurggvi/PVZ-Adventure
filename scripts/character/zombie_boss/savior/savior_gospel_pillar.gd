@@ -29,7 +29,7 @@ var progress_ratio: float:
 	get:
 		return _elapsed / DURATION
 
-## 设施沿用原有 4000 生命和承伤，只通过柱身反馈进度。
+## 设施沿用原有 800 生命和承伤，只通过柱身反馈进度。
 func ready_norm() -> void:
 	super.ready_norm()
 	hp_component.is_can_look_hp = false
@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 	if is_death or is_queued_for_deletion():
 		return
 	if living_plant() != null:
-		global_position = _cell_foot(_locked_cell) # 平台移动时跟随原格，原株离场后保留最后落点。
+		_position_at(_locked_cell) # 平台移动时同步脚点和实际攻击行。
 	_elapsed = minf(DURATION, _elapsed + delta)
 	if _elapsed >= DURATION or is_equal_approx(_elapsed, DURATION):
 		_mature()
@@ -95,7 +95,7 @@ func _on_plant_relocated() -> void:
 
 ## 将 [param cell] 的普通层脚点和行绘制层级同步给白柱与结算演出。
 func _position_at(cell: PlantCell) -> void:
-	lane = cell.row_col.x
+	lane = cell.combat_lane
 	z_index = lane * 50 + 35
 	position = _game.to_local(_cell_foot(cell))
 

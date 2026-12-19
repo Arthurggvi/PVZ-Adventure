@@ -2,6 +2,9 @@
 extends Plant000Base
 class_name Plant011FumeShroom
 
+## 冻结转职的常驻外观，配饰跟随原生菌盖与菌柄。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_fume_shroom_promotion_art.gd")
+
 ## 原生索敌、攻击时钟及射击参数入口。
 @onready var attack_component: AttackComponentBulletBase = $AttackComponent
 ## 与原射击动画绑定的喷雾容器。
@@ -10,12 +13,25 @@ class_name Plant011FumeShroom
 var all_bullet_fx: Array[GPUParticles2D] = []
 ## 持续模式独占喷雾启停，旧动画方法轨道不能提前停止或重新启动它。
 var _continuous_fume: bool = false
+## 所有喷雾模式共用的索敌与视觉传播范围。
+var fume_range: AdventureFumeRange
+
+## 在出战实例上应用冻结转职外观；图鉴自行选择展示的阶级。
+func _ready() -> void:
+	super()
+	if plant_spawn_profile == null:
+		return
+	var rank: int = plant_spawn_profile.promotion_tier() # 星级与具体转职分支不参与配饰选择。
+	if rank > 0:
+		PromotionArt.apply_to_body($Body/BodyCorrect, rank)
 
 ## 正常战斗就绪后登记原生粒子，展示或花园仍保留原生命周期。
 func ready_norm():
 	super()
 	for particles: GPUParticles2D in bullet_fx.get_children(): # 本场景喷雾容器只包含原生GPU粒子。
 		all_bullet_fx.append(particles)
+	fume_range = AdventureFumeRange.new()
+	fume_range.configure(self)
 
 ## 保留角色原有速度到攻击时钟的连接；额外攻击词条由攻击组件独立合成。
 func ready_norm_signal_connect():
@@ -40,6 +56,8 @@ func _end_shoot():
 
 ## 为全部原生粒子设置 [param emitting]；幂等更新不会重新启动同一状态。
 func _set_emitting(emitting: bool) -> void:
+	if emitting and fume_range != null:
+		fume_range.refresh()
 	for particles: GPUParticles2D in all_bullet_fx: # 保留原粒子的自身生命周期和尾迹。
 		if is_instance_valid(particles) and particles.emitting != emitting:
 			particles.emitting = emitting

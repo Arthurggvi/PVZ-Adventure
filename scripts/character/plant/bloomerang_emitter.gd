@@ -19,7 +19,7 @@ static func can_emit(plant: Plant000Base, game: MainGameManager,
 			or TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.AdventureContinue, false) \
 			or not plant.can_process() or plant.is_sleeping or not is_finite(owner_speed) or owner_speed <= 0.0 \
 			or plant.character_init_type != Character000Base.E_CharacterInitType.IsNorm \
-			or plant.has_node(NodePath(AdventurePlantNullification.NODE_NAME)):
+			or plant.is_activity_blocked():
 		return false
 	var cell: PlantCell = plant.plant_cell # 格子登记覆盖普通植物及合法伴生身份。
 	var detect: DetectComponent = plant.get_node_or_null("DetectComponent") as DetectComponent # 原株唯一索敌组件。
@@ -36,31 +36,24 @@ static func battle_edges(plant: Plant000Base) -> Vector2:
 	var right: float = (transform * viewport.end).x # 包含宽屏战场的真实右端。
 	return Vector2(minf(left, right), maxf(left, right))
 
-## 用 [param edges] 更新 [param detect] 的整行检测宽度；形状必须逐场景实例独立。
-## 仅改变横向范围，保留屋顶检测修正已经写入的高度。
-static func update_detection(detect: DetectComponent, edges: Vector2) -> void:
-	var area: Area2D = detect.get_node("Area2D") as Area2D # 原场景固定的单行检测区域。
-	var collision: CollisionShape2D = area.get_node("CollisionShape2D") as CollisionShape2D # 本株独立矩形。
-	var rectangle: RectangleShape2D = collision.shape as RectangleShape2D # 场景保证该资源为矩形且本地化。
-	var width: float = maxf(1.0, (edges.y - edges.x) / maxf(absf(area.global_scale.x), 0.001)) # 换算为形状局部宽度。
-	if not is_equal_approx(rectangle.size.x, width):
-		rectangle.size = Vector2(width, rectangle.size.y)
-	var center: float = (edges.x + edges.y) * 0.5 # 屏幕中央可能偏离本株，故设置世界坐标。
-	if not is_equal_approx(area.global_position.x, center):
-		area.global_position = Vector2(center, area.global_position.y)
-
-## [param plant] 用 [param detect] 筛选实际可攻击目标；[param sweep] 允许后方起手。
-## [param edges] 排除场外等待进场的对象；返回是否至少有一个合法目标。
+## 起手只查询实际可达的原生去程路径；扫荡才允许从后方起手。
+## 检测与实际飞行共用同一坡面折线及形状扫掠，不再移动 Area2D。
 static func has_target(plant: Plant000Base, detect: DetectComponent,
-		sweep: bool, edges: Vector2) -> bool:
-	for target: Character000Base in detect.get_all_enemy_can_be_attacked(): # DetectComponent 已按行、状态和阵营层筛选。
-		if target.is_hypno or not is_instance_valid(target.hurt_box_component) \
-				or not target.hurt_box_component.is_enabling:
-			continue
-		var target_x: float = target.hurt_box_component.global_position.x # 僵王根节点可能偏离真实受击区域。
-		if target_x >= edges.x and target_x <= edges.y \
-				and (sweep or target_x >= plant.global_position.x):
-			return true
+		sweep: bool, edges: Vector2, muzzle: Vector2) -> bool:
+	var game: MainGameManager = Global.main_game
+	if not is_instance_valid(game) or not plant.phase_allows_aim():
+		return false
+	var slope: MainGameSlope = game.main_game_slope
+	var query := BloomerangFlightQuery.new()
+	var height: float = muzzle.y - BloomerangFlightQuery.height_at(slope, muzzle.x)
+	for direction: int in ([1, -1] if sweep else [1]):
+		var endpoint_x: float = edges.y if direction > 0 else edges.x
+		var endpoint := Vector2(endpoint_x, height + BloomerangFlightQuery.height_at(slope, endpoint_x))
+		var points: Array[Vector2] = BloomerangFlightQuery.path_points(muzzle, endpoint, slope, height)
+		for target: Character000Base in game.plant_target_query.lane_targets(game, plant.lane,
+				muzzle.x, direction, detect.can_attack_zombie_status, absf(endpoint_x-muzzle.x)):
+			if query.area_intersects_path(target.hurt_box_component.hurt_box_real, points):
+				return true
 	return false
 
 ## 从 [param plant] 的 [param launch] 创建未入树的新弹；[param detect] 提供原生状态过滤。

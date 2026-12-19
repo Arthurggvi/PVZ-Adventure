@@ -58,7 +58,7 @@ vec4 wave_surface(vec2 point) {
 }
 
 // 每个最终采样独立校验总位移、图块留边和水岸，包括色散红蓝通道。
-vec3 safe_water_sample(sampler2D terrain, vec2 source_pixel, vec2 offset_world, vec2 texel) {
+vec2 safe_water_uv(vec2 source_pixel, vec2 offset_world, vec2 texel) {
     // 合成后的矢量限幅，防止对角运动超过预算。
     vec2 bounded_offset = offset_world * min(1.0, clamp(amplitude_world, 0.0, 4.0) / max(length(offset_world), 0.0001));
     vec2 full_size = map_world_size * pixels_per_world;
@@ -69,7 +69,7 @@ vec3 safe_water_sample(sampler2D terrain, vec2 source_pixel, vec2 offset_world, 
     if (texture(region_mask, map_uv).r <= 0.0 || texture(flow_field, map_uv).a <= 0.0 || any(lessThan(local_uv, texel * 0.5)) || any(greaterThan(local_uv, vec2(1.0) - texel * 0.5))) {
         local_uv = (source_pixel - tile_pixel_origin) * texel;
     }
-    return texture(terrain, local_uv).rgb;
+    return local_uv;
 }
 
 // Snell折射相对平静水面的落点偏移，光学深度仅是2D原画的视觉近似。
@@ -78,17 +78,6 @@ vec2 refracted_offset(vec3 normal, float index) {
     vec3 ray = refract(incident, normal, 1.0 / index);
     vec3 flat_ray = refract(incident, vec3(0.0, 0.0, 1.0), 1.0 / index);
     return (ray.xy / max(-ray.z, 0.25) - flat_ray.xy / max(-flat_ray.z, 0.25)) * 12.0;
-}
-
-// RGB采用不同折射率；致幻参数只放大色散，所有光色仍由同一波面决定。
-vec3 dispersed_water(sampler2D terrain, vec2 source_pixel, vec2 offset_world, vec3 normal, float shore, vec2 texel) {
-    vec3 center = safe_water_sample(terrain, source_pixel, offset_world + refracted_offset(normal, 1.333) * shore, texel);
-    if (aurora_strength <= 0.0) {
-        return center;
-    }
-    float red = safe_water_sample(terrain, source_pixel, offset_world + refracted_offset(normal, 1.333 - aurora_strength * 0.06) * shore, texel).r;
-    float blue = safe_water_sample(terrain, source_pixel, offset_world + refracted_offset(normal, 1.333 + aurora_strength * 0.06) * shore, texel).b;
-    return vec3(red, center.g, blue);
 }
 
 #include "res://shaders/adventure/wonderland/water_dream.gdshaderinc"
@@ -132,8 +121,20 @@ void fragment() {
             elevation_shift += water_surface_offset(world_point, wavelength_world) * amplitude_world * shore;
             travel = vec2(0.0);
         }
-        vec3 layer_a = dispersed_water(TEXTURE, source_pixel, -travel * (phase_a - 0.5) + elevation_shift, normal, shore, TEXTURE_PIXEL_SIZE);
-        vec3 layer_b = dispersed_water(TEXTURE, source_pixel, -travel * (phase_b - 0.5) + elevation_shift, normal, shore, TEXTURE_PIXEL_SIZE);
+        // 内建地形纹理只在片元阶段采样；每个色散通道仍独立通过水岸和图块边界校验。
+        vec2 offset_a = -travel * (phase_a - 0.5) + elevation_shift;
+        vec2 offset_b = -travel * (phase_b - 0.5) + elevation_shift;
+        vec2 bend = refracted_offset(normal, 1.333) * shore;
+        vec3 layer_a = texture(TEXTURE, safe_water_uv(source_pixel, offset_a + bend, TEXTURE_PIXEL_SIZE)).rgb;
+        vec3 layer_b = texture(TEXTURE, safe_water_uv(source_pixel, offset_b + bend, TEXTURE_PIXEL_SIZE)).rgb;
+        if (aurora_strength > 0.0) {
+            vec2 red = refracted_offset(normal, 1.333 - aurora_strength * 0.06) * shore;
+            vec2 blue = refracted_offset(normal, 1.333 + aurora_strength * 0.06) * shore;
+            layer_a.r = texture(TEXTURE, safe_water_uv(source_pixel, offset_a + red, TEXTURE_PIXEL_SIZE)).r;
+            layer_b.r = texture(TEXTURE, safe_water_uv(source_pixel, offset_b + red, TEXTURE_PIXEL_SIZE)).r;
+            layer_a.b = texture(TEXTURE, safe_water_uv(source_pixel, offset_a + blue, TEXTURE_PIXEL_SIZE)).b;
+            layer_b.b = texture(TEXTURE, safe_water_uv(source_pixel, offset_b + blue, TEXTURE_PIXEL_SIZE)).b;
+        }
         float movement_coverage = region_weight / max(coverage, 0.00001);
         water_rgb = mix(water_rgb, mix(layer_a, layer_b, blend), movement_coverage);
         // 固定斜俯视下的Schlick反射率；没有随时间独立漂移的颜色图案。

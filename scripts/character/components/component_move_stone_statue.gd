@@ -7,9 +7,9 @@ class_name MoveComponentStoneStatue
 func can_receive_forced_displacement(_blover_airborne: bool = false) -> bool:
 	return false
 
-## [param _source_id] 和 [param _enabled] 为恐惧来源开关；石像不逃跑也不改变朝向。
-func set_flee_source(_source_id: int, _enabled: bool) -> void:
-	pass
+## 在申请硬控额度之前拒绝恐惧，避免只扣时间却无法转向。
+func can_flee() -> bool:
+	return false
 
 ## 石像不会攀爬出生格上的梯子；破壳后的新普僵使用原移动组件。
 func start_ladder() -> void:

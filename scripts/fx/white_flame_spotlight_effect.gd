@@ -111,11 +111,14 @@ func is_active() -> bool:
 
 ## 播放召唤聚光灯并返回本次光色。[br]
 ## [param phase_two] 为真时切换到与上次不同的颜色，同时触发泛光和全屏震颤。
-func summon_spotlight(phase_two: bool) -> Color:
+## [param locked_color] 非透明时跟随本次动作的光谱，默认沿用墓地的随机色。
+func summon_spotlight(phase_two: bool, locked_color := Color.TRANSPARENT) -> Color:
 	if _cue and _cue.is_running():
 		_cue.kill()
 	var shade := Color.WHITE
-	if phase_two:
+	if locked_color.a > 0.:
+		shade = locked_color
+	elif phase_two:
 		var selection := randi_range(0, SUMMON_COLORS.size()-1 if _last_hue < 0 else SUMMON_COLORS.size()-2)
 		if _last_hue >= 0 and selection >= _last_hue:
 			selection += 1

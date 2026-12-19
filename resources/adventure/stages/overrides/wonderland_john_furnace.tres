@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="AdventureStageOverride" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="override"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/wonderland_john_furnace.tres" id="board"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/john_furnace/background.webp" id="art"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="encounter"]
+
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_john_furnace_normal.tres" id="normal_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_john_furnace_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/john_furnace/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/john_furnace/nightmare.tres" id="MainlineNightmareDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/john_furnace/boss_john.tres" id="MainlineBossReward_john"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/john_furnace/boss_joe.tres" id="MainlineBossReward_joe"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_event_definition.gd" id="MainlineRewardEvent"]
+
+[sub_resource type="Resource" id="Environment"]
+script = ExtResource("environment")
+board_definition = ExtResource("board")
+background_texture = ExtResource("art")
+accelerate_offscreen_zombies = true
+daytime = false
+daytime_sun = true
+lawn_mowers = false
+
+[sub_resource type="Resource" id="JohnEncounter"]
+script = ExtResource("encounter")
+encounter_id = &"wonderland.john_furnace.nightmare.john"
+boss_type = 8
+mainline_max_health_override = 160000
+timing = 4
+wave = 50
+parallel_group = &"wonderland.john_furnace.brothers"
+max_health_override = 300000
+require_defeat = true
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+
+[sub_resource type="Resource" id="JoeEncounter"]
+script = ExtResource("encounter")
+encounter_id = &"wonderland.john_furnace.nightmare.joe"
+boss_type = 9
+mainline_max_health_override = 140000
+timing = 4
+wave = 50
+parallel_group = &"wonderland.john_furnace.brothers"
+max_health_override = 300000
+require_defeat = true
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+
+[resource]
+script = ExtResource("override")
+battle_scene = "res://scenes/adventure/john_furnace_battle.tscn"
+environment = SubResource("Environment")
+normal_wave_profile = ExtResource("normal_waves")
+nightmare_wave_profile = ExtResource("nightmare_waves")
+replace_nightmare_bosses = true
+nightmare_bosses = Array[ExtResource("encounter")]([SubResource("JohnEncounter"), SubResource("JoeEncounter")])
+replace_nightmare_events = true
+normal_battle_music_path = "res://assets/adventure/wonderland/audio/john_furnace/normal.ogg"
+nightmare_battle_music_path = "res://assets/adventure/wonderland/audio/john_furnace/nightmare.ogg"
+nightmare_boss_music_path = "res://assets/adventure/wonderland/audio/john_furnace/boss.ogg"
+nightmare_events = Array[ExtResource("MainlineRewardEvent")]([ExtResource("MainlineBossReward_john"), ExtResource("MainlineBossReward_joe")])
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

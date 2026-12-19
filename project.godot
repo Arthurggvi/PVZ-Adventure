@@ -15,15 +15,17 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="GodotPVZ-Dream"
-config/version="1.1.3"
+config/version="1.3.0"
 run/main_scene="res://scenes/main/00Bootstrap.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=60
 config/icon="uid://dxvlqvahfmjaa"
 config/windows_native_icon="res://pvz_icon.ico"
 
 [autoload]
 
+GameTimeService="*res://scripts/autoload/game_time_service.gd"
 Global="*res://scenes/autoload/global.tscn"
 SoundManager="*res://scenes/autoload/sound_manager.tscn"
 SceneRegistry="*res://scripts/autoload/scene_registry.gd"
@@ -41,6 +43,7 @@ window/size/viewport_width=1066
 window/size/viewport_height=600
 window/stretch/mode="canvas_items"
 window/stretch/aspect.android="keep"
+window/handheld/orientation.android=4
 
 [dotnet]
 
@@ -52,7 +55,7 @@ movie_writer/movie_file="E:/movie"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/DragNDropNodes/plugin.cfg", "res://addons/R2Ga_PVZ/plugin.cfg", "res://addons/anim_free_common_tracks/plugin.cfg", "res://addons/anim_player_refactor/plugin.cfg")
+enabled=PackedStringArray("res://addons/DragNDropNodes/plugin.cfg", "res://addons/R2Ga_PVZ/plugin.cfg", "res://addons/anim_free_common_tracks/plugin.cfg", "res://addons/anim_player_refactor/plugin.cfg", "res://addons/zombie_appearance_bake_guard/plugin.cfg")
 
 [input]
 
@@ -135,6 +138,10 @@ test1={
 ]
 }
 
+[internationalization]
+
+locale/include_text_server_data=true
+
 [layer_names]
 
 2d_physics/layer_1="World"
@@ -157,3 +164,10 @@ test1={
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+pvza_game_frame={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}

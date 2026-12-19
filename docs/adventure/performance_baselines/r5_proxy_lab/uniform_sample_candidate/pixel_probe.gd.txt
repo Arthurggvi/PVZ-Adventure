@@ -1,0 +1,114 @@
+## Native-rendered pixels vs actual GPU mesh proxy, not an image mockup.
+extends Node
+
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _out: Array[Dictionary]=[]
+var _left: SubViewport
+var _right: SubViewport
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _view() -> SubViewport:
+	var view:=SubViewport.new()
+	view.size=Vector2i(256,256)
+	view.transparent_bg=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	view.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(view)
+	return view
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-proxy-pixels"))
+	Global.save_service.stop_autosave()
+	_left=_view()
+	_right=_view()
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	for species: int in [1,8]:
+		for clip: StringName in ([&"Zombie_walk",&"Zombie_walk2",&"Zombie_eat"] if species==1 else [&"Zombie_football_walk",&"Zombie_football_eat"]):
+			await _case(species,&"tier5",clip,args[0].get_base_dir())
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify(_out))
+	f.close()
+	print("R5_PROXY_PIXEL_PROBE_COMPLETE cases=",_out.size())
+	get_tree().quit(0)
+
+func _case(species: int,tier: StringName,clip: StringName,out: String) -> void:
+	var actor: Node2D=_fixture.build(species,tier)
+	_left.add_child(actor)
+	var recipe: Dictionary=_compiler.compile(actor,clip)
+	if recipe.is_empty():
+		_out.append({"species":species,"tier":str(tier),"clip":str(clip),"admitted":false})
+		print("PROXY_REJECT_TOPOLOGY ",species," ",clip)
+		actor.free()
+		return
+	var proxy: MeshInstance2D=_compiler.proxy(recipe)
+	_right.add_child(proxy)
+	var row: Dictionary={"species":species,"tier":str(tier),"clip":str(clip),"admitted":true,"bytes":recipe.bytes,"samples":recipe.samples,"parts":recipe.parts,"tests":[]}
+	var worst: float=0.0
+	var sum_diff: int=0
+	var count: int=0
+	# Regular grid, arbitrary off-grid phase, both directions, zoom, status tint.
+	for variant: int in 4:
+		var scale_: Vector2=[Vector2.ONE,Vector2(-1.0,1.0),Vector2(1.5,1.5),Vector2(0.72,0.72)][variant]
+		var tint: Color=Color.WHITE if variant!=3 else Color(0.6,0.78,1.0,0.83)
+		actor.position=Vector2(128,185)
+		proxy.position=actor.position
+		actor.scale=scale_;proxy.scale=scale_
+		actor.modulate=tint;proxy.modulate=tint
+		for i: int in 12:
+			var phase: float=recipe.length*fposmod(float(i)*0.61803398875+0.00731*variant,1.0)
+			# Phase zero and awkward non-grid phases including end neighborhood.
+			if i==11:
+				phase=recipe.length-0.00017
+			var error: float=_compiler.compare_geometry(actor,recipe,phase)
+			worst=maxf(worst,error)
+			_compiler.seek(proxy,phase)
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var a: Image=_left.get_texture().get_image()
+			var b: Image=_right.get_texture().get_image()
+			var stats: Dictionary=_diff(a,b)
+			stats["phase"]=phase;stats["variant"]=variant;stats["geometry_error_px"]=error
+			row.tests.append(stats)
+			sum_diff+=int(stats.different_pixels);count+=1
+			if variant==0 and i==4:
+				a.save_png(out.path_join("%d_%s_native.png"%[species,clip]))
+				b.save_png(out.path_join("%d_%s_proxy.png"%[species,clip]))
+	row["max_geometry_error_px"]=worst
+	row["mean_different_pixels"]=float(sum_diff)/float(count)
+	_out.append(row)
+	print("PIXEL_CASE ",species," ",clip," parts=",recipe.parts," bytes=",recipe.bytes," max_geometry=",worst," mean_pixel_diff=",row.mean_different_pixels," max_pixel_error=",row.tests.map(func(x):return int(x.max_channel_error)).max())
+	actor.free()
+	proxy.free()
+	await get_tree().process_frame
+
+func _diff(a: Image,b: Image) -> Dictionary:
+	a.convert(Image.FORMAT_RGBA8);b.convert(Image.FORMAT_RGBA8)
+	var left: PackedByteArray=a.get_data()
+	var right: PackedByteArray=b.get_data()
+	assert(left.size()==right.size())
+	var differing: int=0
+	var strong: int=0
+	var max_error: int=0
+	var foreground: int=0
+	var sum_error: int=0
+	for i: int in range(0,left.size(),4):
+		if left[i+3]==0 and right[i+3]==0:
+			continue
+		foreground+=1
+		var error: int=0
+		for j: int in 4:
+			error=maxi(error,absi(int(left[i+j])-int(right[i+j])))
+		if error>0:
+			differing+=1
+		if error>8:
+			strong+=1
+		max_error=maxi(max_error,error)
+		sum_error+=error
+	return {"different_pixels":differing,"over_8_pixels":strong,"max_channel_error":max_error,"foreground_pixels":foreground,"mean_max_channel_error":float(sum_error)/maxi(1,foreground)}

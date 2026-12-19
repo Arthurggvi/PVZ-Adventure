@@ -12,6 +12,8 @@ const RELEASE_CHIME := preload("res://assets/adventure/audio/skills/clockmaker_r
 ## 只读取施放时钟，未创建独立的补间或定时器。
 const Slowdown = preload("res://scripts/adventure/skills/battle_action_slowdown.gd")
 
+## 本次行动时钟的屏幕材质，常规怀表为默认，其他时装可在入树前指定。
+var lens: Shader = CLOCK_GLASS
 ## 当前施放的权威进度。
 var _clock: Slowdown
 ## 此次施放独有的镜片参数，避免改写其他场景或同时存在的材质。
@@ -32,7 +34,7 @@ func _ready() -> void:
 	capture.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(capture)
 	_glass = ShaderMaterial.new()
-	_glass.shader = CLOCK_GLASS
+	_glass.shader = lens
 	var screen := ColorRect.new() # 仅绘制画面，让卡槽、快捷键和鼠标继续走原有入口。
 	screen.material = _glass
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE

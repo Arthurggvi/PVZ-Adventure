@@ -1,0 +1,40 @@
+## No game scripts, scene tree or batch coordinator; same engine APIs only.
+extends SceneTree
+
+const PATHS := ["res://background1.jpg","res://background2.jpg","res://background3.jpg","res://background4.jpg","res://background5.jpg","res://background6boss.jpg","res://pool_base.jpg","res://pool.jpg"]
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var serial: bool = OS.get_cmdline_user_args().has("serial")
+	var count: int = 0
+	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	for round_: int in 96:
+		var pending: Array[String] = []
+		if not serial:
+			for path: String in PATHS:
+				assert(ResourceLoader.load_threaded_request(path, "Texture2D") == OK)
+				pending.append(path)
+		else:
+			pending.assign(PATHS)
+		while not pending.is_empty():
+			# Force overlapping allocate/free activity on the main thread, independent of game.
+			var textures: Array[ImageTexture] = []
+			for i: int in 512:
+				var texture := ImageTexture.create_from_image(image)
+				texture.get_rid()
+				textures.append(texture)
+			textures.clear()
+			await process_frame
+			for path: String in pending.duplicate():
+				if not serial and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+					continue
+				var result: Resource = load(path) if serial else ResourceLoader.load_threaded_get(path)
+				assert(result is Texture2D)
+				pending.erase(path)
+				count += 1
+		await process_frame
+	print("MRP_PASS mode=", "serial" if serial else "thread", " textures=", count)
+	quit(0)

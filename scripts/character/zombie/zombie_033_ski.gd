@@ -36,10 +36,10 @@ func is_native_airborne() -> bool:
 
 ## [param cells] 为三叶草既定吹退格数；仅接管其针对空中单位的那一次吹风。
 ## 返回 false 时保留基类既有地面处理，避免普通吹退被滑雪行为吞掉。
-func handle_blover_wind(cells: int, flying: bool) -> bool:
+func handle_blover_wind(cells: int, flying: bool, on_exit: Callable = Callable()) -> bool:
 	if not flying or not is_native_airborne():
 		return false
-	return flight_component.redirect_wind(cells)
+	return flight_component.redirect_wind(cells, on_exit)
 
 ## 原包提供带头倒地的完整动作；爆炸致死也使用它，另叠掉头会产生重复头部。
 func _preserves_blast_death_animation() -> bool:

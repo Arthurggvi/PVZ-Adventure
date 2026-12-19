@@ -220,8 +220,9 @@ func _control() -> void:
 			and is_instance_valid(outer_timer) and outer_timer.time_left > 2.9 and outer_timer.time_left <= 3.0
 			and not far.is_stunned(), "stacked 5 seconds, quake 3 seconds, exterior unaffected")
 		await _frames(28)
-		_check(absf(inner.global_position.x - x.x - 2.5 * width) < 1.0 and absf(outer.global_position.x - x.y - width) < 1.0
-			and absf(far.global_position.x - x.z) < 0.1, "stacked 2.5 tiles and quake 1 tile")
+		var distance: float = 1.5 * width + width * (1.0 - 1.5 * width / inner.control_resilience.push_capacity) # 重抛继承余程，第二次只按剩余比例接纳。
+		_check(absf(inner.global_position.x - x.x - distance) < 1.0 and absf(outer.global_position.x - x.y - width) < 1.0
+			and absf(far.global_position.x - x.z) < 0.1, "combined launches share displacement capacity, quake alone travels one tile")
 	await _clear()
 
 ## 返回 [param cell] 的正式窝瓜占用，用于区别原件与愤恨生成的多个实例。

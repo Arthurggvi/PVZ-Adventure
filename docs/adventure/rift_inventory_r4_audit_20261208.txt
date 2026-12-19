@@ -1,0 +1,45 @@
+时空乱流局内背包第四轮严审 2026-12-08
+
+被测工程：D:/Dev/PvZ/PVZ-Adventure，HEAD e70f945d 及当前背包工作区改动。
+直接运行当前工程 Godot 4.7.2 headless；全部测试使用隔离 user://。
+本轮仅新增测试和审计文档，不修改生产代码或正式玩家存档，不提交 Git。
+
+新红线：test_inventory_r4_audit.tscn，35 PASS / 2 FAIL，退出1，无引擎异常。
+1. 同一房间回执恢复投影分裂（P1）。
+   Fixture.enter(mail) + RiftRunFlow.room_action(open) + JSON严格重读，真实奖励已增加；
+   host.render(next,false) 接纳 revision=1、event.stage=result，
+   但事件纸页仍是 revision=0、public.stage=choice。
+   RiftProgressView._show_event 在 matches(state) && message.is_empty() 时直接返回；
+   matches 仅核对房间，不核对状态/回执修订。
+   这是通用刷新路径已复现的错误；正常 complete_event 专用路径通过既有回归，
+   尚不能认定为普通玩家原始反馈的触发路径，也没有实际重复入账或资产丢失证据。
+   应将房间身份和已呈现快照身份分开，统一子视图对已提交结果的幂等投影；
+   正常提交/恢复刷新不得重复播放收益或继续接受已失效动作。
+2. 同一有效发布身份的完成通知重复消费（P2）。
+   正常事件动画结束 calls=1 后，人工再次调用 _finish_handoff(done,next,epoch)，calls=2。
+   宿主仅验证 epoch 与快照相等，不消费本次完成许可。
+   重复 complete_event 的独立检查通过（未接受第二次已提交事件），
+   不将人为私有回调注入等同为普通玩家可重复领取。
+   应使用独立一次性完成能力或明确阶段状态机，避免将完成标记与快照版本混用。
+3. 两次真实升级领奖正向验收通过：首轮3本附魔书、次轮3张卡；
+   通过真实候选生成器寻找适配种子，不改写候选。保留两次动画结束解锁，
+   回路线并打开背包，三类库存数量与完整快照一致。
+   初次运行的固定种子第二轮未冻结 cards，属于夹具缺失，不计产品缺陷。
+
+回归复跑（当前工作区）：
+test_inventory_snapshot 213/213
+test_inventory_gesture_commit 19/19
+test_inventory_r3_audit --close-only 4/4
+test_inventory_r3_audit --close-only --early-detach 3/3
+test_inventory_r3_handoff 28/28
+test_inventory_adversarial 197/197
+合计464项旧断言全部通过，另37项新断言35通过2失败；总计499通过、2失败。
+两条关闭拖拽崩溃路径未再次出现；594件真实主档交易、完整分页及磁盘回滚仍通过。
+未复现新的正式资产损失。
+
+日志：
+D:/Dev/PvZ/_review/pvz-rift-inventory-r4-audit-r2-a739eab7e5ad43fa8e210b803e018215/engine.log
+D:/Dev/PvZ/_review/pvz-rift-inventory-r4-regression-f4d457786ab043058e13c3546adb8e38/
+
+限制：本轮仅 headless，未执行安卓真机触摸、GPU截图或完整正式场景进出商店动画。
+新增测试保留失败断言，不将回归通过等同于全面验收。

@@ -11,7 +11,7 @@ var board: BoardRuntime:
 ## 兼容旧枚举消费者的只读行视图；稀疏地址必须使用 board.cell_at。
 var all_plant_cells: Array[Array]:
 	get:
-		return board.rows() if board != null else []
+		return board.logical_rows() if board != null else []
 ## 逻辑地址边界，不等同于实际地块数量。
 var row_col: Vector2i:
 	get:
@@ -534,7 +534,7 @@ func rebuild_plant_counts() -> void:
 	curr_plant_num.clear()
 	var seen: Dictionary[int, bool] = {} # 按实例身份去重，不按格子数累计。
 	for cell: PlantCell in board.cells(): # 占用仍由格子唯一持有。
-		for reference: Variant in cell.living_plants(): # 先检查可能已失效的引用。
+		for reference: Variant in cell.living_plants(true): # 先检查可能已失效的引用。
 			if not is_instance_valid(reference):
 				continue
 			var plant := reference as Plant000Base # 已经在场的正式植物。

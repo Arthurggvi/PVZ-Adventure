@@ -1,7 +1,7 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bh8n5ekuuuicu"]
 
-[ext_resource type="Texture2D" path="res://assets/adventure/zombies/black_general/parts/fx/generated/Blink_In_12f_RGBA.png" id="InAtlas"]
-[ext_resource type="Texture2D" path="res://assets/adventure/zombies/black_general/parts/fx/generated/Blink_Out_12f_RGBA.png" id="OutAtlas"]
+[ext_resource type="Texture2D" uid="uid://clryqi6vrg2ey" path="res://assets/adventure/zombies/black_general/parts/fx/generated/Blink_In_12f_RGBA.png" id="InAtlas"]
+[ext_resource type="Texture2D" uid="uid://caueb8xye4n3f" path="res://assets/adventure/zombies/black_general/parts/fx/generated/Blink_Out_12f_RGBA.png" id="OutAtlas"]
 
 [sub_resource type="AtlasTexture" id="arrive_00"]
 atlas = ExtResource("InAtlas")
@@ -100,115 +100,86 @@ atlas = ExtResource("OutAtlas")
 region = Rect2(768, 512, 256, 256)
 
 [resource]
-animations = [
-{
-"frames": [
-{
+animations = [{
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("arrive_00")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_01")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_02")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_03")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_04")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_05")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_06")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_07")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_08")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_09")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_10")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("arrive_11")
-}
-],
-"loop": false,
+}],
+"loop": 0,
 "name": &"arrive",
 "speed": 17.142857
-},
-{
-"frames": [
-{
+}, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("depart_00")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_01")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_02")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_03")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_04")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_05")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_06")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_07")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_08")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_09")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_10")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("depart_11")
-}
-],
-"loop": false,
+}],
+"loop": 0,
 "name": &"depart",
 "speed": 17.142857
-}
-]
+}]

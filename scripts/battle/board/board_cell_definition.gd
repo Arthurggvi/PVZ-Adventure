@@ -20,9 +20,13 @@ class_name BoardCellDefinition
 @export var ground_height: float = 0.0
 ## 显式脚点的格子局部 Y 像素，同时对齐普通植物与该格的敌人出生脚点。-1 沿用原锚点。
 @export var ground_anchor_y: float = -1.0
+## 显式脚点的格子局部 X 坐标，单位像素；用于透视或非对称格子，-1 沿用矩形水平中点。
+@export var ground_anchor_x: float = -1.0
 ## 非规则邻接；开启后空列表表示孤立点。
 @export var explicit_neighbors: bool = false
 ## 一步邻接的稳定 ID；只定义同平台逻辑关系。
 @export var neighbor_ids: Array[StringName] = []
 ## 多格植物向右扩展的显式邻格；空值按 address.y + 1 查询。
 @export var right_neighbor_id: StringName = &""
+## 活动承载面离合时关闭向右的连接，禁止默认地址查询跨过暂时断开的接口。
+var right_closed: bool = false

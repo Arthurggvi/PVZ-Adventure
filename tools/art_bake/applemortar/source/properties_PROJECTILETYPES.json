@@ -1,0 +1,168 @@
+[
+  {
+    "objclass": "AppleMortarProjectileProps",
+    "aliases": [
+      "AppleMortarDefault"
+    ],
+    "objdata": {
+      "ClassName": "AppleMortarProjectile",
+      "BaseDamage": 30,
+      "StunDuration": 0.75,
+      "RotateToMatchVelocity": true,
+      "CollisionFlags": [
+        "griditems",
+        "ground_zombies",
+        "off_ground_zombies",
+        "ground"
+      ],
+      "DamageFlags": [
+        "lobbed",
+        "catapult"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 290.0,
+          "Max": 310.0
+        },
+        {
+          "Min": -10.0,
+          "Max": 10.0
+        },
+        {
+          "Min": 500.0,
+          "Max": 700.0
+        }
+      ],
+      "InitialAcceleration": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -10.0,
+          "Max": -10.0
+        }
+      ],
+      "AttachedPAM": "POPANIM_EFFECTS_T_APPLEMORTAR_PROJECTILE",
+      "AttachedPAMOffset": {
+        "x": -98,
+        "y": -93
+      },
+      "AttachedPAMAnimationToPlay": [
+        "animation",
+        "animation2",
+        "animation3"
+      ],
+      "CollisionRect": {
+        "mX": -10.0,
+        "mY": -10.0,
+        "mWidth": 20.0,
+        "mHeight": 20.0
+      },
+      "ImpactPAM": "POPANIM_EFFECTS_T_APPLEMORTAR_EXPLOSION",
+      "ImpactPAMAnimationToPlay": [
+        "animation",
+        "animation2",
+        "animation3"
+      ],
+      "ImpactSoundEvent": "Play_Plant_AppleMortar_Impact",
+      "ImpactShowsAtZombieFeet": true,
+      "ImpactOffset": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -35.0,
+          "Max": -35.0
+        }
+      ]
+    }
+  },
+  {
+    "objclass": "AppleMortarProjectileProps",
+    "aliases": [
+      "AppleMortarPlantfoodDefault"
+    ],
+    "objdata": {
+      "ClassName": "AppleMortarProjectile",
+      "BaseDamage": 50,
+      "SplashDamage": 50,
+      "SplashRadius": 1.0736,
+      "StunDuration": 0.5,
+      "RotateToMatchVelocity": true,
+      "CollisionFlags": [
+        "griditems",
+        "ground_zombies",
+        "off_ground_zombies",
+        "ground"
+      ],
+      "DamageFlags": [
+        "lobbed",
+        "catapult"
+      ],
+      "InitialVelocity": [
+        {
+          "Min": 290.0,
+          "Max": 310.0
+        },
+        {
+          "Min": -10.0,
+          "Max": 10.0
+        },
+        {
+          "Min": 500.0,
+          "Max": 700.0
+        }
+      ],
+      "InitialAcceleration": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -10.0,
+          "Max": -10.0
+        }
+      ],
+      "AttachedPAM": "POPANIM_EFFECTS_APPLEMORTAR_PLANTFOOD_PROJECTILE",
+      "AttachedPAMOffset": {
+        "x": -98,
+        "y": -93
+      },
+      "AttachedPAMAnimationToPlay": [
+        "animation"
+      ],
+      "CollisionRect": {
+        "mX": -10.0,
+        "mY": -10.0,
+        "mWidth": 20.0,
+        "mHeight": 20.0
+      },
+      "ImpactPAM": "POPANIM_EFFECTS_APPLEMORTAR_PF_EXPLOSION",
+      "ImpactPAMAnimationToPlay": [
+        "animation"
+      ],
+      "ImpactSoundEvent": "Play_Plant_AppleMortar_Impact",
+      "ImpactShowsAtZombieFeet": true,
+      "ImpactOffset": [
+        {
+          "Min": 0.0,
+          "Max": 0.0
+        },
+        {
+          "Min": -35.0,
+          "Max": -35.0
+        }
+      ]
+    }
+  }
+]

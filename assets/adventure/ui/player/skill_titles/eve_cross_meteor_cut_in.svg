@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1576" height="544" viewBox="0 0 788 272">
+  <title>南十字星</title>
+  <defs>
+    <linearGradient id="ice" x1="0" x2="28" y1="18" y2="142" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f5ffff"/>
+      <stop offset=".26" stop-color="#c7fafa"/>
+      <stop offset=".42" stop-color="#8cdbfa"/>
+      <stop offset=".44" stop-color="#effcff"/>
+      <stop offset=".65" stop-color="#90f1ed"/>
+      <stop offset=".83" stop-color="#5fadc8"/>
+      <stop offset="1" stop-color="#b8b1fd"/>
+    </linearGradient>
+    <linearGradient id="horizon" x1="1" x2="1" y1="0" y2="1">
+      <stop stop-color="#acd2fa" stop-opacity="0"/>
+      <stop offset="1" stop-color="#71f4e6"/>
+    </linearGradient>
+    <linearGradient id="meridian" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#9e95ed" stop-opacity=".2"/>
+      <stop offset=".48" stop-color="#aeddff"/>
+      <stop offset=".77" stop-color="#70eee8"/>
+      <stop offset="1" stop-color="#79defc" stop-opacity=".12"/>
+    </linearGradient>
+    <radialGradient id="iceHalo">
+      <stop stop-color="#eaffff" stop-opacity=".83"/>
+      <stop offset=".18" stop-color="#80e9ec" stop-opacity=".60"/>
+      <stop offset=".52" stop-color="#4297d7" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#458edb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="meteor" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#acb3ff" stop-opacity="0"/>
+      <stop offset=".38" stop-color="#8bc9ed" stop-opacity=".48"/>
+      <stop offset=".77" stop-color="#a9f9f8"/>
+      <stop offset="1" stop-color="#f6ffff"/>
+    </linearGradient>
+    <g id="crossStar">
+      <path d="M0-15 3-3 16 0 3 3 0 15-3 3-16 0-3-3Z" fill="#dffcff"/>
+      <path d="M0-15 0 0-16 0-3-3Z M0 15 0 0 16 0 3 3Z" fill="#80d9eb"/>
+      <path d="M0-5 1.6-1.4 6 0 1.6 1.5 0 6-1.5 1.5-5 0-1.5-1.4Z" fill="#fff"/>
+    </g>
+    <g id="letters">
+      <g transform="translate(22 21) skewX(-4)">
+        <path d="M6 36 104 28 111 33 106 43 7 50 2 45Z M54 10 67 3 70 9 63 52 49 61Z"/>
+        <path d="M11 54 112 45 116 52 112 105 107 120 94 124 80 119 80 108 96 109 99 103 102 61 25 68 22 117 11 126 6 119Z"/>
+        <path d="M36 70 45 64 55 77 49 83 40 82Z M70 61 82 63 73 81 63 84 59 77Z"/>
+        <path d="M35 83 88 78 92 84 85 94 35 98 29 91Z M30 102 87 97 89 104 82 111 31 116 25 110Z M54 88 68 85 65 121 57 130 50 125Z"/>
+      </g>
+      <g transform="translate(144 19) skewX(-5)">
+        <path d="M6 64 107 53 114 59 110 70 6 80 0 73Z"/>
+        <path d="M53 18 67 7 73 12 67 120 59 133 49 128Z"/>
+      </g>
+      <g transform="translate(263 22) skewX(-4)">
+        <path d="M39 12 49 1 66 14 63 24 54 28Z M12 34 106 25 112 32 106 55 93 62 87 56 92 41 24 47 20 61 8 59Z"/>
+        <path d="M27 63 82 54 91 60 86 72 65 94 60 87 74 71 26 79 20 72Z M47 93 61 87 65 94 63 120 56 134 41 136 28 128 33 116 47 122 50 117Z"/>
+        <path d="M7 92 107 83 115 89 110 99 6 107 0 100Z"/>
+      </g>
+      <g transform="translate(383 19) skewX(-4)">
+        <path fill-rule="evenodd" d="M18 20 101 13 108 20 103 60 96 65 19 72 12 66Z M31 31 30 38 91 33 92 26Z M29 48 28 59 88 53 89 43Z"/>
+        <path d="M25 71 38 69 41 76 30 99 18 105 7 101 11 94Z M26 82 107 75 112 81 105 91 24 99 20 92Z M50 70 65 65 69 71 64 119 52 126 46 118Z M19 104 100 97 106 104 99 113 17 120 11 114Z M5 127 112 117 119 123 112 133 3 142-2 135Z"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- 左侧字图区。 -->
+  <g transform="translate(10 5) scale(.957 .906)">
+    <ellipse cx="199" cy="138" rx="119" ry="23" fill="url(#iceHalo)" opacity=".54"/>
+    <path d="M5 151 Q69 132 171 140 292 154 503 118 M31 159 Q138 138 200 149 341 169 480 137"
+          fill="none" stroke="url(#meridian)" stroke-width="2" opacity=".76"/>
+    <path d="M0 150 164 138 196 132 244 142 512 128 486 136 238 151 196 142 161 145Z"
+          fill="url(#horizon)" opacity=".40"/>
+    <path d="M17 147 194 136 256 142 501 127 254 146 193 140Z" fill="#7beded" opacity=".39"/>
+    <path d="M164 2 189 27 190 55 162 17Z M186 1 203 19 197 37 190 53 190 29Z"
+          fill="url(#meteor)" opacity=".78"/>
+    <path d="M191 3 205 18 190 47 191 23Z" fill="#c6ffff" opacity=".58"/>
+    <path d="M15 33 21 27 23 36 14 45Z M111 13 120 7 124 9 116 16Z M494 150 504 142 506 147 499 153Z
+             M460 14 472 8 483 9 468 17Z M507 21 512 17 513 21 508 26Z M304 15 308 7 312 9 308 14Z"
+          fill="#a4ecf6" opacity=".69"/>
+    <use xlink:href="#letters" x="2" y="6" fill="#0a1639" stroke="#101c46" stroke-width="9" stroke-linejoin="round"/>
+    <use xlink:href="#letters" x="2" y="3.2" fill="#263568" stroke="#385b83" stroke-width="4" stroke-linejoin="round"/>
+    <use xlink:href="#letters" fill="url(#ice)" stroke="#d6f8ff" stroke-width=".94" stroke-linejoin="round"/>
+    <path d="M34 54 119 47 M173 80 249 72 M275 112 360 104 M386 63 466 57 M398 145 496 137"
+          fill="none" stroke="#f2ffff" stroke-opacity=".81" stroke-width="1.35" stroke-linecap="round"/>
+    <use xlink:href="#crossStar" transform="translate(195 144) scale(.56)"/>
+    <use xlink:href="#crossStar" transform="translate(499 26) scale(.62)"/>
+    <use xlink:href="#crossStar" transform="translate(22 141) scale(.27)" opacity=".72"/>
+  </g>
+
+  <!-- 右侧入场纹章。四颗星沿一长一短两条星轨组成南十字。 -->
+  <g transform="translate(528 8)">
+    <defs>
+      <radialGradient id="constellationSky">
+        <stop stop-color="#243d84" stop-opacity=".87"/>
+        <stop offset=".63" stop-color="#141e50" stop-opacity=".81"/>
+        <stop offset="1" stop-color="#15193e" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="constellationBloom">
+        <stop stop-color="#f6ffff" stop-opacity=".98"/>
+        <stop offset=".15" stop-color="#99f7ff" stop-opacity=".77"/>
+        <stop offset=".43" stop-color="#65cce9" stop-opacity=".26"/>
+        <stop offset="1" stop-color="#758ff4" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="constellationRays">
+        <stop stop-color="#fff"/>
+        <stop offset=".35" stop-color="#efffff"/>
+        <stop offset=".73" stop-color="#9dedfc"/>
+        <stop offset="1" stop-color="#70bae9" stop-opacity=".12"/>
+      </radialGradient>
+      <g id="constellationStar">
+        <ellipse rx="32" ry="32" fill="url(#constellationBloom)"/>
+        <path d="M-12-12 Q-1-3 12 12 M-12 12 Q-2 1 12-12"
+              fill="none" stroke="#a8f9ff" stroke-width=".8" opacity=".55"/>
+        <path d="M0-31 C2-9 5-4 25 0 C5 3 2 8 0 30 C-3 8-5 4-25 0 C-5-4-2-9 0-31Z"
+              fill="url(#constellationRays)"/>
+        <path d="M0-12 Q1-2 12 0 Q2 1 0 13 Q-1 2-12 0 Q-2-1 0-12Z" fill="#fff"/>
+      </g>
+    </defs>
+    <ellipse cx="127" cy="124" rx="123" ry="120" fill="url(#constellationSky)"/>
+    <path d="M13 118 C45 53 114 26 216 48 C164 44 102 70 59 81 C43 91 30 105 13 118Z"
+          fill="#8498e9" opacity=".19"/>
+    <path d="M25 111 C79 57 155 32 228 56 C146 45 86 73 25 111Z M35 181 C80 232 158 241 220 184 C172 221 105 232 35 181Z"
+          fill="#81e9ef" opacity=".20"/>
+    <path d="M21 91 Q47 40 98 26 M128 20 Q195 19 224 66 M236 89 Q253 131 220 180
+             M202 197 Q180 219 145 227 M111 231 Q43 218 23 175 M14 151 Q6 133 12 111"
+          fill="none" stroke="url(#meridian)" stroke-width="1.8"/>
+    <path d="M28 81 Q43 53 71 42 M157 27 Q192 34 213 56 M229 154 Q222 174 205 192 M78 215 Q44 200 31 174"
+          fill="none" stroke="#c5f7ff" stroke-width=".8" stroke-opacity=".48"/>
+    <path d="M102 40 151 207 M55 112 191 76" fill="none" stroke="#527bbd" stroke-width="6" opacity=".3"/>
+    <path d="M102 40 151 207 M55 112 191 76" fill="none" stroke="#aaf6fc" stroke-width="1.7" opacity=".79"/>
+    <use xlink:href="#constellationStar" transform="translate(102 40) scale(.99)"/>
+    <use xlink:href="#constellationStar" transform="translate(55 112) scale(.77)"/>
+    <use xlink:href="#constellationStar" transform="translate(191 76) scale(.83)"/>
+    <use xlink:href="#constellationStar" transform="translate(151 207) scale(1.13)"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+扶梯越障修复（2026-12-05）
+根因：f4ab182e 将架梯格的跳过索敌资格绑定 uses_classic_rules，二至五阶仍被判定为啃食目标，移动锁未释放。
+设计：Ladder.allows_passage 只描述当前有效梯子的通行资格；植物受击、梯子耐久、等阶美术及无效化规则独立。DetectComponent 统一使用越障谓词，架梯信号同步撤销无效目标；拆梯按现有事件合并重查。PlantCell 统一架拆通知，覆盖伴生植物，并拒绝过期梯子清除新实体。不添加逐帧轮询或强制移动。
+验证：Godot 4.7.2 headless，隔离用户目录。新增 tests/adventure/test_zombie_ladder_crossing.tscn。修复前6项失败，高阶持续啃咬；修复后旧档及一至五阶架梯者、后续普通僵尸共12次越障，另1次已啃食僵尸越障，全通过，验证实际跨格、爬梯状态及零啃咬事件。另验证即时释放目标、耐久耗尽、拆后重新索敌、冰车/巨人不绕行、各等阶耐久及无效化，0失败。test_magnet_original.tscn 通过。
+旧 test_zombie_tier_wave5.tscn 额外运行未通过：该测试使用预览实体且同步检查延迟安装的物种能力，多项断言失败，159行 float 转换报错导致未退出，已停止该测试。未修改旧测试或其无关能力。未对旧测试单独做修复前运行，不将其失败归因于本次改动。
+日志：C:\Dev\PvZ\_review\ladder-crossing-audit-20261205\baseline.log / baseline.err / fixed.log / fixed.err / extended.log / extended.err / test_magnet_original.log / test_zombie_tier_wave5.err。
+未更改真实存档；未做Android真机测试、打包及Git提交。

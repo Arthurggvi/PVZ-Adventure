@@ -95,7 +95,10 @@ func release(skill: ActionTree.Skill, visual: SaviorVisual) -> void:
 		ActionTree.Skill.MADNESS:
 			_sweep.start(boss.shadow, visual, boss.boss_phase >= 2)
 		ActionTree.Skill.PEACE:
+			var burn_seconds: float = boss.skill_float("peace_burn_seconds", 0.0) # 试炼的转化与灼烧柱共用祈祷释放帧。
 			_convert_zombies()
+			if burn_seconds > 0.0 and active() and is_instance_valid(boss) and not boss.is_death:
+				arena.savior_entry_cross.begin([boss], burn_seconds)
 		ActionTree.Skill.DESPAIR:
 			_meteors.start()
 		ActionTree.Skill.GOSPEL:
@@ -170,7 +173,8 @@ func _strike_unlit(targets: Array[Plant000Base]) -> void:
 
 ## 在 [param lane] 和 [param point] 创建信徒；[param replaces] 提供转换单位的名额，失败时返回 null。
 func _spawn_follower(lane: int, point: Vector2, replaces: Zombie000Base = null) -> Zombie000Base:
-	var follower: Zombie000Base = game.zombie_manager.create_savior_follower(lane, point, replaces) # 占原脚点并接入光场。
+	var tier: StringName = boss.encounter_summon_tier(&"") # 试炼的信徒也使用召唤等阶。
+	var follower: Zombie000Base = game.zombie_manager.create_savior_follower(lane, point, replaces, tier) # 占原脚点并接入光场。
 	if follower != null:
 		effects.follower_burst(point)
 	return follower

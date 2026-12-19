@@ -1,0 +1,97 @@
+"""Own isolated Godot process only: Windows thread CPU times and short RIP sampling.
+No ETW privilege, no injection, no symbol downloads. Module/address attribution, not C++ names.
+"""
+import ctypes as C, ctypes.wintypes as W
+import time,collections,bisect,struct,pathlib,os
+K=C.WinDLL("kernel32",use_last_error=True)
+U64=C.c_uint64
+P=C.c_void_p
+INVALID=C.c_void_p(-1).value
+def api(name,args,ret):
+ f=getattr(K,name); f.argtypes=args; f.restype=ret; return f
+snapshot=api("CreateToolhelp32Snapshot",[W.DWORD,W.DWORD],P)
+close=api("CloseHandle",[P],W.BOOL)
+open_thread=api("OpenThread",[W.DWORD,W.BOOL,W.DWORD],P)
+suspend=api("SuspendThread",[P],W.DWORD)
+resume=api("ResumeThread",[P],W.DWORD)
+context=api("GetThreadContext",[P,P],W.BOOL)
+times=api("GetThreadTimes",[P,C.POINTER(W.FILETIME),C.POINTER(W.FILETIME),C.POINTER(W.FILETIME),C.POINTER(W.FILETIME)],W.BOOL)
+open_process=api("OpenProcess",[W.DWORD,W.BOOL,W.DWORD],P)
+process_times=api("GetProcessTimes",times.argtypes,W.BOOL)
+class ThreadEntry(C.Structure):
+ _fields_=[("size",W.DWORD),("usage",W.DWORD),("tid",W.DWORD),("pid",W.DWORD),("base",W.LONG),("delta",W.LONG),("flags",W.DWORD)]
+class ModuleEntry(C.Structure):
+ _fields_=[("size",W.DWORD),("module_id",W.DWORD),("pid",W.DWORD),("global_usage",W.DWORD),("process_usage",W.DWORD),("base",P),("length",W.DWORD),("handle",P),("name",W.WCHAR*256),("path",W.WCHAR*260)]
+thread_first=api("Thread32First",[P,C.POINTER(ThreadEntry)],W.BOOL)
+thread_next=api("Thread32Next",[P,C.POINTER(ThreadEntry)],W.BOOL)
+module_first=api("Module32FirstW",[P,C.POINTER(ModuleEntry)],W.BOOL)
+module_next=api("Module32NextW",[P,C.POINTER(ModuleEntry)],W.BOOL)
+def ft(x):return (x.dwHighDateTime<<32)+x.dwLowDateTime
+def read_times(h,f=times):
+ a,b,c,d=[W.FILETIME() for _ in range(4)]
+ if not f(h,C.byref(a),C.byref(b),C.byref(c),C.byref(d)):return None
+ return ft(a),(ft(c)+ft(d))/10_000_000,ft(c)/10_000_000
+def threads(pid):
+ h=snapshot(4,0);out={}
+ if h==INVALID:return out
+ try:
+  e=ThreadEntry();e.size=C.sizeof(e);ok=thread_first(h,C.byref(e))
+  while ok:
+   if e.pid==pid:
+    t=open_thread(0x40|0x2|0x8,False,e.tid)
+    if t:
+     v=read_times(t)
+     if v:out[int(e.tid)]=(t,v)
+     else:close(t)
+   ok=thread_next(h,C.byref(e))
+ finally:close(h)
+ return out
+def modules(pid):
+ h=snapshot(8|16,pid);out=[]
+ if h==INVALID:return out
+ try:
+  e=ModuleEntry();e.size=C.sizeof(e);ok=module_first(h,C.byref(e))
+  while ok:
+   out.append((int(e.base or 0),int(e.base or 0)+e.length,e.name,e.path))
+   ok=module_next(h,C.byref(e))
+ finally:close(h)
+ return sorted(out)
+def pc(h):
+ # x64 CONTEXT, 16-byte alignment; control registers only. Resume in all cases.
+ raw=C.create_string_buffer(1248); addr=(C.addressof(raw)+15)&~15
+ C.c_uint32.from_address(addr+48).value=0x100001
+ if suspend(h)==0xffffffff:return None,0.0
+ start=time.perf_counter()
+ try:
+  return (C.c_uint64.from_address(addr+248).value if context(h,P(addr)) else None),time.perf_counter()-start
+ finally:resume(h)
+class Sampler:
+ def __init__(self,pid):
+  self.pid=pid;self.h=open_process(0x1000|0x400,False,pid)
+  self.start=time.perf_counter();self.threads=threads(pid)
+  assert self.h and self.threads,"cannot sample isolated process"
+  self.main=min(self.threads,key=lambda k:self.threads[k][1][0])
+  self.begin=read_times(self.h,process_times)
+  self.mods=modules(pid);self.bases=[x[0] for x in self.mods]
+  self.samples=collections.Counter();self.addresses=collections.Counter()
+  self.pause=0.;self.max_pause=0.;self.calls=0
+ def sample(self):
+  ip,paused=pc(self.threads[self.main][0])
+  self.calls+=1;self.pause+=paused;self.max_pause=max(self.max_pause,paused)
+  if ip is None:return
+  idx=bisect.bisect_right(self.bases,ip)-1
+  if idx>=0 and ip<self.mods[idx][1]:
+   b,_,name,_=self.mods[idx];self.samples[name]+=1
+   self.addresses[(name,ip-b)]+=1
+  else:self.samples["unknown"]+=1
+ def finish(self):
+  wall=time.perf_counter()-self.start
+  end=read_times(self.h,process_times)
+  result=[]
+  for tid,(h,v) in self.threads.items():
+   now=read_times(h)
+   if now:
+    result.append({"id":tid,"main":tid==self.main,"cpu_s":now[1]-v[1],"kernel_s":now[2]-v[2]})
+   close(h)
+  close(self.h)
+  return {"wall_s":wall,"process_cpu_s":end[1]-self.begin[1] if end and self.begin else None,"main_tid":self.main,"threads":sorted(result,key=lambda x:-x["cpu_s"]),"module_wall_samples":dict(self.samples),"hot_rvas":[{"module":k[0],"rva":hex(k[1]),"samples":v} for k,v in self.addresses.most_common(25)],"sampling_calls":self.calls,"suspended_sum_s":self.pause,"max_sample_context_s":self.max_pause,"limitations":"RIP samples are wall-time observations, may land in waits; thread CPU times include user+kernel. No matching PDB / function attribution. Only own isolated process."}

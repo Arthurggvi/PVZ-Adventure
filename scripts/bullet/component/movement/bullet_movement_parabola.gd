@@ -6,8 +6,10 @@ class_name BulletMovementParabola
 @export var parabola_height: float = -300
 ## 抛物线运行时敌人移动的最大距离, 敌人从瞄准时移动超过该值, 子弹不会进行修正
 @export var max_diff_x: float = 200
-## 敌人位置修正偏移值,更新敌人位置(终点)时，向上偏移20像素
+## 无活动受击形状时，旧瞄准快照到弹体落点的世界偏移。
 @export var enemy_pos_corr_value:Vector2 =  Vector2(0, -20)
+## 下降段控制点距落点的高度，原生默认100像素；独立轨迹可按真实距离配置。
+@export var end_control_height: float = 100.0
 
 ## 敌人移动距离(大于最大距离后,子弹不进行修正)
 var curr_diff_x: float = 0
@@ -24,11 +26,7 @@ var start_global_pos:Vector2
 var start_control_point: Vector2
 ## 贝塞尔曲线控制点2
 var second_control_point: Vector2
-## 终点
-"""
-敌人每帧更新 位置 = 敌人位置+修正偏移(enemy_pos_corr_value，向上移动帧数)，敌人死亡时位置不变
-被弹开时 更新一次
-"""
+## 当前弹体终点。有效目标移动时更新，目标失效后保留上一次落点。
 var end_global_pos:Vector2
 #endregion
 
@@ -39,10 +37,14 @@ func translate_world_path(displacement: Vector2) -> void:
 	second_control_point += displacement
 	end_global_pos += displacement
 
-## 移动组件开始时参数，根ready调用
-func parabola_movement_ready(end_glo_pos:Vector2=Vector2.ZERO):
-	## 如果敌人还存在,更新敌人位置，不存在使用init时的位置
-	end_global_pos = end_glo_pos + enemy_pos_corr_value
+## 由现有真实受击框解析 [param target] 的世界落点。目标必须持有已就绪的受击组件。
+func target_landing_point(target: Character000Base) -> Vector2:
+	var point: Node2D = DetectComponent.homing_target_point(target) # 优先使用实际受击形状的中心。
+	return point.global_position if is_instance_valid(point) else target.hurt_box_component.global_position + enemy_pos_corr_value
+
+## 以 [param landing] 为弹体最终抵达的世界坐标，初始化贝塞尔路径与飞行时间。
+func parabola_movement_ready(landing: Vector2) -> void:
+	end_global_pos = landing
 
 	curr_diff_x = 0
 	curr_time = 0
@@ -55,19 +57,19 @@ func parabola_movement_ready(end_glo_pos:Vector2=Vector2.ZERO):
 		min(start_global_pos.y, end_global_pos.y) + parabola_height
 	)
 	## 第二控制点每帧更新，设置敌人上一次位置时更新
-	second_control_point = end_global_pos + Vector2(0, -100)
+	second_control_point = end_global_pos + Vector2(0, -end_control_height)
 	all_time = (start_control_point.distance_to(start_global_pos) + start_control_point.distance_to(end_global_pos)) / bullet.speed
 
 
-## 设置敌人上一次（敌人死亡时，使用该位置）的全局位置
-## 每帧根节点调用一次,超过最大移动时，不更新
-func set_enemy_last_global_pos(target_enemy:Character000Base):
-	## 计算敌人移动的水平差距
-	curr_diff_x += abs(target_enemy.hurt_box_component.global_position.x - end_global_pos.x)
+## 在累计横移上限内更新 [param landing] 的世界坐标，并让下降段控制点跟随终点。
+func update_landing_point(landing: Vector2) -> bool:
+	curr_diff_x += absf(landing.x - end_global_pos.x)
 	if curr_diff_x < max_diff_x:
-		end_global_pos = target_enemy.hurt_box_component.global_position + enemy_pos_corr_value
-		end_global_pos = end_global_pos
-		second_control_point = end_global_pos + Vector2(0, -100)
+		end_global_pos = landing
+		second_control_point = end_global_pos + Vector2(0, -end_control_height)
+		return true # 目标行只能与真正接受的落点一同提交。
+	return false
+
 
 ## 每物理帧移动一次, 根节点调用
 ## return [bool]: 是否更新位置成功，若到达最后，更新失败
@@ -77,13 +79,16 @@ func physics_process_bullet_move(delta: float) -> bool:
 	## 使用缓动函数来调整时间 t (最后时移动变快)
 	var eased_t = eased_time(t)
 
-	#print("当前时间：", curr_time, " 最终比例：", t)
+	var destination: Vector2 = end_global_pos if eased_t >= 1.0 else start_global_pos.bezier_interpolate(start_control_point, second_control_point, end_global_pos, eased_t) # 包含最后一步的真实完整路径。
+	var projectile: Bullet000NormBase = bullet as Bullet000NormBase # 只接原生普通弹体，不接Boss射线/瞬发技能。
+	if projectile != null and projectile.stop_at_projectile_source(bullet.global_position, destination):
+		return false
 	## 如果到达最终落点时未命中敌人,移动失败，子弹根调用攻击null销毁子弹
 	if eased_t >= 1:
 		return false
 
 	## 子弹根据贝塞尔曲线的路径更新位置
-	bullet.global_position = start_global_pos.bezier_interpolate(start_control_point, second_control_point, end_global_pos, eased_t)
+	bullet.global_position = destination
 
 	return true
 

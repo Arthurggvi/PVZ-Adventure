@@ -8,6 +8,7 @@ const PATHS: Dictionary[String, String] = {
 	"ice": "res://scenes/fx/ice_effect.tscn",
 	"fire": "res://scenes/fx/fire_pea_impact.tscn",
 	"butter": "res://scenes/fx/butter_splat.tscn",
+	"time_warp": "res://scenes/fx/thymewarp_zombie.tscn",
 }
 ## 原版阳光纹理只用作示意标记，不创建可拾取对象。
 const SUN_PATH: String = "res://assets/reanim/Sun1.png"
@@ -15,6 +16,8 @@ const SUN_PATH: String = "res://assets/reanim/Sun1.png"
 var _visuals: Dictionary[String, Node2D] = {}
 ## 灼烧的原生单次动画，由舞台手动采样形成循环。
 var _fire_player: AnimationPlayer
+## 回溯使用原版双向光圈，图鉴只按本地进度采样。
+var _warp_player: AnimationPlayer
 ## 冰解体的原生粒子实例，只有本视口内的视觉数据。
 var _shards: GPUParticles2D
 ## 上一帧的冻结显示状态，用于仅在解冻边界发射一次碎片。
@@ -24,12 +27,14 @@ var _was_iced: bool = false
 static func required_resource_paths(entry: Dictionary) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray() # 当前条目唯一依赖列表。
 	var id: StringName = entry.get("preview_id", &"") # 稳定机制身份。
-	if id in [&"ice_freeze", &"freeze_charge", &"negative_immunity"]:
+	if id in [&"ice_freeze", &"freeze_charge", &"negative_immunity", &"ice_shell", &"negative_suppression", &"statue_mark", &"control_immunity"]:
 		result.append(PATHS["ice"])
-	if id in [&"burn", &"deep_cold"]:
+	if id in [&"burn", &"deep_cold", &"flashover", &"ghost_fire", &"fire_seed"]:
 		result.append(PATHS["fire"])
 	if id == &"butter":
 		result.append(PATHS["butter"])
+	if id == &"time_warp":
+		result.append(PATHS["time_warp"])
 	if id in [&"sun_infusion", &"sun_yield"]:
 		result.append(SUN_PATH)
 	return result
@@ -56,6 +61,12 @@ func build(entry: Dictionary) -> void:
 			_fire_player.play(&"fire_done")
 			holder.position = Vector2(0, -54)
 			holder.scale = Vector2.ONE * 1.7
+		elif key == "time_warp":
+			_warp_player = AnimationPlayer.new()
+			_warp_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			visual.add_child(_warp_player)
+			_warp_player.add_animation_library(&"", Actor.safe_library(source.get_node(^"AnimationPlayer") as AnimationPlayer, visual))
+			holder.scale = Vector2.ONE * 0.85
 		elif key == "butter":
 			holder.position = Vector2(0, -101)
 			holder.scale = Vector2.ONE * 0.85
@@ -75,6 +86,11 @@ func render_frame(frame: Dictionary, time: float) -> void:
 	if _fire_player != null and _visuals["fire"].visible:
 		var clip: Animation = _fire_player.get_animation(&"fire_done") # 循环沿用实战动画时长。
 		_fire_player.seek(fposmod(time, maxf(clip.length, 0.01)), true)
+	if _warp_player != null and effect == "time_warp":
+		var action := StringName(frame["special"]) # 仅在传入与传出交替时换动作。
+		if _warp_player.current_animation != action:
+			_warp_player.play(action)
+		_warp_player.seek(float(frame["aux"]) * _warp_player.current_animation_length, true)
 	if _was_iced and effect != "ice" and _shards != null:
 		_shards.restart()
 		_shards.emitting = true

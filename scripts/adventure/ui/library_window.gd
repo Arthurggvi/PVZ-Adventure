@@ -11,6 +11,10 @@ const Service = preload("res://scripts/adventure/library/library_service.gd")
 const Feedback = preload("res://scripts/adventure/ui/research_feedback.gd")
 ## 本窗口固定皮肤的动态路径集合。
 const ResourcePaths = preload("res://scripts/adventure/ui/ui_resource_paths.gd")
+## 各页首次实际打开时解释一句，详细规则保留在手册。
+const JourneyGuide = preload("res://scripts/adventure/tutorial/journey_context_guide.gd")
+## 当前窗口独立管理每个页签的短提示。
+var _journey: JourneyGuide
 
 ## 首屏准备只含固定布局；随机货架生成并保存后再按实际书目准备预览。
 static func get_initial_resource_paths() -> PackedStringArray:
@@ -45,6 +49,10 @@ var _closing := false
 var _fade: Tween
 ## 已观察自然日；轮询仅在跨日或首次货架失败后触发保存。
 var _observed_day := ""
+## 移动端购书、换架和消耗材料复用背包已有的模态确认和返回行为。
+const TradeDialog = preload("res://scripts/adventure/ui/inventory_dialog.gd")
+## 当前待确认操作只属于打开的档案，不跨窗口保留。
+var _confirmation: TradeDialog
 
 ## 每日货架成功持久化后，等待当前五本书的实际预览准备完成。
 func is_content_ready() -> bool:
@@ -52,6 +60,8 @@ func is_content_ready() -> bool:
 
 ## 创建窗口并绑定现有档案；只有成功保存后的每日货架才会显示。
 func _ready() -> void:
+	_journey = JourneyGuide.new()
+	add_child(_journey)
 	name = "LibraryWindow"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -75,14 +85,18 @@ func _ready() -> void:
 	timer.start()
 	_sync_day()
 	_render()
+	Global.mobile.bind_modal(self, _fit)
 	resized.connect(_fit)
 	_fit()
 	modulate.a = 0.0
 	_fade = create_tween()
 	_fade.tween_property(self, "modulate:a", 1.0, 0.18)
 
-## 等比居中并为底部工具栏预留空间。
+## 手机在安全区内居中，桌面保留工具栏。
 func _fit() -> void:
+	if Global.mobile.enabled:
+		Global.mobile.fit(_view, View.DESIGN, 10)
+		return
 	var factor: float = maxf(0.1, minf((size.x - 30) / View.DESIGN.x, (size.y - 80) / View.DESIGN.y)) # 全画布保持文字与格子比例。
 	_view.scale = Vector2.ONE * factor
 	_view.position = Vector2((size.x - View.DESIGN.x * factor) * 0.5, (size.y - 64 - View.DESIGN.y * factor) * 0.5)
@@ -102,6 +116,11 @@ func guide_tab(mode: String) -> Control:
 		_on_action("mode", mode)
 	return _view.tab_control(mode)
 
+## [param data] 只指定真实页签，不买书、不刷新货架、不自动投料；成功定位返回 true。
+func focus_target(data: Dictionary) -> bool:
+	var mode: String = str(data.get("mode", "today")) # 当前图书馆只有三个真实操作页。
+	return mode in ["today", "convert", "synthesize"] and guide_tab(mode) != null
+
 ## 从实时库存及货架生成纯展示快照。
 func _render() -> void:
 	if not _is_current():
@@ -120,6 +139,10 @@ func _render() -> void:
 		"target_plant": _target_plant, "target_plants": plants,
 		"available": _service.available(_mode, _selected, _tier) if _mode != "today" else [],
 		"quote": _service.quote(_mode, _selected, _target_plant) if _mode != "today" else {"ready": false}})
+	var hints := {"today": "先看适用植物，再挑转职书。植物到5星可一转。",
+		"convert": "同阶书可换新书。看清结果范围，再确认。",
+		"synthesize": "同植物、同阶的三本书，可以合成下一阶。"} # 仅介绍当前页，不强制切页。
+	_journey.present(self, "guide_library_" + _mode, hints[_mode])
 
 ## 投入首本后按实际等阶筛选定向植物，选书前允许从整个目录挑选。
 func _target_plants() -> Array[int]:
@@ -128,7 +151,7 @@ func _target_plants() -> Array[int]:
 
 ## 处理纯表现层发送的 [param action] 与 [param data]；交易前再次验证档案和实时材料。
 func _on_action(action: String, data: Variant) -> void:
-	if _busy or _closing:
+	if _busy or _closing or is_instance_valid(_confirmation):
 		return
 	if action == "close":
 		request_close()
@@ -178,27 +201,69 @@ func _on_action(action: String, data: Variant) -> void:
 		"retry":
 			_sync_day()
 		"refresh", "buy", "combine":
-			_busy = true
-			var outcome: Dictionary = {} # 所有资产结果都来自事务服务，不提前展示成功。
-			if action == "refresh":
-				outcome = _service.refresh(int(data))
-			elif action == "buy":
-				outcome = _service.buy(int(data.revision), int(data.slot))
-			else:
-				outcome = _service.combine(_mode, _selected, _target_plant)
-			_busy = false
-			if outcome.ok:
-				var gained: String = str(outcome.get("book", "")) # 已保存结果才进入提示及预览。
-				if action == "combine":
-					_selected.clear()
-					_result = gained
-				_feedback.present("书架已更新" if gained.is_empty() else "已获得技能书",
-					"" if gained.is_empty() else "%s · %s" % [View.Names.plant_name(int(Service.Rules.Books.definition(gained).plant_type)), Service.Rules.Books.definition(gained).title], true)
-			else:
-				_feedback.present("操作未完成", str(outcome.message), false)
-				# 午夜前按钮提交时先拒绝收费，再独立刷新免费货架。
-				if AdventureQuestService.today() != _observed_day:
-					_sync_day()
+			if Global.mobile.enabled:
+				_confirm_trade(action, data)
+				return
+			_trade(action, data)
+			return
+	_render()
+
+## 以 [param action] 和 [param data] 记录玩家所见的书架版本与槽位。取消不会消耗货币或书籍。
+func _confirm_trade(action: String, data: Variant) -> void:
+	var heading := "换一批" # 付费刷新会替换未购买的书，需要同时告知次数限制。
+	var message := "花费 %s 金币更换今日书籍？\n每天只能更换一次。" % View.money(Service.Rules.REFRESH_COST) # 价格沿用交易规则。
+	if action == "buy":
+		var shelf := _service.shelf() # 快照变化时重画货架，不把现价交给旧槽位。
+		if shelf.revision != data.revision or int(data.slot) < 0 or int(data.slot) >= shelf.offers.size():
+			_render()
+			return
+		var id := str(shelf.offers[data.slot].id) # 同一本书的名称、阶级和定价一起展示。
+		var book: Dictionary = View.PromotionText.definition(id) # 对应当前语言的书名。
+		heading = "购买技能书"
+		message = "%s · %s\n花费 %s 金币购买「%s」？" % [View.Names.plant_name(int(book.plant_type)),
+			View.tier_name(int(book.tier)), View.money(Service.Rules.PRICES[int(book.tier) - 1]), book.title]
+	elif action == "combine":
+		heading = "转换书籍" if _mode == "convert" else "合成书籍"
+		var names := PackedStringArray() # 列出本次将消耗的材料，允许重复。
+		for id: String in _selected: # 顺序与工作台槽位一致。
+			names.append(View.PromotionText.definition(id).title)
+		message = "将消耗 %d 本技能书\n%s" % [names.size(), "、".join(names)]
+	_confirmation = TradeDialog.new()
+	_confirmation.scroll_message = true
+	_confirmation.setup_confirmation(heading, message, "确认", "取消")
+	_journey.pause(true)
+	_confirmation.closed.connect(func() -> void:
+		_confirmation = null
+		_journey.pause(_closing))
+	_confirmation.confirmed.connect(func(_quantity: int) -> void: _trade(action, data))
+	add_child(_confirmation)
+
+## 提交 [param action] 和 [param data]，版本、余额与材料校验均由原交易服务完成。
+func _trade(action: String, data: Variant) -> void:
+	if _busy or _closing or not _is_current():
+		return
+	_busy = true
+	var outcome: Dictionary = {} # 所有资产结果都来自事务服务，不提前展示成功。
+	if action == "refresh":
+		outcome = _service.refresh(int(data))
+	elif action == "buy":
+		outcome = _service.buy(int(data.revision), int(data.slot))
+	else:
+		outcome = _service.combine(_mode, _selected, _target_plant)
+	_busy = false
+	if outcome.ok:
+		Global.mobile.confirm()
+		var gained: String = str(outcome.get("book", "")) # 已保存结果才进入提示及预览。
+		if action == "combine":
+			_selected.clear()
+			_result = gained
+		_feedback.present("书架已更新" if gained.is_empty() else "已获得技能书",
+			"" if gained.is_empty() else "%s · %s" % [View.Names.plant_name(int(Service.Rules.Books.definition(gained).plant_type)), View.PromotionText.definition(gained).title], true)
+	else:
+		_feedback.present("操作未完成", str(outcome.message), false)
+		# 午夜前按钮提交时先拒绝收费，再独立刷新免费货架。
+		if AdventureQuestService.today() != _observed_day:
+			_sync_day()
 	_render()
 
 ## 同步日期；失败记住本次观察日期，避免每秒重复存档与提示，可手动重试。

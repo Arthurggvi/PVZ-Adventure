@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 当前正式 Boss 派生对象和只读动作时间接口。
 const Duke := preload("res://scripts/character/zombie_boss/sky_duke/z_b_007_sky_duke.gd")
-## 两种号令的实际原画手指锚点与传送的躯体中心，均为 Boss 根节点局部像素。
+## 两种号令的实际原画手指锚点，使用可随格高缩放的 Body 局部像素。
 const MARKS := {
 	&"command": Vector2(-88, -159),
 	&"sky_order": Vector2(-43, -206),
@@ -25,8 +25,12 @@ var cue_seen: bool = false
 var inhaled: bool = false
 ## 传送收束前的世界压波是否已经交付。
 var collapsed: bool = false
-## 人物已完成消隐。场地中已经释放的余波不受此量影响。
+## 人物已消隐或尚未显形。已经分离的场地余波不受此量影响。
 var departed: bool = false
+## 本次入场显形标记到达时的动作秒数，供风暴渐入。
+var arrival_at: float = 0.0
+## 原画精灵提供实际可见性，透明尾帧期间不会留下身体风暴。
+var _art: Sprite2D
 ## 当前装饰性气爆是否已经释放。
 var pressure_released: bool = false
 ## 本轮待机气爆释放时刻，没有可见气爆时为 INF。
@@ -38,6 +42,7 @@ var _random := RandomNumberGenerator.new()
 ## 为 [param host] 登记演出，使用 [param stable_seed] 隔离装饰性气爆的随机序列。
 func _init(host: Duke, stable_seed: int) -> void:
 	actor = host
+	_art = host.get_node_or_null("Body/SkyDukeVisual") as Sprite2D
 	seed_value = stable_seed
 	_random.seed = stable_seed
 
@@ -48,8 +53,8 @@ func begin(name_of_action: StringName) -> void:
 	cue_seen = false
 	inhaled = false
 	collapsed = false
-	if name_of_action == &"idle":
-		departed = false
+	if name_of_action == &"idle" or name_of_action == &"teleport_in":
+		departed = name_of_action == &"teleport_in"
 	_reset_pulse()
 
 
@@ -59,6 +64,11 @@ func finish(name_of_action: StringName) -> void:
 		return
 	departed = name_of_action == &"teleport_out"
 	action = &"idle"
+
+
+## 返回人物是否确有绘制帧，供阶段冲击和常驻风暴共同判断。
+func art_is_visible() -> bool:
+	return is_instance_valid(_art) and _art.texture != null and _art.is_visible_in_tree()
 
 
 ## 读取 [param seconds] 时相。其它实装动作或冲击开启时 [param blocked] 会取消装饰性气爆。
@@ -76,13 +86,13 @@ func idle_pressure_age(seconds: float, blocked: bool) -> float:
 
 ## 返回 [param kind] 对应的手指或胸口世界锚点，适应 Boss 节点的实际朝向。
 func origin(kind: StringName) -> Vector2:
-	return actor.to_global(MARKS.get(kind, CENTER))
+	return actor.body.to_global(MARKS.get(kind, CENTER))
 
 
 ## 返回 [param kind] 的世界传播方向，与 Boss 的水平镜像相容。
 func axis(kind: StringName) -> Vector2:
 	var local_axis: Vector2 = Vector2.UP if kind == &"sky_order" else Vector2.LEFT # 纵向信号和左向阵线各自独立。
-	return actor.global_transform.basis_xform(local_axis).normalized()
+	return actor.body.global_transform.basis_xform(local_axis).normalized()
 
 
 ## 当前动作的 [param age] 下，环境蓄力压暗窗口的归一权重。

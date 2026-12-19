@@ -12,8 +12,9 @@ var _batch: ResourceBatch
 var _current: Dictionary = {}
 
 ## [param target] 为表现容器，[param paths] 为该格实际依赖，[param draw] 只在主线程装配。
-func enqueue(target: Control, paths: PackedStringArray, draw: Callable) -> void:
-	_jobs.append({"target": weakref(target), "paths": paths, "draw": draw})
+## [param failed] 可接手准备失败，在同一队列补排回退资源。
+func enqueue(target: Control, paths: PackedStringArray, draw: Callable, failed: Callable = Callable()) -> void:
+	_jobs.append({"target": weakref(target), "paths": paths, "draw": draw, "failed": failed})
 
 ## 资源准备和主线程装配按帧推进，旧目标和不可见目标不做工作。
 func _process(_delta: float) -> void:
@@ -40,6 +41,7 @@ func _process(_delta: float) -> void:
 		if _batch.start(_current.paths) != OK:
 			AdventureToolbar.retire_resource_batch(_batch)
 			_batch = null
+			_notify_failure()
 			_current = {}
 		elif not _batch.is_running():
 			_complete_current(ResourceLoader.THREAD_LOAD_LOADED) # 已准备的首屏资源无需再人为等待一帧。
@@ -52,13 +54,21 @@ func _complete_current(status: int) -> void:
 		# _batch 在同步绘制返回前保留资源；画面节点接管，不附加永久元数据。
 		if _current.draw.is_valid():
 			_current.draw.call()
-	elif _valid_target(target):
+	elif _valid_target(target) and not _notify_failure():
 		var message := Label.new() # 失败只影响本格预览，关闭和其他操作仍可用。
-		message.text = "预览暂不可用"
+		message.text = Global.localization.revision_text("ui.adventure.ui.prepared_visual_queue._complete_current", "预览暂不可用")
 		message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		target.add_child(message)
 	_batch = null
 	_current = {}
+
+## 把当次失败交给该格的回退动作，返回是否接手。
+func _notify_failure() -> bool:
+	var failed: Callable = _current.failed # 空回调保留通用队列原来的反馈。
+	if not failed.is_valid():
+		return false
+	failed.call()
+	return true
 
 ## 当前可见范围完成后，窗口即可撤下首次打开的反馈。
 func is_content_ready() -> bool:

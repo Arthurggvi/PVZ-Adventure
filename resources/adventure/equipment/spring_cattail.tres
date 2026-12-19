@@ -16,4 +16,3 @@ description = "穿上红白新春中式裙装，角色头像切换为新春小�
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"spring_cattail_barrage"

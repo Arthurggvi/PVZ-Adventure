@@ -1,0 +1,90 @@
+## 离线视觉夹具：原生资源及等阶装配，剥离业务脚本，原生 AnimationPlayer 负责参考采样。
+extends RefCounted
+
+func build(species: int, tier: StringName, pack: bool = true) -> Node2D:
+	var path: String=CharacterRegistry.ZombieInfo[species][CharacterRegistry.ZombieInfoAttribute.ZombieScenes]
+	var scene: PackedScene=load(path)
+	var actor: Zombie000Base=scene.instantiate()
+	actor.curr_zombie_row_type=CharacterRegistry.ZombieRowType.Land
+	var prepared: AdventureZombieTierArt.PreparedAppearance=AdventureZombieTierArt.prepare(actor,tier,pack,AdventureZombieTierArt.can_specialize_land_rig(actor))
+	if prepared.pending_atlas!=null:
+		var job: ZombieSpriteAtlas=prepared.pending_atlas
+		while not job.advance(32*1024*1024):
+			pass
+		assert(job.uploaded_texture()!=null)
+		job.release_work()
+		prepared.pending_atlas=null
+	var reference: Node2D=from_actor(actor)
+	actor.free()
+	return reference
+
+## 真实出生后才存在的等阶分件与当前外观均从正式实例读取。
+func from_actor(actor: Zombie000Base) -> Node2D:
+	var reference := Node2D.new()
+	var body: Node2D=actor.get_node("Body").duplicate(0)
+	reference.add_child(body)
+	# Preserve the native art subtree; no live attack scripts are called by this reference.
+	var player := AnimationPlayer.new()
+	player.name="AnimationPlayer"
+	player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var lib := AnimationLibrary.new()
+	var original: AnimationPlayer=actor.get_node("AnimationPlayer")
+	for name: StringName in original.get_animation_list():
+		var clip: Animation=original.get_animation(name).duplicate() as Animation
+		for index: int in range(clip.get_track_count()-1,-1,-1):
+			var track: NodePath=clip.track_get_path(index)
+			if clip.track_get_type(index)!=Animation.TYPE_VALUE or not str(track).begins_with("Body/BodyCorrect/") or track.get_subname_count()!=1:
+				clip.remove_track(index)
+		lib.add_animation(name,clip)
+	player.add_animation_library(&"",lib)
+	reference.add_child(player)
+	return reference
+
+func seek(reference: Node2D,clip: StringName,time: float) -> void:
+	var player: AnimationPlayer=reference.get_node("AnimationPlayer")
+	if player.current_animation!=clip:
+		player.play(clip)
+	player.seek(time,true,true)
+
+## 依据真实 CanvasItem 绘制顺序收录所有当前可见贴图精灵，不读回或重新绘制原画。
+func parts(reference: Node2D) -> Array[Dictionary]:
+	var out: Array[Dictionary]=[]
+	_walk(reference.get_node("Body"),reference,out)
+	return out
+
+func _walk(node: Node,root: Node2D,out: Array[Dictionary]) -> void:
+	if node is CanvasItem and not node.is_visible_in_tree():
+		return
+	for child: Node in node.get_children():
+		if child is CanvasItem and child.show_behind_parent:
+			_walk(child,root,out)
+	if node is Sprite2D and node.texture!=null:
+		var sprite: Sprite2D=node
+		var color: Color=sprite.self_modulate
+		var parent: Node=sprite
+		while parent is CanvasItem and parent!=root:
+			color*=parent.modulate
+			parent=parent.get_parent()
+		var texture: Texture2D=sprite.texture
+		var tex: Texture2D=texture
+		var rect: Rect2=Rect2(Vector2.ZERO,texture.get_size())
+		var valid: bool=sprite.hframes==1 and sprite.vframes==1 and not sprite.region_enabled and sprite.material==null and not sprite.use_parent_material and sprite.z_index==0 and not sprite.top_level
+		if texture is AtlasTexture:
+			tex=texture.atlas
+			rect=texture.region
+			valid=valid and texture.margin==Rect2()
+		var bounds: Rect2=sprite.get_rect()
+		var transform: Transform2D=root.global_transform.affine_inverse()*sprite.global_transform
+		var corners:=PackedVector2Array([bounds.position,Vector2(bounds.end.x,bounds.position.y),bounds.end,Vector2(bounds.position.x,bounds.end.y)])
+		for i: int in 4:
+			corners[i]=transform*corners[i]
+		var a: Vector2=rect.position/tex.get_size()
+		var b: Vector2=rect.end/tex.get_size()
+		if sprite.flip_h:
+			var temp: float=a.x;a.x=b.x;b.x=temp
+		if sprite.flip_v:
+			var temp: float=a.y;a.y=b.y;b.y=temp
+		out.append({"path":str(root.get_path_to(sprite)),"texture":tex,"uv":PackedVector2Array([a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)]),"corners":corners,"color":color,"valid":valid})
+	for child: Node in node.get_children():
+		if not child is CanvasItem or not child.show_behind_parent:
+			_walk(child,root,out)

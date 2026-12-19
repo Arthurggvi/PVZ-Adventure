@@ -1,0 +1,1712 @@
+{
+  "schema_version": 1,
+  "record_kind": "completed_capture_interpretation_and_coverage",
+  "created_utc": "2026-12-02 23:52:13 UTC",
+  "scope": "Read-only analysis of fixed_profile01 and free_profile01 only. No device writes or benchmarks were performed by this audit.",
+  "engine_version": "4.7.2.stable.official.ed1daf0bf",
+  "selection_and_interpretation_rules": [
+    {
+      "id": "selection",
+      "text": "Select complete interior frames with begin.frame < packet.frame_number < end.frame; deduplicate by frame number. Server and visual denominators differ because visual query results lag."
+    },
+    {
+      "id": "native_identity",
+      "text": "Native rows are identified by the ::0:: signature component and regrouped by the final :: suffix. Godot globally merges native calls by that suffix and retains a first-seen script prefix; the prefix is not caller attribution."
+    },
+    {
+      "id": "elapsed_not_cpu",
+      "text": "Function and native method times are instrumented elapsed times at microsecond resolution, not thread CPU accounting, GPU activity, C++ exclusive costs, or full native call chains. Native methods can call scripts and other methods, so row totals overlap."
+    },
+    {
+      "id": "script_total",
+      "text": "GDScript total_s already includes synchronous callees. Do not add internal_s. Global native collation can attach other callers' native time to a retained script row, allowing internal_s > total_s."
+    },
+    {
+      "id": "script_self",
+      "text": "GDScript self_s subtracts selected timed call paths, but OPCODE_CALL_SELF_BASE does not add the base-call duration to function_call_time; super() work can remain in wrapper self and appear again in its callee. Do not sum script self rows as exclusive CPU."
+    },
+    {
+      "id": "await_calls",
+      "text": "Profiler entry increments call_count when an awaited function continuation resumes. Such counts are execution segments, not object creations or necessarily semantic operations."
+    },
+    {
+      "id": "visual_cpu_scope",
+      "text": "Visual CPU timestamps bracket rendering code. Internal Begin occurs after old GPU-query result readback; waits during that readback are outside the recorded Internal Begin-to-End CPU interval. This interval is not whole-frame CPU time."
+    },
+    {
+      "id": "visual_intervals",
+      "text": "For each canvas, CPU culling interval is Render CanvasItems timestamp minus Cull CanvasItem Tree timestamp; CPU rendering interval is closing < Render Canvas timestamp minus Render CanvasItems timestamp. Sum these disjoint intervals within each visual frame, then compute mean and nearest-rank p95 across frames."
+    },
+    {
+      "id": "visual_before_present",
+      "text": "The through-last-canvas span runs from Internal Begin to the final canvas-end marker in the last rendered viewport. It ends before viewport completion, screen blit and buffer swap; it is not a precise present-start boundary."
+    },
+    {
+      "id": "visual_tail",
+      "text": "In the OpenGL branch, screen blit and gl_end_frame/SwapBuffers occur before < Render Viewport. Thus last-canvas-end to viewport-end includes remaining viewport completion plus blit and presentation. It cannot isolate their individual costs."
+    },
+    {
+      "id": "gpu_clock",
+      "text": "GPU values are glQueryCounter(GL_TIMESTAMP) differences. They are elapsed GPU-clock spans, not busy-time counters. Present synchronization, driver submission/queueing and pipeline idle can affect the tail; the split among these causes is not established. Post-swap query batching into a later submission is a plausible inference, not proven here."
+    },
+    {
+      "id": "ratios",
+      "text": "Only disjoint visual CPU intervals are divided by the sum of the same captured visual frames' Internal Begin-to-End CPU spans. Native rows show calls/frame and inclusive milliseconds/frame; no native or script sums are presented as percentages of exclusive CPU."
+    },
+    {
+      "id": "cross_run",
+      "text": "Fixed and free modes have different pacing and physics catch-up work per rendered frame. Their per-frame differences are descriptive, not the effect of an optimization or a controlled A/B comparison."
+    },
+    {
+      "id": "stop_overflow",
+      "text": "Both runs have complete selected server frames and zero unresolved selected signatures. Stop-time overflow counts exactly match unresolved unique signature IDs in profile_total; accumulated profile_total is excluded from performance aggregation."
+    },
+    {
+      "id": "physics_phase_coverage",
+      "text": "The five physics_2d phases are contiguous elapsed intervals within GodotStep2D::step, not the entire native physics step. The integrate_forces phase includes broadphase->update. Dirty-shape updates in the server wrapper, mass/inertia setup before the first timer, and cleanup/unlock after the final timer are excluded. Setup/solve timers include worker scheduling and completion waits, not aggregate CPU time across workers."
+    },
+    {
+      "id": "physics_queries",
+      "text": "flush_queries includes synchronous body-state and area-monitor callbacks, which can run gameplay and scripts, plus small profiler packaging overhead. Simulation-phase measurements are published on a following query flush. Do not treat this field as pure collision mathematics or add it to overlapping script/native method totals."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Global native-call collation",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript.cpp",
+      "source_path": "modules/gdscript/gdscript.cpp",
+      "line_start": 2392,
+      "line_end": 2419,
+      "excerpt": "\t// Only use the name of the function (ie signature.split[2]).\n\tHashMap<String, GDScriptFunction::Profile::NativeProfile *> seen_nat_calls;\n\tSelfList<GDScriptFunction> *elem = function_list.first();\n\twhile (elem) {\n\t\tHashMap<String, GDScriptFunction::Profile::NativeProfile> *nat_calls = p_accumulated ? &elem->self()->profile.native_calls : &elem->self()->profile.last_native_calls;\n\t\tHashMap<String, GDScriptFunction::Profile::NativeProfile>::Iterator it = nat_calls->begin();\n\n\t\twhile (it != nat_calls->end()) {\n\t\t\tVector<String> sig = it->value.signature.split(\"::\");\n\t\t\tHashMap<String, GDScriptFunction::Profile::NativeProfile *>::ConstIterator already_found = seen_nat_calls.find(sig[2]);\n\t\t\tif (already_found) {\n\t\t\t\talready_found->value->total_time += it->value.total_time;\n\t\t\t\talready_found->value->call_count += it->value.call_count;\n\t\t\t\telem->self()->profile.last_native_calls.remove(it);\n\t\t\t} else {\n\t\t\t\tseen_nat_calls.insert(sig[2], &it->value);\n\t\t\t}\n\t\t\t++it;\n\t\t}\n\t\telem = elem->next();\n\t}\n#endif\n}\n\nstruct GDScriptDepSort {\n\t//must support sorting so inheritance works properly (parent must be reloaded first)\n\tbool operator()(const Ref<GDScript> &A, const Ref<GDScript> &B) const {\n\t\tif (A == B) {"
+    },
+    {
+      "id": "S2",
+      "title": "GDScript elapsed total and reported self",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_vm.cpp",
+      "source_path": "modules/gdscript/gdscript_vm.cpp",
+      "line_start": 3999,
+      "line_end": 4009,
+      "excerpt": "#ifdef DEBUG_ENABLED\n\tif (GDScriptLanguage::get_singleton()->profiling) {\n\t\tuint64_t time_taken = OS::get_singleton()->get_ticks_usec() - function_start_time;\n\t\tprofile.total_time.add(time_taken);\n\t\tprofile.self_time.add(time_taken - function_call_time);\n\t\tprofile.frame_total_time.add(time_taken);\n\t\tprofile.frame_self_time.add(time_taken - function_call_time);\n\t\tif (Thread::get_caller_id() == Thread::get_main_id()) {\n\t\t\tGDScriptLanguage::get_singleton()->script_frame_time += time_taken - function_call_time;\n\t\t}\n\t}"
+    },
+    {
+      "id": "S3",
+      "title": "Base/super invocation path without child-time subtraction",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_vm.cpp",
+      "source_path": "modules/gdscript/gdscript_vm.cpp",
+      "line_start": 2494,
+      "line_end": 2566,
+      "excerpt": "\t\t\tOPCODE(OPCODE_CALL_SELF_BASE) {\n\t\t\t\tLOAD_INSTRUCTION_ARGS\n\t\t\t\tCHECK_SPACE(3 + instr_arg_count);\n\n\t\t\t\tip += instr_arg_count;\n\n\t\t\t\tint argc = _code_ptr[ip + 1];\n\t\t\t\tGD_ERR_BREAK(argc < 0);\n\n\t\t\t\tint self_fun = _code_ptr[ip + 2];\n#ifdef DEBUG_ENABLED\n\t\t\t\tif (self_fun < 0 || self_fun >= _global_names_count) {\n\t\t\t\t\terr_text = \"compiler bug, function name not found\";\n\t\t\t\t\tOPCODE_BREAK;\n\t\t\t\t}\n#endif\n\t\t\t\tconst StringName *methodname = &_global_names_ptr[self_fun];\n\n\t\t\t\tGodotProfileZoneScriptSystemCall(methodname, source, name, *methodname, line);\n\n\t\t\t\tVariant **argptrs = instruction_args;\n\n\t\t\t\tGET_INSTRUCTION_ARG(dst, argc);\n\n\t\t\t\tconst GDScript *gds = _script;\n\n\t\t\t\tHashMap<StringName, GDScriptFunction *>::ConstIterator E;\n\t\t\t\twhile (gds->base.ptr()) {\n\t\t\t\t\tgds = gds->base.ptr();\n\t\t\t\t\tE = gds->member_functions.find(*methodname);\n\t\t\t\t\tif (E) {\n\t\t\t\t\t\tbreak;\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\tCallable::CallError err;\n\n\t\t\t\tif (E) {\n\t\t\t\t\t*dst = E->value->call(p_instance, (const Variant **)argptrs, argc, err);\n\t\t\t\t} else if (gds->native.ptr()) {\n\t\t\t\t\tif (*methodname != GDScriptLanguage::get_singleton()->strings._init) {\n\t\t\t\t\t\tMethodBind *mb = ClassDB::get_method(gds->native->get_name(), *methodname);\n\t\t\t\t\t\tif (!mb) {\n\t\t\t\t\t\t\terr.error = Callable::CallError::CALL_ERROR_INVALID_METHOD;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t*dst = mb->call(p_instance->owner, (const Variant **)argptrs, argc, err);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\terr.error = Callable::CallError::CALL_OK;\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\tif (*methodname != GDScriptLanguage::get_singleton()->strings._init) {\n\t\t\t\t\t\terr.error = Callable::CallError::CALL_ERROR_INVALID_METHOD;\n\t\t\t\t\t} else {\n\t\t\t\t\t\terr.error = Callable::CallError::CALL_OK;\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\tif (err.error != Callable::CallError::CALL_OK) {\n\t\t\t\t\tString methodstr = *methodname;\n\t\t\t\t\terr_text = _get_call_error(\"function '\" + methodstr + \"'\", (const Variant **)argptrs, argc, *dst, err);\n\n\t\t\t\t\tOPCODE_BREAK;\n\t\t\t\t}\n\n\t\t\t\tip += 3;\n\t\t\t}\n\t\t\tDISPATCH_OPCODE;\n\n\t\t\tOPCODE(OPCODE_AWAIT) {\n\t\t\t\tCHECK_SPACE(2);\n\n\t\t\t\t// Do the one-shot connect."
+    },
+    {
+      "id": "S4",
+      "title": "Per-frame internal_time populated after global native collation",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript.cpp",
+      "source_path": "modules/gdscript/gdscript.cpp",
+      "line_start": 2348,
+      "line_end": 2386,
+      "excerpt": "int GDScriptLanguage::profiling_get_frame_data(ProfilingInfo *p_info_arr, int p_info_max) {\n\tint current = 0;\n\n#ifdef DEBUG_ENABLED\n\tMutexLock lock(mutex);\n\n\tprofiling_collate_native_call_data(false);\n\tSelfList<GDScriptFunction> *elem = function_list.first();\n\twhile (elem) {\n\t\tif (current >= p_info_max) {\n\t\t\tbreak;\n\t\t}\n\t\tif (elem->self()->profile.last_frame_call_count > 0) {\n\t\t\tint last_non_internal = current;\n\t\t\tp_info_arr[current].call_count = elem->self()->profile.last_frame_call_count;\n\t\t\tp_info_arr[current].self_time = elem->self()->profile.last_frame_self_time;\n\t\t\tp_info_arr[current].total_time = elem->self()->profile.last_frame_total_time;\n\t\t\tp_info_arr[current].signature = elem->self()->profile.signature;\n\t\t\tcurrent++;\n\n\t\t\tint nat_time = 0;\n\t\t\tHashMap<String, GDScriptFunction::Profile::NativeProfile>::ConstIterator nat_calls = elem->self()->profile.last_native_calls.begin();\n\t\t\twhile (nat_calls) {\n\t\t\t\tp_info_arr[current].call_count = nat_calls->value.call_count;\n\t\t\t\tp_info_arr[current].total_time = nat_calls->value.total_time;\n\t\t\t\tp_info_arr[current].self_time = nat_calls->value.total_time;\n\t\t\t\tp_info_arr[current].internal_time = nat_calls->value.total_time;\n\t\t\t\tp_info_arr[current].signature = nat_calls->value.signature;\n\t\t\t\tnat_time += nat_calls->value.total_time;\n\t\t\t\tcurrent++;\n\t\t\t\t++nat_calls;\n\t\t\t}\n\t\t\tp_info_arr[last_non_internal].internal_time = nat_time;\n\t\t}\n\t\telem = elem->next();\n\t}\n#endif\n\n\treturn current;"
+    },
+    {
+      "id": "S5",
+      "title": "Native signature construction",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_vm.cpp",
+      "source_path": "modules/gdscript/gdscript_vm.cpp",
+      "line_start": 107,
+      "line_end": 117,
+      "excerpt": "void GDScriptFunction::_profile_native_call(uint64_t p_t_taken, const String &p_func_name, const String &p_instance_class_name) {\n\tHashMap<String, Profile::NativeProfile>::Iterator inner_prof = profile.native_calls.find(p_func_name);\n\tif (inner_prof) {\n\t\tinner_prof->value.call_count += 1;\n\t} else {\n\t\tString sig = vformat(\"%s::0::%s%s%s\", get_script()->get_script_path(), p_instance_class_name, p_instance_class_name.is_empty() ? \"\" : \".\", p_func_name);\n\t\tinner_prof = profile.native_calls.insert(p_func_name, Profile::NativeProfile{ 1, 0, sig });\n\t}\n\tinner_prof->value.total_time += p_t_taken;\n}\n"
+    },
+    {
+      "id": "S6",
+      "title": "Canvas tree culling and Render CanvasItems marker scopes",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/renderer_canvas_cull.cpp",
+      "source_path": "servers/rendering/renderer_canvas_cull.cpp",
+      "line_start": 71,
+      "line_end": 109,
+      "excerpt": "void RendererCanvasCull::_render_canvas_item_tree(RID p_to_render_target, Canvas::ChildItem *p_child_items, int p_child_item_count, const Transform2D &p_transform, const Rect2 &p_clip_rect, const Color &p_modulate, RendererCanvasRender::Light *p_lights, RendererCanvasRender::Light *p_directional_lights, RSE::CanvasItemTextureFilter p_default_filter, RSE::CanvasItemTextureRepeat p_default_repeat, bool p_snap_2d_vertices_to_pixel, uint32_t p_canvas_cull_mask, RenderingServerTypes::RenderInfo *r_render_info) {\n\tRENDER_TIMESTAMP(\"Cull CanvasItem Tree\");\n\n\t// This is used to avoid passing the camera transform down the rendering\n\t// function calls, as it won't be used in 99% of cases, because the camera\n\t// transform is normally concatenated with the item global transform.\n\t_current_camera_transform = p_transform;\n\n\tmemset(z_list, 0, z_range * sizeof(RendererCanvasRender::Item *));\n\tmemset(z_last_list, 0, z_range * sizeof(RendererCanvasRender::Item *));\n\n\tfor (int i = 0; i < p_child_item_count; i++) {\n\t\t_cull_canvas_item(p_child_items[i].item, p_transform, p_clip_rect, Color(1, 1, 1, 1), 0, z_list, z_last_list, nullptr, nullptr, false, p_canvas_cull_mask, Point2(), 1, nullptr);\n\t}\n\n\tRendererCanvasRender::Item *list = nullptr;\n\tRendererCanvasRender::Item *list_end = nullptr;\n\n\tfor (int i = 0; i < z_range; i++) {\n\t\tif (!z_list[i]) {\n\t\t\tcontinue;\n\t\t}\n\t\tif (!list) {\n\t\t\tlist = z_list[i];\n\t\t\tlist_end = z_last_list[i];\n\t\t} else {\n\t\t\tlist_end->next = z_list[i];\n\t\t\tlist_end = z_last_list[i];\n\t\t}\n\t}\n\n\tRENDER_TIMESTAMP(\"Render CanvasItems\");\n\n\tbool sdf_flag;\n\tRSG::canvas_render->canvas_render_items(p_to_render_target, list, p_modulate, p_lights, p_directional_lights, p_transform, p_default_filter, p_default_repeat, p_snap_2d_vertices_to_pixel, sdf_flag, r_render_info);\n\tif (sdf_flag) {\n\t\tsdf_used = true;\n\t}\n}"
+    },
+    {
+      "id": "S7",
+      "title": "Canvas begin/end markers",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/renderer_viewport.cpp",
+      "source_path": "servers/rendering/renderer_viewport.cpp",
+      "line_start": 712,
+      "line_end": 719,
+      "excerpt": "\t\t\tRENDER_TIMESTAMP(\"> Render Canvas \" + itos(canvas_idx));\n\n\t\t\tRSG::canvas->render_canvas(p_viewport->render_target, canvas, xform, canvas_lights, canvas_directional_lights, clip_rect, p_viewport->texture_filter, p_viewport->texture_repeat, p_viewport->snap_2d_transforms_to_pixel, p_viewport->snap_2d_vertices_to_pixel, p_viewport->canvas_cull_mask, &p_viewport->render_info);\n\n\t\t\tRENDER_TIMESTAMP(\"< Render Canvas \" + itos(canvas_idx));\n\n\t\t\tif (RSG::canvas->was_sdf_used()) {\n\t\t\t\tp_viewport->sdf_active = true;"
+    },
+    {
+      "id": "S8",
+      "title": "OpenGL screen blit and swap before viewport-end timestamp",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/renderer_viewport.cpp",
+      "source_path": "servers/rendering/renderer_viewport.cpp",
+      "line_start": 929,
+      "line_end": 959,
+      "excerpt": "\t\t\t_draw_viewport(vp);\n\n\t\t\tif (vp->viewport_to_screen != DisplayServerEnums::INVALID_WINDOW_ID && (!vp->viewport_render_direct_to_screen || !RSG::rasterizer->is_low_end())) {\n\t\t\t\t//copy to screen if set as such\n\t\t\t\tRenderingServerTypes::BlitToScreen blit;\n\t\t\t\tblit.render_target = vp->render_target;\n\t\t\t\tif (vp->viewport_to_screen_rect != Rect2()) {\n\t\t\t\t\tblit.dst_rect = vp->viewport_to_screen_rect;\n\t\t\t\t} else {\n\t\t\t\t\tblit.dst_rect.position = Vector2();\n\t\t\t\t\tblit.dst_rect.size = vp->size;\n\t\t\t\t}\n\n\t\t\t\tif (RSG::rasterizer->is_opengl()) {\n\t\t\t\t\tRSG::rasterizer->blit_render_targets_to_screen(vp->viewport_to_screen, &blit, 1);\n\t\t\t\t\tRSG::rasterizer->gl_end_frame(p_swap_buffers);\n\t\t\t\t} else {\n\t\t\t\t\tVector<RenderingServerTypes::BlitToScreen> *blits = blit_to_screen_list.getptr(vp->viewport_to_screen);\n\t\t\t\t\tif (blits == nullptr) {\n\t\t\t\t\t\tblits = &blit_to_screen_list.insert(vp->viewport_to_screen, Vector<RenderingServerTypes::BlitToScreen>())->value;\n\t\t\t\t\t}\n\t\t\t\t\tblits->push_back(blit);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\n\t\tif (vp->update_mode == RSE::VIEWPORT_UPDATE_ONCE) {\n\t\t\tvp->update_mode = RSE::VIEWPORT_UPDATE_DISABLED;\n\t\t}\n\n\t\tRENDER_TIMESTAMP(\"< Render Viewport \" + itos(i));"
+    },
+    {
+      "id": "S9",
+      "title": "GLES3 end-frame and swap behavior",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_gles3.cpp",
+      "source_path": "drivers/gles3/rasterizer_gles3.cpp",
+      "line_start": 119,
+      "line_end": 130,
+      "excerpt": "void RasterizerGLES3::end_frame(bool p_swap_buffers) {\n\tGLES3::Utilities *utils = GLES3::Utilities::get_singleton();\n\tutils->capture_timestamps_end();\n}\n\nvoid RasterizerGLES3::gl_end_frame(bool p_swap_buffers) {\n\tif (p_swap_buffers) {\n\t\tDisplayServer::get_singleton()->swap_buffers();\n\t} else {\n\t\tglFinish();\n\t}\n}"
+    },
+    {
+      "id": "S10",
+      "title": "GLES3 timestamp queries, delayed readback, Internal Begin/End",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/storage/utilities.cpp",
+      "source_path": "drivers/gles3/storage/utilities.cpp",
+      "line_start": 325,
+      "line_end": 383,
+      "excerpt": "void Utilities::capture_timestamps_begin() {\n\tcapture_timestamp(\"Frame Begin\");\n}\n\nvoid Utilities::capture_timestamp(const String &p_name) {\n\tERR_FAIL_COND(frames[frame].timestamp_count >= max_timestamp_query_elements);\n\n#ifdef GL_API_ENABLED\n\tif (RasterizerUtilGLES3::is_gles_over_gl()) {\n\t\tglQueryCounter(frames[frame].queries[frames[frame].timestamp_count], GL_TIMESTAMP);\n\t}\n#endif // GL_API_ENABLED\n\n\tframes[frame].timestamp_names[frames[frame].timestamp_count] = p_name;\n\tframes[frame].timestamp_cpu_values[frames[frame].timestamp_count] = OS::get_singleton()->get_ticks_usec();\n\tframes[frame].timestamp_count++;\n}\n\nvoid Utilities::_capture_timestamps_begin() {\n\t// frame is incremented at the end of the frame so this gives us the queries for frame - 2. By then they should be ready.\n\tif (frames[frame].timestamp_count) {\n#ifdef GL_API_ENABLED\n\t\tif (RasterizerUtilGLES3::is_gles_over_gl()) {\n\t\t\tfor (uint32_t i = 0; i < frames[frame].timestamp_count; i++) {\n\t\t\t\tuint64_t temp = 0;\n\t\t\t\tglGetQueryObjectui64v(frames[frame].queries[i], GL_QUERY_RESULT, &temp);\n\t\t\t\tframes[frame].timestamp_result_values[i] = temp;\n\t\t\t}\n\t\t}\n#endif // GL_API_ENABLED\n\t\tSWAP(frames[frame].timestamp_names, frames[frame].timestamp_result_names);\n\t\tSWAP(frames[frame].timestamp_cpu_values, frames[frame].timestamp_cpu_result_values);\n\t}\n\n\tframes[frame].timestamp_result_count = frames[frame].timestamp_count;\n\tframes[frame].timestamp_count = 0;\n\tframes[frame].index = Engine::get_singleton()->get_frames_drawn();\n\tcapture_timestamp(\"Internal Begin\");\n}\n\nvoid Utilities::capture_timestamps_end() {\n\tcapture_timestamp(\"Internal End\");\n\tframe = (frame + 1) % FRAME_COUNT;\n}\n\nuint32_t Utilities::get_captured_timestamps_count() const {\n\treturn frames[frame].timestamp_result_count;\n}\n\nuint64_t Utilities::get_captured_timestamps_frame() const {\n\treturn frames[frame].index;\n}\n\nuint64_t Utilities::get_captured_timestamp_gpu_time(uint32_t p_index) const {\n\tERR_FAIL_UNSIGNED_INDEX_V(p_index, frames[frame].timestamp_result_count, 0);\n\treturn frames[frame].timestamp_result_values[p_index];\n}\n\nuint64_t Utilities::get_captured_timestamp_cpu_time(uint32_t p_index) const {"
+    },
+    {
+      "id": "S11",
+      "title": "CPU/GPU frame-relative timestamp conversion",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/rendering_server_default.cpp",
+      "source_path": "servers/rendering/rendering_server_default.cpp",
+      "line_start": 143,
+      "line_end": 165,
+      "excerpt": "\t\tuint64_t base_cpu = RSG::utilities->get_captured_timestamp_cpu_time(0);\n\t\tuint64_t base_gpu = RSG::utilities->get_captured_timestamp_gpu_time(0);\n\t\tfor (uint32_t i = 0; i < RSG::utilities->get_captured_timestamps_count(); i++) {\n\t\t\tuint64_t time_cpu = RSG::utilities->get_captured_timestamp_cpu_time(i);\n\t\t\tuint64_t time_gpu = RSG::utilities->get_captured_timestamp_gpu_time(i);\n\n\t\t\tString name = RSG::utilities->get_captured_timestamp_name(i);\n\n\t\t\tif (name.begins_with(\"vp_\")) {\n\t\t\t\tRSG::viewport->handle_timestamp(name, time_cpu, time_gpu);\n\t\t\t}\n\n\t\t\tif (RSG::utilities->capturing_timestamps) {\n\t\t\t\tnew_profile.write[i].gpu_msec = double((time_gpu - base_gpu) / 1000) / 1000.0;\n\t\t\t\tnew_profile.write[i].cpu_msec = double(time_cpu - base_cpu) / 1000.0;\n\t\t\t\tnew_profile.write[i].name = RSG::utilities->get_captured_timestamp_name(i);\n\t\t\t}\n\t\t}\n\n\t\tframe_profile = new_profile;\n\t}\n\n\tframe_profile_frame = RSG::utilities->get_captured_timestamps_frame();"
+    },
+    {
+      "id": "S12",
+      "title": "Windows SwapBuffers and swap interval",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/platform/windows/gl_manager_windows_native.cpp",
+      "source_path": "platform/windows/gl_manager_windows_native.cpp",
+      "line_start": 503,
+      "line_end": 527,
+      "excerpt": "void GLManagerNative_Windows::swap_buffers() {\n\tSwapBuffers(_current_window->hDC);\n}\n\nError GLManagerNative_Windows::initialize() {\n\t_nvapi_setup_profile();\n\treturn OK;\n}\n\nvoid GLManagerNative_Windows::set_use_vsync(DisplayServerEnums::WindowID p_window_id, bool p_use) {\n\tGLWindow &win = get_window(p_window_id);\n\n\tif (&win != _current_window) {\n\t\twindow_make_current(p_window_id);\n\t}\n\n\tif (wglSwapIntervalEXT) {\n\t\twin.use_vsync = p_use;\n\n\t\tif (!wglSwapIntervalEXT(p_use ? 1 : 0)) {\n\t\t\tWARN_PRINT_ONCE(\"Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\");\n\t\t}\n\t} else {\n\t\tWARN_PRINT_ONCE(\"Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\");\n\t}"
+    },
+    {
+      "id": "S13",
+      "title": "Remote warning/error envelope fields",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/core/debugger/debugger_marshalls.cpp",
+      "source_path": "core/debugger/debugger_marshalls.cpp",
+      "line_start": 101,
+      "line_end": 121,
+      "excerpt": "Array DebuggerMarshalls::OutputError::serialize() {\n\tunsigned int size = callstack.size();\n\tArray arr = {\n\t\thr,\n\t\tmin,\n\t\tsec, msec,\n\t\tsource_file,\n\t\tsource_func,\n\t\tsource_line,\n\t\terror,\n\t\terror_descr,\n\t\twarning,\n\t\tsize * 3\n\t};\n\tconst ScriptLanguage::StackInfo *r = callstack.ptr();\n\tfor (int i = 0; i < callstack.size(); i++) {\n\t\tarr.push_back(r[i].file);\n\t\tarr.push_back(r[i].func);\n\t\tarr.push_back(r[i].line);\n\t}\n\treturn arr;"
+    },
+    {
+      "id": "S14",
+      "title": "Remote message-overflow packet creation",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/core/debugger/remote_debugger.cpp",
+      "source_path": "core/debugger/remote_debugger.cpp",
+      "line_start": 199,
+      "line_end": 205,
+      "excerpt": "\tif (n_messages_dropped > 0) {\n\t\tErrorMessage err_msg = _create_overflow_error(\"TOO_MANY_MESSAGES\", \"Too many messages! \" + String::num_int64(n_messages_dropped) + \" messages were dropped. Profiling might misbheave, try raising 'network/limits/debugger/max_queued_messages' in project setting.\");\n\t\tif (_put_msg(\"error\", err_msg.serialize()) == OK) {\n\t\t\tn_messages_dropped = 0;\n\t\t}\n\t}\n"
+    },
+    {
+      "id": "S15",
+      "title": "Function profiler entry counts including resumed continuations",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_vm.cpp",
+      "source_path": "modules/gdscript/gdscript_vm.cpp",
+      "line_start": 737,
+      "line_end": 747,
+      "excerpt": "\tuint64_t function_start_time = 0;\n\tuint64_t function_call_time = 0;\n\n\tif (GDScriptLanguage::get_singleton()->profiling) {\n\t\tfunction_start_time = OS::get_singleton()->get_ticks_usec();\n\t\tfunction_call_time = 0;\n\t\tprofile.call_count.increment();\n\t\tprofile.frame_call_count.increment();\n\t}\n\tbool exit_ok = false;\n\tint variant_address_limits[ADDR_TYPE_MAX] = { _stack_size, _constant_count, p_instance ? (int)p_instance->members.size() : 0 };"
+    },
+    {
+      "id": "S16",
+      "title": "Redraw callback clears pending flag after _draw",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/scene/main/canvas_item.cpp",
+      "source_path": "scene/main/canvas_item.cpp",
+      "line_start": 143,
+      "line_end": 182,
+      "excerpt": "void CanvasItem::_redraw_callback() {\n\tif (!is_inside_tree()) {\n\t\tpending_update = false;\n\t\treturn;\n\t}\n\n\tif (draw_commands_dirty) {\n\t\tRenderingServer::get_singleton()->canvas_item_clear(get_canvas_item());\n\t\tdraw_commands_dirty = false;\n\t}\n\n\tif (is_visible_in_tree()) {\n\t\tdrawing = true;\n\t\tif (oversampling_override > 0 && _is_oversampling_with_scale()) {\n\t\t\tdouble oversampling = oversampling_override * get_viewport()->get_oversampling();\n\t\t\tif (oversampling_override_cache != oversampling) {\n\t\t\t\tTS->reference_oversampling_level(oversampling);\n\t\t\t\tDPITexture::reference_scaling_level(oversampling);\n\t\t\t\tif (oversampling_override_cache > 0) {\n\t\t\t\t\tTS->unreference_oversampling_level(oversampling_override_cache);\n\t\t\t\t\tDPITexture::unreference_scaling_level(oversampling_override_cache);\n\t\t\t\t}\n\t\t\t\toversampling_override_cache = oversampling;\n\t\t\t}\n\t\t\tTextServer::set_current_drawn_item_oversampling(oversampling_override_cache);\n\t\t} else {\n\t\t\tTextServer::set_current_drawn_item_oversampling(get_viewport()->get_oversampling());\n\t\t}\n\t\tcurrent_item_drawn = this;\n\t\tnotification(NOTIFICATION_DRAW);\n\t\temit_signal(SceneStringName(draw));\n\t\tGDVIRTUAL_CALL(_draw);\n\t\tcurrent_item_drawn = nullptr;\n\t\tTextServer::set_current_drawn_item_oversampling(0.0);\n\t\tdrawing = false;\n\t\tdraw_commands_dirty = true;\n\t}\n\tpending_update = false; // Don't change to false until finished drawing (avoid recursive update).\n}\n"
+    },
+    {
+      "id": "S17",
+      "title": "queue_redraw schedules deferred callback",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/scene/main/canvas_item.cpp",
+      "source_path": "scene/main/canvas_item.cpp",
+      "line_start": 553,
+      "line_end": 565,
+      "excerpt": "void CanvasItem::queue_redraw() {\n\tERR_THREAD_GUARD; // Calling from thread is safe.\n\tif (!is_inside_tree()) {\n\t\treturn;\n\t}\n\tif (pending_update) {\n\t\treturn;\n\t}\n\n\tpending_update = true;\n\n\tcallable_mp(this, &CanvasItem::_redraw_callback).call_deferred();\n}"
+    },
+    {
+      "id": "S18",
+      "title": "Deferred queue flushed inside physics iteration and after idle process",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp",
+      "source_path": "main/main.cpp",
+      "line_start": 5013,
+      "line_end": 5066,
+      "excerpt": "\n#if !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)\n\t\tuint64_t navigation_begin = OS::get_singleton()->get_ticks_usec();\n\n#ifndef NAVIGATION_2D_DISABLED\n\t\tGodotProfileZoneGrouped(_profile_zone, \"NavigationServer2D::physics_process\");\n\t\tNavigationServer2D::get_singleton()->physics_process(physics_step * time_scale);\n#endif // NAVIGATION_2D_DISABLED\n#ifndef NAVIGATION_3D_DISABLED\n\t\tGodotProfileZoneGrouped(_profile_zone, \"NavigationServer3D::physics_process\");\n\t\tNavigationServer3D::get_singleton()->physics_process(physics_step * time_scale);\n#endif // NAVIGATION_3D_DISABLED\n\n\t\tnavigation_process_ticks = MAX(navigation_process_ticks, OS::get_singleton()->get_ticks_usec() - navigation_begin); // keep the largest one for reference\n\t\tnavigation_process_max = MAX(OS::get_singleton()->get_ticks_usec() - navigation_begin, navigation_process_max);\n\n\t\tmessage_queue->flush();\n#endif // !defined(NAVIGATION_2D_DISABLED) || !defined(NAVIGATION_3D_DISABLED)\n\n#ifndef PHYSICS_3D_DISABLED\n\t\tGodotProfileZoneGrouped(_profile_zone, \"3D physics\");\n\t\tPhysicsServer3D::get_singleton()->end_sync();\n\t\tPhysicsServer3D::get_singleton()->step(physics_step * time_scale);\n#endif // PHYSICS_3D_DISABLED\n\n#ifndef PHYSICS_2D_DISABLED\n\t\tGodotProfileZoneGrouped(_profile_zone, \"2D physics\");\n\t\tPhysicsServer2D::get_singleton()->end_sync();\n\t\tPhysicsServer2D::get_singleton()->step(physics_step * time_scale);\n#endif // PHYSICS_2D_DISABLED\n\n\t\tmessage_queue->flush();\n\n\t\tGodotProfileZoneGrouped(_profile_zone, \"main loop iteration end\");\n\t\tOS::get_singleton()->get_main_loop()->iteration_end();\n\n\t\tphysics_process_ticks = MAX(physics_process_ticks, OS::get_singleton()->get_ticks_usec() - physics_begin); // keep the largest one for reference\n\t\tphysics_process_max = MAX(OS::get_singleton()->get_ticks_usec() - physics_begin, physics_process_max);\n\n\t\tEngine::get_singleton()->_in_physics = false;\n\t}\n\n\tif (Input::get_singleton()->is_agile_input_event_flushing()) {\n\t\tInput::get_singleton()->flush_buffered_events();\n\t}\n\n\tuint64_t process_begin = OS::get_singleton()->get_ticks_usec();\n\n\tGodotProfileZoneGrouped(_profile_zone, \"process\");\n\tif (OS::get_singleton()->get_main_loop()->process(process_step * time_scale)) {\n\t\texit = true;\n\t}\n\tmessage_queue->flush();\n"
+    },
+    {
+      "id": "S19",
+      "title": "OpenGL timestamp-query semantics and endFrameQuery-before-SwapBuffers example",
+      "url": "https://github.com/KhronosGroup/OpenGL-Registry/blob/main/extensions/ARB/ARB_timer_query.txt",
+      "web_refs": [
+        "turn530464359view1",
+        "turn432806424search2"
+      ],
+      "relevant_sections": "QueryCounter description; example 3 around lines431–457"
+    },
+    {
+      "id": "S20",
+      "title": "WGL swap interval specification",
+      "url": "https://registry.khronos.org/OpenGL/extensions/EXT/WGL_EXT_swap_control.txt",
+      "web_refs": [
+        "turn530464359view0"
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "Native physics step wrapper and dirty-shape updates",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/godot_physics_2d/godot_physics_server_2d.cpp",
+      "source_path": "modules/godot_physics_2d/godot_physics_server_2d.cpp",
+      "line_start": 1289,
+      "line_end": 1305,
+      "excerpt": "void GodotPhysicsServer2D::step(real_t p_step) {\n\tif (!active) {\n\t\treturn;\n\t}\n\n\t_update_shapes();\n\n\tisland_count = 0;\n\tactive_objects = 0;\n\tcollision_pairs = 0;\n\tfor (GodotSpace2D *E : active_spaces) {\n\t\tstepper->step(E, p_step);\n\t\tisland_count += E->get_island_count();\n\t\tactive_objects += E->get_active_objects();\n\t\tcollision_pairs += E->get_collision_pairs();\n\t}\n}"
+    },
+    {
+      "id": "S22",
+      "title": "Five physics phase timer boundaries, including broadphase update",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/godot_physics_2d/godot_step_2d.cpp",
+      "source_path": "modules/godot_physics_2d/godot_step_2d.cpp",
+      "line_start": 130,
+      "line_end": 299,
+      "excerpt": "void GodotStep2D::step(GodotSpace2D *p_space, real_t p_delta) {\n\tp_space->lock(); // can't access space during this\n\n\tp_space->setup(); //update inertias, etc\n\n\tp_space->set_last_step(p_delta);\n\n\titerations = p_space->get_solver_iterations();\n\tdelta = p_delta;\n\n\tconst SelfList<GodotBody2D>::List *body_list = &p_space->get_active_body_list();\n\n\t/* INTEGRATE FORCES */\n\n\tuint64_t profile_begtime = OS::get_singleton()->get_ticks_usec();\n\tuint64_t profile_endtime = 0;\n\n\tint active_count = 0;\n\n\tconst SelfList<GodotBody2D> *b = body_list->first();\n\twhile (b) {\n\t\tb->self()->integrate_forces(p_delta);\n\t\tb = b->next();\n\t\tactive_count++;\n\t}\n\n\tp_space->set_active_objects(active_count);\n\n\t// Update the broadphase to register collision pairs.\n\tp_space->update();\n\n\t{ //profile\n\t\tprofile_endtime = OS::get_singleton()->get_ticks_usec();\n\t\tp_space->set_elapsed_time(GodotSpace2D::ELAPSED_TIME_INTEGRATE_FORCES, profile_endtime - profile_begtime);\n\t\tprofile_begtime = profile_endtime;\n\t}\n\n\t/* GENERATE CONSTRAINT ISLANDS FOR MOVING AREAS */\n\n\tuint32_t island_count = 0;\n\n\tconst SelfList<GodotArea2D>::List &aml = p_space->get_moved_area_list();\n\n\twhile (aml.first()) {\n\t\tfor (GodotConstraint2D *E : aml.first()->self()->get_constraints()) {\n\t\t\tGodotConstraint2D *constraint = E;\n\t\t\tif (constraint->get_island_step() == _step) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconstraint->set_island_step(_step);\n\n\t\t\t// Each constraint can be on a separate island for areas as there's no solving phase.\n\t\t\t++island_count;\n\t\t\tif (constraint_islands.size() < island_count) {\n\t\t\t\tconstraint_islands.resize(island_count);\n\t\t\t}\n\t\t\tLocalVector<GodotConstraint2D *> &constraint_island = constraint_islands[island_count - 1];\n\t\t\tconstraint_island.clear();\n\n\t\t\tall_constraints.push_back(constraint);\n\t\t\tconstraint_island.push_back(constraint);\n\t\t}\n\t\tp_space->area_remove_from_moved_list((SelfList<GodotArea2D> *)aml.first()); //faster to remove here\n\t}\n\n\t/* GENERATE CONSTRAINT ISLANDS FOR ACTIVE RIGID BODIES */\n\n\tb = body_list->first();\n\n\tuint32_t body_island_count = 0;\n\n\twhile (b) {\n\t\tGodotBody2D *body = b->self();\n\n\t\tif (body->get_island_step() != _step) {\n\t\t\t++body_island_count;\n\t\t\tif (body_islands.size() < body_island_count) {\n\t\t\t\tbody_islands.resize(body_island_count);\n\t\t\t}\n\t\t\tLocalVector<GodotBody2D *> &body_island = body_islands[body_island_count - 1];\n\t\t\tbody_island.clear();\n\t\t\tbody_island.reserve(BODY_ISLAND_SIZE_RESERVE);\n\n\t\t\t++island_count;\n\t\t\tif (constraint_islands.size() < island_count) {\n\t\t\t\tconstraint_islands.resize(island_count);\n\t\t\t}\n\t\t\tLocalVector<GodotConstraint2D *> &constraint_island = constraint_islands[island_count - 1];\n\t\t\tconstraint_island.clear();\n\t\t\tconstraint_island.reserve(ISLAND_SIZE_RESERVE);\n\n\t\t\t_populate_island(body, body_island, constraint_island);\n\n\t\t\tif (body_island.is_empty()) {\n\t\t\t\t--body_island_count;\n\t\t\t}\n\n\t\t\tif (constraint_island.is_empty()) {\n\t\t\t\t--island_count;\n\t\t\t}\n\t\t}\n\t\tb = b->next();\n\t}\n\n\tp_space->set_island_count((int)island_count);\n\n\t{ //profile\n\t\tprofile_endtime = OS::get_singleton()->get_ticks_usec();\n\t\tp_space->set_elapsed_time(GodotSpace2D::ELAPSED_TIME_GENERATE_ISLANDS, profile_endtime - profile_begtime);\n\t\tprofile_begtime = profile_endtime;\n\t}\n\n\t/* SETUP CONSTRAINTS / PROCESS COLLISIONS */\n\n\tuint32_t total_constraint_count = all_constraints.size();\n\tWorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_setup_constraint, nullptr, total_constraint_count, -1, true, SNAME(\"Physics2DConstraintSetup\"));\n\tWorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);\n\n\t{ //profile\n\t\tprofile_endtime = OS::get_singleton()->get_ticks_usec();\n\t\tp_space->set_elapsed_time(GodotSpace2D::ELAPSED_TIME_SETUP_CONSTRAINTS, profile_endtime - profile_begtime);\n\t\tprofile_begtime = profile_endtime;\n\t}\n\n\t/* PRE-SOLVE CONSTRAINT ISLANDS */\n\n\t// WARNING: This doesn't run on threads, because it involves thread-unsafe processing.\n\tfor (uint32_t island_index = 0; island_index < island_count; ++island_index) {\n\t\t_pre_solve_island(constraint_islands[island_index]);\n\t}\n\n\t/* SOLVE CONSTRAINT ISLANDS */\n\n\t// WARNING: `_solve_island` modifies the constraint islands for optimization purpose,\n\t// their content is not reliable after these calls and shouldn't be used anymore.\n\tgroup_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_solve_island, nullptr, island_count, -1, true, SNAME(\"Physics2DConstraintSolveIslands\"));\n\tWorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);\n\n\t{ //profile\n\t\tprofile_endtime = OS::get_singleton()->get_ticks_usec();\n\t\tp_space->set_elapsed_time(GodotSpace2D::ELAPSED_TIME_SOLVE_CONSTRAINTS, profile_endtime - profile_begtime);\n\t\tprofile_begtime = profile_endtime;\n\t}\n\n\t/* INTEGRATE VELOCITIES */\n\n\tb = body_list->first();\n\twhile (b) {\n\t\tconst SelfList<GodotBody2D> *n = b->next();\n\t\tb->self()->integrate_velocities(p_delta);\n\t\tb = n; // in case it shuts itself down\n\t}\n\n\t/* SLEEP / WAKE UP ISLANDS */\n\n\tfor (uint32_t island_index = 0; island_index < body_island_count; ++island_index) {\n\t\t_check_suspend(body_islands[island_index]);\n\t}\n\n\t{ //profile\n\t\tprofile_endtime = OS::get_singleton()->get_ticks_usec();\n\t\tp_space->set_elapsed_time(GodotSpace2D::ELAPSED_TIME_INTEGRATE_VELOCITIES, profile_endtime - profile_begtime);\n\t\t//profile_begtime=profile_endtime;\n\t}\n\n\tall_constraints.clear();\n\n\tp_space->unlock();\n\t_step++;\n}"
+    },
+    {
+      "id": "S23",
+      "title": "Physics query flush, callback elapsed timer, and phase publication",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/godot_physics_2d/godot_physics_server_2d.cpp",
+      "source_path": "modules/godot_physics_2d/godot_physics_server_2d.cpp",
+      "line_start": 1311,
+      "line_end": 1373,
+      "excerpt": "void GodotPhysicsServer2D::flush_queries() {\n\tif (!active) {\n\t\treturn;\n\t}\n\n\tflushing_queries = true;\n\n\tuint64_t time_beg = OS::get_singleton()->get_ticks_usec();\n\n\tfor (GodotSpace2D *E : active_spaces) {\n\t\tE->call_queries();\n\t}\n\n\tflushing_queries = false;\n\n\tif (EngineDebugger::is_profiling(\"servers\")) {\n\t\tuint64_t total_time[GodotSpace2D::ELAPSED_TIME_MAX];\n\t\tstatic const char *time_name[GodotSpace2D::ELAPSED_TIME_MAX] = {\n\t\t\t\"integrate_forces\",\n\t\t\t\"generate_islands\",\n\t\t\t\"setup_constraints\",\n\t\t\t\"solve_constraints\",\n\t\t\t\"integrate_velocities\"\n\t\t};\n\n\t\tfor (int i = 0; i < GodotSpace2D::ELAPSED_TIME_MAX; i++) {\n\t\t\ttotal_time[i] = 0;\n\t\t}\n\n\t\tfor (const GodotSpace2D *E : active_spaces) {\n\t\t\tfor (int i = 0; i < GodotSpace2D::ELAPSED_TIME_MAX; i++) {\n\t\t\t\ttotal_time[i] += E->get_elapsed_time(GodotSpace2D::ElapsedTime(i));\n\t\t\t}\n\t\t}\n\n\t\tArray values;\n\t\tvalues.resize(GodotSpace2D::ELAPSED_TIME_MAX * 2);\n\t\tfor (int i = 0; i < GodotSpace2D::ELAPSED_TIME_MAX; i++) {\n\t\t\tvalues[i * 2 + 0] = time_name[i];\n\t\t\tvalues[i * 2 + 1] = USEC_TO_SEC(total_time[i]);\n\t\t}\n\t\tvalues.push_back(\"flush_queries\");\n\t\tvalues.push_back(USEC_TO_SEC(OS::get_singleton()->get_ticks_usec() - time_beg));\n\n\t\tvalues.push_front(\"physics_2d\");\n\t\tEngineDebugger::profiler_add_frame_data(\"servers\", values);\n\t}\n}\n\nvoid GodotPhysicsServer2D::end_sync() {\n\tdoing_sync = false;\n}\n\nvoid GodotPhysicsServer2D::finish() {\n\tmemdelete(stepper);\n}\n\nvoid GodotPhysicsServer2D::_update_shapes() {\n\twhile (pending_shape_update_list.first()) {\n\t\tpending_shape_update_list.first()->self()->_shape_changed();\n\t\tpending_shape_update_list.remove(pending_shape_update_list.first());\n\t}\n}"
+    },
+    {
+      "id": "S24",
+      "title": "Body/area callbacks, mass-property setup and broadphase update",
+      "url": "https://github.com/godotengine/godot/blob/4.7.2-stable/modules/godot_physics_2d/godot_space_2d.cpp",
+      "source_path": "modules/godot_physics_2d/godot_space_2d.cpp",
+      "line_start": 1120,
+      "line_end": 1145,
+      "excerpt": "void GodotSpace2D::call_queries() {\n\twhile (state_query_list.first()) {\n\t\tGodotBody2D *b = state_query_list.first()->self();\n\t\tstate_query_list.remove(state_query_list.first());\n\t\tb->call_queries();\n\t}\n\n\twhile (monitor_query_list.first()) {\n\t\tGodotArea2D *a = monitor_query_list.first()->self();\n\t\tmonitor_query_list.remove(monitor_query_list.first());\n\t\ta->call_queries();\n\t}\n}\n\nvoid GodotSpace2D::setup() {\n\tcontact_debug_count = 0;\n\n\twhile (mass_properties_update_list.first()) {\n\t\tmass_properties_update_list.first()->self()->update_mass_properties();\n\t\tmass_properties_update_list.remove(mass_properties_update_list.first());\n\t}\n}\n\nvoid GodotSpace2D::update() {\n\tbroadphase->update();\n}"
+    }
+  ],
+  "runs": [
+    {
+      "run": "fixed_profile01",
+      "input_path": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\fixed_profile01\\profiler.jsonl",
+      "input_bytes": 29948271,
+      "input_sha256": "afc72598bc2072931643da23078d61b887c00f6c68df080fbcf11044b0d0f808",
+      "markers": {
+        "diagnosis:ready": {
+          "data": [
+            {
+              "frame": 664,
+              "tick_usec": 10957936
+            }
+          ],
+          "sequence": 283
+        },
+        "diagnosis:begin": {
+          "data": [
+            {
+              "frame": 685,
+              "physics_frame": 686,
+              "tick_usec": 11479482,
+              "mode": "fixed"
+            }
+          ],
+          "sequence": 825
+        },
+        "diagnosis:end": {
+          "data": [
+            {
+              "frame": 985,
+              "physics_frame": 986,
+              "tick_usec": 20367329
+            }
+          ],
+          "sequence": 1637
+        }
+      },
+      "window_wall_elapsed_s": 8.887847,
+      "marker_physics_step_difference": 300,
+      "coverage": {
+        "selection_rule": "begin.frame < profile.frame_number < end.frame",
+        "expected_interior_frames": 299,
+        "server_total_packets": 321,
+        "selected_server_unique_frames": 299,
+        "selected_server_missing": [],
+        "selected_server_duplicate_count": 0,
+        "selected_server_first": 686,
+        "selected_server_last": 984,
+        "selected_visual_unique_frames": 297,
+        "selected_visual_missing": [
+          983,
+          984
+        ],
+        "selected_visual_duplicate_count": 0,
+        "selected_visual_first": 686,
+        "selected_visual_last": 982,
+        "selected_function_rows": 109828,
+        "selected_unresolved_rows_at_receive": 0,
+        "selected_unresolved_rows_after_all_signatures": 0,
+        "decode_error_count": 0,
+        "max_selected_function_rows_in_one_frame": 477,
+        "sum_reported_selected_frame_time_s": 8.259522
+      },
+      "message_counts": {
+        "set_pid": 1,
+        "output": 18,
+        "error": 261,
+        "window:title": 1,
+        "performance:profile_frame": 15,
+        "diagnosis:ready": 1,
+        "profiler:servers": 2,
+        "profiler:visual": 2,
+        "visual:hardware_info": 2,
+        "servers:function_signature": 2937,
+        "servers:profile_frame": 321,
+        "visual:profile_frame": 321,
+        "diagnosis:begin": 1,
+        "diagnosis:end": 1,
+        "servers:profile_total": 1
+      },
+      "error_audit": {
+        "error_envelope_count": 261,
+        "warning_true_count": 260,
+        "warning_codes": {
+          "INTEGER_DIVISION": 33,
+          "SHADOWED_VARIABLE_BASE_CLASS": 89,
+          "SHADOWED_VARIABLE": 19,
+          "UNUSED_SIGNAL": 21,
+          "UNASSIGNED_VARIABLE": 25,
+          "SHADOWED_GLOBAL_IDENTIFIER": 28,
+          "INCOMPATIBLE_TERNARY": 21,
+          "INT_AS_ENUM_WITHOUT_CAST": 1,
+          "CONFUSABLE_LOCAL_DECLARATION": 16,
+          "REDUNDANT_AWAIT": 1,
+          "UNUSED_PARAMETER": 3,
+          "UNUSED_VARIABLE": 1,
+          "UNREACHABLE_CODE": 1,
+          "STANDALONE_TERNARY": 1
+        },
+        "warning_engine_time_range_s": [
+          0.706,
+          9.259
+        ],
+        "nonwarning_packets": [
+          {
+            "code": "TOO_MANY_MESSAGES",
+            "description": "Too many messages! 8264 messages were dropped. Profiling might misbheave, try raising 'network/limits/debugger/max_queued_messages' in project setting.",
+            "warning": false,
+            "engine_time_s": 20.401,
+            "source_file": "",
+            "source_line": -1,
+            "sequence": 3883,
+            "after_end_marker": true
+          }
+        ],
+        "post_end_message_counts": {
+          "diagnosis:end": 1,
+          "profiler:servers": 1,
+          "profiler:visual": 1,
+          "output": 3,
+          "servers:function_signature": 2240,
+          "servers:profile_total": 1,
+          "visual:hardware_info": 1,
+          "error": 1,
+          "performance:profile_frame": 1
+        },
+        "signatures_before_end": 697,
+        "signatures_after_end": 2240,
+        "profile_total_rows": 11090,
+        "profile_total_unresolved_rows": 8268,
+        "profile_total_unresolved_unique_ids": 8264
+      },
+      "global_native_method_count": 144,
+      "global_native_top10_by_inclusive_elapsed": [
+        {
+          "method": "CanvasItem.draw_arc",
+          "calls": 22672,
+          "inclusive_elapsed_s": 0.20045200000000002,
+          "calls_per_selected_server_frame": 75.82608695652173,
+          "inclusive_ms_per_selected_server_frame": 0.670408026755853,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "CanvasItem.draw_colored_polygon",
+          "calls": 68323,
+          "inclusive_elapsed_s": 0.18606799999999996,
+          "calls_per_selected_server_frame": 228.50501672240802,
+          "inclusive_ms_per_selected_server_frame": 0.6223010033444815,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "PackedScene.instantiate",
+          "calls": 1441,
+          "inclusive_elapsed_s": 0.132558,
+          "calls_per_selected_server_frame": 4.8193979933110365,
+          "inclusive_ms_per_selected_server_frame": 0.4433377926421405,
+          "retained_script_prefix_count": 3,
+          "retained_script_prefix_examples": [
+            "res://scripts/bullet/torchwood_projectile_transfer.gd",
+            "res://scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd",
+            "res://scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd"
+          ],
+          "frames_present": 296
+        },
+        {
+          "method": "Node.add_child",
+          "calls": 1568,
+          "inclusive_elapsed_s": 0.071326,
+          "calls_per_selected_server_frame": 5.2441471571906355,
+          "inclusive_ms_per_selected_server_frame": 0.23854849498327757,
+          "retained_script_prefix_count": 4,
+          "retained_script_prefix_examples": [
+            "res://scripts/bullet/torchwood_projectile_transfer.gd",
+            "res://scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd",
+            "res://scripts/character/plant/lightning_reed_effect_playback.gd"
+          ],
+          "frames_present": 296
+        },
+        {
+          "method": "CanvasItem.draw_polygon",
+          "calls": 13958,
+          "inclusive_elapsed_s": 0.04967799999999998,
+          "calls_per_selected_server_frame": 46.68227424749164,
+          "inclusive_ms_per_selected_server_frame": 0.16614715719063536,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Viewport.get_mouse_position",
+          "calls": 299,
+          "inclusive_elapsed_s": 0.03649,
+          "calls_per_selected_server_frame": 1,
+          "inclusive_ms_per_selected_server_frame": 0.12204013377926422,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/battle/environment/battle_environment_lens.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "AudioStreamPlayer.play",
+          "calls": 71,
+          "inclusive_elapsed_s": 0.022785999999999994,
+          "calls_per_selected_server_frame": 0.23745819397993312,
+          "inclusive_ms_per_selected_server_frame": 0.07620735785953175,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/autoload/sound_manager.gd"
+          ],
+          "frames_present": 42
+        },
+        {
+          "method": "GDScript.new",
+          "calls": 6337,
+          "inclusive_elapsed_s": 0.02183899999999999,
+          "calls_per_selected_server_frame": 21.193979933110366,
+          "inclusive_ms_per_selected_server_frame": 0.07304013377926419,
+          "retained_script_prefix_count": 7,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_detonation_charge_effect.gd",
+            "res://scripts/adventure/research/cactus_effect_layer.gd",
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 290
+        },
+        {
+          "method": "CanvasItem.draw_line",
+          "calls": 130925,
+          "inclusive_elapsed_s": 0.02039299999999999,
+          "calls_per_selected_server_frame": 437.876254180602,
+          "inclusive_ms_per_selected_server_frame": 0.06820401337792639,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Node.reparent",
+          "calls": 446,
+          "inclusive_elapsed_s": 0.01041700000000001,
+          "calls_per_selected_server_frame": 1.491638795986622,
+          "inclusive_ms_per_selected_server_frame": 0.03483946488294317,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/fx/bullet_effect/bullet_effect_000_base.gd"
+          ],
+          "frames_present": 230
+        }
+      ],
+      "global_native_top10_by_calls": [
+        {
+          "method": "Object.is_queued_for_deletion",
+          "calls": 268662,
+          "inclusive_elapsed_s": 0.009032999999999992,
+          "calls_per_selected_server_frame": 898.5351170568562,
+          "inclusive_ms_per_selected_server_frame": 0.030210702341137097,
+          "retained_script_prefix_count": 4,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_detonation_charge_effect.gd",
+            "res://scripts/adventure/adventure_zombie_tier_field.gd",
+            "res://scripts/character/plant/lightning_reed_effect_pool.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Node.is_inside_tree",
+          "calls": 252911,
+          "inclusive_elapsed_s": 0.008866999999999995,
+          "calls_per_selected_server_frame": 845.85618729097,
+          "inclusive_ms_per_selected_server_frame": 0.029655518394648816,
+          "retained_script_prefix_count": 6,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_detonation_charge_effect.gd",
+            "res://scripts/adventure/adventure_zombie_tier_field.gd",
+            "res://scripts/adventure/john_furnace/furnace_actor_light.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "CanvasItem.draw_line",
+          "calls": 130925,
+          "inclusive_elapsed_s": 0.02039299999999999,
+          "calls_per_selected_server_frame": 437.876254180602,
+          "inclusive_ms_per_selected_server_frame": 0.06820401337792639,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Shape2D.get_rect",
+          "calls": 82873,
+          "inclusive_elapsed_s": 0.002979999999999999,
+          "calls_per_selected_server_frame": 277.16722408026754,
+          "inclusive_ms_per_selected_server_frame": 0.009966555183946485,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/umbrella_reflection.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Node.get_tree",
+          "calls": 69528,
+          "inclusive_elapsed_s": 0.0020399999999999984,
+          "calls_per_selected_server_frame": 232.5351170568562,
+          "inclusive_ms_per_selected_server_frame": 0.006822742474916382,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://tools/performance/diagnostic_barrage_probe.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "CanvasItem.draw_colored_polygon",
+          "calls": 68323,
+          "inclusive_elapsed_s": 0.18606799999999996,
+          "calls_per_selected_server_frame": 228.50501672240802,
+          "inclusive_ms_per_selected_server_frame": 0.6223010033444815,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "CanvasItem.get_global_transform_with_canvas",
+          "calls": 64927,
+          "inclusive_elapsed_s": 0.009632,
+          "calls_per_selected_server_frame": 217.14715719063545,
+          "inclusive_ms_per_selected_server_frame": 0.032214046822742474,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/battle/environment/battle_environment_lens.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Node.get_child_count",
+          "calls": 64927,
+          "inclusive_elapsed_s": 0.004573999999999996,
+          "calls_per_selected_server_frame": 217.14715719063545,
+          "inclusive_ms_per_selected_server_frame": 0.01529765886287624,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://tools/performance/diagnostic_barrage_probe.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "Node.get_child",
+          "calls": 64628,
+          "inclusive_elapsed_s": 0.008733000000000005,
+          "calls_per_selected_server_frame": 216.14715719063545,
+          "inclusive_ms_per_selected_server_frame": 0.029207357859531786,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/component_hurt_box.gd"
+          ],
+          "frames_present": 299
+        },
+        {
+          "method": "CanvasItem.get_viewport_rect",
+          "calls": 64628,
+          "inclusive_elapsed_s": 0.004643999999999997,
+          "calls_per_selected_server_frame": 216.14715719063545,
+          "inclusive_ms_per_selected_server_frame": 0.015531772575250827,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/component_hurt_box.gd"
+          ],
+          "frames_present": 299
+        }
+      ],
+      "visual": {
+        "time_units": "milliseconds",
+        "p95_method": "nearest rank ceil(0.95*n), sorted ascending",
+        "main_viewport_index_counts": {
+          "5": 297
+        },
+        "unmatched_canvas_marker_count": 0,
+        "per_frame_interval_statistics": {
+          "internal_end_cpu_timestamp_ms": {
+            "n": 297,
+            "mean": 6.353673400673401,
+            "p50": 6.265,
+            "p95": 7.19,
+            "min": 5.185,
+            "max": 7.748,
+            "sum": 1887.041
+          },
+          "internal_end_gpu_timestamp_ms": {
+            "n": 297,
+            "mean": 20.03193265993266,
+            "p50": 18.057,
+            "p95": 29.51,
+            "min": 10.306,
+            "max": 32.432,
+            "sum": 5949.484
+          },
+          "all_canvases_cull_tree_cpu_ms": {
+            "n": 297,
+            "mean": 1.100094276094276,
+            "p50": 1.0759999999999978,
+            "p95": 1.2940000000000011,
+            "min": 0.8690000000000002,
+            "max": 1.565999999999999,
+            "sum": 326.728
+          },
+          "all_canvases_render_canvasitems_cpu_ms": {
+            "n": 297,
+            "mean": 4.693952861952862,
+            "p50": 4.63,
+            "p95": 5.3180000000000005,
+            "min": 3.7090000000000023,
+            "max": 5.907,
+            "sum": 1394.104
+          },
+          "viewport5_canvas2_cull_cpu_ms": {
+            "n": 297,
+            "mean": 1.0032962962962964,
+            "p50": 0.985,
+            "p95": 1.1780000000000002,
+            "min": 0.772,
+            "max": 1.467,
+            "sum": 297.979
+          },
+          "viewport5_canvas2_render_canvasitems_cpu_ms": {
+            "n": 297,
+            "mean": 4.037138047138047,
+            "p50": 4.0169999999999995,
+            "p95": 4.506,
+            "min": 3.207,
+            "max": 5.34,
+            "sum": 1199.03
+          },
+          "viewport5_canvas2_canvas_total_cpu_ms": {
+            "n": 297,
+            "mean": 5.0410808080808085,
+            "p50": 5.016,
+            "p95": 5.596,
+            "min": 3.9799999999999995,
+            "max": 6.34,
+            "sum": 1497.201
+          },
+          "viewport5_canvas2_canvas_gpu_timestamp_span_ms": {
+            "n": 297,
+            "mean": 2.087983164983165,
+            "p50": 2.06,
+            "p95": 2.625,
+            "min": 0.7789999999999999,
+            "max": 3.5149999999999997,
+            "sum": 620.131
+          },
+          "before_screen_blit_cpu_timestamp_span_ms": {
+            "n": 297,
+            "mean": 5.85923569023569,
+            "p50": 5.772,
+            "p95": 6.656,
+            "min": 4.642,
+            "max": 7.274,
+            "sum": 1740.193
+          },
+          "before_screen_blit_gpu_timestamp_span_ms": {
+            "n": 297,
+            "mean": 5.888420875420875,
+            "p50": 5.833,
+            "p95": 6.923,
+            "min": 2.109,
+            "max": 8.901,
+            "sum": 1748.861
+          },
+          "completion_blit_swap_tail_cpu_ms": {
+            "n": 297,
+            "mean": 0.49152861952861954,
+            "p50": 0.46699999999999964,
+            "p95": 0.6839999999999993,
+            "min": 0.29100000000000037,
+            "max": 1.3759999999999994,
+            "sum": 145.984
+          },
+          "completion_blit_swap_tail_gpu_timestamp_span_ms": {
+            "n": 297,
+            "mean": 14.142161616161616,
+            "p50": 12.102,
+            "p95": 23.439,
+            "min": 4.866,
+            "max": 26.545,
+            "sum": 4200.222
+          }
+        },
+        "ratios_of_disjoint_cpu_intervals": {
+          "canvas_cull_and_render_cpu_intervals_percent_of_internal_cpu_span": 91.19208326687126,
+          "before_screen_blit_cpu_span_percent_of_internal_cpu_span": 92.21808111217508,
+          "completion_blit_swap_cpu_tail_percent_of_internal_cpu_span": 7.7361329192105535
+        },
+        "example_frame822": {
+          "frame": 822,
+          "before_screen_blit_cpu_timestamp_span_ms": 5.641,
+          "before_screen_blit_gpu_timestamp_span_ms": 6.272,
+          "completion_blit_swap_tail_cpu_ms": 0.8200000000000003,
+          "completion_blit_swap_tail_gpu_timestamp_span_ms": 18.403999999999996
+        }
+      },
+      "script_focus_rows": [
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::38::Bullet006PeaFire.attack_once",
+          "calls": 446,
+          "inclusive_elapsed_s": 0.5176530000000001,
+          "reported_self_s": 0.5166569999999998,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 89,
+            "2": 80,
+            "3": 49,
+            "4": 11,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::56::Bullet006PeaFire._attack_enemy",
+          "calls": 446,
+          "inclusive_elapsed_s": 0.3996179999999998,
+          "reported_self_s": 0.07409400000000001,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 89,
+            "2": 80,
+            "3": 49,
+            "4": 11,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::90::_draw",
+          "calls": 506,
+          "inclusive_elapsed_s": 0.17999999999999988,
+          "reported_self_s": 0.07498300000000008,
+          "reported_internal_s": 0.2357460000000001,
+          "per_frame_call_histogram": {
+            "1": 92,
+            "2": 207
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::68::Bullet006PeaFire._attack_zombie",
+          "calls": 446,
+          "inclusive_elapsed_s": 0.07237399999999998,
+          "reported_self_s": 0.071809,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 89,
+            "2": 80,
+            "3": 49,
+            "4": 11,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::82::Bullet006PeaFire._apply_zombie_impact",
+          "calls": 446,
+          "inclusive_elapsed_s": 0.06318000000000004,
+          "reported_self_s": 0.0005860000000000008,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 89,
+            "2": 80,
+            "3": 49,
+            "4": 11,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::14::Bullet006PeaFire._ready",
+          "calls": 474,
+          "inclusive_elapsed_s": 0.010836,
+          "reported_self_s": 0.010068,
+          "reported_internal_s": 0.00015999999999999999,
+          "per_frame_call_histogram": {
+            "1": 104,
+            "2": 70,
+            "3": 55,
+            "4": 11,
+            "5": 3,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::39::emit",
+          "calls": 474,
+          "inclusive_elapsed_s": 0.006797000000000005,
+          "reported_self_s": 0.001159,
+          "reported_internal_s": 0.0003280000000000004,
+          "per_frame_call_histogram": {
+            "1": 104,
+            "2": 70,
+            "3": 55,
+            "4": 11,
+            "5": 3,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::29::Bullet006PeaFire.is_fire_resistant",
+          "calls": 8920,
+          "inclusive_elapsed_s": 0.006123999999999999,
+          "reported_self_s": 0.006123999999999999,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "20": 89,
+            "40": 80,
+            "60": 49,
+            "80": 11,
+            "120": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::80::_process",
+          "calls": 299,
+          "inclusive_elapsed_s": 0.005727999999999999,
+          "reported_self_s": 0.005645999999999995,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 299
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::55::_emit",
+          "calls": 474,
+          "inclusive_elapsed_s": 0.004804,
+          "reported_self_s": 0.002328,
+          "reported_internal_s": 0.002898,
+          "per_frame_call_histogram": {
+            "1": 104,
+            "2": 70,
+            "3": 55,
+            "4": 11,
+            "5": 3,
+            "6": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::13::palette",
+          "calls": 474,
+          "inclusive_elapsed_s": 0.0006450000000000003,
+          "reported_self_s": 0.0004100000000000003,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 104,
+            "2": 70,
+            "3": 55,
+            "4": 11,
+            "5": 3,
+            "6": 1
+          }
+        }
+      ]
+    },
+    {
+      "run": "free_profile01",
+      "input_path": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\free_profile01\\profiler.jsonl",
+      "input_bytes": 22364903,
+      "input_sha256": "f0e36a78540d9c3e3619a972ddc216fd7d776714977cde119c22a092439eefdb",
+      "markers": {
+        "diagnosis:ready": {
+          "data": [
+            {
+              "frame": 4299,
+              "tick_usec": 18097659
+            }
+          ],
+          "sequence": 289
+        },
+        "diagnosis:begin": {
+          "data": [
+            {
+              "frame": 4320,
+              "physics_frame": 731,
+              "tick_usec": 18706881,
+              "mode": "free"
+            }
+          ],
+          "sequence": 850
+        },
+        "diagnosis:end": {
+          "data": [
+            {
+              "frame": 4497,
+              "physics_frame": 1212,
+              "tick_usec": 26719348
+            }
+          ],
+          "sequence": 1400
+        }
+      },
+      "window_wall_elapsed_s": 8.012467,
+      "marker_physics_step_difference": 481,
+      "coverage": {
+        "selection_rule": "begin.frame < profile.frame_number < end.frame",
+        "expected_interior_frames": 176,
+        "server_total_packets": 197,
+        "selected_server_unique_frames": 176,
+        "selected_server_missing": [],
+        "selected_server_duplicate_count": 0,
+        "selected_server_first": 4321,
+        "selected_server_last": 4496,
+        "selected_visual_unique_frames": 174,
+        "selected_visual_missing": [
+          4495,
+          4496
+        ],
+        "selected_visual_duplicate_count": 0,
+        "selected_visual_first": 4321,
+        "selected_visual_last": 4494,
+        "selected_function_rows": 76200,
+        "selected_unresolved_rows_at_receive": 0,
+        "selected_unresolved_rows_after_all_signatures": 0,
+        "decode_error_count": 0,
+        "max_selected_function_rows_in_one_frame": 505,
+        "sum_reported_selected_frame_time_s": 7.58201
+      },
+      "message_counts": {
+        "set_pid": 1,
+        "output": 17,
+        "error": 261,
+        "window:title": 1,
+        "performance:profile_frame": 21,
+        "diagnosis:ready": 1,
+        "profiler:servers": 2,
+        "profiler:visual": 2,
+        "visual:hardware_info": 2,
+        "servers:function_signature": 2760,
+        "servers:profile_frame": 197,
+        "visual:profile_frame": 197,
+        "diagnosis:begin": 1,
+        "diagnosis:end": 1,
+        "servers:profile_total": 1
+      },
+      "error_audit": {
+        "error_envelope_count": 261,
+        "warning_true_count": 260,
+        "warning_codes": {
+          "INTEGER_DIVISION": 33,
+          "SHADOWED_VARIABLE_BASE_CLASS": 89,
+          "SHADOWED_VARIABLE": 19,
+          "UNUSED_SIGNAL": 21,
+          "UNASSIGNED_VARIABLE": 25,
+          "SHADOWED_GLOBAL_IDENTIFIER": 28,
+          "INCOMPATIBLE_TERNARY": 21,
+          "INT_AS_ENUM_WITHOUT_CAST": 1,
+          "CONFUSABLE_LOCAL_DECLARATION": 16,
+          "REDUNDANT_AWAIT": 1,
+          "UNUSED_PARAMETER": 3,
+          "UNUSED_VARIABLE": 1,
+          "UNREACHABLE_CODE": 1,
+          "STANDALONE_TERNARY": 1
+        },
+        "warning_engine_time_range_s": [
+          0.716,
+          16.079
+        ],
+        "nonwarning_packets": [
+          {
+            "code": "TOO_MANY_MESSAGES",
+            "description": "Too many messages! 8447 messages were dropped. Profiling might misbheave, try raising 'network/limits/debugger/max_queued_messages' in project setting.",
+            "warning": false,
+            "engine_time_s": 26.742,
+            "source_file": "",
+            "source_line": -1,
+            "sequence": 3463,
+            "after_end_marker": true
+          }
+        ],
+        "post_end_message_counts": {
+          "diagnosis:end": 1,
+          "profiler:servers": 1,
+          "profiler:visual": 1,
+          "output": 3,
+          "servers:function_signature": 2057,
+          "servers:profile_total": 1,
+          "visual:hardware_info": 1,
+          "error": 1,
+          "performance:profile_frame": 1
+        },
+        "signatures_before_end": 703,
+        "signatures_after_end": 2057,
+        "profile_total_rows": 11095,
+        "profile_total_unresolved_rows": 8447,
+        "profile_total_unresolved_unique_ids": 8447
+      },
+      "global_native_method_count": 144,
+      "global_native_top10_by_inclusive_elapsed": [
+        {
+          "method": "PackedScene.instantiate",
+          "calls": 2276,
+          "inclusive_elapsed_s": 0.19001,
+          "calls_per_selected_server_frame": 12.931818181818182,
+          "inclusive_ms_per_selected_server_frame": 1.079602272727273,
+          "retained_script_prefix_count": 2,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd",
+            "res://scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.draw_arc",
+          "calls": 19976,
+          "inclusive_elapsed_s": 0.18294000000000002,
+          "calls_per_selected_server_frame": 113.5,
+          "inclusive_ms_per_selected_server_frame": 1.0394318181818183,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.draw_colored_polygon",
+          "calls": 56987,
+          "inclusive_elapsed_s": 0.1606890000000001,
+          "calls_per_selected_server_frame": 323.78977272727275,
+          "inclusive_ms_per_selected_server_frame": 0.9130056818181824,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Node.add_child",
+          "calls": 2429,
+          "inclusive_elapsed_s": 0.098775,
+          "calls_per_selected_server_frame": 13.801136363636363,
+          "inclusive_ms_per_selected_server_frame": 0.561221590909091,
+          "retained_script_prefix_count": 3,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/attack_behavior_component/component_attack_bullet_split_pea.gd",
+            "res://scripts/character/plant/lightning_reed_effect_playback.gd",
+            "res://scripts/fx/bullet_effect/bullet_effect_006_pea_fire.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.draw_polygon",
+          "calls": 12692,
+          "inclusive_elapsed_s": 0.04891899999999999,
+          "calls_per_selected_server_frame": 72.11363636363636,
+          "inclusive_ms_per_selected_server_frame": 0.27794886363636356,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/torchwood_pass_visual.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "AudioStreamPlayer.play",
+          "calls": 115,
+          "inclusive_elapsed_s": 0.038530000000000016,
+          "calls_per_selected_server_frame": 0.6534090909090909,
+          "inclusive_ms_per_selected_server_frame": 0.21892045454545464,
+          "retained_script_prefix_count": 2,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/john_furnace/furnace_audio.gd",
+            "res://scripts/autoload/sound_manager.gd"
+          ],
+          "frames_present": 55
+        },
+        {
+          "method": "GDScript.new",
+          "calls": 10480,
+          "inclusive_elapsed_s": 0.03526700000000001,
+          "calls_per_selected_server_frame": 59.54545454545455,
+          "inclusive_ms_per_selected_server_frame": 0.2003806818181819,
+          "retained_script_prefix_count": 5,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd",
+            "res://scripts/adventure/research/torchwood_pass_visual.gd",
+            "res://scripts/adventure/skills/character_skill_runtime.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Viewport.get_mouse_position",
+          "calls": 176,
+          "inclusive_elapsed_s": 0.01942200000000002,
+          "calls_per_selected_server_frame": 1,
+          "inclusive_ms_per_selected_server_frame": 0.11035227272727283,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/battle/environment/battle_environment_lens.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.draw_line",
+          "calls": 119849,
+          "inclusive_elapsed_s": 0.019323000000000003,
+          "calls_per_selected_server_frame": 680.9602272727273,
+          "inclusive_ms_per_selected_server_frame": 0.10978977272727275,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Node.reparent",
+          "calls": 738,
+          "inclusive_elapsed_s": 0.015326999999999988,
+          "calls_per_selected_server_frame": 4.193181818181818,
+          "inclusive_ms_per_selected_server_frame": 0.0870852272727272,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/fx/bullet_effect/bullet_effect_000_base.gd"
+          ],
+          "frames_present": 175
+        }
+      ],
+      "global_native_top10_by_calls": [
+        {
+          "method": "Node.is_inside_tree",
+          "calls": 410355,
+          "inclusive_elapsed_s": 0.014053,
+          "calls_per_selected_server_frame": 2331.5625,
+          "inclusive_ms_per_selected_server_frame": 0.07984659090909091,
+          "retained_script_prefix_count": 5,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_zombie_tier_field.gd",
+            "res://scripts/adventure/john_furnace/furnace_actor_light.gd",
+            "res://scripts/adventure/john_furnace/furnace_ember_contact.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Object.is_queued_for_deletion",
+          "calls": 383207,
+          "inclusive_elapsed_s": 0.011120999999999999,
+          "calls_per_selected_server_frame": 2177.3125,
+          "inclusive_ms_per_selected_server_frame": 0.0631875,
+          "retained_script_prefix_count": 3,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_zombie_tier_field.gd",
+            "res://scripts/character/plant/lightning_reed_effect_pool.gd",
+            "res://scripts/main_game_item/plant_cell.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Shape2D.get_rect",
+          "calls": 134893,
+          "inclusive_elapsed_s": 0.004291999999999998,
+          "calls_per_selected_server_frame": 766.4375,
+          "inclusive_ms_per_selected_server_frame": 0.024386363636363626,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/umbrella_reflection.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.draw_line",
+          "calls": 119849,
+          "inclusive_elapsed_s": 0.019323000000000003,
+          "calls_per_selected_server_frame": 680.9602272727273,
+          "inclusive_ms_per_selected_server_frame": 0.10978977272727275,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/research/cactus_effect_layer.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Node.get_tree",
+          "calls": 109436,
+          "inclusive_elapsed_s": 0.003416999999999999,
+          "calls_per_selected_server_frame": 621.7954545454545,
+          "inclusive_ms_per_selected_server_frame": 0.01941477272727272,
+          "retained_script_prefix_count": 2,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/john_furnace/furnace_hud.gd",
+            "res://tools/performance/diagnostic_barrage_probe.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Node.get_child_count",
+          "calls": 106813,
+          "inclusive_elapsed_s": 0.0072980000000000015,
+          "calls_per_selected_server_frame": 606.8920454545455,
+          "inclusive_ms_per_selected_server_frame": 0.0414659090909091,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://tools/performance/diagnostic_barrage_probe.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.get_global_transform_with_canvas",
+          "calls": 106813,
+          "inclusive_elapsed_s": 0.012168999999999998,
+          "calls_per_selected_server_frame": 606.8920454545455,
+          "inclusive_ms_per_selected_server_frame": 0.06914204545454544,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/battle/environment/battle_environment_lens.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Node.get_child",
+          "calls": 106637,
+          "inclusive_elapsed_s": 0.01208900000000001,
+          "calls_per_selected_server_frame": 605.8920454545455,
+          "inclusive_ms_per_selected_server_frame": 0.06868750000000005,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/component_hurt_box.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "CanvasItem.get_viewport_rect",
+          "calls": 106637,
+          "inclusive_elapsed_s": 0.007682999999999998,
+          "calls_per_selected_server_frame": 605.8920454545455,
+          "inclusive_ms_per_selected_server_frame": 0.04365340909090908,
+          "retained_script_prefix_count": 1,
+          "retained_script_prefix_examples": [
+            "res://scripts/character/components/component_hurt_box.gd"
+          ],
+          "frames_present": 176
+        },
+        {
+          "method": "Object.get_instance_id",
+          "calls": 84390,
+          "inclusive_elapsed_s": 0.002620999999999999,
+          "calls_per_selected_server_frame": 479.4886363636364,
+          "inclusive_ms_per_selected_server_frame": 0.01489204545454545,
+          "retained_script_prefix_count": 2,
+          "retained_script_prefix_examples": [
+            "res://scripts/adventure/adventure_zombie_tier_field.gd",
+            "res://scripts/adventure/john_furnace/furnace_actor_light.gd"
+          ],
+          "frames_present": 176
+        }
+      ],
+      "visual": {
+        "time_units": "milliseconds",
+        "p95_method": "nearest rank ceil(0.95*n), sorted ascending",
+        "main_viewport_index_counts": {
+          "5": 174
+        },
+        "unmatched_canvas_marker_count": 0,
+        "per_frame_interval_statistics": {
+          "internal_end_cpu_timestamp_ms": {
+            "n": 174,
+            "mean": 6.681448275862069,
+            "p50": 6.6575,
+            "p95": 7.534,
+            "min": 5.387,
+            "max": 8.357,
+            "sum": 1162.572
+          },
+          "internal_end_gpu_timestamp_ms": {
+            "n": 174,
+            "mean": 22.913488505747125,
+            "p50": 22.407,
+            "p95": 35.725,
+            "min": 11.787,
+            "max": 46.739,
+            "sum": 3986.947
+          },
+          "all_canvases_cull_tree_cpu_ms": {
+            "n": 174,
+            "mean": 1.174948275862069,
+            "p50": 1.1420000000000008,
+            "p95": 1.4639999999999982,
+            "min": 0.9359999999999984,
+            "max": 1.5839999999999985,
+            "sum": 204.44100000000003
+          },
+          "all_canvases_render_canvasitems_cpu_ms": {
+            "n": 174,
+            "mean": 4.870120689655172,
+            "p50": 4.825499999999999,
+            "p95": 5.5459999999999985,
+            "min": 4.010000000000001,
+            "max": 6.283,
+            "sum": 847.401
+          },
+          "viewport5_canvas2_cull_cpu_ms": {
+            "n": 174,
+            "mean": 1.0626379310344827,
+            "p50": 1.032,
+            "p95": 1.3050000000000002,
+            "min": 0.84,
+            "max": 1.4900000000000002,
+            "sum": 184.899
+          },
+          "viewport5_canvas2_render_canvasitems_cpu_ms": {
+            "n": 174,
+            "mean": 4.065097701149425,
+            "p50": 4.0335,
+            "p95": 4.521000000000001,
+            "min": 3.4650000000000003,
+            "max": 5.229,
+            "sum": 707.327
+          },
+          "viewport5_canvas2_canvas_total_cpu_ms": {
+            "n": 174,
+            "mean": 5.128454022988506,
+            "p50": 5.1235,
+            "p95": 5.705,
+            "min": 4.306,
+            "max": 6.143,
+            "sum": 892.351
+          },
+          "viewport5_canvas2_canvas_gpu_timestamp_span_ms": {
+            "n": 174,
+            "mean": 2.0969827586206895,
+            "p50": 2.09,
+            "p95": 2.4799999999999995,
+            "min": 0.8019999999999996,
+            "max": 3.295,
+            "sum": 364.875
+          },
+          "before_screen_blit_cpu_timestamp_span_ms": {
+            "n": 174,
+            "mean": 6.128408045977012,
+            "p50": 6.1045,
+            "p95": 6.968,
+            "min": 5.015,
+            "max": 7.833,
+            "sum": 1066.343
+          },
+          "before_screen_blit_gpu_timestamp_span_ms": {
+            "n": 174,
+            "mean": 6.182954022988506,
+            "p50": 6.1685,
+            "p95": 7.102,
+            "min": 2.905,
+            "max": 10.308,
+            "sum": 1075.834
+          },
+          "completion_blit_swap_tail_cpu_ms": {
+            "n": 174,
+            "mean": 0.5503678160919541,
+            "p50": 0.5340000000000003,
+            "p95": 0.758,
+            "min": 0.22299999999999986,
+            "max": 0.9089999999999998,
+            "sum": 95.76400000000001
+          },
+          "completion_blit_swap_tail_gpu_timestamp_span_ms": {
+            "n": 174,
+            "mean": 16.728936781609196,
+            "p50": 16.43,
+            "p95": 29.912999999999997,
+            "min": 5.861000000000001,
+            "max": 39.943999999999996,
+            "sum": 2910.835
+          }
+        },
+        "ratios_of_disjoint_cpu_intervals": {
+          "canvas_cull_and_render_cpu_intervals_percent_of_internal_cpu_span": 90.47542861861461,
+          "before_screen_blit_cpu_span_percent_of_internal_cpu_span": 91.7227492146723,
+          "completion_blit_swap_cpu_tail_percent_of_internal_cpu_span": 8.237253262593631
+        },
+        "example_frame822": null
+      },
+      "script_focus_rows": [
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::38::Bullet006PeaFire.attack_once",
+          "calls": 738,
+          "inclusive_elapsed_s": 0.8360020000000002,
+          "reported_self_s": 0.834456,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 6,
+            "2": 32,
+            "3": 28,
+            "4": 31,
+            "5": 38,
+            "6": 21,
+            "7": 10,
+            "8": 7,
+            "9": 2
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::56::Bullet006PeaFire._attack_enemy",
+          "calls": 738,
+          "inclusive_elapsed_s": 0.6550479999999995,
+          "reported_self_s": 0.10832300000000006,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 6,
+            "2": 32,
+            "3": 28,
+            "4": 31,
+            "5": 38,
+            "6": 21,
+            "7": 10,
+            "8": 7,
+            "9": 2
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::90::_draw",
+          "calls": 473,
+          "inclusive_elapsed_s": 0.17203800000000005,
+          "reported_self_s": 0.06998499999999996,
+          "reported_internal_s": 0.2096079999999999,
+          "per_frame_call_histogram": {
+            "1": 7,
+            "2": 65,
+            "3": 80,
+            "4": 24
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::68::Bullet006PeaFire._attack_zombie",
+          "calls": 738,
+          "inclusive_elapsed_s": 0.10588400000000003,
+          "reported_self_s": 0.10496399999999999,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 6,
+            "2": 32,
+            "3": 28,
+            "4": 31,
+            "5": 38,
+            "6": 21,
+            "7": 10,
+            "8": 7,
+            "9": 2
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::82::Bullet006PeaFire._apply_zombie_impact",
+          "calls": 738,
+          "inclusive_elapsed_s": 0.09302700000000001,
+          "reported_self_s": 0.001192000000000001,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 6,
+            "2": 32,
+            "3": 28,
+            "4": 31,
+            "5": 38,
+            "6": 21,
+            "7": 10,
+            "8": 7,
+            "9": 2
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::14::Bullet006PeaFire._ready",
+          "calls": 747,
+          "inclusive_elapsed_s": 0.014845000000000002,
+          "reported_self_s": 0.013876,
+          "reported_internal_s": 0.000003,
+          "per_frame_call_histogram": {
+            "1": 12,
+            "2": 22,
+            "3": 19,
+            "4": 43,
+            "5": 25,
+            "6": 25,
+            "7": 17,
+            "8": 5,
+            "9": 2,
+            "10": 1
+          }
+        },
+        {
+          "signature": "res://scripts/bullet/bullet_006_pea_fire.gd::29::Bullet006PeaFire.is_fire_resistant",
+          "calls": 14760,
+          "inclusive_elapsed_s": 0.010637,
+          "reported_self_s": 0.010637,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "20": 6,
+            "40": 32,
+            "60": 28,
+            "80": 31,
+            "100": 38,
+            "120": 21,
+            "140": 10,
+            "160": 7,
+            "180": 2
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::39::emit",
+          "calls": 747,
+          "inclusive_elapsed_s": 0.008582999999999999,
+          "reported_self_s": 0.0013749999999999988,
+          "reported_internal_s": 0.00045600000000000057,
+          "per_frame_call_histogram": {
+            "1": 12,
+            "2": 22,
+            "3": 19,
+            "4": 43,
+            "5": 25,
+            "6": 25,
+            "7": 17,
+            "8": 5,
+            "9": 2,
+            "10": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::55::_emit",
+          "calls": 747,
+          "inclusive_elapsed_s": 0.0061539999999999945,
+          "reported_self_s": 0.0030180000000000003,
+          "reported_internal_s": 0.001298,
+          "per_frame_call_histogram": {
+            "1": 12,
+            "2": 22,
+            "3": 19,
+            "4": 43,
+            "5": 25,
+            "6": 25,
+            "7": 17,
+            "8": 5,
+            "9": 2,
+            "10": 1
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::80::_process",
+          "calls": 176,
+          "inclusive_elapsed_s": 0.003994999999999998,
+          "reported_self_s": 0.0039549999999999984,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 176
+          }
+        },
+        {
+          "signature": "res://scripts/adventure/research/torchwood_pass_visual.gd::13::palette",
+          "calls": 747,
+          "inclusive_elapsed_s": 0.0007739999999999998,
+          "reported_self_s": 0.000476,
+          "reported_internal_s": 0,
+          "per_frame_call_histogram": {
+            "1": 12,
+            "2": 22,
+            "3": 19,
+            "4": 43,
+            "5": 25,
+            "6": 25,
+            "7": 17,
+            "8": 5,
+            "9": 2,
+            "10": 1
+          }
+        }
+      ]
+    }
+  ],
+  "physics_phase_coverage": {
+    "conclusion": "The five reported native simulation phases do not cover all physics-related work or even the complete native step wrapper.",
+    "included": {
+      "integrate_forces": [
+        "active body force integration",
+        "space->update / broadphase->update"
+      ],
+      "generate_islands": [
+        "moved-area constraint islands",
+        "active-body constraint islands"
+      ],
+      "setup_constraints": [
+        "worker group scheduling",
+        "collision/constraint setup",
+        "wait_for_group_task_completion"
+      ],
+      "solve_constraints": [
+        "serial pre-solve",
+        "worker island solve scheduling",
+        "wait_for_group_task_completion"
+      ],
+      "integrate_velocities": [
+        "body velocity integration",
+        "sleep/wake checks"
+      ]
+    },
+    "excluded_from_five_phase_sum": [
+      "GodotPhysicsServer2D::_update_shapes() before stepper->step",
+      "GodotSpace2D::setup() mass/inertia property updates before profile_begtime",
+      "space lock/setup and step-wrapper bookkeeping",
+      "all_constraints.clear(), space unlock, and step increment after last timer",
+      "scene-to-physics transform/shape updates performed through other API paths",
+      "flush_queries and synchronous state/monitor callbacks"
+    ],
+    "flush_queries_scope": "GodotSpace2D::call_queries dispatches GodotBody2D::call_queries and GodotArea2D::call_queries. Those callbacks may synchronously execute gameplay/scripts; timer also includes small per-phase profiler-array construction.",
+    "publication_timing": "The five stored phase values are read and emitted during a subsequent flush_queries call; multiple physics iterations can append repeated phase names to one server-profiler frame.",
+    "evidence_ids": [
+      "S21",
+      "S22",
+      "S23",
+      "S24"
+    ]
+  }
+}

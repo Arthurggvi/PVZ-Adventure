@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1576" height="544" viewBox="0 0 788 272">
+  <title>星图绘制</title>
+  <defs>
+    <linearGradient id="glass" x1="15" x2="44" y1="10" y2="146" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f3ffff"/>
+      <stop offset=".29" stop-color="#cde9ff"/>
+      <stop offset=".44" stop-color="#a6b7ff"/>
+      <stop offset=".45" stop-color="#ecfbff"/>
+      <stop offset=".65" stop-color="#a9f3f7"/>
+      <stop offset="1" stop-color="#7c89ec"/>
+    </linearGradient>
+    <linearGradient id="cut" x1="0" x2="1" y1="1" y2="0">
+      <stop stop-color="#746af0" stop-opacity="0"/>
+      <stop offset=".31" stop-color="#8c89fb" stop-opacity=".72"/>
+      <stop offset=".64" stop-color="#91fdf3"/>
+      <stop offset=".89" stop-color="#dfffff"/>
+      <stop offset="1" stop-color="#dcfffa" stop-opacity=".13"/>
+    </linearGradient>
+    <linearGradient id="plane" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#7e75db" stop-opacity=".49"/>
+      <stop offset=".53" stop-color="#a5d9f9" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#6ce1ec" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="nodes" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#afa7ff"/>
+      <stop offset=".56" stop-color="#8aaff2"/>
+      <stop offset="1" stop-color="#9af8f2"/>
+    </linearGradient>
+    <g id="point">
+      <path d="M0-13 2.9-3.1 12 0 2.9 3 0 13-2.8 3-12 0-2.8-3Z" fill="#d8faff"/>
+      <path d="M0-13 0 0-12 0-2.8-3Z M0 13 0 0 12 0 2.9 3Z" fill="#a49beb"/>
+      <path d="M0-5 1.1-1 4 0 1.1 1 0 5-1 1-4 0-1-1Z" fill="#fff"/>
+    </g>
+    <g id="word">
+      <g transform="translate(22 29) skewX(-6)">
+        <path fill-rule="evenodd" d="M18 16 100 8 109 13 103 61 96 67 17 74 10 68Z M29 27 28 34 93 28 94 20Z M27 47 25 61 90 55 91 41Z"/>
+        <path d="M26 73 39 71 42 76 30 96 17 104 7 100 9 93Z M30 82 107 73 114 80 109 88 28 98 23 91Z M53 68 67 63 71 67 65 125 56 130 48 124Z M18 103 101 95 105 102 100 110 15 119 11 112Z M3 125 111 115 120 121 112 129 2 139-4 134Z"/>
+      </g>
+      <g transform="translate(142 24) skewX(-6)">
+        <path fill-rule="evenodd" d="M13 22 101 13 111 18 107 120 99 128 10 137 3 130 7 28Z M22 34 18 122 93 115 97 28Z"/>
+        <path d="M45 36 56 31 61 35 49 54 33 64 25 59 27 53Z M48 43 76 39 85 45 78 59 63 75 35 92 25 88 28 80 54 68 67 54 45 58 42 51Z"/>
+        <path d="M48 59 59 53 71 65 86 72 89 80 80 86 61 77Z M45 85 52 79 69 87 71 95 63 99Z M39 103 44 96 67 104 72 110 67 115 56 112Z"/>
+      </g>
+      <g transform="translate(265 19) skewX(-6)">
+        <path d="M24 23 34 16 41 21 21 52 36 49 38 59 10 69 3 65 3 57Z M35 46 47 42 51 46 25 83 43 76 47 81 42 90 7 102 0 95Z
+                 M9 114 42 99 49 101 45 110 8 128 1 123Z"/>
+        <path d="M68 15 82 9 88 13 73 39 51 60 41 55 44 47 59 32Z M79 19 89 16 106 35 123 43 120 52 112 56 92 45Z
+                 M62 55 103 49 109 55 105 62 58 70 53 63Z M53 76 111 68 118 75 112 83 50 93 44 86Z"/>
+        <path d="M64 87 80 79 81 86 66 109 95 102 90 96 100 88 107 94 119 119 116 125 105 129 100 115 49 129 42 121Z"/>
+      </g>
+      <g transform="translate(394 12) skewX(-6)">
+        <path d="M16 19 28 14 34 19 22 45 11 53 3 50 6 40Z M20 37 68 29 75 34 70 43 15 52 10 45Z
+                 M8 58 74 48 78 54 73 63 7 72 0 67Z M36 14 49 7 54 12 49 130 39 138 31 132Z"/>
+        <path d="M11 80 67 69 74 74 72 112 63 122 49 120 46 111 59 107 61 85 21 92 21 115 12 122 3 118 5 87Z
+                 M79 39 91 33 97 38 93 105 86 113 77 109Z M100 17 112 9 119 14 114 119 108 134 94 139 79 133 75 124 86 119 98 125 101 118Z"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- 左侧字图区。薄玻璃中的路径被青白刀锋切开。 -->
+  <g transform="translate(10 5) scale(.957 .906)">
+    <path d="M11 140 64 110 104 119 152 81 230 84 275 51 340 59 405 24 479 35"
+          fill="none" stroke="#9a98ee" stroke-opacity=".49" stroke-width="1.3"/>
+    <path d="M66 142 118 128 165 140 220 123 M325 37 379 18 442 29 487 10"
+          fill="none" stroke="#afb6fe" stroke-opacity=".61" stroke-width="1.6"/>
+    <path d="M4 154 Q207 128 514 12 Q422 84 265 112 100 157 4 154Z" fill="url(#plane)" opacity=".9"/>
+    <path d="M5 155 Q232 118 514 12 Q457 59 315 100 152 143 5 155Z"
+          fill="url(#cut)" opacity=".68"/>
+    <use xlink:href="#word" x="3" y="5.2" fill="#0c123b" stroke="#181b50" stroke-width="7.6" stroke-linejoin="round"/>
+    <use xlink:href="#word" x="2" y="3" fill="#384a88" stroke="#514b8b" stroke-width="3.8" stroke-linejoin="round"/>
+    <use xlink:href="#word" fill="url(#glass)" stroke="#e1eeff" stroke-width=".92" stroke-linejoin="round"/>
+    <path d="M44 55 121 46 M150 48 230 39 M323 78 362 73 M402 71 466 62"
+          fill="none" stroke="#edfaff" stroke-opacity=".80" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M6 155 55 145 84 146 55 151Z M163 137 183 128 186 131 174 136Z
+             M340 109 370 94 374 94 366 101Z M473 68 514 13 513 16 509 35 490 57Z"
+          fill="#ddfff9" opacity=".88"/>
+    <path d="M71 155 93 150 97 153 84 157Z M230 156 250 148 258 150 242 156Z M449 106 466 94 464 101 452 106Z
+             M471 44 475 33 483 30 478 40Z M118 21 126 16 132 16 126 22Z"
+          fill="#a5e9ff" opacity=".73"/>
+    <use xlink:href="#point" transform="translate(25 24) scale(.58)"/>
+    <use xlink:href="#point" transform="translate(251 21) scale(.44)"/>
+    <use xlink:href="#point" transform="translate(379 18) scale(.57)"/>
+    <use xlink:href="#point" transform="translate(483 143) scale(.36)" opacity=".73"/>
+  </g>
+
+  <!-- 右侧入场纹章。用裂缝将星图分成两块斜掠的玻璃。 -->
+  <g transform="translate(528 8)">
+    <path d="M8 175 36 89 107 35 188 16 239 53 176 99 120 119 69 153Z"
+          fill="url(#plane)" stroke="#9598ed" stroke-width="1.4" stroke-opacity=".6"/>
+    <path d="M23 181 86 155 129 133 188 111 249 62 225 153 159 214 61 238 25 213Z"
+          fill="url(#plane)" stroke="#9cddf7" stroke-width="1.3" stroke-opacity=".68"/>
+    <path d="M36 89 70 60 111 78 151 50 188 16 M8 175 62 126 86 127 108 105 M23 181 60 178 100 181 141 161 179 171 225 153
+             M60 178 61 229 100 181 M179 171 159 214 142 192"
+          fill="none" stroke="url(#nodes)" stroke-width="1.25" stroke-opacity=".56"/>
+    <path d="M39 100 79 83 111 104 155 63 203 55 M41 202 73 177 116 183 156 151 206 131 223 100"
+          fill="none" stroke="url(#nodes)" stroke-width="2"/>
+    <path d="M0 218 Q96 149 254 35 Q221 87 121 147 Q66 194 0 218Z" fill="url(#cut)" opacity=".72"/>
+    <path d="M3 214 Q124 132 253 37 Q210 88 124 145 Q55 196 3 214Z" fill="#ddfff8" opacity=".88"/>
+    <path d="M16 220 42 210 40 214 32 221Z M48 194 65 174 74 169 71 181Z M142 127 161 104 178 103 171 113Z
+             M193 105 222 87 219 95 208 105Z M220 54 232 29 242 26 232 46Z M233 100 245 93 244 99 237 106Z"
+          fill="#bdefff" opacity=".86"/>
+    <use xlink:href="#point" transform="translate(39 100) scale(.66)"/>
+    <use xlink:href="#point" transform="translate(79 83) scale(.83)"/>
+    <use xlink:href="#point" transform="translate(111 104) scale(.68)"/>
+    <use xlink:href="#point" transform="translate(155 63) scale(1.13)"/>
+    <use xlink:href="#point" transform="translate(203 55) scale(.72)"/>
+    <use xlink:href="#point" transform="translate(41 202) scale(.57)"/>
+    <use xlink:href="#point" transform="translate(73 177) scale(.98)"/>
+    <use xlink:href="#point" transform="translate(116 183) scale(.63)"/>
+    <use xlink:href="#point" transform="translate(156 151) scale(.79)"/>
+    <use xlink:href="#point" transform="translate(206 131) scale(1.08)"/>
+    <use xlink:href="#point" transform="translate(223 100) scale(.53)"/>
+  </g>
+</svg>

@@ -14,10 +14,13 @@ var _cursor: int = 0
 ## 动作结束后的剩余等待秒数。
 ## 插旗后的独立冷却；转阶段重置行动间隔时仍保留。
 var _flag_cooldown: float = 0.0
+## 号令独立冷却；默认0，原冒险轮转不变。
+var _command_cooldown: float=0.0
 
 ## [param delta] 本帧战斗秒数；普通动作、换行和转阶段期间均继续计时。
 func advance_flag_cooldown(delta: float) -> void:
 	_flag_cooldown = maxf(0.0, _flag_cooldown - delta)
+	_command_cooldown=maxf(0.0,_command_cooldown-delta)
 
 ## [param seconds] 成功插旗后开始计算的冷却秒数。
 func mark_flag_planted(seconds: float) -> void:
@@ -34,9 +37,16 @@ func tick(delta: float, busy: bool, has_flag: bool) -> Action:
 		return Action.CHANGE_LANE
 	if not has_flag and _flag_cooldown <= 0.0:
 		return Action.PLANT_FLAG
-	var action: Action = SKILLS[_cursor] # 本次普通技能叶节点。
-	_cursor = (_cursor + 1) % SKILLS.size()
-	return action
+	for index: int in SKILLS.size(): # 冷却中的号令跳过，其他原生技能继续。
+		var action: Action=SKILLS[_cursor]
+		_cursor=(_cursor+1)%SKILLS.size()
+		if action!=Action.COMMAND or _command_cooldown<=0.0:
+			return action
+	return Action.NONE
+
+## [param seconds] 真实号令发布后开始独立冷却。
+func mark_command(seconds: float) -> void:
+	_command_cooldown=maxf(0.0,seconds)
 
 ## [param action] 刚完成的动作；[param interval] 下一动作等待秒数。
 func complete(action: Action, interval: float) -> void:

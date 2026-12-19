@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/joe/joe_encounter_rules.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+enrage_below_half_health = true
+voltage_stun_bonus = 3.0
+voltage_damage = 200
+phase_two_voltage_damage = 1000
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.joe.encounter"
+boss_type = 9
+timing = 5
+max_health_override = 180000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "joe"
+revision = "1"
+title = "乔"
+description = "约翰兄弟熔炉 · 噩梦 · 18 万生命\n生命低于一半时，乔接管熔炉并进入狂暴。援军和召唤物均为三阶。\n「电压释放」每次命中眩晕 5 秒，一阶段造成 200 点真实伤害，狂暴后提高到 1000 点。"
+stage_number = 109
+phase_kind = 2
+skill_reinforcement_types = Array[int]([1, 5, 7, 23, 24, 25])
+encounter = SubResource("TrialEncounter")

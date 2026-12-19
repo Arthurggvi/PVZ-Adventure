@@ -1,0 +1,321 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_idle_01.webp" id="idle_1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_idle_02.webp" id="idle_2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_flight_01.webp" id="flight_1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_flight_02.webp" id="flight_2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_bite_01.webp" id="bite_1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/rocket_zombie/rocket_bite_02.webp" id="bite_2"]
+
+[sub_resource type="AtlasTexture" id="idle_frame_00"]
+atlas = ExtResource("idle_1")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_01"]
+atlas = ExtResource("idle_1")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_02"]
+atlas = ExtResource("idle_1")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_03"]
+atlas = ExtResource("idle_1")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_04"]
+atlas = ExtResource("idle_1")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_05"]
+atlas = ExtResource("idle_1")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_06"]
+atlas = ExtResource("idle_1")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_07"]
+atlas = ExtResource("idle_1")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_08"]
+atlas = ExtResource("idle_2")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_09"]
+atlas = ExtResource("idle_2")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_10"]
+atlas = ExtResource("idle_2")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_11"]
+atlas = ExtResource("idle_2")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_12"]
+atlas = ExtResource("idle_2")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_13"]
+atlas = ExtResource("idle_2")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_14"]
+atlas = ExtResource("idle_2")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_frame_15"]
+atlas = ExtResource("idle_2")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_00"]
+atlas = ExtResource("flight_1")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_01"]
+atlas = ExtResource("flight_1")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_02"]
+atlas = ExtResource("flight_1")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_03"]
+atlas = ExtResource("flight_1")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_04"]
+atlas = ExtResource("flight_1")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_05"]
+atlas = ExtResource("flight_1")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_06"]
+atlas = ExtResource("flight_1")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_07"]
+atlas = ExtResource("flight_1")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_08"]
+atlas = ExtResource("flight_2")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_09"]
+atlas = ExtResource("flight_2")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_10"]
+atlas = ExtResource("flight_2")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_11"]
+atlas = ExtResource("flight_2")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_12"]
+atlas = ExtResource("flight_2")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_13"]
+atlas = ExtResource("flight_2")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_14"]
+atlas = ExtResource("flight_2")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="flight_frame_15"]
+atlas = ExtResource("flight_2")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_00"]
+atlas = ExtResource("bite_1")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_01"]
+atlas = ExtResource("bite_1")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_02"]
+atlas = ExtResource("bite_1")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_03"]
+atlas = ExtResource("bite_1")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_04"]
+atlas = ExtResource("bite_1")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_05"]
+atlas = ExtResource("bite_1")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_06"]
+atlas = ExtResource("bite_1")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_07"]
+atlas = ExtResource("bite_1")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_08"]
+atlas = ExtResource("bite_2")
+region = Rect2(0, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_09"]
+atlas = ExtResource("bite_2")
+region = Rect2(512, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_10"]
+atlas = ExtResource("bite_2")
+region = Rect2(1024, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_11"]
+atlas = ExtResource("bite_2")
+region = Rect2(1536, 0, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_12"]
+atlas = ExtResource("bite_2")
+region = Rect2(0, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_13"]
+atlas = ExtResource("bite_2")
+region = Rect2(512, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_14"]
+atlas = ExtResource("bite_2")
+region = Rect2(1024, 576, 512, 576)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="bite_frame_15"]
+atlas = ExtResource("bite_2")
+region = Rect2(1536, 576, 512, 576)
+filter_clip = true
+
+[resource]
+animations = [
+{
+"frames": [
+{"duration": 1.0, "texture": SubResource("idle_frame_00")},
+{"duration": 1.0, "texture": SubResource("idle_frame_01")},
+{"duration": 1.0, "texture": SubResource("idle_frame_02")},
+{"duration": 1.0, "texture": SubResource("idle_frame_03")},
+{"duration": 1.0, "texture": SubResource("idle_frame_04")},
+{"duration": 1.0, "texture": SubResource("idle_frame_05")},
+{"duration": 1.0, "texture": SubResource("idle_frame_06")},
+{"duration": 1.0, "texture": SubResource("idle_frame_07")},
+{"duration": 1.0, "texture": SubResource("idle_frame_08")},
+{"duration": 1.0, "texture": SubResource("idle_frame_09")},
+{"duration": 1.0, "texture": SubResource("idle_frame_10")},
+{"duration": 1.0, "texture": SubResource("idle_frame_11")},
+{"duration": 1.0, "texture": SubResource("idle_frame_12")},
+{"duration": 1.0, "texture": SubResource("idle_frame_13")},
+{"duration": 1.0, "texture": SubResource("idle_frame_14")},
+{"duration": 1.0, "texture": SubResource("idle_frame_15")}
+],
+"loop": true,
+"name": &"idle",
+"speed": 12.0
+},
+{
+"frames": [
+{"duration": 1.0, "texture": SubResource("flight_frame_00")},
+{"duration": 1.0, "texture": SubResource("flight_frame_01")},
+{"duration": 1.0, "texture": SubResource("flight_frame_02")},
+{"duration": 1.0, "texture": SubResource("flight_frame_03")},
+{"duration": 1.0, "texture": SubResource("flight_frame_04")},
+{"duration": 1.0, "texture": SubResource("flight_frame_05")},
+{"duration": 1.0, "texture": SubResource("flight_frame_06")},
+{"duration": 1.0, "texture": SubResource("flight_frame_07")},
+{"duration": 1.0, "texture": SubResource("flight_frame_08")},
+{"duration": 1.0, "texture": SubResource("flight_frame_09")},
+{"duration": 1.0, "texture": SubResource("flight_frame_10")},
+{"duration": 1.0, "texture": SubResource("flight_frame_11")},
+{"duration": 1.0, "texture": SubResource("flight_frame_12")},
+{"duration": 1.0, "texture": SubResource("flight_frame_13")},
+{"duration": 1.0, "texture": SubResource("flight_frame_14")},
+{"duration": 1.0, "texture": SubResource("flight_frame_15")}
+],
+"loop": true,
+"name": &"flight",
+"speed": 20.0
+},
+{
+"frames": [
+{"duration": 1.0, "texture": SubResource("bite_frame_00")},
+{"duration": 1.0, "texture": SubResource("bite_frame_01")},
+{"duration": 1.0, "texture": SubResource("bite_frame_02")},
+{"duration": 1.0, "texture": SubResource("bite_frame_03")},
+{"duration": 1.0, "texture": SubResource("bite_frame_04")},
+{"duration": 1.0, "texture": SubResource("bite_frame_05")},
+{"duration": 1.0, "texture": SubResource("bite_frame_06")},
+{"duration": 1.0, "texture": SubResource("bite_frame_07")},
+{"duration": 1.0, "texture": SubResource("bite_frame_08")},
+{"duration": 1.0, "texture": SubResource("bite_frame_09")},
+{"duration": 1.0, "texture": SubResource("bite_frame_10")},
+{"duration": 1.0, "texture": SubResource("bite_frame_11")},
+{"duration": 1.0, "texture": SubResource("bite_frame_12")},
+{"duration": 1.0, "texture": SubResource("bite_frame_13")},
+{"duration": 1.0, "texture": SubResource("bite_frame_14")},
+{"duration": 1.0, "texture": SubResource("bite_frame_15")}
+],
+"loop": true,
+"name": &"bite",
+"speed": 20.0
+}
+]

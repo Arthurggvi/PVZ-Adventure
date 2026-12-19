@@ -1,125 +1,143 @@
-## 豌豆射手冒险转职射击运行时；复用原生攻击组件、动画与子弹注册表。
+## 豌豆转职的单株攻击控制器；原生模拟时钟调度连发，阶段交接不重新绑定活株。
 extends Node
 class_name AdventurePeaPromotionRuntime
 
-## 普通豌豆射手物种 ID；其他豌豆家族不继承该卡的转职书。
-const PEA := 1
-## 无限几何连发的极端安全阈值；达到阈值概率低于二的三十二次方分之一。
-const MAX_CHAIN_SHOTS := 32
-## 额外追射的视觉间隔，单位秒，不改变原射击周期。
-const FOLLOWUP_DELAY := 0.12
-## 关卡场景管理器，由所有者在入树前设置。
-var game: MainGameManager
-## 普通豌豆子弹场景导出的基础伤害，在本局初始化时读取。
+## 几何连发的有限安全预算；单次原生释放最多追加至三十二发。
+const MAX_CHAIN_SHOTS: int = 32
+## 追加发射的固定游戏秒间隔，独立于原生攻速。
+const FOLLOWUP_DELAY: float = 0.12
+## 实际拥有此控制器的转职豌豆。
+var _plant: Plant001PeaShooterSingle
+## 原生攻击组件，随同一株植物进入后续战斗阶段。
+var _attack: AttackComponentBulletBase
+## 冻结配方中的合法事件，只安装非持续协同类词条。
+var _rules: Dictionary = {}
+## 普通豌豆的注册基础伤害。
 var _base_pea_damage: int = 0
-## 每株热血累计射击次数，停止攻击或死亡时清零。
-var _heat: Dictionary[int, int] = {}
-## 已绑定技能的植物实例 ID，防止一株重复连接信号。
-var _bound: Dictionary[int, bool] = {}
+## 自上一次丢失攻击资格后已实际发出的热血计数。
+var _heat: int = 0
 
-## [param battle] 当前战斗场景；本运行时只在冒险关卡注册。
-func setup(battle: MainGameManager) -> void:
-	game = battle
 
-func _ready() -> void:
-	# 从原版子弹场景读取攻击力，避免复制魔法数值与场景资产脱节。
-	var pea_scene: PackedScene = Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet001Pea)
-	if pea_scene == null:
-		push_error("豌豆转职缺少原版豌豆子弹")
-		return
-	var reference: Bullet000NormBase = pea_scene.instantiate() as Bullet000NormBase
-	if reference == null:
-		push_error("豌豆子弹场景类型不兼容")
-		return
-	_base_pea_damage = reference.attack_value
-	reference.free()
-	if not is_instance_valid(game) or not is_instance_valid(game.plant_cell_manager):
-		return
-	for row: Array in game.plant_cell_manager.all_plant_cells:
-		for cell: PlantCell in row:
-			cell.signal_plant_create.connect(_on_plant_created)
-			for entry: Variant in cell.plant_in_cell.values():
-				_bind_plant(entry as Plant000Base)
-
-## [param cell] 已种植的格子；[param plant_type] 原生事件的物种编号。
-func _on_plant_created(cell: PlantCell, plant_type: CharacterRegistry.PlantType) -> void:
-	if int(plant_type) != PEA:
-		return
-	for entry: Variant in cell.plant_in_cell.values():
-		_bind_plant(entry as Plant000Base)
-
-## 使用冻结的卡片快照读取技能；静态效果无需替换原版射击入口。
-func _bind_plant(plant: Plant000Base) -> void:
-	if not is_instance_valid(plant) or int(plant.plant_type) != PEA \
-			or plant.plant_spawn_profile == null:
-		return
-	var id: int = plant.get_instance_id()
-	if _bound.has(id):
-		return
-	var card: PlantCardInstance = PlantCardInstance.from_dict(plant.plant_spawn_profile.snapshot())
-	if card == null:
-		return
-	var rules: Dictionary = {}
-	for effect: Dictionary in AdventurePromotionCatalog.effects(card).events:
-		var kind: String = str(effect.get("kind", ""))
+## [param plant] 为离树真实物种；[param events] 为统一目录已校验的事件集合。
+static func install(plant: Plant001PeaShooterSingle, events: Array[Dictionary]) -> void:
+	var rules: Dictionary = {} # 合法非协同事件由本株攻击组件消费。
+	for event: Dictionary in events:
+		var kind: String = str(event.get("kind", ""))
 		if kind.begins_with("pea_") and kind != "pea_synergy":
-			rules[kind] = effect
+			rules[kind] = event.duplicate(true)
 	if rules.is_empty():
 		return
-	var attack: AttackComponentBulletBase = plant.get_node_or_null("AttackComponent") as AttackComponentBulletBase
-	if attack == null or attack.shoot_override.is_valid():
-		push_error("豌豆转职需要空闲的原生子弹攻击入口")
+	var runtime := AdventurePeaPromotionRuntime.new() # 只有具有攻击转职的实际植物创建控制器。
+	runtime._plant = plant
+	runtime._rules = rules
+	plant.add_child(runtime)
+
+
+func _ready() -> void:
+	if not is_instance_valid(_plant):
 		return
-	_bound[id] = true
-	_heat[id] = 0
-	attack.shoot_override = Callable(self, "_shoot_chain").bind(attack, plant, rules)
-	attack.signal_change_is_attack.connect(_on_attack_status.bind(id))
-	plant.signal_character_death.connect(_on_plant_death.bind(id), CONNECT_ONE_SHOT)
+	if _plant.is_node_ready():
+		_bind()
+	else:
+		_plant.ready.connect(_bind, CONNECT_ONE_SHOT)
 
-## 射击目标丢失后清零热血积累；重新发现目标重新计算。
-func _on_attack_status(active: bool, id: int) -> void:
+
+## 父节点及原生释放时钟就绪后安装一次，不覆盖其他组件的合法接管者。
+func _bind() -> void:
+	_attack = _plant.attack_component
+	_base_pea_damage = Global.bullet_registry.base_attack_value_for_type(BulletRegistry.BulletType.Bullet001Pea)
+	if not is_instance_valid(_attack) or _attack.shoot_override.is_valid() or _base_pea_damage < 0:
+		push_error("豌豆转职需要有效的原生释放入口与子弹资源")
+		return
+	_attack.signal_change_is_attack.connect(_on_attack_status)
+	_plant.signal_cold_frozen_changed.connect(_on_frozen_changed)
+	if is_instance_valid(_plant.plant_cell) and is_instance_valid(_plant.plant_cell.board):
+		_plant.plant_cell.board.plant_activity_changed.connect(_on_activity_changed)
+	_attack.install_shoot_override(_shoot, AttackComponentBulletBase.PayloadTargetRequirement.UNBOUND)
+
+
+## 取消尚未离手的追加发射；已经入树的弹体保留各自冻结的命中规则。
+func _cancel_followups() -> void:
+	_heat = 0
+	if is_instance_valid(_attack):
+		_attack.cancel_simulation_followups()
+
+
+## [param active] 为原生索敌和行动资格；下一次真实攻击重新累计热血。
+func _on_attack_status(active: bool) -> void:
 	if not active:
-		_heat[id] = 0
+		_cancel_followups()
 
-func _on_plant_death(id: int) -> void:
-	_heat.erase(id)
-	_bound.erase(id)
 
-## 动画每次请求发射进入此协程，后续射击保持原有发射信号、音效和弹道参数。
-func _shoot_chain(attack: AttackComponentBulletBase, plant: Plant000Base,
-		rules: Dictionary) -> void:
-	var id: int = plant.get_instance_id()
-	var chain: int = 0
-	while is_instance_valid(plant) and not plant.is_death \
-			and is_instance_valid(attack) and attack.is_attack_res:
-		var fire: bool = rules.has("pea_fire") \
-			and randf() < float(rules["pea_fire"].get("chance", 0.0))
-		var damage_factor: float = 1.0
-		if rules.has("pea_hot_blood"):
-			var heat_rule: Dictionary = rules["pea_hot_blood"]
-			damage_factor += minf(float(heat_rule.get("cap", 0.0)),
-				float(_heat.get(id, 0)) * float(heat_rule.get("step", 0.0)))
-		if fire:
-			damage_factor *= float(rules["pea_fire"].get("damage", 1.0))
-		_fire_once(attack, fire, damage_factor, rules)
-		if rules.has("pea_hot_blood"):
-			_heat[id] = int(_heat.get(id, 0)) + 1
-		chain += 1
-		if chain >= MAX_CHAIN_SHOTS or not rules.has("pea_multishot") \
-				or randf() >= float(rules["pea_multishot"].get("chance", 0.0)):
-			break
-		await get_tree().create_timer(FOLLOWUP_DELAY, false).timeout
+## 冻结前已排队的追射不能在解除冻结后突然补发。
+func _on_frozen_changed() -> void:
+	if _plant.is_cold_frozen():
+		_cancel_followups()
+
+
+## [param plant] 的实际活动封锁切换；仅处理本株真实身份。
+func _on_activity_changed(plant: Plant000Base) -> void:
+	if plant == _plant and plant.is_activity_blocked():
+		_cancel_followups()
+
+
+## 本次原生释放捕获当前战局；后续弹共享战局而非共享已过期的伤害倍率。
+func _shoot() -> void:
+	var chain: RepeaterShotContext = RepeaterShotContext.from_plant(_plant) # 冻结棋盘、轮次和阶段身份。
+	if chain != null:
+		_shoot_next(chain, 0)
+
+
+## [param shot] 的来源仍有实际行动资格且归属 [param attack]；已离手的弹无需此检查。
+static func _can_emit(shot: RepeaterShotContext, attack: AttackComponentBulletBase) -> bool:
+	var plant: Plant000Base = shot.source_plant() if shot != null else null # 不延长已退场来源的生命。
+	return is_instance_valid(plant) and is_instance_valid(attack) and attack.owner == plant \
+		and attack.is_enabling and attack.is_attack_res and not plant.is_cold_frozen() \
+		and not plant.is_activity_blocked() and plant.phase_allows_attack()
+
+
+## [param chain] 是本次连发的战局凭据；[param index] 为已经释放的弹数。
+## 未离手的追加必须仍符合本株行动门禁和原生模拟时钟资格。
+func _shoot_next(chain: RepeaterShotContext, index: int) -> void:
+	if not _can_emit(chain, _attack):
+		return
+	var shot: RepeaterShotContext = RepeaterShotContext.from_plant(_plant) # 每发独立冻结当前增伤。
+	if shot == null:
+		return
+	var fire: bool = _rules.has("pea_fire") and randf() < float(_rules["pea_fire"].get("chance", 0.0)) # 本发独立抽取淬火。
+	var damage_factor: float = 1.0 # 保留原有几何连发与热血公式。
+	if _rules.has("pea_hot_blood"):
+		var heat_rule: Dictionary = _rules["pea_hot_blood"] # 冻结的步长和上限。
+		damage_factor += minf(float(heat_rule.get("cap", 0.0)), float(_heat) * float(heat_rule.get("step", 0.0)))
+	if fire:
+		damage_factor *= float(_rules["pea_fire"].get("damage", 1.0))
+	_fire_once(_attack, fire, damage_factor, _rules, shot)
+	if not _can_emit(chain, _attack):
+		return
+	if _rules.has("pea_hot_blood"):
+		_heat += 1
+	if index + 1 < MAX_CHAIN_SHOTS and _rules.has("pea_multishot") \
+			and randf() < float(_rules["pea_multishot"].get("chance", 0.0)):
+		_attack.schedule_simulation_followup(FOLLOWUP_DELAY, _shoot_next.bind(chain, index + 1))
+
+
+## 真正离场时未完成的追射随原株结束；承托重挂不会重装接管回调。
+func _exit_tree() -> void:
+	_cancel_followups()
+
 
 ## [param attack] 原射击组件；[param fire] 使用现成火豌豆外观。
 ## [param damage_factor] 本次发射倍率；[param rules] 贯穿与命中事件配置。
 func _fire_once(attack: AttackComponentBulletBase, fire: bool,
-		damage_factor: float, rules: Dictionary) -> void:
+		damage_factor: float, rules: Dictionary, shot: RepeaterShotContext = null) -> void:
 	var bullet_type: BulletRegistry.BulletType = (BulletRegistry.BulletType.Bullet006PeaFire
 		if fire else BulletRegistry.BulletType.Bullet001Pea)
 	var scene: PackedScene = Global.bullet_registry.get_bullet_scenes(bullet_type)
 	if scene == null or not is_instance_valid(attack.bullets):
 		return
 	attack.signal_shoot_bullet.emit()
+	if shot != null and not _can_emit(shot, attack):
+		return
 	for i: int in range(attack.markers_2d_bullet.size()):
 		var bullet: Bullet000NormBase = scene.instantiate() as Bullet000NormBase
 		if bullet == null:
@@ -132,10 +150,23 @@ func _fire_once(attack: AttackComponentBulletBase, fire: bool,
 			bullet.promotion_hit_factors = PackedFloat32Array(rules["pea_pierce"].get("hit_factors", []))
 			bullet.max_attack_num = bullet.promotion_hit_factors.size()
 		if fire or rules.has("pea_splash") or rules.has("pea_shock"):
-			bullet.impact_resolved.connect(AdventurePeaProjectileEffects.impact.bind(bullet, rules))
+			# 淬火的随机发射资格在发射时冻结；经过树桩不重新抽取技能。
+			var impact_rules: Dictionary = rules.duplicate()
+			if not fire:
+				impact_rules.erase("pea_fire")
+			bullet.payload_impact_effect = AdventurePeaProjectileEffects.impact.bind(impact_rules)
 		attack.signal_bullet_instantiated.emit(bullet)
+		if shot != null and not _can_emit(shot, attack):
+			bullet.free()
+			return
 		var paras: Dictionary = attack.get_bullet_paras(
 			attack.markers_2d_bullet[i].global_position, attack.detect_component.ray_area_direction[i])
+		if shot != null:
+			paras[Bullet000NormBase.E_InitParasAttr.AttackValidity] = shot.is_active
+			if not shot.is_active():
+				bullet.free()
+				return
 		bullet.init_bullet(paras)
-		attack.bullets.add_child(bullet)
+		bullet.morph_source_multiplier *= damage_factor # 热血/淬火的真实离手修饰不由弹种模板反推。
+		ProjectileRuntime.attach(attack.bullets, bullet)
 		attack.play_throw_sfx()

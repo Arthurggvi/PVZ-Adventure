@@ -1,0 +1,43 @@
+## Diagnostic-only bridge: retain the original playback graph, root and methods.
+extends RefCounted
+
+func current(actor: Zombie000Base) -> Dictionary:
+	var tree: AnimationTree=actor.get_node("AnimationTree")
+	var state: AnimationNodeStateMachinePlayback=tree.get("parameters/StateMachine/playback")
+	var name: StringName=state.get_current_node()
+	var clip: StringName=name
+	var position: float=state.get_current_play_position()
+	var fading: StringName=state.get_fading_from_node()
+	if int(actor.zombie_type)==1 and name==&"Walk":
+		var sub: AnimationNodeStateMachinePlayback=tree.get("parameters/StateMachine/Walk/playback")
+		clip=sub.get_current_node()
+		position=sub.get_current_play_position()
+		if sub.get_fading_from_node()!=&"":fading=sub.get_fading_from_node()
+	return {"state":name,"clip":clip,"phase":position,"fading":fading}
+
+## Intentionally limited to the two verified stable land walks. Unsupported states are not simulated.
+func admits(actor: Zombie000Base,phase: Dictionary) -> bool:
+	return not actor.is_death and not actor.is_swimming and not actor.is_hypno and not actor.is_attack \
+		and not actor.is_show and actor.curr_zombie_row_type==CharacterRegistry.ZombieRowType.Land \
+		and phase.fading==&"" and phase.clip in [&"Zombie_walk",&"Zombie_walk2",&"Zombie_football_walk"]
+
+## Retain root-motion, all method tracks and all non-visual bindings, no other state graph changes.
+func logic_library(source: AnimationLibrary) -> Dictionary:
+	var result:=AnimationLibrary.new()
+	var removed: int=0
+	var methods: int=0
+	var ground: int=0
+	for name: StringName in source.get_animation_list():
+		var clip: Animation=source.get_animation(name).duplicate() as Animation
+		for track: int in range(clip.get_track_count()-1,-1,-1):
+			var path: NodePath=clip.track_get_path(track)
+			if clip.track_get_type(track)==Animation.TYPE_METHOD:
+				methods+=1
+				continue
+			if str(path).begins_with("Body/BodyCorrect/_ground:"):
+				ground+=1
+				continue
+			if clip.track_get_type(track)==Animation.TYPE_VALUE and str(path).begins_with("Body/BodyCorrect/"):
+				clip.remove_track(track);removed+=1
+		result.add_animation(name,clip)
+	return {"library":result,"removed":removed,"methods":methods,"ground_tracks":ground}

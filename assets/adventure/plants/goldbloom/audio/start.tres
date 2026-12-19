@@ -1,0 +1,33 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_0_0.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_0_1.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_0_2.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_1_0.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_1_1.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_1_2.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_2_0.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_2_1.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/goldbloom/audio/start_2_2.ogg" id="9"]
+
+[resource]
+playback_mode = 0
+streams_count = 9
+stream_0/stream = ExtResource("1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("2")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("3")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("4")
+stream_3/weight = 1.0
+stream_4/stream = ExtResource("5")
+stream_4/weight = 1.0
+stream_5/stream = ExtResource("6")
+stream_5/weight = 1.0
+stream_6/stream = ExtResource("7")
+stream_6/weight = 1.0
+stream_7/stream = ExtResource("8")
+stream_7/weight = 1.0
+stream_8/stream = ExtResource("9")
+stream_8/weight = 1.0

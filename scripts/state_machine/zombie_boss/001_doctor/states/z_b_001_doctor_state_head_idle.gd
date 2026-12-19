@@ -18,7 +18,8 @@ func enter() -> void:
 		return
 	doctor_state_machine.animation_controller.play_mech_action(ZB001DoctorAnimations.HEAD_IDLE_ANIMATION, ZB001DoctorAnimationController.DriverReaction.DRIVE)
 	doctor_state_machine.sync_action_timer_speed()
-	wait_timer.start_scaled(wait_duration)
+	# 遭遇倍率只延长低头停留计时，不改变吐球动作或动画中的受击开关。
+	wait_timer.start_scaled(wait_duration * boss.skill_float("head_hold_factor", 1.0))
 
 
 ## 正常离开和死亡中断都会停止本阶段计时，不影响下一阶段独立的计时器。

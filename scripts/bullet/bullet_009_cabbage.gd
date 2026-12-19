@@ -38,6 +38,8 @@ func _ready() -> void:
 	if _runtime == null:
 		return
 	_base_damage = attack_value
+	if has_splash:
+		morph_source_multiplier *= 3.0 # 三倍原生特殊菜的离手增幅也进入洛基。
 	if payload == 0:
 		return
 	bullet_effect.is_bullet_effect = false
@@ -64,9 +66,6 @@ func _physics_process(delta: float) -> void:
 			if not Landing.can_hit(target_enemy, can_attack_zombie_status):
 				target_enemy = null
 			elif movement_component.curr_diff_x < movement_component.max_diff_x:
-				if target_enemy.lane >= 0 and target_enemy.lane != lane:
-					lane = target_enemy.lane
-					global_pos_y_shadow = _shot.game.zombie_manager.all_zombie_rows[lane].zombie_create_position.global_position.y
 				if target_enemy is Zombie000Base:
 					_foot = target_enemy.global_position
 		body.rotation += delta * (4.4 if payload & Landing.Payload.HOMERUN else 6.28)
@@ -80,6 +79,9 @@ func translate_with_board(displacement: Vector2) -> void:
 ## [param enemy] 仍须通过原生护框和 [param check_lane]；已魅惑的敌人不能提前消耗特殊弹。
 func _can_attack_character(enemy: Character000Base, check_lane: bool = true) -> bool:
 	return super(enemy, check_lane) and (_runtime == null or Landing.can_hit(enemy, can_attack_zombie_status))
+
+func uses_deferred_torchwood_impact() -> bool:
+	return _runtime != null and payload != 0
 
 ## 原生结算把 [param enemy] 作为实际碰撞对象，落空时由原生弧线终点确定地面位置。
 func _attack_enemy(enemy: Character000Base) -> void:
@@ -98,7 +100,11 @@ func _attack_enemy(enemy: Character000Base) -> void:
 	else:
 		impact.foot = Vector2(movement_component.end_global_pos.x, _foot.y)
 	impact.flags = payload
-	impact.base_damage = _base_damage
+	impact.base_damage = scale_payload_damage(_base_damage)
+	impact.payload_damage_multiplier = payload_damage_multiplier
+	impact.torchwood_infusion = torchwood_infusion
+	impact.torchwood_charge_ledger = torchwood_charge_ledger
+	impact.torchwood_reflected = umbrella_reflected
 	impact.splash = has_splash
 	impact.statuses = can_attack_zombie_status
 	_runtime.submit(impact)

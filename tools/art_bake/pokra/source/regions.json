@@ -1,0 +1,1959 @@
+{
+  "type": "simple",
+  "id": "PlantPokra_1200",
+  "res": "1200",
+  "parent": "PlantPokra",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 78,
+      "id": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "path": [
+        "atlases",
+        "PlantPokra_1200_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "type": "Image",
+      "slot": 13584,
+      "id": "IMAGE_PLANT_POKRA_POKRA_10X13",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_10x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1013,
+      "ay": 1,
+      "aw": 10,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13585,
+      "id": "IMAGE_PLANT_POKRA_POKRA_125X85",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_125x85"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 786,
+      "ay": 665,
+      "aw": 125,
+      "ah": 85,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13586,
+      "id": "IMAGE_PLANT_POKRA_POKRA_142X89",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_142x89"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 786,
+      "ay": 574,
+      "aw": 142,
+      "ah": 89,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13587,
+      "id": "IMAGE_PLANT_POKRA_POKRA_175X192",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_175x192"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 198,
+      "ay": 410,
+      "aw": 175,
+      "ah": 192,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13588,
+      "id": "IMAGE_PLANT_POKRA_POKRA_184X62",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_184x62"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 131,
+      "ay": 604,
+      "aw": 184,
+      "ah": 62,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13589,
+      "id": "IMAGE_PLANT_POKRA_POKRA_18X8",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_18x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 527,
+      "ay": 221,
+      "aw": 18,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13590,
+      "id": "IMAGE_PLANT_POKRA_POKRA_195X173",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_195x173"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 354,
+      "aw": 195,
+      "ah": 173,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13591,
+      "id": "IMAGE_PLANT_POKRA_POKRA_199X223",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_199x223"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 772,
+      "ay": 1,
+      "aw": 199,
+      "ah": 223,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13592,
+      "id": "IMAGE_PLANT_POKRA_POKRA_1X1",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_1x1"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1022,
+      "ay": 30,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13593,
+      "id": "IMAGE_PLANT_POKRA_POKRA_1X1_2",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_1x1_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1022,
+      "ay": 33,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13594,
+      "id": "IMAGE_PLANT_POKRA_POKRA_1X1_3",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_1x1_3"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1022,
+      "ay": 36,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13595,
+      "id": "IMAGE_PLANT_POKRA_POKRA_1X1_4",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_1x1_4"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1022,
+      "ay": 39,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13596,
+      "id": "IMAGE_PLANT_POKRA_POKRA_200X179",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_200x179"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 527,
+      "ay": 235,
+      "aw": 200,
+      "ah": 179,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13597,
+      "id": "IMAGE_PLANT_POKRA_POKRA_209X232",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_209x232"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 561,
+      "ay": 1,
+      "aw": 209,
+      "ah": 232,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13598,
+      "id": "IMAGE_PLANT_POKRA_POKRA_210X187",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_210x187"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 315,
+      "ay": 221,
+      "aw": 210,
+      "ah": 187,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13599,
+      "id": "IMAGE_PLANT_POKRA_POKRA_23X33",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_23x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 288,
+      "ay": 354,
+      "aw": 23,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13600,
+      "id": "IMAGE_PLANT_POKRA_POKRA_244X218",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_244x218"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 315,
+      "ay": 1,
+      "aw": 244,
+      "ah": 218,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13601,
+      "id": "IMAGE_PLANT_POKRA_POKRA_25X29",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_25x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 331,
+      "ay": 828,
+      "aw": 25,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13602,
+      "id": "IMAGE_PLANT_POKRA_POKRA_25X34",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_25x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 902,
+      "ay": 530,
+      "aw": 25,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13603,
+      "id": "IMAGE_PLANT_POKRA_POKRA_26X33",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_26x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 41,
+      "ay": 828,
+      "aw": 26,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13604,
+      "id": "IMAGE_PLANT_POKRA_POKRA_27X20",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_27x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 839,
+      "ay": 844,
+      "aw": 27,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13605,
+      "id": "IMAGE_PLANT_POKRA_POKRA_30X44",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_30x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 299,
+      "ay": 828,
+      "aw": 30,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13606,
+      "id": "IMAGE_PLANT_POKRA_POKRA_312X351",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_312x351"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 312,
+      "ah": 351,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13607,
+      "id": "IMAGE_PLANT_POKRA_POKRA_31X46",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_31x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 989,
+      "ay": 611,
+      "aw": 31,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13608,
+      "id": "IMAGE_PLANT_POKRA_POKRA_31X101",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_31x101"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 71,
+      "ay": 763,
+      "aw": 31,
+      "ah": 101,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13609,
+      "id": "IMAGE_PLANT_POKRA_POKRA_32X36",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_32x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 721,
+      "ay": 840,
+      "aw": 32,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13610,
+      "id": "IMAGE_PLANT_POKRA_POKRA_36X22",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_36x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 973,
+      "ay": 195,
+      "aw": 36,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13611,
+      "id": "IMAGE_PLANT_POKRA_POKRA_36X25",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_36x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 729,
+      "ay": 383,
+      "aw": 36,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13612,
+      "id": "IMAGE_PLANT_POKRA_POKRA_37X37",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_37x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 987,
+      "ay": 813,
+      "aw": 37,
+      "ah": 37,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 13613,
+      "id": "IMAGE_PLANT_POKRA_POKRA_38X38",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_38x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 828,
+      "aw": 38,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13614,
+      "id": "IMAGE_PLANT_POKRA_POKRA_38X38_2",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_38x38_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 259,
+      "ay": 828,
+      "aw": 38,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13615,
+      "id": "IMAGE_PLANT_POKRA_POKRA_38X141",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_38x141"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 973,
+      "ay": 1,
+      "aw": 38,
+      "ah": 141,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13616,
+      "id": "IMAGE_PLANT_POKRA_POKRA_39X15",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_39x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 475,
+      "ay": 734,
+      "aw": 39,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13617,
+      "id": "IMAGE_PLANT_POKRA_POKRA_39X39",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_39x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 104,
+      "ay": 824,
+      "aw": 39,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13618,
+      "id": "IMAGE_PLANT_POKRA_POKRA_39X39_2",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_39x39_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 145,
+      "ay": 824,
+      "aw": 39,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13619,
+      "id": "IMAGE_PLANT_POKRA_POKRA_39X87",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_39x87"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 729,
+      "ay": 235,
+      "aw": 39,
+      "ah": 87,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13620,
+      "id": "IMAGE_PLANT_POKRA_POKRA_40X16",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_40x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 399,
+      "ay": 844,
+      "aw": 40,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13621,
+      "id": "IMAGE_PLANT_POKRA_POKRA_42X18",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_42x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 317,
+      "ay": 657,
+      "aw": 42,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13622,
+      "id": "IMAGE_PLANT_POKRA_POKRA_44X44",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_44x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 902,
+      "ay": 813,
+      "aw": 44,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13623,
+      "id": "IMAGE_PLANT_POKRA_POKRA_49X49",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_49x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 973,
+      "ay": 144,
+      "aw": 49,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13624,
+      "id": "IMAGE_PLANT_POKRA_POKRA_51X83",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_51x83"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 973,
+      "ay": 221,
+      "aw": 51,
+      "ah": 83,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 13625,
+      "id": "IMAGE_PLANT_POKRA_POKRA_53X19",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_53x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 722,
+      "ay": 731,
+      "aw": 53,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13626,
+      "id": "IMAGE_PLANT_POKRA_POKRA_53X21",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_53x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 657,
+      "ay": 545,
+      "aw": 53,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13627,
+      "id": "IMAGE_PLANT_POKRA_POKRA_63X57",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_63x57"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 131,
+      "ay": 529,
+      "aw": 63,
+      "ah": 57,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13628,
+      "id": "IMAGE_PLANT_POKRA_POKRA_66X37",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_66x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 191,
+      "ay": 813,
+      "aw": 66,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13629,
+      "id": "IMAGE_PLANT_POKRA_POKRA_67X40",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_67x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 526,
+      "ay": 806,
+      "aw": 67,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13630,
+      "id": "IMAGE_PLANT_POKRA_POKRA_70X24",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_70x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 721,
+      "ay": 814,
+      "aw": 70,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13631,
+      "id": "IMAGE_PLANT_POKRA_POKRA_81X86",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_81x86"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 210,
+      "ay": 668,
+      "aw": 81,
+      "ah": 86,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13632,
+      "id": "IMAGE_PLANT_POKRA_POKRA_83X29",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_83x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 362,
+      "ay": 813,
+      "aw": 83,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13633,
+      "id": "IMAGE_PLANT_POKRA_POKRA_88X51",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_88x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 198,
+      "ay": 354,
+      "aw": 88,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13634,
+      "id": "IMAGE_PLANT_POKRA_POKRA_94X55",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_94x55"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 919,
+      "ay": 756,
+      "aw": 94,
+      "ah": 55,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13635,
+      "id": "IMAGE_PLANT_POKRA_POKRA_94X79",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_94x79"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 930,
+      "ay": 530,
+      "aw": 94,
+      "ah": 79,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 13636,
+      "id": "IMAGE_PLANT_POKRA_POKRA_98X77",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_98x77"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 110,
+      "ay": 668,
+      "aw": 98,
+      "ah": 77,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13637,
+      "id": "IMAGE_PLANT_POKRA_POKRA_9X12",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "plant",
+        "pokra",
+        "pokra_9x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1013,
+      "ay": 16,
+      "aw": 9,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13638,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_113X84",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_113x84"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 521,
+      "ay": 667,
+      "aw": 113,
+      "ah": 84,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13639,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_13X20",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_13x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 713,
+      "ay": 416,
+      "aw": 13,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13640,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_144X104",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_144x104"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 375,
+      "ay": 571,
+      "aw": 144,
+      "ah": 104,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13641,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_182X127",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_182x127"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 529,
+      "ay": 416,
+      "aw": 182,
+      "ah": 127,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13642,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_18X32",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_18x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 819,
+      "ay": 844,
+      "aw": 18,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13643,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_18X38",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_18x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 358,
+      "ay": 844,
+      "aw": 18,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13644,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_19X36",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_19x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 378,
+      "ay": 844,
+      "aw": 19,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13645,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_24X56",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_24x56"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 793,
+      "ay": 814,
+      "aw": 24,
+      "ah": 56,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13646,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_32X39",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_32x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 634,
+      "ay": 828,
+      "aw": 32,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13647,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_37X51",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_37x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 948,
+      "ay": 813,
+      "aw": 37,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13648,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_38X55",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_38x55"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 475,
+      "ay": 677,
+      "aw": 38,
+      "ah": 55,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13649,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_38X57",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_38x57"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 729,
+      "ay": 324,
+      "aw": 38,
+      "ah": 57,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13650,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_43X76",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_43x76"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 481,
+      "ay": 806,
+      "aw": 43,
+      "ah": 76,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13651,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_47X85",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_47x85"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 672,
+      "ay": 758,
+      "aw": 47,
+      "ah": 85,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13652,
+      "id": "IMAGE_EFFECTS_POKRA_EFFECT_POKRA_EFFECT_93X72",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_effect",
+        "pokra_effect_93x72"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 380,
+      "ay": 677,
+      "aw": 93,
+      "ah": 72,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13653,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_101X89",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_101x89"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 913,
+      "ay": 665,
+      "aw": 101,
+      "ah": 89,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13654,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_107X101",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_107x101"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 660,
+      "aw": 107,
+      "ah": 101,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13655,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_115X51",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_115x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 481,
+      "ay": 753,
+      "aw": 115,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13656,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_127X108",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_127x108"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 657,
+      "ay": 574,
+      "aw": 127,
+      "ah": 108,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13657,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_128X129",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_128x129"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 529,
+      "aw": 128,
+      "ah": 129,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13658,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_152X153",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_152x153"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 375,
+      "ay": 416,
+      "aw": 152,
+      "ah": 153,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13659,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_171X160",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_171x160"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 729,
+      "ay": 412,
+      "aw": 171,
+      "ah": 160,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13660,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_195X184",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_195x184"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 772,
+      "ay": 226,
+      "aw": 195,
+      "ah": 184,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13661,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_19X23",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_19x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 668,
+      "ay": 845,
+      "aw": 19,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13662,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_22X21",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_22x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 868,
+      "ay": 844,
+      "aw": 22,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13663,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_30X26",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_30x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 755,
+      "ay": 840,
+      "aw": 30,
+      "ah": 26,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13664,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_31X66",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_31x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 447,
+      "ay": 813,
+      "aw": 31,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13665,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_37X35",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_37x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 595,
+      "ay": 828,
+      "aw": 37,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13666,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_43X93",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_43x93"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 969,
+      "ay": 306,
+      "aw": 43,
+      "ah": 93,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13667,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_46X45",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_46x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 722,
+      "ay": 684,
+      "aw": 46,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13668,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_55X51",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_55x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 317,
+      "ay": 604,
+      "aw": 55,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13669,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_57X49",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_57x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 930,
+      "ay": 611,
+      "aw": 57,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13670,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_5X6",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_5x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1013,
+      "ay": 53,
+      "aw": 5,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13671,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_68X63",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_68x63"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1,
+      "ay": 763,
+      "aw": 68,
+      "ah": 63,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13672,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_6X8",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_6x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1013,
+      "ay": 43,
+      "aw": 6,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13673,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_72X68",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_72x68"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 598,
+      "ay": 758,
+      "aw": 72,
+      "ah": 68,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13674,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_73X68",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_73x68"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 287,
+      "ay": 758,
+      "aw": 73,
+      "ah": 68,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13675,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_77X29",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_77x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 823,
+      "ay": 813,
+      "aw": 77,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13676,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_79X75",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_79x75"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 110,
+      "ay": 747,
+      "aw": 79,
+      "ah": 75,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13677,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_7X11",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_7x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 1013,
+      "ay": 30,
+      "aw": 7,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13678,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_84X72",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_84x72"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 636,
+      "ay": 684,
+      "aw": 84,
+      "ah": 72,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13679,
+      "id": "IMAGE_EFFECTS_POKRA_HIT_POKRA_HIT_85X79",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_hit",
+        "pokra_hit_85x79"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 293,
+      "ay": 677,
+      "aw": 85,
+      "ah": 79,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13680,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_120X116",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_120x116"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 902,
+      "ay": 412,
+      "aw": 120,
+      "ah": 116,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13681,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_126X120",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_126x120"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 529,
+      "ay": 545,
+      "aw": 126,
+      "ah": 120,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13682,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_94X55",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_94x55"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 191,
+      "ay": 756,
+      "aw": 94,
+      "ah": 55,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13683,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_94X55_2",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_94x55_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 823,
+      "ay": 756,
+      "aw": 94,
+      "ah": 55,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13684,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_99X60",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_99x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 380,
+      "ay": 751,
+      "aw": 99,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 13685,
+      "id": "IMAGE_EFFECTS_POKRA_PROJECTILE_POKRA_PROJECTILE_99X60_2",
+      "path": [
+        "images",
+        "1200",
+        "plant3",
+        "effects",
+        "pokra_projectile",
+        "pokra_projectile_99x60_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTPOKRA_1200_00",
+      "ax": 722,
+      "ay": 752,
+      "aw": 99,
+      "ah": 60,
+      "aflags": 15
+    }
+  ]
+}

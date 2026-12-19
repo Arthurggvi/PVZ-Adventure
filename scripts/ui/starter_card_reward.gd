@@ -64,10 +64,8 @@ func collect() -> void:
 	cards_visible = false
 	if entrance != null:
 		entrance.kill()
-	# 原礼盒不入树，因此不会触发自动收集、花园奖励、音效或SaveService；只复制原粒子节点。
-	var source := SceneRegistry.PRESENT.instantiate() # 保留原生粒子材质、数量、轨迹和纹理。
 	for card: Card in cards: # 各自沿视觉中心发射，随同一画布缩放。
-		var burst := source.get_node("GPUParticles2D").duplicate() as GPUParticles2D # 不运行Present脚本。
+		var burst := SceneRegistry.PRESENT_REWARD_PARTICLES.instantiate() as GPUParticles2D
 		burst.position = card.position + card.pivot_offset
 		burst.scale = Vector2.ONE * NATIVE_FX_SCALE
 		card.hide()
@@ -75,7 +73,6 @@ func collect() -> void:
 		burst.finished.connect(burst.queue_free)
 		burst.restart()
 		burst.emitting = true
-	source.free()
 	SoundManager.play_other_SFX("prize")
 
 ## 主动结束对话时，所有补间和粒子都由本组件回收。

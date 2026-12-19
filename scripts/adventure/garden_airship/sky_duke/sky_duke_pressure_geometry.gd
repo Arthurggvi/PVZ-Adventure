@@ -16,6 +16,8 @@ class Burst extends RefCounted:
 	var born: float = INF
 	## 有效寿命，单位为战斗秒。
 	var duration: float
+	## 二阶段爆压使用较厚的外缘和更远的余烬。
+	var warm: bool
 	## 亮线的高光通道。
 	var light: Color
 	## 外缘低亮度通道。
@@ -34,13 +36,17 @@ static func draw_burst(canvas: Node2D, origin: Vector2, burst: Burst, age: float
 	var directional: bool = burst.kind in [&"command", &"sky_order"] # 只有号令具有明确的压缩轴。
 	var teleport: bool = burst.kind == &"teleport_out" # 母版负责传送主芯，外围保留撕裂轮廓。
 	var phase_wave: bool = burst.kind == &"phase" # 阶段波比常驻气爆起得更宽。
+	var strong: bool = burst.warm and not teleport # 保持传送蓝白核心周围的窄裂隙。
 	var basis: Vector2 = burst.axis # 平行于主要传播的单位向量。
 	var across: Vector2 = basis.orthogonal() # 在局部爆压坐标的横向单位向量。
 	var spread: float = 1.0 - exp(-age * (6.0 if directional else 5.0)) # 先强扩张，再交给环境风拖走。
 	var fade: float = 1.0 - smoothstep(0.21 if teleport else 0.11, burst.duration, age) # 传送人物消失后仍留下可辨余波。
 	var extent: float = 290.0 if directional else (190.0 if phase_wave else 110.0) # 世界像素下的主要传播距离。
+	if strong and not directional:
+		extent *= 1.24 if phase_wave else 1.42
 	var radius: float = lerpf(13.0, extent * lerpf(0.65, 1.0, burst.power), spread) # 初生核心干净紧凑。
 	var shift: Vector2 = basis * radius * (0.17 if directional else 0.0) + wind * age * age * 0.18 # 脱离后才显著随风偏移。
+	var width: float = lerpf(3.8, 0.85, spread) * (1.42 if strong else 1.0) # 赤色压线在起浪时更厚，随后削成薄边。
 	for band: int in (3 if directional or phase_wave else 2): # 错开角域的多条短压线。
 		var side: float = 1.0 if band % 2 == 0 else -1.0 # 左右或上下两侧错开起笔。
 		var from: float = (-0.64 if directional else -1.20) + 0.28 * float(band) # 半弧不会围成常驻护盾。
@@ -49,7 +55,7 @@ static func draw_burst(canvas: Node2D, origin: Vector2, burst: Burst, age: float
 		_draw_band(canvas, origin + shift, basis, across, oval * radius * (1.0 - 0.15 * band),
 			side * from + (0.0 if directional or band == 0 else PI), side * span,
 			burst.variation + float(band) * 0.8, burst.edge, burst.light,
-			fade * burst.power * (0.94 - 0.23 * band), lerpf(3.8, 0.85, spread))
+			fade * burst.power * (0.94 - 0.23 * band), width)
 	if directional:
 		_draw_signal(canvas, origin, basis, across, burst, age)
 	elif teleport:
@@ -110,6 +116,7 @@ static func _draw_signal(canvas: Node2D, origin: Vector2, forward: Vector2, acro
 static func _draw_sparks(canvas: Node2D, origin: Vector2, axis: Vector2, burst: Burst,
 		age: float, wind: Vector2) -> void:
 	var directional: bool = burst.kind in [&"command", &"sky_order"] # 气爆向周围放出，舰队信号的粒子沿扇面聚拢。
+	var strong: bool = burst.warm and burst.kind != &"teleport_out" # 赤色气浪的前沿把现有余烬带得更远。
 	for index: int in burst.sparks: # 上限随纹理兼容档调整，无每颗粒子的节点或计时器。
 		var key: float = burst.variation + float(index) * 2.39996 # 黄金角分布防止重复放射轮廓。
 		var linger: float = (0.30 + 0.68 * absf(cos(key * 0.81))) * burst.duration # 同一次爆射错开消散。
@@ -117,11 +124,14 @@ static func _draw_sparks(canvas: Node2D, origin: Vector2, axis: Vector2, burst: 
 			continue
 		var ray: Vector2 = axis.rotated(0.96 * sin(key) if directional else key) # 角域以号令的传播方向为零点。
 		var speed: float = 62.0 + 275.0 * absf(sin(key * 1.7)) # 每条余烬以不同速度衰减。
-		var run: Vector2 = ray * speed # 炸开后受阻尼，也被现有风拖向船尾。
+		var run: Vector2 = ray * speed * (1.23 if strong else 1.0) # 炸开后受阻尼，也被现有风拖向船尾。
 		var point: Vector2 = origin + run * (1.0 - exp(-3.6 * age)) / 2.58 + wind * (age * age * 0.38) # 解析轨迹支持掉帧后跳到正确位置。
 		var alpha: float = pow(1.0 - age / linger, 1.6) * burst.power # 尾段更稀薄。
 		var tail: Vector2 = (ray + wind * age * 0.0032).normalized() * lerpf(4.0, 17.0, speed / 337.0) * (0.38 + 0.62 * alpha) # 尾线与瞬时速度同向。
-		canvas.draw_line(point - tail, point, _opacity(burst.light if index % 3 == 0 else burst.edge, alpha * 0.85), 1.2 + alpha * 0.66, true)
+		if strong:
+			tail *= 1.46
+		var width: float = (1.2 + alpha * 0.66) * (1.24 if strong else 1.0) # 发亮一瞬之后沿尾迹变细。
+		canvas.draw_line(point - tail, point, _opacity(burst.light if index % 3 == 0 else burst.edge, alpha * 0.85), width, true)
 
 
 ## 复制 [param color] 的颜料，按 [param opacity] 设置透明度。

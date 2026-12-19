@@ -1,0 +1,90 @@
+// 炸点的湿土、粉尘与蒸汽射流。用与硬碎块相同的抛射方向挤出独立弯曲的体积截面。
+shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled, depth_draw_never;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform sampler3D vapour : repeat_enable, filter_linear;
+uniform float raid;
+uniform vec4 flare;
+varying vec2 u;
+varying flat vec4 flow;
+varying flat float shine;
+varying flat float span;
+varying vec3 wp;
+
+float hash(float p){
+	p=fract(p*.1031);
+	p*=p+33.33;
+	return fract((p+p)*p);
+}
+void vertex(){
+	float serial=round(UV.x);
+	float id=floor(serial/3.);
+	float key=INSTANCE_CUSTOM.y+id*4.17;
+	float seed=serial*.943+INSTANCE_CUSTOM.y;
+	float scatter=hash(seed+9.92);
+	float aside=hash(seed+2.87);
+	float wide=hash(key+5.85);
+	float reach=hash(key+.21);
+	float heading=key*2.401+hash(key)*1.11;
+	float lift=(.31+reach*1.19)*(.42+.73*wide);
+	float range_xz=(1.61-wide*1.34)*(.54+.76*hash(key+7.15));
+	float split=mod(serial,3.);
+	float age=max(.0,INSTANCE_CUSTOM.x-scatter*.042);
+	float rise=1.-exp(-age*(15.7+reach*10.6));
+	float len=lift*(split<.5?1.13:.44+.87*scatter);
+	float height=max(.0,len*rise-age*age*(.81+aside*.68));
+	float strength=INSTANCE_CUSTOM.z>.5?.53:1.;
+	float w=VERTEX.x;
+	float v=VERTEX.y;
+	float base=(split<.5?.141:.076)*(.72+scatter*.55);
+	float width=(base*rise+.17*age)*(1.-.58*v)*smoothstep(.0,.1,height);
+	float range=range_xz*(rise*.74+age*.54);
+	heading+=(scatter-.5)*.26*split;
+	vec3 path=vec3(cos(heading)*range,height,sin(heading)*range);
+	vec3 eye=normalize(CAMERA_POSITION_WORLD-MODEL_MATRIX[3].xyz);
+	vec3 side=normalize(cross(eye,path+vec3(.0,.001,.0)));
+	vec3 g=v*path;
+	g.y+=v*(1.-v)*age*.39-.057-.57*age*age;
+	g.x+=age*age*(1.-v)*.28;
+	g+=side*width*(w+.16*sin(key+v*9.)+.25*sin(v*4.67+aside*32.));
+	VERTEX=g*strength;
+	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	u=vec2(w,v);
+	span=length(path);
+	shine=clamp(dot(normalize(path+vec3(.0,.01,.0)),normalize(vec3(.6,.5,.2))),.0,1.);
+	flow=vec4(age,seed,split,scatter);
+}
+void fragment(){
+	if(wp.y<-.046)discard;
+	float t=flow.x;
+	float v=u.y;
+	float d=length(wp-CAMERA_POSITION_WORLD);
+	vec3 p=vec3(u.x*.154,v*.71,fract(flow.y));
+	float a=texture(vapour,p+vec3(.13*t,-.161*t,.39*t)).r;
+	float b=texture(vapour,p*3.46+a*.19+vec3(-.19*t,.05*t,.0)).r;
+	float c=texture(grain,p.xy*6.34+flow.y+vec2(b*.18,-.11*t)).r;
+	float r=texture(grain,p.xy*14.12+flow.y+vec2(a*.19,-.31*t)).r;
+	float cloud=dot(vec4(a,b,c,r)-.5,vec4(.49,.37,.26,.31));
+	float across=abs(u.x+.35*(a-.5)+.21*(b-.5));
+	float volume=(1.-across)*(.84-.29*v)-smoothstep(.58,1.,v)*.32;
+	float density=volume+cloud*1.38;
+	float lift=smoothstep(.006,.053,t)*(1.-smoothstep(.174+.148*flow.w,.652+.18*flow.w,t));
+	float thick=smoothstep(.081,.64,density-.23*t);
+	float edge=(1.-smoothstep(.64,1.,abs(u.x)))*(1.-smoothstep(.83,1.,v));
+	float holes=smoothstep(-.15,.19,density-.58*t-.26*v);
+	float specks=smoothstep(.51,.83,r+.36*cloud);
+	float ash=clamp(.18+flow.z*.17+.46*shine+.52*cloud,.0,1.);
+	vec3 earth=mix(vec3(.041,.03,.025),vec3(.19,.13,.099),ash);
+	vec3 dust=mix(vec3(.176,.16,.144),vec3(.297,.257,.223),flare.w);
+	vec3 lit=mix(dust,earth,thick);
+	lit+=vec3(1.,.182,.021)*(.046*raid+.97*exp(-t*9.47)*(.1+.61*(1.-v)+.21*cloud));
+	lit+=vec3(.12,.163,.189)*flare.w*(.45+cloud);
+	lit*=.53+.34*(1.-thick)+.18*specks;
+	float burst=exp(-t*4.86)*smoothstep(.09,.54,1.-v)*(.041+1.34*(1.-thick));
+	lit+=vec3(1.14,.514,.083)*burst;
+	holes*=.56+.44*smoothstep(.0,.45,v);
+	holes*=1.-.68*smoothstep(.064,.427,t)*(1.-smoothstep(.17,.71,v))*smoothstep(.0,.27,.41-cloud);
+	lit=mix(lit,dust,1.-exp(-max(.0,d-8.)*.013));
+	ALBEDO=lit;
+	ALPHA=clamp((.24+.62*thick+specks*.185)*lift*edge*holes*smoothstep(.0,.32,span),.0,.977);
+}

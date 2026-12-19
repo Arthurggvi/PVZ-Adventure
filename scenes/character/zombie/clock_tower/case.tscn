@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/machine.gd" id="machine"]
+
+[node name="ZombieStandingClock" instance=ExtResource("base")]
+script = ExtResource("machine")
+zombie_type = 66
+is_ignore_ladder = true
+random_speed_range = Vector2(1, 1)
+is_can_death_language = false
+
+[node name="MoveComponent" parent="." index="7"]
+move_mode = 1
+ori_speed = 0.0
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([0])
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 1500
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

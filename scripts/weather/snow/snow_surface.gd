@@ -1,14 +1,12 @@
-## 雪山地面表现。将战斗脚点映射到实际地板画布，保留原棋盘和地形的所有权。
+## 雪地表现。将战斗脚点映射到实际地板画布，保留原棋盘和地形的所有权。
 extends Node2D
 class_name SnowSurface
 
 ## 固定天气步长的隔离调度器，在本场景初始化时由项目资源直接加载。
 const StepClock = preload("res://scripts/weather/snow/snow_surface_step_clock.gd")
-
-## 行界光影复用雪山棋盘的实测格位。
+## 行间雪线与坍塌断面复用雪山棋盘的实测边界。
 const MountainBoard = preload("res://scripts/adventure/snow_mountain_board.gd")
-## 只用于分离原图大色块和细雪纹的色调图尺寸，不参与积雪容量或压痕。
-const BASE_TONE_SIZE := Vector2i(96, 48)
+
 ## 接触候选的世界像素分桶边长；实际命中仍按地块局部几何。
 const CONTACT_BUCKET_SIZE: float = 128.0
 ## 单个格子最多按每轴八桶登记，超出时整批回退即时棋盘查询。
@@ -32,10 +30,8 @@ var _ridge: ImageTexture
 var _ridge_bounds: Rect2
 ## 地面未下沉时的局部纵坐标，后续只按相对位移更新。
 var _ground_y: float
-## 浮点厚度、压实和潮湿网格。
+## 浮点积雪厚度和受热潮湿网格。
 var _state := SnowSurfaceState.new()
-## 纹理批次合成的压痕及轨迹。
-var _imprints := SnowSurfaceImprints.new()
 ## 固定步长与帧间工作预算由单一雪面时钟管理，不向其他场景注册进程。
 var _step_clock = StepClock.new()
 ## 只在本次同步角色接触推进期间允许共享几何。
@@ -51,8 +47,8 @@ var _contact_lane_baselines := PackedFloat64Array()
 ## 同次同步推进共用的坡面；每个横坐标仍按真实区间求高差。
 var _contact_slope: MainGameSlope
 
-## 使用 [param game] 的权威地形和 [param ground] 的现有着色器，按 [param high_quality] 分配一次可变状态。
-func configure(game: MainGameManager, ground: Sprite2D, high_quality: bool) -> void:
+## 使用 [param game]、[param ground] 与 [param high_quality] 装配；可选 [param material_mask] 为完整平地专用数据图。
+func configure(game: MainGameManager, ground: Sprite2D, high_quality: bool, material_mask: Texture2D = null) -> void:
 	if _material != null:
 		return
 	_game = game
@@ -61,35 +57,39 @@ func configure(game: MainGameManager, ground: Sprite2D, high_quality: bool) -> v
 		push_warning("雪面未找到带着色器的地板节点。")
 		return
 	_ground_y = ground.position.y
-	var frame: Image = SnowSurfaceMask.read_frame(ground) # 雪线与积雪状态复用一次纹理读取。
-	if frame == null:
-		push_warning("雪面未取得可读的地板帧。")
+	var frame: Image = material_mask.get_image() if material_mask != null else SnowSurfaceMask.read_frame(ground) # 显式平地数据避免读取大图与错误雪线。
+	if frame == null or frame.is_empty() or (material_mask != null and frame.is_compressed() and frame.decompress() != OK):
+		push_warning("雪面缺少可读的地表数据。")
 		return
 	_original = ground.material as ShaderMaterial
 	_material = _original.duplicate() as ShaderMaterial
 	_ground.material = _material
-	var bounds: Rect2 = ground.get_rect() # 实际绘制的局部矩形，包含居中和偏移。
+	var bounds: Rect2 = ground.get_rect() # 实际绘制矩形。
 	_ridge_bounds = ground.get_global_transform() * bounds
-	_ridge = SnowSurfaceMask.read_ridge(frame, _ridge_bounds, game.main_game_slope)
-	bind_ground_ridge(_material)
-	frame.resize(SnowSurfaceState.MASK_SIZE.x, SnowSurfaceState.MASK_SIZE.y, Image.INTERPOLATE_BILINEAR)
-	_state.read_ground(frame)
-	if _ridge != null:
-		# 状态已读取原色容量。复用帧生成极小的低频色调图，减淡原图的格状色块。
-		frame.resize(BASE_TONE_SIZE.x, BASE_TONE_SIZE.y, Image.INTERPOLATE_LANCZOS)
-		_material.set_shader_parameter("snow_base_tones", ImageTexture.create_from_image(frame))
+	if material_mask != null:
+		# 数据图尺寸固定，运行时只读取一次；原图无需解压回 CPU。
+		if frame.get_size() != SnowSurfaceState.MASK_SIZE:
+			frame.resize(SnowSurfaceState.MASK_SIZE.x,SnowSurfaceState.MASK_SIZE.y,Image.INTERPOLATE_NEAREST)
+		_state.read_material_mask(frame)
+		_material.set_shader_parameter("surface_material_mask",material_mask)
+	else:
+		_ridge = SnowSurfaceMask.read_ridge(frame, _ridge_bounds, game.main_game_slope)
+		bind_ground_ridge(_material)
+		frame.resize(SnowSurfaceState.MASK_SIZE.x, SnowSurfaceState.MASK_SIZE.y, Image.INTERPOLATE_BILINEAR)
+		_state.read_ground(frame)
 	_material.set_shader_parameter("snow_ground_rect", Vector4(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y))
 	if _game.board != null and _game.board.configured:
 		var right: float = BoardQueries.bounds(_game.board.cells()).end.x # 现有格位的最右界，右侧只有备战背景。
 		var uv_to_world: Transform2D = _world_to_uv().affine_inverse() # 用同一转换把界线投影到着色器。
-		_material.set_shader_parameter("snow_contact_clip", Vector3(uv_to_world.x.x, uv_to_world.y.x, right - uv_to_world.origin.x))
+		_material.set_shader_parameter(&"snow_heat_clip", Vector3(uv_to_world.x.x, uv_to_world.y.x, right - uv_to_world.origin.x))
 		if _game.board.definition is MountainBoard:
-			var left: float = MountainBoard.art_to_world(Vector2(MountainBoard.COLUMN_EDGES[0], 0.0)).x # 第一列左界，雪脊从这里淡入。
-			var last_edge: int = MountainBoard.ROW_EDGES.size() - 2 # 完整棋盘的最后一条内侧行界。
-			_material.set_shader_parameter("snow_lane_span", Vector2(left, right))
-			_material.set_shader_parameter("snow_lane_edges", Vector3(MountainBoard.rim_height(1),
+			var left: float = MountainBoard.art_to_world(Vector2(MountainBoard.COLUMN_EDGES[0], 0.0)).x # 第一列左界。
+			var last_edge: int = MountainBoard.ROW_EDGES.size() - 2 # 完整棋盘的最后一道内侧行界。
+			_material.set_shader_parameter(&"snow_lane_span", Vector2(left, right))
+			_material.set_shader_parameter(&"snow_lane_edges", Vector3(MountainBoard.rim_height(1),
 				MountainBoard.rim_height(last_edge), MountainBoard.row_stride()))
-	_step_clock.configure(_state, _imprints)
+	# Android 将纯CPU积雪准备交给现有线程池，仍按原固定步由主线程发布。
+	_step_clock.configure(_state, OS.has_feature("android"))
 	set_quality(high_quality)
 	_material.set_shader_parameter("snow_surface_enabled", true)
 
@@ -109,23 +109,27 @@ func set_board_descent(descent: float, rim: float) -> void:
 	_material.set_shader_parameter(&"snow_ridge_descent", descent)
 	_material.set_shader_parameter(&"snow_slab_rim", rim)
 
-## 按 [param high_quality] 更新分辨率和推进场频，保留已有积雪、潮湿与压痕。
+## 按 [param high_quality] 更新分辨率和推进频率，保留已有积雪与潮湿。
 func set_quality(high_quality: bool) -> void:
 	if _material == null:
 		return
 	_step_clock.set_interval(0.1 if high_quality else 0.2) # 先提交旧步，再重采样新精度。
 	_state.set_quality(high_quality)
-	_imprints.resize(_state.size)
 	_material.set_shader_parameter("snow_state", _state.texture)
-	_material.set_shader_parameter("snow_details", _imprints.texture)
 
 ## 由场景游戏时钟提供 [param delta] 秒；[param channels] 为雪、目标风和云，[param wind] 为当前实际风强。
 ## [param ridge_weather] 为能见度损失和世界雪墙相位，只影响雪线附近的绘制。
 func advance(delta: float, channels: Vector3, wind: float, ridge_weather: Vector2) -> void:
 	if _material == null:
 		return
-	_material.set_shader_parameter("snow_ridge_weather", ridge_weather)
+	if _ridge != null:
+		_material.set_shader_parameter("snow_ridge_weather", ridge_weather)
 	_step_clock.advance(delta, channels.x, wind) # 固定物理步长不变，CPU 雪面按帧分批结算。
+
+## 为显式平地材质提交 [param wind] 世界风速、[param phase] 同一雪墙相位及 [param gust] 阵风权重。
+func apply_flat_wind(wind: Vector2, phase: float, gust: float) -> void:
+	if _material != null:
+		_material.set_shader_parameter("flat_wind",Vector3(wind.x,phase,gust))
 
 ## [param tint] 为天空传来的低频环境色与权重，留在原场景材质的色值范围内。
 func set_environment_tint(tint: Color) -> void:
@@ -212,50 +216,38 @@ func ground_tangent(world_x: float, lane: int) -> Vector2:
 
 ## 仅接受 [param point] 下确有雪面地块且底图有允许积雪像素的世界点。
 func allows_contact(point: Vector2) -> bool:
-	return snow_at_contact(point).x >= 0.0
+	return snow_depth_at_contact(point) >= 0.0
 
-## 返回 [param point] 所在格的松雪和压实，盘外、预览和裸岩返回负值。
-## 已知 [param lane] 时只查该行；默认 -1 为与原脚印相同的格位命中。
-func snow_at_contact(point: Vector2, lane: int = -1) -> Vector2:
+## 返回 [param point] 所在格的归一化松雪厚度，盘外、预览和裸岩返回 -1。
+## 已知 [param lane] 时只查该行，默认 -1 时按世界位置选格。
+func snow_depth_at_contact(point: Vector2, lane: int = -1) -> float:
 	if _material == null or not is_instance_valid(_ground) or not point.is_finite():
-		return -Vector2.ONE
+		return -1.0
 	var board: BoardRuntime = _game.board # 权威格位查询，不复制占用或匹配最近格。
 	if board == null or not board.configured:
-		return -Vector2.ONE
+		return -1.0
 	if _contact_step_active and not _contact_index_prepared:
 		_prepare_contact_index(board)
 	var cell: PlantCell # 命中格由原精确判定选出，选出后才检查地形标签。
 	if not _contact_buckets.is_empty():
 		var coordinate: Vector2 = (point / CONTACT_BUCKET_SIZE).floor() # 当前世界脚点所在的候选桶坐标。
 		if maxf(absf(coordinate.x), absf(coordinate.y)) > CONTACT_BUCKET_LIMIT:
-			return -Vector2.ONE
+			return -1.0
 		var bucket := Vector2i(coordinate) # 坐标已确认可以安全转成字典键。
 		if not _contact_buckets.has(bucket):
-			return -Vector2.ONE
+			return -1.0
 		var candidates: Array[PlantCell] = _contact_buckets[bucket] # 仅检查可能覆盖当前点的格子。
 		cell = BoardQueries.ground_cell_from(board, point, lane, candidates) if lane >= 0 \
 			else BoardQueries.pick_cell_from(point, candidates)
 	else:
 		cell = board.cell_at_ground_point(point, lane) if lane >= 0 else board.pick_cell(point)
 	if cell == null or cell.board_terrain == null or not cell.board_terrain.tags.has(&"snow"):
-		return -Vector2.ONE
-	var uv: Vector2 = _world_to_uv() * point # 压痕可同步改写雪面，因此雪量本身每次即时取样。
+		return -1.0
+	var uv: Vector2 = _world_to_uv() * point # 取格内实际脚点在地板纹理上的位置。
 	if not Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
-		return -Vector2.ONE
-	var sample: Vector3 = _state.sample(uv) # 共用地板着色输入的 CPU 样本。
-	return Vector2(sample.y, sample.z) if sample.x > 0.035 else -Vector2.ONE
-
-## 沿 [param from] 与 [param to] 的实际斜面短段扫掠，[param width] 为世界像素全宽、[param strength] 在 0..1。
-func sweep(from: Vector2, to: Vector2, width: float, strength: float) -> void:
-	var center: Vector2 = (from + to) * 0.5 # 短段接触的世界中心。
-	if not is_finite(width) or not allows_contact(center):
-		return
-	var radius: float = clampf(width, 1.0, 180.0) * 0.5 # 局部胶囊端点的世界半径。
-	var travel: Vector2 = to - from # 当前坡段切线。
-	if travel.length_squared() > 4096.0:
-		return
-	var shape := Transform2D(travel.angle(), Vector2(radius, radius), 0.0, center) # 胶囊的局部单位和切线方向。
-	_press(_world_to_uv() * shape, strength, travel.length() * 0.5 / radius)
+		return -1.0
+	var sample: Vector2 = _state.sample(uv) # X 为静态雪容量，Y 为当前松雪厚度。
+	return sample.y if sample.x > 0.035 else -1.0
 
 ## 在 [param world_position] 附近按 [param size] 世界全宽高和 [param intensity]（0..1）暂时融去少量表雪。
 func apply_visual_heat(world_position: Vector2, size: Vector2, intensity: float) -> void:
@@ -263,17 +255,7 @@ func apply_visual_heat(world_position: Vector2, size: Vector2, intensity: float)
 		return
 	var scale_px: Vector2 = size.clamp(Vector2.ONE, Vector2(300.0, 180.0)) * 0.5 # 有界热源范围，不扫描整张地板。
 	var shape: Transform2D = _world_to_uv() * Transform2D(0.0, scale_px, 0.0, world_position) # 热源投影到低频状态 UV。
-	_state.apply_local(shape.origin, shape.x.abs() + shape.y.abs(), clampf(intensity, 0.0, 1.0), true)
-
-## 将 [param shape] 的连续雪槽按基底松雪缩放 [param strength] 后提交；[param span] 扩展胶囊中段。
-func _press(shape: Transform2D, strength: float, span: float) -> void:
-	if not is_finite(strength) or strength <= 0.0:
-		return
-	var material_sample: Vector3 = _state.sample(shape.origin) # 静态可积覆盖、松雪厚度与压实。
-	var force: float = clampf(strength, 0.0, 1.0) # 防止盖章穿透普通底图颜色。
-	var depth: float = force * material_sample.x * (0.21 + 0.70 * material_sample.y) # 薄雪和裸冰上的压痕较浅。
-	_imprints.draw_mark(shape, depth, span)
-	_state.apply_local(shape.origin, shape.x.abs() * (1.0 + span) + shape.y.abs(), force)
+	_state.apply_heat(shape.origin, shape.x.abs() + shape.y.abs(), clampf(intensity, 0.0, 1.0))
 
 ## 返回战斗世界坐标到地板绘制矩形 UV 的变换；经公共视口桥接跟随镜头的背景 CanvasLayer。
 func _world_to_uv() -> Transform2D:
@@ -285,5 +267,6 @@ func _world_to_uv() -> Transform2D:
 
 ## 天气组件可独立卸载，地板仍存活时恢复原材质并释放本场的可变状态。
 func _exit_tree() -> void:
+	_state.dispose() # 撤销本场后台结果；不等待尚在执行的纯数值任务。
 	if is_instance_valid(_ground) and _ground.material == _material:
 		_ground.material = _original

@@ -1,6 +1,8 @@
 ## 花园飞艇的上部承重索。船体和甲板原画遮住埋在金属件内的索头，浮动端随实际位姿移动。
 extends Node2D
 
+## 读同帧发射位置的弱散射，索具的形状和风压保持原实现。
+const LightField := preload("res://scripts/adventure/garden_airship/sky_duke/air_support_light_field.gd")
 ## 每项依次为平台 ID、上梁锚点（战场坐标）、甲板锚点（局部坐标）和补绘耳环的 Y 坐标（零表示复用原绘五金）。
 ## 上梁按 BattleFrame 的拉伸 Shader 逆算，甲板端落在后栏柱或桥侧黄铜压板。两排对换时，各索仍在对应甲板上缘。
 const CABLES: Array[Array] = [
@@ -32,6 +34,9 @@ var _surfaces: Array[BoardSurface] = []
 var _deck_points := PackedVector2Array()
 ## 阵风只改变外露索中段，最大位移为 1.62 战场像素。
 var _sway: float = 0.0
+## 索具当前的光场与局部到光场的采样变换。
+var _support_light: LightField
+var _light_from_rig := Transform2D.IDENTITY
 
 ## 从 [param board] 绑定本次棋盘中的现有平台。重新绑定或传入空棋盘时清掉旧索具。
 func setup(board: BoardRuntime) -> void:
@@ -69,6 +74,12 @@ func apply_wind(seconds: float, pressure: float) -> void:
 	_sway = bend
 	queue_redraw()
 
+## 用最新的 [param field] 反光更新索芯。[param rig_to_uv] 包含现有画布与相机。
+func apply_air_support_light(field: LightField, rig_to_uv: Transform2D) -> void:
+	_support_light = field
+	_light_from_rig = rig_to_uv
+	queue_redraw()
+
 ## 直索只接向上梁。靠泊时，原画遮住缩短的索段及其入梁位置。
 func _draw() -> void:
 	for index: int in range(_deck_points.size()): # 只绘制当前有平台的索具。
@@ -94,4 +105,9 @@ func _draw() -> void:
 ## 从 [param from] 到 [param to] 绘制暖灰外缘及细索芯，[param width] 为战场像素。
 func _draw_cable_segment(from: Vector2, to: Vector2, width: float) -> void:
 	draw_line(from, to, CABLE_EDGE, width, true)
-	draw_line(from, to, CABLE_CORE, width * 0.4, true)
+	var core: Color = CABLE_CORE # 只有外露索芯接到下面的猩红反光。
+	if _support_light != null:
+		var energy: Vector3 = _support_light.sample(_light_from_rig * from.lerp(to, 0.6)) # 位于真实移动索段上的采样点。
+		var warmth: float = minf(0.14, energy.y * 0.16 + energy.z * 0.08) # 金属细边的色温变化保持克制。
+		core *= Color(1.0 + warmth, 1.0 + warmth * 0.18, 1.0)
+	draw_line(from, to, core, width * 0.4, true)

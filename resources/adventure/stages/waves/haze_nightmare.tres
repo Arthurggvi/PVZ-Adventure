@@ -1,0 +1,214 @@
+[gd_resource type="Resource" script_class="WaveProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="Profile"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_band_definition.gd" id="Band"]
+
+[sub_resource type="Resource" id="wave1"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line1"
+first_wave = 1
+last_wave = 1
+minimum_regular_power = 3
+spawn_count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave2"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line2"
+first_wave = 2
+last_wave = 3
+minimum_regular_power = 4
+spawn_count_range = Vector2i(3, 4)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave4"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line4"
+first_wave = 4
+last_wave = 6
+minimum_regular_power = 6
+spawn_count_range = Vector2i(5, 6)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave7"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line7"
+first_wave = 7
+last_wave = 9
+minimum_regular_power = 7
+spawn_count_range = Vector2i(6, 7)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave10"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line10"
+first_wave = 10
+last_wave = 10
+minimum_regular_power = 12
+spawn_count_range = Vector2i(12, 12)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave11"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line11"
+first_wave = 11
+last_wave = 11
+minimum_regular_power = 7
+spawn_count_range = Vector2i(6, 7)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave12"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line12"
+first_wave = 12
+last_wave = 19
+minimum_regular_power = 11
+spawn_count_range = Vector2i(9, 11)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave20"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line20"
+first_wave = 20
+last_wave = 20
+minimum_regular_power = 15
+spawn_count_range = Vector2i(15, 15)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave21"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line21"
+first_wave = 21
+last_wave = 21
+minimum_regular_power = 8
+spawn_count_range = Vector2i(7, 8)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave22"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line22"
+first_wave = 22
+last_wave = 29
+minimum_regular_power = 13
+spawn_count_range = Vector2i(11, 13)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave30"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line30"
+first_wave = 30
+last_wave = 30
+minimum_regular_power = 17
+spawn_count_range = Vector2i(17, 17)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave31"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line31"
+first_wave = 31
+last_wave = 31
+minimum_regular_power = 9
+spawn_count_range = Vector2i(8, 9)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave32"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line32"
+first_wave = 32
+last_wave = 39
+minimum_regular_power = 15
+spawn_count_range = Vector2i(13, 15)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave40"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line40"
+first_wave = 40
+last_wave = 40
+minimum_regular_power = 19
+spawn_count_range = Vector2i(19, 19)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave41"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line41"
+first_wave = 41
+last_wave = 41
+minimum_regular_power = 10
+spawn_count_range = Vector2i(9, 10)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave42"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line42"
+first_wave = 42
+last_wave = 49
+minimum_regular_power = 16
+spawn_count_range = Vector2i(14, 16)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave50"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line50"
+first_wave = 50
+last_wave = 50
+minimum_regular_power = 21
+spawn_count_range = Vector2i(21, 21)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave51"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line51"
+first_wave = 51
+last_wave = 51
+minimum_regular_power = 11
+spawn_count_range = Vector2i(10, 11)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave52"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line52"
+first_wave = 52
+last_wave = 59
+minimum_regular_power = 18
+spawn_count_range = Vector2i(16, 18)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[sub_resource type="Resource" id="wave60"]
+script = ExtResource("Band")
+band_id = &"haze.front.nightmare.line60"
+first_wave = 60
+last_wave = 60
+minimum_regular_power = 23
+spawn_count_range = Vector2i(23, 23)
+zombie_weights = Dictionary[int, int]({1: 100})
+tier_weights = Dictionary[StringName, int]({&"base": 100})
+
+[resource]
+script = ExtResource("Profile")
+profile_id = &"haze.front.nightmare.waves"
+wave_count = 60
+use_classic_spawn_timing = true
+classic_opening_seconds = 25.0
+wave_interval_multiplier = 1.5
+flag_waves = Array[int]([10, 20, 30, 40, 50])
+bands = Array[ExtResource("Band")]([SubResource("wave1"), SubResource("wave2"), SubResource("wave4"), SubResource("wave7"), SubResource("wave10"), SubResource("wave11"), SubResource("wave12"), SubResource("wave20"), SubResource("wave21"), SubResource("wave22"), SubResource("wave30"), SubResource("wave31"), SubResource("wave32"), SubResource("wave40"), SubResource("wave41"), SubResource("wave42"), SubResource("wave50"), SubResource("wave51"), SubResource("wave52"), SubResource("wave60")])

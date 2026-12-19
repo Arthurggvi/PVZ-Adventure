@@ -1,0 +1,15 @@
+{
+  "attack": [
+    "Play_Plant_PepperPult_Attack",
+    1051446073
+  ],
+  "impact": [
+    "Play_Plant_PepperPult_Impact",
+    106120814,
+    [
+      51400582,
+      240317275
+    ],
+    -5
+  ]
+}

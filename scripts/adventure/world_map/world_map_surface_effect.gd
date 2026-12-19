@@ -39,17 +39,21 @@ func _build_visual(assets: RefCounted, terrain_root: Node2D) -> bool:
         var spec: Dictionary = tiles[index] # 核心边界半开裁切，采样区仍含留边。
         var point := Vector2(float(spec.core_pixel_origin[0]),float(spec.core_pixel_origin[1])) # 原图像素坐标。
         var extent := Vector2(float(spec.core_pixel_size[0]),float(spec.core_pixel_size[1])) # 原图像素宽高。
-        if not Rect2(point/density,extent/density).intersects(bounds_world):
+        var clip: Rect2 = Rect2(point,extent).intersection(Rect2(bounds_world.position*density,bounds_world.size*density)) # 仅提交有效世界范围与原图核心交集。
+        if not clip.has_area():
             continue
         var source: Sprite2D = terrain_root.get_child(index) as Sprite2D # 已经验证的原地形节点。
         if source == null or source.texture == null:
             return _reject("原地形纹理无效")
-        var sprite := Sprite2D.new() # 与原图共用Texture2D，不额外解码。
-        sprite.centered = false
-        sprite.texture = source.texture
-        source.texture_changed.connect(_sync_terrain_texture.bind(source,sprite))
+        var sprite := MeshInstance2D.new() # 原纹理完整保留；四边形只覆盖实际区域，不再整块执行 discard。
+        var origin := Vector2(float(spec.pixel_origin[0]),float(spec.pixel_origin[1])) # 原始采样留边原点。
+        var local := Rect2(clip.position-origin,clip.size)
+        sprite.mesh = _region_quad(local,source.texture.get_size())
         sprite.transform = source.transform
         sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+        sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+        source.texture_changed.connect(_sync_terrain_texture.bind(source,sprite))
+        _sync_terrain_texture(source,sprite)
         var material: ShaderMaterial = _make_material(shader) # 每块保留自己的原点和核心半开边。
         material.set_shader_parameter("tile_pixel_origin",Vector2(float(spec.pixel_origin[0]),float(spec.pixel_origin[1])))
         material.set_shader_parameter("pixels_per_world",density)
@@ -83,7 +87,24 @@ func _update_frame(force: bool = false) -> void:
         material.set_shader_parameter("event_weight",event_weight)
         material.set_shader_parameter("wind_angle",fposmod(seconds/18.0,1.0)*TAU)
 
-## 区域着色覆盖与基础图块共享真实纹理驻留。
-func _sync_terrain_texture(source: Sprite2D, overlay: Sprite2D) -> void:
+## [param rect] 为原图像素局部矩形，[param texture_size] 为含留边整块纹理尺寸。
+## UV 保持原整块归一化坐标，着色器仍可越过几何边界采样留边，不产生裁切接缝。
+func _region_quad(rect: Rect2, texture_size: Vector2) -> ArrayMesh:
+    var vertices := PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)])
+    var uv := PackedVector2Array()
+    for vertex: Vector2 in vertices:
+        uv.append(vertex/texture_size)
+    var arrays: Array = []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_TEX_UV] = uv
+    arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2,0,2,3])
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return mesh
+
+## 区域着色覆盖与基础图块共享真实纹理驻留。空占位不提交几何。
+func _sync_terrain_texture(source: Sprite2D, overlay: MeshInstance2D) -> void:
     if is_instance_valid(overlay):
         overlay.texture = source.texture
+        overlay.visible = source.texture != null and not source.texture is PlaceholderTexture2D

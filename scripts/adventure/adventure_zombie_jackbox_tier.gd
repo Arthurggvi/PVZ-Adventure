@@ -2,6 +2,7 @@
 extends AdventureZombieTierAbility
 class_name AdventureZombieJackboxTier
 
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
 const PROFILE := preload("res://resources/combat/jackbox_explosion_profile.tres")
 
 var _jackbox: Zombie016Jackbox
@@ -38,8 +39,7 @@ func _process(delta: float) -> void:
         return
     var attack: AttackComponentZombieNorm = _jackbox.attack_component as AttackComponentZombieNorm
     var target: Node = attack.detect_component.enemy_can_be_attacked
-    var touching: bool = target is Plant000Base and is_instance_valid(target) \
-            and not (target as Plant000Base).is_death
+    var touching: bool = target is Character000Base and FactionRules.can_target(_jackbox, target)
     if not touching:
         _bite_time = 0.0
         return

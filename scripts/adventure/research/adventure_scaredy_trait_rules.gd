@@ -31,7 +31,9 @@ static func shareable(rules: Dictionary) -> Dictionary:
 static func merge(native_rules: Dictionary, sources: Dictionary) -> Dictionary:
 	var result: Dictionary = native_rules.duplicate(true) # 自有规则不会因共生离场被丢失。
 	for source_rules: Dictionary in sources.values(): # 每个独立来源先通过同一共享白名单。
-		for kind: String in shareable(source_rules): # 仅合并可共享词条，忽略外部四转数据。
+		for kind: String in SHAREABLE: # 沿用共享白名单和原顺序，仅读取传入规则，实际保留时才复制。
+			if not source_rules.get(kind) is Dictionary:
+				continue
 			var incoming: Dictionary = source_rules[kind] # 当前来源的冻结参数。
 			if not result.has(kind):
 				result[kind] = incoming.duplicate(true)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3 uid="uid://doj6rgia7iq2v"]
+[gd_scene load_steps=38 format=3 uid="uid://doj6rgia7iq2v"]
 
 [ext_resource type="Script" uid="uid://biw3o2t4rr2yr" path="res://scripts/util/speed_timer.gd" id="speed_timer"]
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_4klhy"]
@@ -16,6 +16,7 @@
 [ext_resource type="Animation" uid="uid://bsqoibg8oa6p8" path="res://animation/character/plant/011_fume_shroom/FumeShroom_sleep.tres" id="10_gkpnf"]
 [ext_resource type="Script" uid="uid://bafp0ax1lmlge" path="res://scripts/character/components/detect_component/component_detect.gd" id="11_0qv5g"]
 [ext_resource type="Script" uid="uid://d27ifln7bjwup" path="res://scripts/character/components/attack_behavior_component/component_attack_bullet_base.gd" id="12_47ii7"]
+[ext_resource type="Shader" path="res://shaders/character/garden_burst.gdshader" id="9_burst"]
 
 [sub_resource type="Resource" id="Resource_234co"]
 script = ExtResource("8_h5tkg")
@@ -116,16 +117,15 @@ point_count = 3
 [sub_resource type="CurveTexture" id="CurveTexture_060wc"]
 curve = SubResource("Curve_27sef")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smv18"]
-particle_flag_disable_z = true
-spread = 3.0
-initial_velocity_min = 200.0
-initial_velocity_max = 400.0
-radial_velocity_min = -88.0
-radial_velocity_max = 100.0
-radial_velocity_curve = SubResource("CurveTexture_h5tkg")
-velocity_limit_curve = SubResource("CurveTexture_060wc")
-gravity = Vector3(0, 0, 0)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smv18"]
+shader = ExtResource("9_burst")
+shader_parameter/style = 1
+shader_parameter/angle_degrees = 3.0
+shader_parameter/initial_speed = Vector2(200, 400)
+shader_parameter/gravity_y = -0.000001
+shader_parameter/radial_speed = Vector2(-88, 100)
+shader_parameter/radial_gain = SubResource("CurveTexture_h5tkg")
+shader_parameter/envelope = SubResource("CurveTexture_060wc")
 
 [node name="Plant011FumeShroom" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("1_4klhy")]
 script = ExtResource("2_47ii7")
@@ -186,12 +186,12 @@ sleep_influence_components = [NodePath("../BlinkComponent"), NodePath("../Attack
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("8_h5tkg")]([SubResource("Resource_234co")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_ydcil")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_wf7jb")
 advance_expression_base_node = NodePath("..")
@@ -202,14 +202,20 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 2.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("12_47ii7")
+align_dynamic_lane_shots = true
+projected_lane_rail = true
+simulation_release_times = PackedFloat32Array(0.833333)
+simulation_release_duration = 2.41667
 attack_bullet_type = 4
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Marker2DBullet")]
 attack_sfx = &"Fume"
 
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="0"]
 script = ExtResource("11_0qv5g")
+active_scope = 1
+active_reach = 350.0
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)
@@ -237,6 +243,6 @@ emitting = false
 amount = 30
 texture = ExtResource("7_060wc")
 lifetime = 0.8
-process_material = SubResource("ParticleProcessMaterial_smv18")
+process_material = SubResource("ShaderMaterial_smv18")
 
 [connection signal="timeout" from="AttackComponent/BulletAttackCdTimer" to="AttackComponent" method="_on_bullet_attack_cd_timer_timeout"]

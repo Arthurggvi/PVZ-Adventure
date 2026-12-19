@@ -2,7 +2,11 @@
 extends RefCounted
 class_name AdventureState
 
+## 发现或首阅记录改变时通知观察者。界面延后读取，以事务完成后的状态为准。
+signal almanac_unread_changed
+
 const Promotions = preload("res://scripts/adventure/research/research_promotion_catalog.gd")
+const SnapshotProtocol = preload("res://scripts/adventure/data/adventure_snapshot_protocol.gd")
 ## 图书馆独立货架协议；字段缺失的旧档使用未开馆状态。
 const LibraryStock = preload("res://scripts/adventure/library/library_stock.gd")
 ## 商店购买记录独立编码，旧档缺失时默认六槽。
@@ -11,10 +15,17 @@ const ShopState = preload("res://scripts/adventure/shop/shop_state.gd")
 ## 强化记录的持久化结果编号，失败保星时仍与普通失败分开显示。
 enum EnhancementOutcome { SUCCESS = 0, FAILURE = 1, PROTECTED = 2 }
 
-## 第一阶段协议版本，未知版本不自动初始化或迁移。
-var schema_version: int = 1
+## 维护每个档案自己的血缘、收据与辅助来源。
+const Integrity = preload("res://scripts/adventure/data/adventure_integrity.gd")
+
+## 新建与旧档迁移后均使用第二版；读档显式识别旧版本。
+var schema_version: int = 2
+## 只含本地持久证据，不拥有场景对象、文件句柄或单例。
+var integrity: Integrity
 ## 按独立 UID 索引的植物卡实例。
 var cards: Dictionary[String, PlantCardInstance] = {}
+## 运行态卡片目录修订号，不写入存档；投影不能把星级/转职快照跨正式变更复用。
+var card_revision: int = 0
 ## 按静态道具 ID 索引的正整数数量，数量为零的条目不保留。
 var items: Dictionary[String, int] = {}
 ## 最近一次整理保存的道具 ID 顺序。已消耗的条目可跳过，未登记的道具在背包末尾显示。
@@ -35,10 +46,16 @@ var experience: int = 0
 var player_level: int = 1
 ## 角色装备库存及装配引用，不与普通道具数量混用。
 var equipment: PlayerEquipmentState = PlayerEquipmentState.new()
+## 角色技能按内容 ID 记等级，旧档省略时所有角色使用初始配置。
+var character_skills: CharacterSkillProgress = CharacterSkillProgress.new()
+## 管理员老爷累计未兑换胜场；0至5，跨会话和换装保存。
+var don_victory_progress: int = 0
 ## 任务进度和日常周期随同一档案保存。
 var quests: AdventureQuestState = AdventureQuestState.new()
 ## 修改器为当前档案开放设施；默认按正常任务和教学条件解锁。
 var facilities_unlocked_by_cheat: bool = false
+## 当前档案的冒险关卡解锁覆盖，独立于地区通关记录。
+var all_stages_unlocked_by_cheat: bool = false
 ## 已完成的教学步骤；只保存业务节点，不保存窗口、动画或临时选择。
 var tutorial_steps: Dictionary[String, bool] = {}
 ## 永久发现的物种键（plant:编号 / zombie:编号）；不保存阶级或界面状态。
@@ -49,6 +66,16 @@ var library: LibraryStock = LibraryStock.new()
 var shop: ShopState = ShopState.new()
 ## 按结算先后保留本档所有强化记录；单条记录只含不可变的基础值。
 var enhancement_history: Array[Dictionary] = []
+
+## [param root] 和 [param origin] 用于恢复既有根；新建档案使用密码学随机源生成一次。
+func _init(root: String = "", origin: String = "new") -> void:
+	integrity = Integrity.new(SaveProfileIdentity.create_uid() if root.is_empty() else root, origin)
+
+## 完全缺少冒险域的旧档使用 [param profile_uid] 对应的确定性迁移根。
+static func new_for_legacy(profile_uid: String) -> AdventureState:
+	if not SaveProfileIdentity.is_valid(profile_uid):
+		return null
+	return AdventureState.new(Integrity.legacy_root(profile_uid), "legacy")
 
 ## 以本机墙钟记录 [param plant_type] 的 [param before_stars] 到 [param after_stars] 及 [param outcome]。
 ## 由强化事务在存档前追加，保存失败时事务会移除本次记录。
@@ -68,6 +95,7 @@ func discover_character(kind: String, type_id: int) -> bool:
 	if almanac_discoveries.has(key):
 		return false
 	almanac_discoveries[key] = true
+	almanac_unread_changed.emit()
 	return true
 
 ## 返回经过协议校验的独立数据；装备使用读档及变更入口已验证的运行态。
@@ -77,7 +105,7 @@ func to_dict() -> Dictionary:
 
 ## 复制独立的存档字段，完整的纯数据协议校验由持久化入口执行。
 func save_snapshot() -> Dictionary:
-	if shop == null or library == null or quests == null or equipment == null:
+	if integrity == null or shop == null or library == null or quests == null or equipment == null or character_skills == null:
 		return {}
 	# 这些容器允许变长的嵌套结构，在复制前拒绝场景对象和循环引用。
 	if not is_json_value(regions) or not is_json_value(quests.records) or not is_json_value(library.offers):
@@ -88,7 +116,7 @@ func save_snapshot() -> Dictionary:
 		if card == null:
 			return {}
 		encoded_cards[card_uid] = card.save_snapshot()
-	var data: Dictionary = {"schema_version": schema_version, "cards": encoded_cards,
+	var data: Dictionary = {"schema_version": schema_version, "integrity": integrity.snapshot(), "cards": encoded_cards,
 		"items": items.duplicate(true), "selected_card_uids": selected_card_uids.duplicate(),
 		"card_order_uids": card_order_uids.duplicate(), "next_card_id": next_card_id, "regions": regions.duplicate(true),
 		"claimed_rewards": claimed_rewards.duplicate(true)} # 所有嵌套容器独立于运行态。
@@ -97,9 +125,16 @@ func save_snapshot() -> Dictionary:
 	data["quests"] = quests.to_dict()
 	if facilities_unlocked_by_cheat:
 		data["facilities_unlocked_by_cheat"] = true
+	if all_stages_unlocked_by_cheat:
+		data["all_stages_unlocked_by_cheat"] = true
 	data["experience"] = experience
 	data["player_level"] = player_level
 	data["equipment"] = equipment.to_dict()
+	var skill_ranks: Dictionary = character_skills.to_dict() # 无购买记录时保持旧档格式。
+	if not skill_ranks.is_empty():
+		data["character_skills"] = skill_ranks
+	if don_victory_progress > 0:
+		data["don_victory_progress"] = don_victory_progress
 	data["tutorial_steps"] = tutorial_steps.duplicate()
 	data["almanac_discoveries"] = almanac_discoveries.duplicate()
 	data["library"] = library.to_dict()
@@ -108,186 +143,102 @@ func save_snapshot() -> Dictionary:
 		data["enhancement_history"] = enhancement_history.duplicate() # 冻结的记录可以与后台快照安全共享。
 	return data
 
-## 校验由 [method save_snapshot] 生成的 [param data]；装备字段已由读档和变更入口校验。
+## 保存时只校验纯值协议，不创建任何玩家状态或卡片实例。
 static func validate_save_snapshot(data: Dictionary) -> bool:
-	return _decode(data, false) != null
+	return not SnapshotProtocol.check(data).is_empty()
 
-## 从 [param data] 校验并创建独立状态；非法结构、版本、UID、出战列表或数量返回 null。
-static func from_dict(data: Variant) -> AdventureState:
-	return _decode(data, true)
+## 将 [param data] 中的旧卡映射为现有物种，保留 UID、星级和选卡顺序。仅在命中时复制受影响的字典。
+static func _migrate_retired_cards(data: Variant) -> Variant:
+	if not data is Dictionary or not data.get("cards") is Dictionary:
+		return data
+	var migrated: Dictionary = {} # 仅当遇到第一张已下架卡片时才复制外层快照。
+	for uid: Variant in data.cards: # 非法记录仍由完整存档协议拒绝。
+		var card: Variant = data.cards[uid] # 只迁移规范整数，避免把小数截断为有效物种。
+		if not card is Dictionary or not PlantCardInstance.is_positive_integer(card.get("plant_type")):
+			continue
+		var species := int(card.plant_type) # JSON 整数可能以浮点数读入。
+		if not PlantCardInstance.RETIRED_SPECIES.has(species):
+			continue
+		if migrated.is_empty():
+			migrated = data.duplicate()
+			migrated.cards = data.cards.duplicate()
+		migrated.cards[uid] = card.duplicate()
+		migrated.cards[uid].plant_type = PlantCardInstance.RETIRED_SPECIES[species]
+	return data if migrated.is_empty() else migrated
 
-## 共用 [param data] 的协议检查；[param load_profile_details] 为 true 时恢复装备和强化记录。
-static func _decode(data: Variant, load_profile_details: bool) -> AdventureState:
-	if not data is Dictionary:
+## 由 [param data] 恢复独立运行态，v1 用 [param profile_uid] 建立迁移基线，v2 保留原根。
+## 独立数据调用没有全局身份时按规范快照派生临时身份；正式读档始终显式传入原始档案身份。
+static func from_dict(data: Variant, profile_uid: String = "") -> AdventureState:
+	data = _migrate_retired_cards(data)
+	var checked: Dictionary = SnapshotProtocol.check(data)
+	if checked.is_empty():
 		return null
-	for field: String in ["schema_version", "cards", "items", "selected_card_uids", "next_card_id", "regions", "claimed_rewards"]: # 协议字段不凭缺失值伪造新档。
-		if not data.has(field):
+	var state: AdventureState # 只选定一次初始化路径，恢复与迁移都不生成随机根。
+	if int(data.schema_version) == 1:
+		if profile_uid.is_empty():
+			if not is_json_value(data):
+				return null
+			profile_uid = JSON.stringify(data, "", true, true).sha256_text()
+		state = new_for_legacy(profile_uid)
+		if state == null:
 			return null
-	if not PlantCardInstance.is_positive_integer(data.schema_version) or data.schema_version != 1 \
-		or not PlantCardInstance.is_positive_integer(data.next_card_id):
-		return null
-	if not data.cards is Dictionary or not data.items is Dictionary or not data.selected_card_uids is Array \
-			or not data.regions is Dictionary or not data.claimed_rewards is Dictionary or not is_json_value(data.regions):
-		return null
-	if data.has("card_order_uids") and not data.card_order_uids is Array:
-		return null
-	var state := AdventureState.new() # 所有容器和卡片都在此新实例中恢复。
-	var history: Variant = data.get("enhancement_history", []) # 旧档缺少日志时从空记录开始。
-	if not history is Array:
-		return null
-	for entry: Variant in history: # 每条记录独立于当前卡片，卡片消耗后依然有效。
-		if not _is_enhancement_record(entry):
-			return null
-		if load_profile_details:
-			var restored: Dictionary = entry.duplicate() # 读档对象独占记录，且只允许追加或回滚整条记录。
-			restored.make_read_only()
-			state.enhancement_history.append(restored)
-	state.shop = ShopState.from_dict(data.get("shop", {}))
-	if state.shop == null:
-		return null
-	state.library = LibraryStock.from_dict(data.get("library", {}))
-	if state.library == null:
-		return null
-	var discoveries: Variant = data.get("almanac_discoveries", {}) # 旧档没有发现域，后续从持有植物补录。
-	if not discoveries is Dictionary:
-		return null
-	for key: Variant in discoveries: # 保留合法但未来暂未注册的物种，避免版本变化丢失收集记录。
-		if not key is String or not discoveries[key] is bool or discoveries[key] != true:
-			return null
-		var parts: PackedStringArray = key.split(":") # 分类与编号必须采用唯一规范写法。
-		if parts.size() != 2 or parts[0] not in ["plant", "zombie"] or not parts[1].is_valid_int():
-			return null
-		if int(parts[1]) <= 0 or str(int(parts[1])) != parts[1]:
-			return null
-		state.almanac_discoveries[key] = true
-	var steps: Variant = data.get("tutorial_steps", {}) # 旧档缺字段时从当前任务节点恢复引导。
-	if not steps is Dictionary:
-		return null
-	for step: Variant in steps: # 拒绝损坏标记，不将任意数值隐式转换为布尔值。
-		if not step is String or step.is_empty() or not steps[step] is bool:
-			return null
-		state.tutorial_steps[step] = steps[step]
-	for field: String in ["experience", "player_level"]: # 旧档从零经验、一级开始，已有值严格校验。
-		var minimum: int = 1 if field == "player_level" else 0 # 每个成长字段的合法下界。
-		var value: Variant = data.get(field, minimum) # JSON 数值可能以浮点表示。
-		if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or not is_finite(value) \
-				or value < minimum or value > PlantCardInstance.MAX_JSON_INTEGER or value != floor(value):
-			return null
-		state.set(field, int(value))
-	# 旧档保留累计经验；等级缓存按统一成长曲线恢复，不在读档时发放任何奖励。
-	state.player_level = int(PlayerProgression.progress(state.experience).level)
-	if load_profile_details and data.has("equipment"):
-		state.equipment = PlayerEquipmentState.from_dict(data.equipment)
+		if data.get("facilities_unlocked_by_cheat", false):
+			state.integrity.mark_assisted("legacy.facilities")
+		if data.get("all_stages_unlocked_by_cheat", false):
+			state.integrity.mark_assisted("legacy.stages")
+	else:
+		state = AdventureState.new(data.integrity.rng_root, data.integrity.lineage_origin)
+		state.integrity.restore(data.integrity)
+		for receipt: Dictionary in state.integrity.enhancement_receipts: # 完整档案读回时校验每条收据的归属。
+			if not profile_uid.is_empty() and receipt.profile_uid != profile_uid:
+				return null
+	# 装备需要目录资源，仅在正式读档恢复时执行，与原保存验证范围一致。
+	if data.has("equipment"):
+		state.equipment = PlayerEquipmentState.from_dict(data.equipment, int(data.schema_version) == 1)
 		if state.equipment == null:
 			return null
-	# 旧档缺少任务域时初始化；存在但损坏时拒绝加载。
+	state.character_skills = CharacterSkillProgress._restore_validated(data.get("character_skills", {}))
+	state.shop = ShopState._restore_validated(data.get("shop", {}))
+	state.library = LibraryStock._restore_validated(data.get("library", {}))
 	if data.has("quests"):
-		state.quests = AdventureQuestState.from_dict(data.quests)
-		if state.quests == null:
-			return null
-	var facilities_override: Variant = data.get("facilities_unlocked_by_cheat", false) # 旧档沿用正常解锁规则。
-	if not facilities_override is bool:
-		return null
-	state.facilities_unlocked_by_cheat = facilities_override
+		state.quests = AdventureQuestState._restore_validated(data.quests)
+	state.don_victory_progress = int(data.get("don_victory_progress", 0))
+	for entry: Dictionary in data.get("enhancement_history", []):
+		var restored: Dictionary = entry.duplicate()
+		restored.make_read_only()
+		state.enhancement_history.append(restored)
+	state.almanac_discoveries.assign(data.get("almanac_discoveries", {}))
+	state.tutorial_steps.assign(data.get("tutorial_steps", {}))
+	state.experience = int(data.get("experience", 0))
+	state.player_level = int(PlayerProgression.progress(state.experience).level)
+	state.facilities_unlocked_by_cheat = data.get("facilities_unlocked_by_cheat", false)
+	state.all_stages_unlocked_by_cheat = data.get("all_stages_unlocked_by_cheat", false)
 	state.next_card_id = int(data.next_card_id)
-	for card_uid: Variant in data.cards: # UID 必须规范、与卡内一致，并小于下一个分配编号。
-		var number: int = PlantCardInstance.uid_number(card_uid) # 当前已有卡的编号。
-		var card: PlantCardInstance = PlantCardInstance.from_dict(data.cards[card_uid]) # 独立恢复的卡实例。
-		if number == 0 or number >= state.next_card_id or card == null or card.uid != card_uid \
-			or not Promotions.is_valid_chain(card):
-			return null
+	for uid: String in data.cards:
+		var card: PlantCardInstance = PlantCardInstance._restore_validated(data.cards[uid])
 		card.promotion_2 = Promotions.canonical_book_id(card.promotion_2)
-		state.cards[card_uid] = card
+		state.cards[uid] = card
 		state.discover_character("plant", card.plant_type)
-	# 旧版存档没有显式排序：从稳定 UID 数字恢复首次顺序，不触碰卡组。
 	if data.has("card_order_uids"):
-		for card_uid: Variant in data.card_order_uids:
-			if typeof(card_uid) != TYPE_STRING or not state.cards.has(card_uid) or state.card_order_uids.has(card_uid):
-				return null
-			state.card_order_uids.append(card_uid)
-		if state.card_order_uids.size() != state.cards.size():
-			return null
+		state.card_order_uids.assign(data.card_order_uids)
 	else:
-		for card_uid: String in state.cards:
-			state.card_order_uids.append(card_uid)
+		state.card_order_uids.assign(state.cards.keys())
 		state.card_order_uids.sort_custom(_uid_before)
-	for item_id: Variant in data.items: # 不接受未知种类、零/负数或非整数数量。
-		if typeof(item_id) != TYPE_STRING or not PlantCardInstance.is_positive_integer(data.items[item_id]):
-			return null
-		# 读档时归并旧生长剂和旧转职书，保留同一现行道具的合计数量。
-		var canonical_id: String = "growth_agent_lv1" if item_id == "growth_agent" else Promotions.canonical_book_id(item_id)
-		if not ItemRegistry.has_item(canonical_id):
-			return null
-		var quantity: int = int(data.items[item_id]) # 单个合法正整数数量。
-		var existing: int = int(state.items.get(canonical_id, 0)) # 处理新旧两类 ID 在同一存档中并存。
-		if quantity > PlantCardInstance.MAX_JSON_INTEGER - existing:
-			return null
-		state.items[canonical_id] = existing + quantity
-	var item_order: Variant = data.get("item_order_ids", []) # 旧档缺字段时沿用原有的库存遍历顺序。
-	if not item_order is Array:
-		return null
-	var ordered_items: Dictionary[String, bool] = {} # 整理顺序中的道具 ID 去重，不要求当前仍持有。
-	var canonical_order: Dictionary[String, bool] = {} # 合并前后的同一本书保留第一次出现的位置。
-	for item_id: Variant in item_order: # 允许已消耗或目录已移除的道具占有历史位置。
-		if typeof(item_id) != TYPE_STRING or item_id.is_empty() or ordered_items.has(item_id):
-			return null
-		ordered_items[item_id] = true
-		canonical_order[Promotions.canonical_book_id(item_id)] = true
-	state.item_order_ids.assign(canonical_order.keys())
-	for card_uid: Variant in data.selected_card_uids: # 先验证整个输入，新状态失败时不会触及调用者的旧状态。
-		if typeof(card_uid) != TYPE_STRING or not state.cards.has(card_uid) or state.selected_card_uids.has(card_uid):
-			return null
-		state.selected_card_uids.append(card_uid)
-	for region_id: Variant in data.regions: # 地区标识至少为非空文本，具体内容仍只作为 JSON 数据。
-		if typeof(region_id) != TYPE_STRING or region_id.strip_edges().is_empty():
-			return null
+	state.items.assign(checked.items)
+	state.item_order_ids.assign(checked.item_order)
+	state.selected_card_uids.assign(data.selected_card_uids)
 	state.regions = data.regions.duplicate(true)
-	for reward_id: Variant in data.claimed_rewards: # 领取标记不能混入数量、对象或空 ID。
-		if typeof(reward_id) != TYPE_STRING or reward_id.strip_edges().is_empty() \
-			or typeof(data.claimed_rewards[reward_id]) != TYPE_BOOL:
-			return null
-		state.claimed_rewards[reward_id] = data.claimed_rewards[reward_id]
+	state.claimed_rewards.assign(data.claimed_rewards)
+	# 只迁移已有奇境进度的档案；库存保持原数量。
+	var topology: Script = preload("res://scripts/adventure/wonderland_topology.gd")
+	if state.regions.has("wonderland"):
+		topology.migrate(state.regions)
 	return state
 
-## 校验 [param entry] 的固定格式和结果范围，容许档案记录中出现已移除的植物物种。
-static func _is_enhancement_record(entry: Variant) -> bool:
-	if not entry is Dictionary or entry.size() != 5:
-		return false
-	var local_time: Variant = entry.get("time") # 以固定宽度保留当时本机日期和秒数。
-	var before: Variant = entry.get("before_stars") # 从零星起记录实际结算前的星级。
-	var after: Variant = entry.get("after_stars") # 结算后可能升星、掉星或保持原星级。
-	var outcome: Variant = entry.get("outcome") # JSON 读回的整数也可能以浮点类型表示。
-	return (local_time is String and local_time.length() == 19
-		and local_time[4] == "-" and local_time[7] == "-" and local_time[10] == " "
-		and local_time[13] == ":" and local_time[16] == ":"
-		and PlantCardInstance.is_positive_integer(entry.get("plant_type"))
-		and PlantCardInstance.is_nonnegative_integer(before) and before < PlantCardInstance.MAX_STARS
-		and PlantCardInstance.is_nonnegative_integer(after) and after <= PlantCardInstance.MAX_STARS
-		and PlantCardInstance.is_nonnegative_integer(outcome) and outcome <= EnhancementOutcome.PROTECTED)
-
-## 旧存档首次排序按 UID 递增；文本排序在编号超过六位时会失序。
+## 旧存档首次排序按 UID 数字递增。
 static func _uid_before(a: String, b: String) -> bool:
 	return PlantCardInstance.uid_number(a) < PlantCardInstance.uid_number(b)
 
-## [param value] 仅可包含 JSON 基础类型；[param depth] 限制异常深度与循环容器。
+## 保留公共纯 JSON 边界入口，避免其它业务另写验证器。
 static func is_json_value(value: Variant, depth: int = 0) -> bool:
-	if depth > 64:
-		return false
-	match typeof(value):
-		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
-			return true
-		TYPE_INT:
-			return value >= -PlantCardInstance.MAX_JSON_INTEGER and value <= PlantCardInstance.MAX_JSON_INTEGER
-		TYPE_FLOAT:
-			return is_finite(value)
-		TYPE_ARRAY:
-			for entry: Variant in value: # 递归校验，不接受 Object、向量或 Resource 等非 JSON 数据。
-				if not is_json_value(entry, depth + 1):
-					return false
-			return true
-		TYPE_DICTIONARY:
-			for key: Variant in value: # JSON 对象键必须为字符串。
-				if typeof(key) != TYPE_STRING or not is_json_value(value[key], depth + 1):
-					return false
-			return true
-	return false
+	return SnapshotProtocol.is_json_value(value, depth)

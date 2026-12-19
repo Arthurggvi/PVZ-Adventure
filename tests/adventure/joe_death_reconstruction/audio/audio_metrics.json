@@ -1,0 +1,130 @@
+[
+  {
+    "name": "joe_death_final",
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_seconds": 8.0,
+    "sample_peak_dbfs": -1.8,
+    "true_peak_dbtp": -1.75,
+    "integrated_lufs": -18.51,
+    "loudness_range_lu": 7.6,
+    "rms_dbfs": -22.62,
+    "crest_db": 20.82,
+    "stereo_correlation": 0.9911,
+    "phone_band_energy_fraction": 0.5974,
+    "pre_main": {
+      "peak_dbfs": -9.03,
+      "rms_dbfs": -25.75
+    },
+    "main_150ms": {
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -11.55
+    },
+    "body_contact_150ms": {
+      "peak_dbfs": -12.36,
+      "rms_dbfs": -20.18
+    },
+    "last_80ms": {
+      "peak_dbfs": -200.0,
+      "rms_dbfs": -200.0
+    },
+    "events": {
+      "brace": {
+        "peak_dbfs": -12.84,
+        "rms_dbfs": -28.1
+      },
+      "coupling_open": {
+        "peak_dbfs": -12.85,
+        "rms_dbfs": -24.95
+      },
+      "restrike": {
+        "peak_dbfs": -14.3,
+        "rms_dbfs": -27.03
+      },
+      "shoulder_release": {
+        "peak_dbfs": -11.63,
+        "rms_dbfs": -22.93
+      },
+      "spine_release": {
+        "peak_dbfs": -10.63,
+        "rms_dbfs": -17.69
+      },
+      "main": {
+        "peak_dbfs": -1.8,
+        "rms_dbfs": -11.6
+      },
+      "bodyresolved": {
+        "peak_dbfs": -12.36,
+        "rms_dbfs": -20.38
+      },
+      "poweroff": {
+        "peak_dbfs": -14.08,
+        "rms_dbfs": -20.98
+      }
+    }
+  },
+  {
+    "name": "joe_death_continue",
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_seconds": 5.0,
+    "sample_peak_dbfs": -1.8,
+    "true_peak_dbtp": -1.75,
+    "integrated_lufs": -15.88,
+    "loudness_range_lu": 0.8,
+    "rms_dbfs": -20.67,
+    "crest_db": 18.87,
+    "stereo_correlation": 0.991,
+    "phone_band_energy_fraction": 0.6015,
+    "pre_main": {
+      "peak_dbfs": -9.55,
+      "rms_dbfs": -23.89
+    },
+    "main_150ms": {
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -11.55
+    },
+    "body_contact_150ms": {
+      "peak_dbfs": -12.14,
+      "rms_dbfs": -20.21
+    },
+    "last_80ms": {
+      "peak_dbfs": -35.92,
+      "rms_dbfs": -47.79
+    },
+    "events": {
+      "brace": {
+        "peak_dbfs": -12.02,
+        "rms_dbfs": -27.51
+      },
+      "coupling_open": {
+        "peak_dbfs": -12.77,
+        "rms_dbfs": -24.65
+      },
+      "restrike": {
+        "peak_dbfs": -12.77,
+        "rms_dbfs": -25.47
+      },
+      "shoulder_release": {
+        "peak_dbfs": -11.6,
+        "rms_dbfs": -22.71
+      },
+      "spine_release": {
+        "peak_dbfs": -11.41,
+        "rms_dbfs": -17.81
+      },
+      "main": {
+        "peak_dbfs": -1.8,
+        "rms_dbfs": -11.6
+      },
+      "bodyresolved": {
+        "peak_dbfs": -12.14,
+        "rms_dbfs": -20.4
+      },
+      "poweroff": {
+        "peak_dbfs": -17.3,
+        "rms_dbfs": -26.81
+      }
+    }
+  }
+]

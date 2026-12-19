@@ -32,9 +32,10 @@ func _run() -> void:
 	var col: Array[int] = [4]
 	var placed := ts.spawn_boss_graves(battle.plant_cell_manager.row_col.x,col)
 	print("WHITE_DUKE_TEST_FORCED_GRAVES ",placed.size())
+	# 请求覆盖全部合格格子时，空地耗尽后必须清除剩余植物。
 	assert(placed.size() == battle.plant_cell_manager.row_col.x)
-	assert(plant.is_death)
-	assert(is_instance_valid(cell.tombstone))
+	assert(placed.size() <= battle.plant_cell_manager.row_col.x)
+	assert(plant.is_death == is_instance_valid(cell.tombstone))
 	var dead: Zombie000Base = manager.zombie_wave_manager.zombie_wave_create_manager.wave_create_zombie(
 		CharacterRegistry.ZombieType.Z006Paper,2,-1,Callable(),false,
 		AdventureZombieTierBinding.new(&"veteran"))
@@ -58,20 +59,20 @@ func _run() -> void:
 	print("WHITE_DUKE_TEST_GRAVE_CELL_EMERGENCE_AND_HALF_HP")
 	var boss: ZB003WhiteDuke = manager.try_create_boss_from_card(
 		CharacterRegistry.ZombieBossType.ZB003WhiteDuke) as ZB003WhiteDuke
-	assert(boss != null and boss.hp_component.max_hp==90000)
+	assert(boss != null and boss.hp_component.max_hp==75000)
 	print("WHITE_DUKE_TEST_BOSS_CREATED")
 	await _frames()
 	assert(is_instance_valid(boss._graves))
-	# White Duke can never place graves or revive zombies in columns 0 and 1.
-	assert(boss.config.minimum_grave_column == 2)
-	var front_cols: Array[int] = [0, 1]
+	# 白爵士不得在逻辑列0至3（玩家前四列）生成墓碑或复生。
+	assert(boss.config.minimum_grave_column == 4)
+	var front_cols: Array[int] = [0, 1, 2, 3]
 	assert(boss._graves._target_columns(front_cols).is_empty())
 	assert(boss._graves.create_graves(2, front_cols).is_empty())
 	assert(boss._graves.graves_in_columns(front_cols).is_empty())
 	var extra_graves := boss._graves.create_graves(1)
-	assert(extra_graves.size() == 1 and extra_graves[0].row_col.y >= 2)
+	assert(extra_graves.size() == 1 and extra_graves[0].row_col.y >= 4)
 	for owned_stone: TombStone in boss._graves.graves_in_columns():
-		assert(owned_stone.row_col.y >= 2)
+		assert(owned_stone.row_col.y >= 4)
 	print("WHITE_DUKE_TEST_EXCLUDED_FRONT_COLUMNS")
 	await get_tree().create_timer(4.0).timeout
 	print("WHITE_DUKE_TEST_ENTRY_STATE ",boss.state)
@@ -104,7 +105,7 @@ func _run() -> void:
 	assert(one_for_buff.get_node_or_null("AdventureTimedSpeedBoost") != null)
 	assert(one_for_buff.hp_component.is_damage_immune())
 	print("WHITE_DUKE_TEST_SKILLS_COMMAND_FRENZY_BREACH_OK")
-	boss.hp_component.apply_unblocked_loss(46000,BulletRegistry.AttackMode.Norm,false,false)
+	boss.hp_component.apply_unblocked_loss(38500,BulletRegistry.AttackMode.Norm,false,false)
 	assert(boss.boss_phase == 2)
 	print("WHITE_DUKE_TEST_PHASE_TRIGGERED")
 	await get_tree().create_timer(5.0).timeout

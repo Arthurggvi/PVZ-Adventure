@@ -33,7 +33,7 @@ position = Vector2(-10, -119)
 script = ExtResource("anim")
 
 [node name="HpComponent" parent="." index="3"]
-max_hp = 120000
+max_hp = 60000
 
 [node name="HpControl" type="Control" parent="HpComponent"]
 visible = false
@@ -47,7 +47,7 @@ show_percentage = false
 
 [node name="LabelHp" type="Label" parent="HpComponent/HpControl"]
 unique_name_in_owner = true
-text = "120000"
+text = "60000"
 
 [node name="HurtBoxComponent" parent="." index="4"]
 position = Vector2(-13, -52)

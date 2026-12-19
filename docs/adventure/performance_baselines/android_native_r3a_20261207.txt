@@ -1,0 +1,19 @@
+Android R3-A 实装 / 2026-12-07
+基线 a24bfa4c；当前工作区仍有大量其他未提交改动。只提交本轮七个独立脚本及本记录；不改项目画质、贴图、碰撞、战斗倍率、数值、存档或发布配置。ADB devices -l 无设备，不宣称安卓实测或整个R3达标。
+
+一、正式交付
+1. 恶地：environment.gd 将原有30Hz固定模拟步与显示提交分离。每个模拟步仍推进原随机序列、阵风、尘场位置、风滚草惯性与音频事件；同一显示帧只呈现最后完整快照。dust_field.gd 保留移动前位置计算的双精度局部阵风，全部43实例、原材质、颜色、顺序、几何及种子不变。tumbleweed.gd 模拟活动态独立于CanvasItem.visible，最后一步提交位姿及阴影，延时期间不重复写变换。原公开 advance 单步接口仍即时呈现，保留独立制作和验收工具。音频判断仍逐步执行，未改变播放时序。
+2. 公共资源接纳：ResourceLoadBatch.poll 可传入现有 battle_frame_work_budget 与固定生产者通道；FrameBackend 仅在真正未缓存同步根资源读取之前申请 preparation_allowance，连同断点写/flush、读取、结束记录的实际墙钟一并 charge；缓存命中、原生票据领取、全局一根/帧、超时和撤销协议不变。无账本的场景切换沿用原行为。该接口不是可抢占的硬耗时上限，保留原有防饥饿策略和安全线程门禁。
+3. 熔炉两条可等待准备路径接入：furnace_boss_warm.gd 揭幕准备和 furnace_boss_support_assets.gd 援军准备，共用 ZombieUpdateScheduler.frame_work；没有改变两位Boss动作时序、真正出生、现有播放窗口资源策略。其它关卡调用者和当前动作的资源读取尚未迁移。
+
+二、功能及局部性能证据
+Godot 4.7.2 / Windows Compatibility / RTX 5060 Laptop / 1066x600 / Dummy audio；独立小工程、隔离user://，同一正式脚本、相同种子、相同素材/着色器。Badlands fixture 1400次 _process(0.1) 合成负载，每次通常执行3个30Hz固定步；每组七个渲染采样，非完整关卡帧时间。三次基线与三次最终候选的各分位中位（微秒）：P50 103->49，P95 109->79，P99 147->114，组内最大值中位356->190。其它Godot进程存在，不能当作严格控制下的整关性能A/B。42份状态与画面对照全等（含基线复测；RGB最大差0），比较粒子位置、随机状态、MultiMesh缓冲、风滚草位姿/可见性/阴影及导演时间。既有test_badlands_fx 43粒子、5次阵风峰、暂停/恢复与退场清理通过；test_badlands_gpu_visibility 正常退出，calm/peak/settled相应采样结果0.08851017/0.20470200/0.06318921，与历史夹具输出相同。两测试无错误。初次候选的隐藏位姿后续精简，最终三次独立复测为交付证据。
+资源门面强制分帧后端：预算耗尽连续三帧不加载，第四帧防饥饿接纳；实际IO及断点计费（一次13019us，不能外推手机或归因各IO子项）；单帧全局闸门、已缓存资源原身份、顺序去重、取消不读盘、超时不读盘、无残留活动槽均通过，RESOURCE_ADMISSION_PASS/退出0，预期主动超时警告1条。
+完整工程隔离副本（共享只读现有导入素材，源码独立复制）：既有test_r3c_frame_work 的账本/FIFO/防饥饿通过；正式资源目录加载验收 FURNACE_RESOURCE_INTEGRATION_PASS warm=131 support=78，完整包含援军依赖，退出0；既有test_threaded_scene_loading 成功且回调早于目标_ready，退出0。初次直接--check-only --script因未注册Autoload而报告 Global 未找到；使用正常Autoload场景重验通过，不能把初次视为成功。未运行双Boss真实战斗、全套启动/资源回归或Android发行包。
+
+三、未交付候选
+雪面：曾将原有像素需求上界叠加1ms真实时间额度并接入已有账本。隔离全有效雪地、固定天气0.7/0.3、240次60fps采样的直接状态对照：低档1x/3x最大状态误差0；高档1x约0.005281，高档3x约0.125846。虽然高档3x P95从2793us降到1049us，但完成工作不等价，因此拒绝。两个正式雪面脚本已恢复原字节。后续应先评估纯CPU工作任务、既有WorkerThreadPool模式及发布时序，而不是硬压预算。候选源、失败数据和脚本保留。
+学校：release_budget 及调用者属于另一轮未提交的复杂弹体施工，HEAD尚不存在该函数。当前未改这两文件，不混入并行工作。待原分支收敛后按游戏步长（通常 Engine.time_scale / physics_ticks_per_second）与剩余游戏秒推导，验证切速及释放完整性，不凭静态推断直接替换。
+尚未完成整个资源准备/解码/上传分离、动作级租约、圣堂/洋流/暴雨/雪山渲染治理以及设备矩阵。
+
+证据：D:/Dev/PvZ/_review/android_r3a_20261207/，包含 final_badlands_comparison.json、integration_sources.json、resource_admission.log、各组 result.json/engine.log、实际测试探针及拒绝候选。保留当前脚本SHA-256。以此文档定位独立Git提交，逆向回退；不push、不打包。

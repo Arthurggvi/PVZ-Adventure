@@ -2,16 +2,13 @@
 extends RefCounted
 class_name AdventureSaveExport
 
-## 游戏发布模板中已存在的 FileProvider，用于旧系统分享私有文件。
-const FILE_PROVIDER: String = "io.github.arthurggvi.pvzadventure.fileprovider"
-
 ## 点击设置按钮后导出当前档案；返回界面提示，不修改存档原文件。
 static func export_current() -> Dictionary:
 	if not OS.has_feature("android"):
 		return {"ok": false, "message": "请在安卓版游戏中导出存档。"}
 	var source: String = "" # 保存成功后返回当前玩家的正式文件。
 	if Global.save_service != null:
-		source = Global.save_service.prepare_current_export_path() # 不依赖助手包或证书。
+		source = SaveExportSnapshot.freeze_current_path() # 接收者稍后读取时仍是本次固定提交。
 	if source.is_empty():
 		return {"ok": false, "message": "请先进入有效存档，再尝试导出。"}
 	var runtime = Engine.get_singleton("AndroidRuntime") # Godot 自带 Android Activity 入口。
@@ -27,7 +24,7 @@ static func export_current() -> Dictionary:
 			var shared: bool = _start_share(activity, saved["uri"]) # 自动打开系统分享面板。
 			return {"ok": true, "message": "存档已保存到下载文件夹。" if not shared else "已保存存档，请选择发送对象。"}
 	# 系统下载功能不可用时，退回游戏原有的安全单文件分享，不要求玩家安装助手。
-	var share_uri = _private_uri(activity, source) # 通过已有 FileProvider 暂时授权。
+	var share_uri: Variant = SaveExportSnapshot.android_uri(activity, source) # 通过已有 FileProvider 暂时授权。
 	if share_uri != null and _start_share(activity, share_uri):
 		return {"ok": true, "message": "已打开分享菜单，请选择发送对象。"}
 	return {"ok": false, "message": "存档导出失败，请重试。"}
@@ -76,15 +73,6 @@ static func _save_to_downloads(activity: Variant, path: String) -> Dictionary:
 		resolver.delete(uri, null, null) # 任何失败都删除未提交的残留记录。
 		return {"ok": false}
 	return {"ok": true, "uri": uri}
-
-## Android 9 或下载集合失败时，分享已有正式文件，系统自动授予接收者只读访问。
-static func _private_uri(activity: Variant, path: String) -> Variant:
-	var provider = JavaClassWrapper.wrap("androidx.core.content.FileProvider") # 发布模板已注册。
-	var file_class = JavaClassWrapper.wrap("java.io.File") # Java File 对象只表示原档位置。
-	var uri = provider.getUriForFile(activity, FILE_PROVIDER, file_class.File(path))
-	if JavaClassWrapper.get_exception() != null:
-		return null
-	return uri
 
 ## 把真实 JSON 内容 URI 发给用户选择的聊天应用或文件管理应用。
 static func _start_share(activity: Variant, uri: Variant) -> bool:

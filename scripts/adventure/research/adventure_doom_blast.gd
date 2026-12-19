@@ -2,6 +2,8 @@
 extends Node
 class_name AdventureDoomBlast
 
+const ClassicRules = preload("res://scripts/character/plant/doom_shroom_classic_rules.gd")
+
 ## 三种爆炸各有独立几何和伤害倍率。
 enum Kind { MAIN, CROSS, BURST }
 ## 每段最多处理的目标或爆心数，一次原生扣血保持原子。
@@ -27,9 +29,9 @@ var _battle: RepeaterShotContext
 ## 先完成基础与出战修饰的普通、僵王伤害。
 var _damage: Vector2i
 ## 两类目标各自的末乘倍率。
-var _final_gain: Vector2
+var _final_gain: Array[float]
 ## 三种爆炸各自对两类目标的伤害比例。
-var _fractions: Dictionary[int, Vector2] = {}
+var _fractions: Dictionary[int, Array] = {}
 ## 惧所施加的脆弱、劣化、恐惧和灼烧。
 var _fear: Dictionary
 ## 原生爆炸可命中的状态和碰撞层位。
@@ -59,30 +61,59 @@ var _rect := RectangleShape2D.new()
 var _scorched_lanes: Dictionary[int, bool] = {}
 ## 空所用的原生表现资源。
 var _burst_scene: PackedScene
+## 在本株离场前冻结的颜色，火浪和小爆沿用主爆。
+var _promotion_dye: Color
 
 ## 在 [param battle] 复制 [param bomb] 的原生范围，保存 [param damage]、[param final_gain] 和 [param rules]。
 static func begin(battle: RepeaterShotContext, bomb: BombComponentNorm, damage: Vector2i,
-		final_gain: Vector2, rules: Dictionary[String, Dictionary]) -> void:
+		final_gain: Array[float], rules: Dictionary[String, Dictionary]) -> void:
+	var blast: AdventureDoomBlast = prepare(battle, bomb, damage, final_gain, rules)
+	var screen: bool = rules.has("doom_screen")
+	var areas: Array[Area2D] = blast._screen_areas() if screen else ClassicRules.areas(bomb)
+	blast._start_main(areas, -1 if screen else bomb.bomb_lane)
+
+## 冻结原生与转职参数而不提前取目标，已准备的执行器由战场持有。
+static func prepare(battle: RepeaterShotContext, bomb: BombComponentNorm, damage: Vector2i,
+		final_gain: Array[float], rules: Dictionary[String, Dictionary]) -> AdventureDoomBlast:
 	var blast := AdventureDoomBlast.new() # 由战场持有，原株消耗不使连锁提前失效。
 	blast._battle = battle
 	blast._damage = damage
-	blast._final_gain = final_gain
+	blast._final_gain = final_gain.duplicate()
 	blast._statuses = bomb.can_attack_zombie_status
 	blast._mask = bomb.area_2d_bomb.collision_mask
 	blast._fear = rules.get("doom_fear", {})
-	blast._fractions[Kind.MAIN] = Vector2.ONE
+	blast._promotion_dye = AdventureDoomShroomPromotionArt.dye_for(bomb.bomb_effect.promotion_visual_rank)
+	var main_fraction: Array[float] = [1.0, 1.0]
+	blast._fractions[Kind.MAIN] = main_fraction
 	for key: String in ["doom_cross", "doom_burst"]: # 两种派生规则可同时存在。
 		if rules.has(key):
 			var rule: Dictionary = rules[key] # 比例分别来自书目本身。
-			blast._fractions[Kind.CROSS if key == "doom_cross" else Kind.BURST] = Vector2(rule["normal"], rule["boss"])
+			var fraction: Array[float] = [float(rule["normal"]), float(rule["boss"])]
+			blast._fractions[Kind.CROSS if key == "doom_cross" else Kind.BURST] = fraction
 	battle.game.bombs.add_child(blast)
-	var screen: bool = rules.has("doom_screen") # 只有尽以可见战场替换原生首爆区域。
-	var areas: Array[Area2D] = blast._screen_areas() if screen else bomb.area_2d_bomb.get_overlapping_areas() # 保留原生碰撞范围。
-	blast._begin_wave(Kind.MAIN, areas, battle.lane, -1 if screen else bomb.bomb_lane)
-	blast._advance()
+	blast.set_physics_process(false)
+	return blast
+
+## 已承诺的主爆在胶片才读取真实受击框；几何来自原生引信。
+func start_prepared(shape: Shape2D, pose: Transform2D, radius: int, screen: bool) -> void:
+	var areas: Array[Area2D] = _screen_areas() if screen else CombatExplosion.query_shape(_battle.game.get_world_2d().direct_space_state, shape, pose, _mask, true)
+	if not screen:
+		var enemies: Array[Area2D] = []
+		for area: Area2D in areas:
+			if not area.owner is Ladder:
+				enemies.append(area)
+		areas = enemies
+	_start_main(areas, -1 if screen else radius)
+
+func _start_main(areas: Array[Area2D], radius: int) -> void:
+	set_physics_process(true)
+	_begin_wave(Kind.MAIN, areas, _battle.lane, radius)
+	_advance()
 
 ## [param _delta] 为物理时间步。正常暂停时保留队列。
 func _physics_process(_delta: float) -> void:
+	if _battle.is_active() and not BattlePhasePolicy.execution_open(_battle.game):
+		return
 	_advance()
 
 ## 在原战场有效时继续一段预算，完成当前爆炸后再处理下一个爆心。
@@ -90,6 +121,8 @@ func _advance() -> void:
 	var started: int = Time.get_ticks_usec() # 实时耗时只决定继续处理的帧。
 	for step: int in range(MAX_WORK_PER_FRAME): # 一步为一次查询或一次实际伤害。
 		if not _battle.is_active() or (_target_index >= _targets.size() and _wave_index >= _waves.size()):
+			if _scope != null:
+				_scope.finish_plant_bomb()
 			set_physics_process(false)
 			queue_free()
 			return
@@ -100,6 +133,8 @@ func _advance() -> void:
 			_target_index += 1
 			if is_instance_valid(target) and CombatExplosion.can_hit_plant_blast(target, -1, -1, _statuses):
 				_hit(target)
+			if _target_index >= _targets.size() and _scope != null:
+				_scope.finish_plant_bomb()
 		else:
 			var wave: Wave = _waves[_wave_index] # 爆心来自已冻结的实际死亡位置。
 			_wave_index += 1
@@ -111,7 +146,9 @@ func _begin_wave(kind: Kind, areas: Array[Area2D], lane: int, radius: int) -> vo
 	_target_index = 0
 	_targets = CombatExplosion.plant_blast_targets(areas, lane, radius, _statuses)
 	CombatExplosion.clear_plant_blast_ladders(areas, lane, radius)
-	_scope = CombatHitScope.new()
+	if _scope != null:
+		_scope.finish_plant_bomb()
+	_scope = CombatHitScope.for_plant_bomb()
 	if _fractions.size() > 1:
 		_scope.before_death = _remember_death
 
@@ -121,11 +158,12 @@ func _hit(target: Character000Base) -> void:
 	var boss: bool = target is ZB000Base # 普通与僵王使用各自的主爆基准和连锁倍率。
 	var context: PlantAttackContext = _battle.attack_context # 出战装备及被动词条依然应用到每次有效命中。
 	var base: int = _damage.y if boss else _damage.x # 此时已计入基础增幅和卡片成长。
-	var fraction: Vector2 = _fractions[_kind] # x 用于普通敌人，y 用于僵王。
-	var gain: float = _final_gain.y * fraction.y if boss else _final_gain.x * fraction.x # 该次爆炸的目标类别倍率。
+	var fraction: Array[float] = _fractions[_kind] # 双精度比例避免 Vector2 单精度使半整数舍入错误。
+	var index: int = 1 if boss else 0
+	var gain: float = _final_gain[index] * fraction[index] # 该次爆炸的目标类别倍率。
 	var amount: int = roundi((context.modify_damage(base, target) if context != null else base) * gain) # 末乘晚于其他来源修正。
 	var casualty: Character000Base = CombatExplosion.hit_plant_blast_target(
-		target, amount, true, context.armor_multiplier if context != null else 1.0, _scope)
+		target, amount, true, context.armor_multiplier if context != null else 1.0, _scope, null, _kind == Kind.CROSS)
 	if context != null:
 		context.resolve_kill(casualty)
 	if is_instance_valid(casualty) and _fractions.size() > 1:
@@ -229,7 +267,9 @@ func _show_cross(row: Array[PlantCell], column: Array[PlantCell], origin_column:
 	for cell: PlantCell in cells: # 表现密度与每次攻击伤害完全独立。
 		if not is_instance_valid(cell) or cell.is_queued_for_deletion() or cell.has_node(NodePath(CROSS_FLAME_NAME)):
 			continue
-		JalapenoFireVisual.spawn_cell(cell, origin_column).name = CROSS_FLAME_NAME
+		var flame := JalapenoFireVisual.spawn_cell(cell, origin_column) # 复用原火浪分层，颜色来自毁灭菇。
+		flame.name = CROSS_FLAME_NAME
+		AdventureDoomShroomPromotionArt.apply_blast_tint(flame, _promotion_dye)
 		started = true
 	if started:
 		SoundManager.play_character_SFX(&"Jalapeno")
@@ -278,6 +318,13 @@ func _show_burst(point: Vector2) -> void:
 		_burst_scene = load(BURST_SCENE_PATH) as PackedScene
 	var blast := _burst_scene.instantiate() as BombEffectCherryBomb # 复用小型弹爆表现模式。
 	blast.small_burst = true
+	AdventureDoomShroomPromotionArt.apply_blast_tint(blast, _promotion_dye)
 	game.bombs.add_child(blast)
 	blast.global_position = point
 	blast.activate_bomb_effect()
+
+
+## 战场中断时关闭未完成的炸弹结算身份。
+func _exit_tree() -> void:
+	if _scope != null:
+		_scope.finish_plant_bomb()

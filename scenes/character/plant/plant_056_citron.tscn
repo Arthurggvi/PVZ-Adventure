@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/plant/plant_000_base.tscn" id="Plant"]
+[ext_resource type="Script" path="res://scripts/character/plant/plant_056_citron.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/character/plant/citron_visual.tscn" id="Visual"]
+[ext_resource type="Script" path="res://scripts/character/components/anim_component/component_anim_player.gd" id="Animator"]
+[ext_resource type="Script" path="res://scripts/character/components/attack_behavior_component/charged_plasma_weapon.gd" id="Weapon"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/charged_plasma_round.tscn" id="Projectile"]
+
+[node name="Plant056Citron" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("Plant")]
+script = ExtResource("Behavior")
+plant_type = 56
+random_speed_range = Vector2(1, 1)
+node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection")]
+
+[node name="CitronVisual" parent="Body/BodyCorrect" index="0" instance=ExtResource("Visual")]
+
+[node name="Muzzle" type="Marker2D" parent="Body/BodyCorrect" index="1"]
+position = Vector2(20, -20)
+
+[node name="AnimComponent" parent="." index="2"]
+script = ExtResource("Animator")
+animation_player_path = NodePath("../Body/BodyCorrect/CitronVisual/AnimationPlayer")
+
+[node name="ChargedPlasmaWeapon" type="Node2D" parent="." node_paths=PackedStringArray("muzzle")]
+script = ExtResource("Weapon")
+muzzle = NodePath("../Body/BodyCorrect/Muzzle")
+projectile_scene = ExtResource("Projectile")
+windup_seconds = 0.3
+recovery_seconds = 2.4333333333

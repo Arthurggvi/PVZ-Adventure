@@ -4,6 +4,7 @@
 
 [node name="Bullet004Fume" instance=ExtResource("1_58nqe")]
 bullet_type = 4
+attack_kind = 1
 max_attack_num = -1
 speed = 450.0
 bullet_mode = 1

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/ui/main_menu/texture_region.gdshaderinc"
 // 同一母图：地面改变在受光前混合；墙面/地面接收光与灯源光晕独立。
 // 复用同尺寸的空闲通道，把自定义纹理采样器控制在 Compatibility 的八槽预算内。
 uniform sampler2D base_working : filter_nearest, repeat_disable;
@@ -8,8 +9,23 @@ uniform sampler2D normal_data : filter_nearest, repeat_disable;
 uniform sampler2D control_data : filter_nearest, repeat_disable;
 uniform sampler2D environment_data : filter_nearest, repeat_disable;
 uniform sampler2D local_receiver_data : filter_nearest, repeat_disable;
+uniform vec4 local_receiver_data_region = vec4(0.0,0.0,1.0,1.0);
+// 旧原生 RGBA 纹理或制作源传零；图集模式传原先裁切后 RGBA 场的像素尺寸。
+uniform ivec2 receiver_source_size = ivec2(0);
+// R、G、B、A 在旧接收场局部像素坐标中的 x/y/宽/高。
+uniform ivec4 receiver_rect_0;
+uniform ivec4 receiver_rect_1;
+uniform ivec4 receiver_rect_2;
+uniform ivec4 receiver_rect_3;
+// 四个源矩形左上角在单通道图集中的整数坐标。
+uniform ivec2 receiver_origin_0;
+uniform ivec2 receiver_origin_1;
+uniform ivec2 receiver_origin_2;
+uniform ivec2 receiver_origin_3;
 uniform sampler2D local_emission_data : filter_nearest, repeat_disable;
+uniform vec4 local_emission_data_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D source_halo_data : filter_nearest, repeat_disable;
+uniform vec4 source_halo_data_region = vec4(0.0,0.0,1.0,1.0);
 uniform bool enabled = true;
 uniform float normal_strength = 1.0;
 uniform float repair_mix = 1.0;
@@ -59,6 +75,26 @@ vec3 to_srgb(vec3 l) {
     l=max(l,vec3(0.0));
     return mix(l*12.92,1.055*pow(l,vec3(1.0/2.4))-vec3(0.055),step(vec3(0.0031308),l));
 }
+// 只访问本光组的矩形；外围原始 texel 在发布时已逐位验证为零。
+float receiver_channel(ivec2 pixel, ivec4 rect, ivec2 origin) {
+    ivec2 local = pixel - rect.xy; // 相对这个光组透明边界的有符号偏移。
+    if (any(lessThan(local, ivec2(0))) || any(greaterThanEqual(local, rect.zw))) {
+        return 0.0;
+    }
+    return texelFetch(local_receiver_data, origin + local, 0).r;
+}
+// 原最近邻查找先对整个旧纹理 clamp，再还原同一 texel 的四个原始 float。
+vec4 receiver_field(vec2 uv) {
+    vec2 local_uv = coastal_region_uv(uv, local_receiver_data_region); // 沿用原画到旧采样区域的变换。
+    if (receiver_source_size.x == 0) {
+        return texture(local_receiver_data, local_uv);
+    }
+    ivec2 pixel = clamp(ivec2(floor(local_uv * vec2(receiver_source_size))), ivec2(0), receiver_source_size - ivec2(1));
+    return vec4(receiver_channel(pixel, receiver_rect_0, receiver_origin_0),
+                receiver_channel(pixel, receiver_rect_1, receiver_origin_1),
+                receiver_channel(pixel, receiver_rect_2, receiver_origin_2),
+                receiver_channel(pixel, receiver_rect_3, receiver_origin_3));
+}
 void fragment() {
     vec4 original=texture(TEXTURE,UV);
     if (!enabled) {
@@ -89,15 +125,15 @@ void fragment() {
         float land_weight=1.0-clamp(environment.r+environment.g+environment.b,0.0,1.0); // 天空与水域不受前景压暗。
         lit*=1.0-foreground_shade_strength*foreground*(0.35+0.65*side_weight)*land_weight;
         // 接收光乘以原表面颜色，保留材质纹理；位置/遮挡支持范围来自配置。
-        float local_field=dot(texture(local_receiver_data,UV),local_group_energy);
+        float local_field=dot(receiver_field(UV),local_group_energy);
         lit+=base_linear*local_color*local_field*local_strength;
-        float grouped=dot(texture(local_emission_data,UV),emission_group_energy);
+        float grouped=dot(texture(local_emission_data,coastal_region_uv(UV,local_emission_data_region)),emission_group_energy);
         float other=max(control.b-control.a,0.0);
         float emission=mix(control.b,grouped+other,emission_balance);
         lit+=window_color*window_energy*emission;
         lit+=spill_color*spill_energy*base.a*spill_scale*legacy_spill_strength;
         // 仅少量灯源光晕，不替代墙面与地面受光；可单独归零。
-        lit+=halo_color*dot(texture(source_halo_data,UV),halo_group_energy)*halo_strength;
+        lit+=halo_color*dot(texture(source_halo_data,coastal_region_uv(UV,source_halo_data_region)),halo_group_energy)*halo_strength;
         vec3 result=to_srgb(lit);
         float altitude=clamp(UV.y/max(sky_height_uv,0.001),0.0,1.0);
         vec3 sky=mix(sky_top,sky_horizon,smoothstep(0.0,1.0,altitude));

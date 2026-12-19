@@ -1,12 +1,34 @@
 ## 战斗技能的只读浮卡，脱离头像缩放，锚定悬停入口并限制在视口内。
 extends PanelContainer
 
+## 战斗提示与研究所共用技能文案，保留本场冻结等级。
+const SkillText = preload("res://scripts/localization/skill_text.gd")
+
 ## 逻辑画布宽度；长说明在此宽度内自动换行。
 const CARD_WIDTH := 312.0
 ## 浮卡与锚点、视口边缘之间的最小间距，单位为逻辑像素。
 const GAP := 10.0
 ## 防止指针快速扫过战斗 HUD 时闪出说明，使用实际秒数。
 const DELAY_SECONDS := 0.35
+
+## 主题只由当前浮卡持有；最后一个按钮销毁后不跨战局保留系统字体。
+static var _fonts: WeakRef
+
+## 同一组按钮共享正文字体和真正的粗体，颜色与背景仍由各个浮卡设置。
+static func _text_theme() -> Theme:
+	if _fonts != null:
+		var shared := _fonts.get_ref() as Theme # 第一张浮卡已释放时重新匹配系统字体。
+		if shared != null:
+			return shared
+	var font := SystemFont.new() # 桌面中文采用常见无衬线字形，缺字时由引擎回退。
+	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+	var heading_font := font.duplicate() as SystemFont # 用真实粗体区分标题和长正文。
+	heading_font.font_weight = 700
+	var shared_theme := Theme.new() # 只共享字体，不共享控件的状态与边框。
+	shared_theme.default_font = font
+	shared_theme.set_font(&"font", &"SkillHeading", heading_font)
+	_fonts = weakref(shared_theme)
+	return shared_theme
 
 ## 使用技能实时的战局门禁，但允许在技能冷却期间阅读。
 var can_show: Callable
@@ -39,10 +61,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size.x = CARD_WIDTH
-	var font := SystemFont.new() # 桌面中文采用常见无衬线字形，缺字时由引擎回退。
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
-	theme = Theme.new()
-	theme.default_font = font
+	theme = _text_theme()
 	_surface = StyleBoxFlat.new()
 	_surface.bg_color = Color("101e3bfa") if valhalla else Color("141e28fa")
 	_surface.set_border_width_all(1)
@@ -71,9 +90,7 @@ func _ready() -> void:
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(_icon)
 	_title = _caption(header, 19, Color("f3f7fc"))
-	var heading_font := font.duplicate() as SystemFont # 用真实粗体区分标题和长正文。
-	heading_font.font_weight = 700
-	_title.add_theme_font_override("font", heading_font)
+	_title.add_theme_font_override("font", theme.get_font(&"font", &"SkillHeading"))
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body = _caption(content, 15, Color("dee8f1"))
@@ -126,10 +143,10 @@ func set_skill(skill: CharacterSkillDefinition) -> void:
 	_divider.color = Color(accent, 0.25)
 	_title.add_theme_color_override("font_color", accent)
 	_icon.texture = _skill.icon
-	_title.text = _skill.display_name
-	_body.text = _skill.description
+	_title.text = "%s  Lv.%d" % [SkillText.display_name(str(_skill.id), _skill.display_name), _skill.rank]
+	_body.text = SkillText.description(str(_skill.id), _skill.description)
 	_body.visible = not _body.text.is_empty()
-	_cooldown.text = "冷却  %s 秒" % String.num(_skill.cooldown_seconds, 1).trim_suffix(".0")
+	_cooldown.text = Global.localization.format_text("skill.hover.cooldown", "冷却  {seconds} 秒", {"seconds": String.num(_skill.cooldown_seconds, 1).trim_suffix(".0")})
 
 ## [param target] 开始悬停时绑定锚点，离开后不会延迟弹出。
 func _queue(target: Control) -> void:

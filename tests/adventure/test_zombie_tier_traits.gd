@@ -84,7 +84,8 @@ func _run() -> void:
 	var charmed := Zombie000Base.new()
 	charmed.lane = 2
 	charmed.position = Vector2(430, 0)
-	charmed.is_hypno = true
+	# Pure relation fixture: intentionally not a scene actor, no lifecycle to convert.
+	charmed._hypnotized = true
 	var pool: Array[Zombie000Base] = [source, nearby, diagonal, too_far, charmed]
 	var around: Array[Zombie000Base] = AdventureZombieTierNeighbors.allied_in_range(
 		source, pool, 80.0, 1)

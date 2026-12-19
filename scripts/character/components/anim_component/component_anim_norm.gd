@@ -12,7 +12,7 @@ func _ready() -> void:
 ## 更新动画速度
 ## [param speed_factor_product] 角色各速度因素的乘积，乘以初始动画速度后得到实际播放速度。
 func owner_update_speed(speed_factor_product:float):
-	animation_tree.set("parameters/TimeScale/scale", animation_origin_speed * speed_factor_product)
+	animation_tree.set("parameters/TimeScale/scale", 0.0 if owner is Character000Base and owner.phase_holds_animation() else animation_origin_speed * speed_factor_product)
 
 ## 更新动画速度(动画播放速度)
 ## [param speed_scale] 直接应用到动画系统的播放速度倍率，0 表示停止推进动画。

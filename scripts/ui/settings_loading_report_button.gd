@@ -11,9 +11,9 @@ static func available() -> bool:
 ## 放在原设置底栏左侧，不增加新的技术页签或独立面板。
 func _ready() -> void:
 	name = "CopyLoadingReport"
-	text = "复制加载记录"
-	tooltip_text = "复制最近一次加载异常或超过三秒的资源记录"
-	accessibility_name = "复制加载诊断记录"
+	text = Global.localization.revision_text("ui.ui.settings_loading_report_button._ready", "复制加载记录")
+	tooltip_text = Global.localization.revision_text("ui.ui.settings_loading_report_button._ready", "复制最近一次加载异常或超过三秒的资源记录")
+	accessibility_name = Global.localization.revision_text("ui.ui.settings_loading_report_button._ready", "复制加载诊断记录")
 	size = Vector2(145, 32)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_theme_font_size_override("font_size", 13)
@@ -23,5 +23,5 @@ func _ready() -> void:
 func _copy() -> void:
 	DisplayServer.clipboard_set(Checkpoint.report_text())
 	Checkpoint.acknowledge()
-	text = "已复制"
+	text = Global.localization.revision_text("ui.ui.settings_loading_report_button._copy", "已复制")
 	disabled = true

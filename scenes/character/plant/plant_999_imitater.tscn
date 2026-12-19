@@ -322,19 +322,19 @@ centered = false
 visible = false
 centered = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_b55ym")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_gxw7h")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 parameters/StateMachine/BlendTree/TimeScale/scale = 0.5
 
-[node name="ImitaterEffect" type="Node2D" parent="." index="10"]
+[node name="ImitaterEffect" type="Node2D" parent="." index="9"]
 script = SubResource("GDScript_3rp6v")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="ImitaterEffect" index="0"]

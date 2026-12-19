@@ -18,6 +18,30 @@ class PreparedAppearance:
 	var has_tier_art := false
 	## 待分帧构建的同尺寸图集，可在播放器运行期间完成。
 	var pending_atlas: ZombieSpriteAtlas
+	## 实际使用外观的演员 ID；包括树外待发布实例、魅惑、退场动画。
+	var _consumers := PackedInt64Array()
+	## 批量压缩无效 ID，避免长局按历史总出生数永久增长。
+	var _new_consumers: int = 0
+
+	## 在真实装配时登记，不延长 Node 生命周期；每64次新增清理已销毁实例。
+	func register_consumer(zombie: Zombie000Base) -> void:
+		_consumers.append(zombie.get_instance_id())
+		_new_consumers += 1
+		if _new_consumers >= 64:
+			_prune_consumers()
+
+	## 已排队删除、脱树、死亡动画中的实例仍视为使用者，直至对象真正释放。
+	func has_consumers() -> bool:
+		_prune_consumers()
+		return not _consumers.is_empty()
+
+	func _prune_consumers() -> void:
+		var retained := PackedInt64Array()
+		for identity: int in _consumers:
+			if is_instance_id_valid(identity):
+				retained.append(identity)
+		_consumers = retained
+		_new_consumers = 0
 
 	## 向同场景的 [param zombie] 应用最终外观，复用不可变的素材资源。
 	## [param specialize_land_rig] 为 true 时使用陆行物种的特化动画库。
@@ -64,27 +88,35 @@ static func can_specialize_land_rig(zombie: Zombie000Base) -> bool:
 static func prepare(zombie: Zombie000Base, tier_id: StringName, pack_sprites: bool,
 		specialize_land_rig: bool = false) -> PreparedAppearance:
 	var appearance := PreparedAppearance.new() # 由战场持有，不污染原版共享场景。
-	if tier_id != &"":
-		var tier: Dictionary = AdventureZombieTierArtCatalog.textures_for(int(zombie.zombie_type), tier_id) # 原版到等阶映射。
-		if not tier.is_empty():
-			appearance.has_tier_art = _apply_tree(zombie, tier, zombie, appearance)
+	var tier: Dictionary = {} # 源贴图到当前等阶的映射。
+	var slices: Dictionary = {} # 等阶贴图到本场图集切片的映射。
+	if tier_id != &"" or zombie.variant_base_type != CharacterRegistry.ZombieType.Null:
+		tier = AdventureZombieTierArtCatalog.textures_for(int(zombie.zombie_type), tier_id) # 原版到等阶映射。
 	if pack_sprites:
 		var parts: Dictionary = {} # 去重的精灵和动画换图片段。
-		_collect_parts(zombie, parts)
+		_collect_parts(zombie, parts, tier)
 		var atlas := ZombieSpriteAtlas.new() # 分帧准备的图集，不在生成节点时读取像素。
 		atlas.prepare(parts)
 		if not atlas.textures.is_empty():
-			_apply_tree(zombie, atlas.textures, zombie, appearance)
+			slices = atlas.textures
 			appearance.pending_atlas = atlas
+	# 先按最终分件排好图集，动画仍从原始库读取，换装和切片只生成一份副本。
+	if not tier.is_empty():
+		var mapped: bool = _apply_tree(zombie, tier, zombie, appearance, slices)
+		appearance.has_tier_art = mapped and zombie.variant_base_type == CharacterRegistry.ZombieType.Null
+		if mapped and zombie.variant_base_type != CharacterRegistry.ZombieType.Null:
+			zombie.variant_appearance_prepared = true
+	elif not slices.is_empty():
+		_apply_tree(zombie, slices, zombie, appearance)
 	if specialize_land_rig and can_specialize_land_rig(zombie):
 		appearance.apply_libraries_to(zombie, true)
 	return appearance
 
 
-## 从 [param node] 的精灵和换图动画收集原纹理，写入去重表 [param parts]。
-static func _collect_parts(node: Node, parts: Dictionary) -> void:
+## 按 [param node] 的原始遍历顺序收集分件，先用 [param tier] 解析等阶，再写入去重表 [param parts]。
+static func _collect_parts(node: Node, parts: Dictionary, tier: Dictionary = {}) -> void:
 	if node is Sprite2D and node.texture != null and node.material == null:
-		parts[node.texture] = true
+		parts[_texture(node.texture, tier)] = true
 	if node is AnimationPlayer:
 		for name: StringName in node.get_animation_list(): # 混合树会沿用播放器中的纹理关键帧。
 			var animation: Animation = node.get_animation(name) # 原资源只读。
@@ -95,9 +127,9 @@ static func _collect_parts(node: Node, parts: Dictionary) -> void:
 				for key: int in animation.track_get_key_count(track): # 关键帧可能是 null。
 					var texture: Variant = animation.track_get_key_value(track, key) # 只接受纹理类。
 					if texture is Texture2D:
-						parts[texture] = true
+						parts[_texture(texture, tier)] = true
 	for child: Node in node.get_children(): # 多身体的载具也使用同一个外观图集。
-		_collect_parts(child, parts)
+		_collect_parts(child, parts, tier)
 
 ## [param zombie] 已实例化、尚未进入场景树的僵尸。
 ## [param tier_id] 本次战斗唯一等阶 ID。
@@ -109,7 +141,11 @@ static func apply(zombie: Zombie000Base, tier_id: StringName) -> bool:
 		int(zombie.zombie_type), tier_id)
 	if textures.is_empty():
 		return false
-	return _apply_tree(zombie, textures)
+	var mapped: bool = _apply_tree(zombie, textures)
+	if mapped and zombie.variant_base_type != CharacterRegistry.ZombieType.Null:
+		zombie.variant_appearance_prepared = true
+		return false # Tier identity continues to use the existing tier tint.
+	return mapped
 
 ## 为 [param preview] 独立静态预览应用 [param zombie_type]、[param tier_id] 的同一套战斗美术。
 ## 无专用贴图时复用实战色调；只修改副本，不挂载行为组件或记录遇敌。
@@ -118,26 +154,31 @@ static func apply_to_preview(preview: Node2D, zombie_type: int, tier_id: StringN
 		return
 	var textures: Dictionary = AdventureZombieTierArtCatalog.textures_for(zombie_type, tier_id) # 使用战斗美术的权威映射。
 	var changed: bool = not textures.is_empty() and _apply_tree(preview, textures) # 静态目录可能只有部分身体部件。
-	preview.modulate = Color.WHITE if changed else AdventureZombieTierCatalog.get_tier(tier_id).get("tint", Color.WHITE)
+	preview.modulate = Color.WHITE if changed and not AdventureZombieTierArtCatalog.has_variant(zombie_type) else AdventureZombieTierCatalog.get_tier(tier_id).get("tint", Color.WHITE)
 
-## 遍历当前实例所有可见部件及其原版动画组件。
+## 遍历 [param node] 的原版分件。[param root] 与 [param appearance] 用于记录同场后续实例的绑定。
+## 先应用 [param textures]，再解析 [param slices]。返回值只反映前者，不能因图集打包取消等阶染色。
 static func _apply_tree(node: Node, textures: Dictionary, root: Node = null,
-		appearance: PreparedAppearance = null) -> bool:
+		appearance: PreparedAppearance = null, slices: Dictionary = {}) -> bool:
 	var changed := false
 	if node is Sprite2D:
 		var sprite: Sprite2D = node as Sprite2D
 		var replacement: Texture2D = _texture(sprite.texture, textures)
+		changed = replacement != sprite.texture
+		if not slices.is_empty():
+			replacement = _texture(replacement, slices)
 		if replacement != sprite.texture:
 			sprite.texture = replacement
 			if appearance != null:
 				_remember_property(appearance, root.get_path_to(node), &"texture", replacement)
-			changed = true
 	if node is AnimationPlayer:
-		changed = _apply_animations(node as AnimationPlayer, textures, root, appearance) or changed
+		changed = _apply_animations(node as AnimationPlayer, textures, root, appearance, slices) or changed
 	if node.get_script() != null:
 		changed = _apply_body_resources(node, textures, root, appearance) or changed
-	for child: Node in node.get_children():
-		changed = _apply_tree(child, textures, root, appearance) or changed
+		if not slices.is_empty():
+			_apply_body_resources(node, slices, root, appearance)
+	for child: Node in node.get_children(): # 子树继承相同的两段映射，不更改节点次序。
+		changed = _apply_tree(child, textures, root, appearance, slices) or changed
 	return changed
 
 ## 不修改原版 Texture2D；仅匹配显式列出的源 PNG。
@@ -149,10 +190,10 @@ static func _texture(source: Texture2D, textures: Dictionary) -> Texture2D:
 			return textures[source.resource_path] as Texture2D
 	return source
 
-## 只替换含目标纹理的动画，重建当前实例专属 AnimationLibrary。
-## 独立拷贝 Animation 可防止污染其他僵尸的 AnimationTree。
+## 为 [param player] 重建含换图动作的库。原始关键帧经 [param textures] 和 [param slices] 直接得到最终纹理。
+## [param root] 和 [param appearance] 记录新库；只更换切片的动作也需要副本，但不影响专属美术判定。
 static func _apply_animations(player: AnimationPlayer, textures: Dictionary,
-		root: Node, appearance: PreparedAppearance) -> bool:
+		root: Node, appearance: PreparedAppearance, slices: Dictionary = {}) -> bool:
 	var any_changed := false
 	for library_name: StringName in player.get_animation_library_list():
 		var original: AnimationLibrary = player.get_animation_library(library_name)
@@ -171,6 +212,10 @@ static func _apply_animations(player: AnimationPlayer, textures: Dictionary,
 						continue
 					var next_value: Texture2D = _texture(old_value as Texture2D, textures)
 					if next_value != old_value:
+						any_changed = true
+					if not slices.is_empty():
+						next_value = _texture(next_value, slices)
+					if next_value != old_value:
 						# 延迟克隆：不复制没有纹理变更的庞大原版动画。
 						if local_animation == null:
 							local_animation = animation.duplicate()
@@ -185,14 +230,18 @@ static func _apply_animations(player: AnimationPlayer, textures: Dictionary,
 			if appearance != null:
 				var libraries: Dictionary = appearance.libraries.get_or_add(root.get_path_to(player), {}) # 独立播放器路径。
 				libraries[library_name] = private_library
-			any_changed = true
 	return any_changed
 
 ## 按脚本成员扫描换图资源，兼容普通损坏、防具、游泳、眨眼和特殊字典状态。
 static func _apply_body_resources(node: Node, textures: Dictionary, root: Node,
 		appearance: PreparedAppearance) -> bool:
 	var changed := false
-	for property: Dictionary in node.get_property_list():
+	# 这里只消费脚本变量；原生节点上大量编辑器和渲染属性无需逐个生成。
+	var source := node.get_script() as Script # 保留继承脚本的成员和导出属性。
+	# 自定义属性列表和属性校验仍需经过实例的原生处理。
+	var custom := node.has_method(&"_get_property_list") or node.has_method(&"_validate_property") # 动态字段可能因实例而异。
+	var fields: Array[Dictionary] = source.get_script_property_list() if source != null and not custom else node.get_property_list() # 保留自定义脚本路径。
+	for property: Dictionary in fields: # 场景实例的值仍在本次替换时读取。
 		if (int(property.get("usage", 0)) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
 			continue
 		var field: StringName = property["name"]

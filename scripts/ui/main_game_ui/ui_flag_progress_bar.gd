@@ -1,6 +1,6 @@
+## 使用真实进度值和追赶进度值，使进度条平滑移动。
 extends Control
 class_name FlagProgressBar
-## 使用真实进度值和追赶进度值，使进度条平滑移动
 
 ## 真实进度值 (0-100)
 var real_value: float = 0.0
@@ -27,11 +27,14 @@ var start_flag = start_minizombie + 6
 var end_flag = end_minizombie + 6
 ## 存储生成的旗帜
 var flag_arr : Array[FlagProgressBarFlag] = []
-## 当前旗帜的索引
-#@export var curr_flag_i : int = 0
+## 移动端的实时波次文字，继承原图注的可见性、关卡皮肤和淡出。
+var mobile_caption: Label
 
 
+## 游戏进度尚未提交时仅显示标题，进入一波后再使用实际波号。
 func _ready() -> void:
+	if Global.mobile.enabled:
+		mobile_caption = preload("res://scripts/ui/mobile/mobile_battle.gd").wave_caption($TextureRect)
 	curr_minizombie = start_minizombie
 	set_progress(0)
 	texture_progress_bar.value = 0
@@ -78,6 +81,7 @@ func _build_flag_nodes(positions: Array[float]) -> void:
 		new_flag.show()
 		flag_arr.append(new_flag)
 	# 普通、噩梦阶段的进度和旗帜均从0%开始。
+	_show_wave(0, 0)
 	real_value = 0.0
 	chase_value = 0.0
 	texture_progress_bar.value = 0
@@ -91,12 +95,25 @@ func start_next_game_flag_progress_bar_update():
 		curr_flag.down_flag()
 
 
-## 设置真实进度
-func set_progress(value: float, flag_i:int = -1):
+## [param value] 是本轮原有的百分进度，[param flag_i] 非负时升旗。
+## [param wave_number] 与 [param wave_total] 是已开波号与本轮上限，传零仅显示标题。
+func set_progress(value: float, flag_i: int = -1, wave_number: int = 0, wave_total: int = 0) -> void:
+	_show_wave(wave_number, wave_total)
 	real_value = clamp(value, 0.0, 100.0)
 
 	if flag_i != -1:
 		flag_arr[flag_i].up_flag()
+
+
+## [param current] 和 [param total] 直接来自刷怪管理器，避免用插值进度猜测波次。
+func _show_wave(current: int, total: int) -> void:
+	if mobile_caption == null:
+		return
+	if current > 0 and current <= total:
+		mobile_caption.text = Global.localization.format_text("mobile.battle.wave", "波次 {now} / {max}",
+			{"now": current, "max": total})
+	else:
+		mobile_caption.text = Global.localization.text("mobile.battle.progress", "关卡进度")
 
 
 ## 设置每秒进度增加

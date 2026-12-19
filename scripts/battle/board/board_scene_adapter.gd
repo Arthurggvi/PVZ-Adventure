@@ -117,6 +117,7 @@ static func _build_definition(game: MainGameManager, board: BoardRuntime, defini
 	board.definition = definition
 	board.board_id = definition.board_id
 	board.revision = definition.revision
+	board.configure_linear_projectile_obstacles(game.get_global_transform())
 	for child: Node in plant_root.get_children(): # 删除的是本次场景实例的旧布局节点。
 		plant_root.remove_child(child)
 		child.free()

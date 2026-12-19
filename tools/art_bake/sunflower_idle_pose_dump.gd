@@ -68,10 +68,18 @@ func _run() -> void:
 		if not attr in ["position","rotation","scale","skew","visible","texture","offset"]:
 			continue
 		tracks.append({"index":index,"name":name,"attr":attr})
+	# 静态纹理名单来自原转职素材目录；Anim_idle 是同一源绑定的表情锚点。
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/adventure/plants/sunflower/manifest.json"))
+	var static_texture_names: Array = manifest["parts"].duplicate()
+	static_texture_names.append("Anim_idle")
 	var frames: Array[Dictionary] = []
 	for i: int in range(FRAME_COUNT):
 		var t := float(i) / ANIM_FPS
 		var poses := {}
+		# 静态纹理由场景持有；仍输出原完整姿态字段，避免旧离线烘焙工具读到空纹理。
+		for part: Dictionary in parts:
+			if part.name in static_texture_names:
+				poses[part.name] = {"texture":part.texture}
 		for tr: Dictionary in tracks:
 			var value: Variant = animation.value_track_interpolate(int(tr.index),t)
 			if not poses.has(tr.name):

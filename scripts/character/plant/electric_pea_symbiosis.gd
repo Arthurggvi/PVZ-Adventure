@@ -4,8 +4,8 @@ class_name ElectricPeaSymbiosis
 
 ## 本株共生独立于其他光环的稳定来源。
 const AURA_SOURCE: StringName = &"electric_pea_symbiosis"
-## 可提供共生的两种实际雷电植物ID。
-const ELECTRIC_TYPES: Array[int] = [50, 52]
+## 通过共用的雷电植物名册判断共生对象。
+const Family = preload("res://scripts/adventure/research/electric_plant_family.gd")
 ## 共生和电球共用本物种的电青、紫白色表，不改变闪电芦苇的本体。
 const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_electric_peashooter_promotion_art.gd")
 ## 同一株的所有电磁细流与亮包共用一个有序的绘制批次。
@@ -27,10 +27,74 @@ var _redraw_pending: bool = false
 var _appearance_rank: int = 0
 ## 共生细流的有效表现秒数，暂停时不推进。
 var _visual_age: float = 0.0
-## 表现更新的未消费秒数，最多每秒重绘二十次。
+## 静止时按每秒二十次重绘，端点移动会额外请求重绘。
 var _visual_remainder: float = 0.0
-## 共生连线的画布局部三角网格。
-var _strokes := StrokeBatch.new()
+
+
+## 一份可复用的纯数值折线。端点和七赫兹折线相位固定时，只有游动光点会移动。
+class Strands:
+	## 当前画布中的成对起止点。
+	var links := PackedVector2Array()
+	## 原有离散折线相位。
+	var phase: int = -1
+	## 固定的出手配色。
+	var colors: Dictionary
+	## 本批次的顶点、颜色和三角形。
+	var strokes := StrokeBatch.new()
+	## 两次展开之间只改变电流相位时，颜色和三角形顺序可以不变。
+	var _same_layout: bool = false
+	## 本批次使用的色表下标。
+	var _rank: int = -1
+	## 每条有效连线末尾的光点顶点，负值为退化端点。
+	var _discs := PackedInt32Array()
+
+	## [param ends]、[param tick] 和色表 [param rank] 都未变化时只需更新光点。
+	func matches(ends: PackedVector2Array, tick: int, rank: int) -> bool:
+		return phase == tick and _rank == rank and links == ends
+
+	## [param ends] 冻结本地端点，[param tick] 决定折线，[param rank] 选择本株色表。
+	func capture(ends: PackedVector2Array, tick: int, rank: int) -> void:
+		_same_layout = links == ends and rank == _rank and not _discs.is_empty()
+		links = ends
+		phase = tick
+		if rank != _rank or colors.is_empty():
+			_rank = rank
+			colors = PromotionArt.effect_colors(rank)
+
+	## 保持每株邻居原来的笔画层次。光点预留在相同的位置，提交前填入实际显示时间的坐标。
+	func build() -> void:
+		if not _same_layout:
+			strokes.clear()
+			_discs.clear()
+		for index: int in range(0, links.size(), 2): # 每对端点都对应一个固定的光点槽。
+			var start: Vector2 = links[index] # 当前枪口。
+			var finish: Vector2 = links[index + 1] # 对侧锚点。
+			if start.distance_squared_to(finish) < 1.0:
+				if not _same_layout:
+					_discs.append(-1)
+				continue
+			var strand := ElectricPeaArcVisual.make_path(start, finish, index * 43 + phase, 1.8, 16.0, 16) # 原随机相位。
+			if _same_layout:
+				# 折线分段只取决于端点距离、间距和段数上限，改变噪声种子不会增删顶点。
+				strokes.move_strand_before_disc(_discs[index >> 1], strand, 0.65)
+				continue
+			strokes.add_strand(strand, colors, 0.24, 0.65)
+			_discs.append(strokes.add_disc(finish, 1.15, Color(colors.core, 0.50)))
+
+	## 按 [param age] 实时提交给 [param host]。全部画布接口留在主线程。
+	func draw(host: CanvasItem, age: float) -> void:
+		for slot: int in _discs.size(): # 保持退化端点之后的序号。
+			if _discs[slot] < 0:
+				continue
+			var index: int = slot * 2 # 未压缩的原始端点序号。
+			var progress: float = fposmod(age * 0.65 + float(index) * 0.17, 1.0) # 光点连续相位。
+			var center: Vector2 = links[index + 1].lerp(links[index], progress) # 从邻居流向枪口。
+			strokes.move_disc(_discs[slot], center, 1.15)
+		strokes.submit(host)
+
+
+## 主线程当前展示的折线。
+var _current := Strands.new()
 
 
 ## 为 [param owner_plant] 安装从 [param mouth] 显示的共生；未选择 [param bonus] 时返回空。
@@ -62,8 +126,9 @@ func refresh(board: BoardRuntime) -> void:
 					or cell.board_definition.surface_id != origin.board_definition.surface_id:
 				continue
 			for neighbor: Plant000Base in cell.living_plants(): # 排除自身、退场对象与非雷电物种。
-				if neighbor == plant or neighbor.plant_cell != cell or not ELECTRIC_TYPES.has(neighbor.plant_type) \
+				if neighbor == plant or neighbor.plant_cell != cell or not Family.is_member(neighbor) \
 						or not Global.main_game.is_ancestor_of(neighbor) or not neighbor.is_visible_in_tree() \
+						or neighbor.is_activity_blocked() \
 						or seen.has(neighbor.get_instance_id()):
 					continue
 				seen[neighbor.get_instance_id()] = true
@@ -113,17 +178,10 @@ func _exit_tree() -> void:
 
 ## 共生使用低亮度细流，与伤害矩阵的连续亮芯区分；端点始终跟随真实植物。
 func _draw() -> void:
-	var colors: Dictionary = PromotionArt.effect_colors(_appearance_rank) # 五阶共生与电球使用相同的清亮配色。
-	var phase: int = floori(_visual_age * 7.0) # 离散电流节奏避免每帧随机抖动。
-	_strokes.clear()
-	for index: int in range(0, _links.size(), 2): # 每对端点仍只代表一株邻居。
-		var start: Vector2 = _links[index] # 本株枪口在画布中的位置。
-		var finish: Vector2 = _links[index + 1] # 相邻植物的真实锚点。
-		if start.distance_squared_to(finish) < 1.0:
-			continue
-		var strand: PackedVector2Array = ElectricPeaArcVisual.make_path(start, finish,
-			index * 43 + phase, 1.8, 16.0, 16) # 只有微小摆动，不能表现成伤害范围。
-		_strokes.add_strand(strand, colors, 0.24, 0.65)
-		var progress: float = fposmod(_visual_age * 0.65 + float(index) * 0.17, 1.0) # 各连线错相，能量从邻株流向本株。
-		_strokes.add_disc(finish.lerp(start, progress), 1.15, Color(colors.core, 0.50))
-	_strokes.submit(self)
+	if _links.is_empty():
+		return
+	var phase: int = floori(_visual_age * 7.0) # 恢复可见或同帧端点变化时必须以当前时刻为准。
+	if not _current.matches(_links, phase, _appearance_rank):
+		_current.capture(_links, phase, _appearance_rank)
+		_current.build()
+	_current.draw(self, _visual_age)

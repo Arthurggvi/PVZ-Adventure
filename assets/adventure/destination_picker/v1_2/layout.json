@@ -1,164 +1,164 @@
 {
-  "schema_version": 3,
-  "logical_canvas": [
-    1920,
-    1080
-  ],
-  "paper": {
-    "asset": "art/paper/map_paper_blank.png",
-    "rect": [
-      150,
-      99,
-      1620,
-      880
-    ]
-  },
-  "title_node_policy": "remove_existing_title_node_and_text;do_not_reserve_title_space",
-  "card": {
-    "rect_size": [
-      304,
-      184
-    ],
-    "paper_area_fraction": 0.039237,
-    "preview_offset": [
-      17,
-      12
-    ],
-    "preview_size": [
-      270,
-      140
-    ],
-    "label_rect_local": [
-      58,
-      143,
-      188,
-      32
-    ],
-    "label_font_size": 26,
-    "label_horizontal_alignment": "center",
-    "label_vertical_alignment": "center",
-    "label_baked": false,
-    "frame_draw_order": "preview_then_disabled_overlay_then_frame_then_hover_then_runtime_label",
-    "frame_edge_required": true
-  },
-  "slots": {
-    "layout": "explicit_anchor_positions",
-    "units": "logical_canvas_px",
-    "positions": [
-      {
-        "slot": 0,
-        "rect": [
-          1090,
-          682,
-          304,
-          184
-        ],
-        "anchor_id": "west_of_drawn_ship",
-        "note": "Island card left of original parchment ship engraving, without covering ship"
-      },
-      {
-        "slot": 1,
-        "rect": [
-          808,
-          447,
-          304,
-          184
-        ],
-        "anchor_id": "paper_geometric_center",
-        "note": "Town card center at exactly (960,539), paper center"
-      },
-      {
-        "slot": 2,
-        "rect": [
-          458,
-          682,
-          304,
-          184
-        ],
-        "anchor_id": "wonderland_lower_left",
-        "note": "Third region card; does not overlap island/town cards"
-      }
-    ],
-    "future_slots": "append another configured rect, do not reinstate fixed grid",
-    "render_unused_slots": false,
-    "bounds_rule": "each entire interactive rect must stay inside usable parchment and must not overlap another card"
-  },
+  "schema_version": 4,
+  "chart": "art/atlas/world_chart.webp",
   "destinations": [
     {
       "id": "zombie_island",
       "name": "僵尸岛",
-      "slot": 0,
       "enabled": true,
-      "preview": "art/previews/zombie_island_preview.png",
-      "frame": "art/frames/map_preview_frame_compact.png",
-      "states_prefix": "art/states/island_",
-      "selection_action": "reuse_existing_zombie_island_entry"
+      "selection_action": "reuse_existing_zombie_island_entry",
+      "anchor": [0.445, 0.715],
+      "poster_crop": [0.339, 0.565, 0.224, 0.207],
+      "description": "僵尸们在这座岛屿上建立了属于自己的文明。自荒废的营地至岛屿深处的神殿，仍可窥见这一文明的诸多面貌。",
+      "course": [
+        [0.173, 0.636],
+        [0.26, 0.705],
+        [0.315, 0.733],
+        [0.37, 0.702],
+        [0.445, 0.715]
+      ]
     },
     {
       "id": "town",
-      "name": "城镇",
-      "slot": 1,
+      "name": "海滨城镇",
       "enabled": true,
-      "preview": "art/previews/town_future_concept.png",
-      "frame": "art/frames/map_preview_frame_compact.png",
-      "states_prefix": "art/states/island_",
-      "disabled_overlay": "art/states/town_disabled.png",
-      "selection_action": "return_to_main_menu"
+      "selection_action": "return_to_main_menu",
+      "anchor": [0.173, 0.636],
+      "poster_crop": [0.035, 0.421, 0.242, 0.223],
+      "description": "坐落于群岛之间的海滨港镇。越过港口的灯塔，便是通往僵尸岛与奇境大陆的航路。"
     },
     {
       "id": "wonderland",
       "name": "奇境大陆",
-      "slot": 2,
       "enabled": true,
-      "preview": "art/previews/wonderland_preview.png",
-      "frame": "art/frames/map_preview_frame_compact.png",
-      "states_prefix": "art/states/island_",
-      "selection_action": "open_wonderland_map"
-    }
-  ],
-  "close": {
-    "rect": [
-      1652,
-      133,
-      132,
-      132
-    ],
-    "assets": {
-      "normal": "art/close/close_normal.png",
-      "hover": "art/close/close_hover.png",
-      "pressed": "art/close/close_pressed.png"
+      "selection_action": "open_wonderland_map",
+      "anchor": [0.655, 0.554],
+      "poster": "art/atlas/wonderland_port.webp",
+      "description": "自南部的海岸延绵至北境的群山，教堂、墓园与各式奇异的建筑散布其间。尚未被发掘的土地如穷星般繁多。",
+      "course": [
+        [0.173, 0.636],
+        [0.26, 0.641],
+        [0.352, 0.53],
+        [0.454, 0.51],
+        [0.558, 0.595],
+        [0.608, 0.578],
+        [0.655, 0.554]
+      ]
     },
-    "action": "return_to_v8_main_menu",
-    "escape_same_action": true
-  },
-  "label_rules": {
-    "font_render": "Godot_runtime_only",
-    "font_size_card": 26,
-    "horizontal_alignment": "center",
-    "vertical_alignment": "center",
-    "label_rect_local": [
-      58,
-      143,
-      188,
-      32
-    ],
-    "clip_text": true,
-    "scale_mode": "keep_aspect",
-    "minimum_test_resolution": [
-      1066,
-      600
-    ]
-  },
-  "input": {
-    "town_focusable": true,
-    "zombie_island_focusable": true
-  },
-  "notes": [
-    "No map title. Do not render 选择冒险登陆点 or an empty header bar.",
-    "Town center exactly matches paper center (960,539) in logical canvas.",
-    "Zombie Island card west of engraved ship (near right-bottom part of parchment).",
-    "Entire 304x184 clickable card includes complete reinforced frame and integrated label, 3.923% of paper.",
-    "Never bake destination preview, lock, frame, labels, or button states into parchment.",
-    "Town returns to the current main menu, or dismisses the picker when already there."
+    {
+      "id": "rift",
+      "name": "时空乱流",
+      "enabled": true,
+      "selection_action": "open_rift",
+      "anchor": [0.43, 0.294],
+      "poster_crop": [0.306, 0.149, 0.219, 0.203],
+      "description": "传送机的意外运转撕开了通往异常时空的裂隙。在这里，寻常世界的秩序已不再适用。",
+      "course": [
+        [0.173, 0.636],
+        [0.269, 0.568],
+        [0.317, 0.476],
+        [0.381, 0.406],
+        [0.43, 0.294]
+      ]
+    },
+    {
+      "id": "ladder",
+      "name": "天梯",
+      "enabled": true,
+      "selection_action": "open_ladder",
+      "anchor": [0.171, 0.255],
+      "poster_crop": [0.006, 0, 0.328, 0.304],
+      "description": "一座孤立于大海之上的高塔。挑战者沿阶而上，迎接一重又一重试炼。",
+      "course": [
+        [0.173, 0.636],
+        [0.239, 0.682],
+        [0.301, 0.642],
+        [0.304, 0.547],
+        [0.274, 0.435],
+        [0.21, 0.344],
+        [0.171, 0.255]
+      ]
+    },
+    {
+      "id": "midnight_city",
+      "name": "不日城",
+      "enabled": true,
+      "selection_action": "enter_midnight_city",
+      "anchor": [0.846, 0.276],
+      "poster": "art/atlas/midnight_city.webp",
+      "description": "没有天明的霓虹都市。种植平台沿午夜大道疾驰，新闻直升机与巨幕追踪着这场追逐，白爵士正在车流中逼近。",
+      "course": [
+        [0.173, 0.636],
+        [0.3, 0.57],
+        [0.485, 0.435],
+        [0.653, 0.32],
+        [0.846, 0.276]
+      ]
+    },
+    {
+      "id": "clock_tower",
+      "name": "钟楼",
+      "enabled": true,
+      "selection_action": "enter_clock_tower",
+      "anchor": [0.598, 0.207],
+      "poster": "art/atlas/clock_tower.webp",
+      "description": "追随时间晶石升至大钟背面。每十五拍，七阶机芯重排阵地。红格会被碾压，锁止前拨动左轮可以换相。",
+      "course": [
+        [0.173, 0.636],
+        [0.271, 0.544],
+        [0.403, 0.482],
+        [0.502, 0.389],
+        [0.518, 0.287],
+        [0.598, 0.207]
+      ]
+    },
+    {
+      "id": "carnival",
+      "name": "今夜嘉年华",
+      "enabled": true,
+      "selection_action": "enter_carnival",
+      "anchor": [0.836, 0.663],
+      "poster": "art/atlas/carnival.webp",
+      "description": "今夜马戏团，丑小狸主持。楼上是直播，楼下是您的座位。若有奖杯从天而降，请留在原处，面带微笑。",
+      "course": [
+        [0.173, 0.636],
+        [0.288, 0.574],
+        [0.452, 0.492],
+        [0.558, 0.607],
+        [0.672, 0.741],
+        [0.756, 0.713],
+        [0.836, 0.663]
+      ]
+    },
+    {
+      "id": "haze",
+      "name": "阴霾",
+      "enabled": true,
+      "selection_action": "enter_haze",
+      "anchor": [0.558, 0.423],
+      "poster": "art/atlas/haze.webp",
+      "description": "夜袭。雾里响起了第二声哨。",
+      "course": [[0.173, 0.636], [0.281, 0.554], [0.409, 0.469], [0.516, 0.442], [0.558, 0.423]]
+    },
+    {
+      "id": "sunlit_stream",
+      "name": "浮光",
+      "enabled": true,
+      "selection_action": "enter_sunlit_stream",
+      "anchor": [0.766, 0.486],
+      "poster": "art/atlas/sunlit_stream.webp",
+      "description": "种下睡莲，守住五条水路。白昼过后可继续漂入暮色。没带睡莲时，溪边会借你一张。暂停可沿溪观景。",
+      "course": [
+        [0.173, 0.636],
+        [0.253, 0.662],
+        [0.339, 0.556],
+        [0.449, 0.492],
+        [0.545, 0.553],
+        [0.657, 0.641],
+        [0.745, 0.614],
+        [0.778, 0.536],
+        [0.766, 0.486]
+      ]
+    }
   ]
 }

@@ -1,0 +1,15 @@
+shader_type canvas_item;
+// Shared pose palette. Native source is baked at sub-frame intervals; every actor owns its cursor.
+// No raster downsampling, texture replacement or global phase synchronization.
+uniform sampler2D pose_table : filter_nearest, repeat_disable;
+uniform float samples_per_second = 240.0;
+uniform int sample_count = 1;
+instance uniform float phase_seconds = 0.0;
+void vertex() {
+	float cursor = clamp(phase_seconds * samples_per_second, 0.0, float(sample_count-1));
+	int a = int(floor(cursor));
+	int b = min(a + 1, sample_count-1);
+	vec2 left = texelFetch(pose_table, ivec2(VERTEX_ID, a), 0).xy;
+	vec2 right = texelFetch(pose_table, ivec2(VERTEX_ID, b), 0).xy;
+	VERTEX = mix(left, right, fract(cursor));
+}

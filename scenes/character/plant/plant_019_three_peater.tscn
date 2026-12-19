@@ -379,10 +379,10 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("18_wvqqo")]([SubResource("Resource_ci3mc"), SubResource("Resource_x3uxc"), SubResource("Resource_8ri8p")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8" unique_id=958812861]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7" unique_id=958812861]
 libraries/ = SubResource("AnimationLibrary_oqttt")
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9" unique_id=30898061]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8" unique_id=30898061]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_xlxc8")
 advance_expression_base_node = NodePath("..")
@@ -398,7 +398,7 @@ parameters/OneShot/internal_active = false
 parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" unique_id=1509550506 node_paths=PackedStringArray("markers_2d_bullet", "laser_muzzles")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" unique_id=1509550506 node_paths=PackedStringArray("markers_2d_bullet", "laser_muzzles")]
 script = ExtResource("26_jdor8")
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Marker2DBullet")]
 laser_muzzles = [NodePath("../Body/BodyCorrect/Anim_head3/Node2D/ThreePeater_mouth3/LaserMuzzle"), NodePath("../Body/BodyCorrect/Anim_head2/Node2D/ThreePeater_mouth2/LaserMuzzle"), NodePath("../Body/BodyCorrect/Anim_head1/Node2D/ThreePeater_mouth1/LaserMuzzle")]
@@ -409,6 +409,7 @@ script = ExtResource("speed_timer")
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1" unique_id=2111932942]
 script = ExtResource("27_wvqqo")
 is_lane = false
+active_scope = 2
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0" unique_id=2101972441]
 position = Vector2(0, -110)

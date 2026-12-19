@@ -2,6 +2,9 @@
 extends Node
 class_name UserManager
 
+## 共同写权限涵盖索引、目录创建和保护性更名。
+const Gate = preload("res://scripts/persistence/local_writer_gate.gd")
+
 signal signal_users_update
 signal signal_user_renamed(old_name: String, new_name: String)
 
@@ -43,6 +46,8 @@ func load_current_user() -> bool:
 	return true
 
 func save_user_names() -> bool:
+	if not Gate.held():
+		return false
 	var config := ConfigFile.new()
 	config.set_value("user", "current_user", curr_user_name)
 	config.set_value("user", "all_user", all_user_name)
@@ -52,9 +57,13 @@ func save_user_names() -> bool:
 	return code == OK
 
 func set_current_user(user_name: String) -> bool:
+	if (Global.save_service != null and Global.save_service.exclusive_busy()) or not Gate.held():
+		return false
 	if not is_valid_user_name(user_name) or not all_user_name.has(user_name):
 		return false
 	var previous: String = curr_user_name
+	if previous != user_name and Global.config_service != null:
+		Global.config_service.flush_research_selection()
 	curr_user_name = user_name
 	if not save_user_names():
 		curr_user_name = previous
@@ -63,6 +72,8 @@ func set_current_user(user_name: String) -> bool:
 	return true
 
 func ensure_save_directory_exists(user_name: String) -> bool:
+	if not Gate.held():
+		return false
 	var directory: String = _user_directory(user_name)
 	if directory.is_empty():
 		return false
@@ -70,6 +81,8 @@ func ensure_save_directory_exists(user_name: String) -> bool:
 	return DirAccess.dir_exists_absolute(path) or DirAccess.make_dir_recursive_absolute(path) == OK
 
 func add_user(new_user_name: String) -> String:
+	if not Gate.held():
+		return "无法取得存档写入权限，请关闭其他游戏窗口后重试。"
 	var candidate_name: String = new_user_name.strip_edges()
 	if not is_valid_user_name(candidate_name):
 		return "用户名包含无效字符、路径符号或保留名称"
@@ -86,6 +99,8 @@ func add_user(new_user_name: String) -> String:
 
 ## 先隔离待删目录，再持久化用户索引；索引失败时恢复目录。
 func delete_user(user_name: String) -> String:
+	if not Gate.held():
+		return "无法取得存档写入权限。"
 	if not is_valid_user_name(user_name) or not all_user_name.has(user_name):
 		return "用户不存在或用户名不合法"
 	if user_name == curr_user_name:
@@ -108,6 +123,10 @@ func delete_user(user_name: String) -> String:
 	return ""
 
 func rename_user(old_name: String, new_name: String) -> String:
+	if Global.save_service != null and Global.save_service.exclusive_busy():
+		return "正在提交档案，请在提交结束后重试。"
+	if not Gate.held():
+		return "无法取得存档写入权限。"
 	var new_user_name: String = new_name.strip_edges()
 	if not is_valid_user_name(old_name) or not is_valid_user_name(new_user_name):
 		return "用户名包含非法路径字符或保留名称"
@@ -122,6 +141,8 @@ func rename_user(old_name: String, new_name: String) -> String:
 	var was_current: bool = curr_user_name == old_name
 	if was_current and (not Global.save_service.is_current_profile_loaded() or not Global.save_service.save_now()):
 		return "当前玩家存档未成功保存，不能重命名"
+	if was_current and Global.config_service != null:
+		Global.config_service.flush_research_selection()
 	var moved: bool = DirAccess.dir_exists_absolute(old_path)
 	if moved and DirAccess.rename_absolute(old_path, new_path) != OK:
 		return "迁移存档目录失败"
@@ -141,6 +162,8 @@ func rename_user(old_name: String, new_name: String) -> String:
 	return ""
 
 func delete_folder(path: String) -> bool:
+	if not Gate.held():
+		return false
 	# 禁止从此递归删除器接收用户根目录以外的路径。
 	var root: String = ProjectSettings.globalize_path("user://").simplify_path()
 	var absolute: String = ProjectSettings.globalize_path(path).simplify_path()

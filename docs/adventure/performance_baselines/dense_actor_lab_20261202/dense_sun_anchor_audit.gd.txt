@@ -1,0 +1,42 @@
+## 同一冻结战场，仅移除三转向日葵透明锚点的绘制纹理；子层、姿态、材质仍原生。
+extends RefCounted
+
+const Meter=preload("res://tools/performance/dense_frame_phase_meter.gd")
+const Metrics=preload("res://tools/performance/metrics.gd")
+var _anchors: Dictionary[int,Texture2D]={}
+var _all_parts := 0
+var _visible_alpha_parts := 0
+
+func run(host: Node, game: MainGameManager) -> Dictionary:
+	host.get_tree().paused=true
+	for cell: PlantCell in game.board.cells():
+		for plant: Plant000Base in cell.living_plants(true):
+			if not plant is Plant002SunFlower: continue
+			for sprite: Sprite2D in plant.body.find_children("*","Sprite2D",true,false):
+				if not sprite.is_visible_in_tree() or sprite.texture==null: continue
+				_all_parts+=1
+				if sprite.self_modulate.a>0.0: _visible_alpha_parts+=1
+				if sprite.self_modulate.a==0.0 and (sprite.has_node(^"PromotionPetal") or sprite.has_node(^"PromotionFace")):
+					_anchors[sprite.get_instance_id()]=sprite.texture
+	var out: Dictionary={"visible_texture_nodes":_all_parts,"nonzero_self_alpha_nodes":_visible_alpha_parts,"transparent_anchor_nodes":_anchors.size(),"windows":{}}
+	for label: String in ["full_a","without_anchor_a","without_anchor_b","full_b"]:
+		for id: int in _anchors:
+			var sprite:=instance_from_id(id) as Sprite2D
+			if is_instance_valid(sprite): sprite.texture=null if label.begins_with("without") else _anchors[id]
+		for i: int in 12: await host.get_tree().process_frame
+		var meter: Node=Meter.new()
+		host.add_child(meter)
+		meter.begin()
+		var metrics:=Metrics.new()
+		metrics.begin()
+		for i: int in 90:
+			await host.get_tree().process_frame
+			metrics.tick()
+		var result: Dictionary=metrics.finish()
+		result["phase"]=meter.finish()
+		meter.queue_free()
+		out.windows[label]=result
+	for id: int in _anchors:
+		var sprite:=instance_from_id(id) as Sprite2D
+		if is_instance_valid(sprite): sprite.texture=_anchors[id]
+	return out

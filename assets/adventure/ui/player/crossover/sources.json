@@ -1,0 +1,69 @@
+{
+  "tower": {
+    "url": "https://isaacguru.com/core/assets/img/items/k17.webp",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "e1873e8d92e5a69e7c0392352532db9c7c1c0295f5fc689528d49771fc4e54b7"
+  },
+  "troll_bomb": {
+    "url": "https://bindingofisaacrebirth.wiki.gg/images/8/80/Troll_Bomb.png",
+    "size": [
+      24,
+      25
+    ],
+    "sha256": "00973999bc7296df071989b50bea7c000076f72793484915570dba29a6d8b7c5"
+  },
+  "blaster": {
+    "url": "https://undertale.wiki/images/Sans_attack_Gaster_Blaster.png",
+    "size": [
+      80,
+      114
+    ],
+    "sha256": "a2ff698c832c69743f6aea7d7f91d3f42247deb40c0039614083f1502c4fd358"
+  },
+  "pow": {
+    "url": "https://www.mariowiki.com/images/2/2e/POW_Block_SMB2_Sprite.png",
+    "size": [
+      16,
+      16
+    ],
+    "sha256": "8e605735171697d45180099f7cec2fb63e69cd37af1206a39614aa101615017c"
+  },
+  "potion": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/splash_potion.png",
+    "size": [
+      16,
+      16
+    ],
+    "sha256": "08d9ddee495bb4a042a1a2c8a743cb51e2758116a1d784650863a9fb31532ba4"
+  },
+  "potion_overlay": {
+    "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.1/assets/minecraft/textures/item/potion_overlay.png",
+    "size": [
+      16,
+      16
+    ],
+    "sha256": "a734ecf66d6a09767592c6b38c453854290d47c987ea122712bad37dca9683e9"
+  },
+  "pokeball": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png",
+    "size": [
+      30,
+      30
+    ],
+    "sha256": "a4c7b9e8ff5727d10e6f679bcf16a963a95b2a36480d3bd9156d9808bdf54dff"
+  },
+  "bile": {
+    "missing": true
+  },
+  "pentagram": {
+    "url": "https://vampire.survivors.wiki/images/Sprite-Pentagram.png?28df1",
+    "size": [
+      16,
+      16
+    ],
+    "sha256": "4b928f175d105ddcf8830edb2a4cc7aef38c0e4b762be7c68c8645fc490ff280"
+  }
+}

@@ -7,6 +7,11 @@
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/resting_plain_normal.mp3" id="music_normal"]
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/resting_plain_nightmare.mp3" id="music_nightmare"]
 
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_resting_plain_normal.tres" id="normal_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_resting_plain_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/resting_plain/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/resting_plain/nightmare.tres" id="MainlineNightmareDrops"]
+
 [sub_resource type="Resource" id="RestingPlainEnvironment"]
 script = ExtResource("environment")
 board_definition = ExtResource("board")
@@ -20,7 +25,12 @@ daytime_sun = false
 script = ExtResource("override")
 battle_scene = "res://scenes/adventure/resting_plain_battle.tscn"
 environment = SubResource("RestingPlainEnvironment")
+normal_wave_profile = ExtResource("normal_waves")
+nightmare_wave_profile = ExtResource("nightmare_waves")
 replace_nightmare_bosses = true
+replace_normal_events = true
 replace_nightmare_events = true
 normal_battle_music = ExtResource("music_normal")
 nightmare_battle_music = ExtResource("music_nightmare")
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

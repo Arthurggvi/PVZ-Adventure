@@ -1,0 +1,46 @@
+## 只从已验证的R4同一资源对象接纳；不读取GPU图像、不编译动画。
+extends RefCounted
+
+## [param root] 是演员根或离线参考根；[param atlas] 是当前已验证R4包的真实图集对象。
+## 返回纯视觉拓扑摘要，任何不支持的材质、分件、纹理或绘制关系都拒绝。
+static func signature(root: Node2D,atlas: ImageTexture) -> String:
+	var rig: Node2D=root.get_node_or_null("Body/BodyCorrect") as Node2D
+	if rig==null or atlas==null or not rig.visible:return ""
+	var parts: Array=[]
+	if not _visit(rig,rig,root,atlas,parts) or parts.is_empty():return ""
+	return JSON.stringify(parts).sha256_text()
+
+## 递归保持原CanvasItem绘制顺序。动态TRS由原库身份证明，不做全局坐标求值。
+static func _visit(node: Node,rig: Node2D,root: Node2D,atlas: ImageTexture,parts: Array) -> bool:
+	if node is CanvasItem and not node.visible:return true
+	if node is CanvasItem and (node.material!=null or node.use_parent_material or node.top_level or node.self_modulate!=Color.WHITE or (node!=rig and node.z_index!=0)):
+		return false
+	for child: Node in node.get_children():
+		if child is CanvasItem and child.show_behind_parent:
+			if not _visit(child,rig,root,atlas,parts):return false
+	if node is Sprite2D and node.texture!=null:
+		var sprite: Sprite2D=node
+		var slice: AtlasTexture=sprite.texture as AtlasTexture
+		if slice==null or slice.atlas!=atlas or slice.margin!=Rect2() or sprite.hframes!=1 or sprite.vframes!=1 or sprite.region_enabled:
+			return false
+		var tint: Color=Color.WHITE
+		var ancestor: Node=sprite
+		while ancestor!=root.get_node("Body"):
+			tint*=ancestor.modulate
+			ancestor=ancestor.get_parent()
+		parts.append([str(root.get_path_to(sprite)),str(slice.region),str(sprite.get_rect()),sprite.flip_h,sprite.flip_v,str(tint)])
+	elif node is CanvasItem and not node is Node2D:
+		return false
+	for child: Node in node.get_children():
+		if not child is CanvasItem or not child.show_behind_parent:
+			if not _visit(child,rig,root,atlas,parts):return false
+	return true
+
+## 只承认实际R4包内的同一主库（陆行优先）。不靠路径猜测或重新复制原库。
+static func original_library(bundle: Resource,actor: Zombie000Base) -> AnimationLibrary:
+	var original: AnimationLibrary=actor.get_node("AnimationPlayer").get_animation_library(&"")
+	var land: Dictionary=bundle.get_meta("land",{})
+	var common: Dictionary=bundle.get_meta("libraries",{})
+	for map: Dictionary in [land,common]:
+		if map.get(^"AnimationPlayer",{}).get(&"")==original:return original
+	return null

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+[ext_resource type="PackedScene" path="res://scenes/adventure/story/ladder_invitation_prop.tscn" id="prop"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "嘿！伙计！有人给你寄了封信！"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "上面写着……你居然打败了黑将军......感谢你为我们做出的贡献。诚邀阁下前往天梯一试身手。"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "获胜者可以获得丰厚的奖励！"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "天梯？哦，我知道！就是海上那座高得离谱的塔！"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "我一直想知道那上面有没有卖玉米卷的……"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line5"]
+script = ExtResource("line")
+text = "你上去看看吧！"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line6"]
+script = ExtResource("line")
+text = "什么？我？"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line7"]
+script = ExtResource("line")
+text = "我在下面等你。"
+is_hand = true
+hand_item_id = 0
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4"), SubResource("Line5"), SubResource("Line6"), SubResource("Line7")])
+all_hand_itmes_scene = Array[PackedScene]([ExtResource("prop")])

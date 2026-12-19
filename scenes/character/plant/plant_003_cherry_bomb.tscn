@@ -215,18 +215,18 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 is_enable_default = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_q5e28")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_dniyj")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="BombComponent" type="Node2D" parent="." index="10"]
+[node name="BombComponent" type="Node2D" parent="." index="9"]
 unique_name_in_owner = true
 script = ExtResource("20_dniyj")
 bomb_lane = 1
@@ -248,5 +248,5 @@ shape = SubResource("CircleShape2D_2gy5r")
 [node name="BombEffect" parent="BombComponent" index="1" instance=ExtResource("22_7axkc")]
 position = Vector2(0, -28)
 
-[node name="FuseTimer" type="Timer" parent="." index="11"]
+[node name="FuseTimer" type="Timer" parent="." index="10"]
 one_shot = true

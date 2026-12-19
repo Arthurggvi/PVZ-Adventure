@@ -2,6 +2,8 @@
 extends RefCounted
 class_name ZombieSpriteAtlas
 
+const SourceRegion = preload("res://scripts/battle/texture_source_region.gd")
+
 ## 角色小分件之外的大图保存原材质，单位为像素。
 const MAX_PART_EDGE := 384
 ## 每张运行时图集允许的最大边长，单位为像素。
@@ -9,7 +11,7 @@ const MAX_ATLAS_EDGE := 1024
 ## 为线性过滤预留一圈边缘像素。
 const BORDER := Vector2i.ONE
 
-## 完成后的 RGBA8 纹理字节数。
+## 当前图集实际布局所需 RGBA8 字节；上传之前是预留，上传之后是纹理费用。
 var bytes := 0
 ## 原纹理到切片的映射，打包前先指向原纹理。
 var textures: Dictionary = {}
@@ -34,6 +36,8 @@ var _atlas: ImageTexture
 var _blitted := 0
 ## 已切换为图集的分件数。
 var _bound := 0
+## 工作已移交或取消；代理中的原图/图集引用不因任务退役而改变。
+var _finished := false
 
 
 ## 为 [param parts] 中的合格小分件建立等尺寸切片，保留现有绘制。
@@ -55,6 +59,10 @@ func prepare(parts: Dictionary) -> void:
 		else:
 			part.atlas = source
 			part.region = Rect2(Vector2.ZERO, Vector2(size))
+		# Preserve canonical source UV identity through runtime and offline packing.
+		var origin: Dictionary = SourceRegion.describe(source)
+		if not origin.is_empty():
+			part.set_meta(SourceRegion.META, origin)
 		textures[source] = part
 		_pending.append(source)
 	if _pending.size() < 2:
@@ -65,6 +73,11 @@ func prepare(parts: Dictionary) -> void:
 ## 推进一个分件大小的工作。完成或超出 [param byte_budget] 时返回 true。
 ## 放弃打包时切片仍引用原美术，可安全由现有动画使用。
 func advance(byte_budget: int) -> bool:
+	if _finished:
+		return true
+	# 同一张工作图在提交之前也受当前额度约束；已经上传的纹理必须允许完成绑定。
+	if _atlas == null and (byte_budget <= 0 or bytes > byte_budget):
+		return true
 	if _pending.is_empty() and _images.is_empty() and _atlas == null:
 		return true
 	if not _pending.is_empty():
@@ -81,7 +94,7 @@ func advance(byte_budget: int) -> bool:
 		_atlas = ImageTexture.create_from_image(_sheet)
 		_sheet = null
 		_images.clear()
-		return false
+		return _atlas == null # 上传失败时全部代理仍使用原始纹理。
 	var part: AtlasTexture = textures[_sources[_bound]] # 同一分件所有已入场的引用一起更新。
 	part.atlas = _atlas
 	part.region = Rect2(_points[_bound] + Vector2.ONE, _sizes[_bound] - Vector2(2, 2))
@@ -130,3 +143,21 @@ func _blit_with_border(target: Image, source: Image, origin: Vector2i) -> void:
 	target.set_pixelv(origin + Vector2i(size.x, -1), source.get_pixel(size.x - 1, 0))
 	target.set_pixelv(origin + Vector2i(-1, size.y), source.get_pixel(0, size.y - 1))
 	target.set_pixelv(origin + size, source.get_pixelv(size - BORDER))
+
+## 只报告真实已创建的纹理，调用方不得修改它或持有第二份强缓存。
+func uploaded_texture() -> ImageTexture:
+	return _atlas
+
+## 完成或取消工作后归还 CPU 暂存和任务独占引用。
+## 绝不重置已交给实例/动画的 AtlasTexture；已绑定的切片仍然正确可绘制。
+func release_work() -> void:
+	_finished = true
+	_pending.clear()
+	_sources.clear()
+	_images.clear()
+	_sizes.clear()
+	_points.clear()
+	_sheet = null
+	_atlas = null
+	textures = {} # 映射可能被预热器引用，不能 clear 共享字典。
+	bytes = 0

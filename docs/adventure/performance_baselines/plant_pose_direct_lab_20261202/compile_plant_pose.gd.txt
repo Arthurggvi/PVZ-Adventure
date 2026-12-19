@@ -1,0 +1,111 @@
+## 隔离开发编译器：将可证明等价的原生连续分量轨道合成一个Transform2D值轨道。
+extends SceneTree
+
+const PROPS: Array[StringName] = [&"position",&"rotation",&"scale",&"skew"]
+const TARGETS: Array[String] = [
+	"res://animation/character/plant/002_sun_flower/SunFlower_idle.tres",
+	"res://animation/character/plant/029_split_pea/SplitPea_idle.tres",
+]
+## 仅允许局部误差处于32位原生变换舍入量级；不降低原采样精度。
+const LIMIT: float = 0.00003
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	var reports: Array[Dictionary]=[]
+	for path: String in TARGETS:
+		reports.append(_compile(path))
+	var file:=FileAccess.open("user://compile_report.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(reports))
+	file.close()
+	print("POSE_COMPILE_PASS ",JSON.stringify(reports))
+	quit(0)
+
+## 每次通过的合并仅替换四条分件轨道，不触碰方法、可见性、纹理或枪口。
+func _compile(path: String) -> Dictionary:
+	var source: Animation=load(path)
+	var result: Animation=source.duplicate()
+	var groups: Dictionary={}
+	for track: int in source.get_track_count():
+		var node_path: NodePath=source.track_get_path(track)
+		if source.track_get_type(track)!=Animation.TYPE_VALUE or not source.track_is_enabled(track) or node_path.get_subname_count()!=1: continue
+		var property: StringName=node_path.get_subname(0)
+		if property not in PROPS: continue
+		var target: String=str(node_path.get_concatenated_names())
+		# 裂荚身体叶片分支没有枪口或混合头部；禁止自动接管Anim_idle的父变换。
+		if not target.begins_with("Body/BodyCorrect/") or target.count("/")!=2: continue
+		if path.contains("SplitPea") and target.ends_with("/Anim_idle"): continue
+		if not groups.has(target): groups[target]={}
+		groups[target][property]=track
+	var remove:=PackedInt32Array()
+	var accepted: Array[Dictionary]=[]
+	var rejected: Array[Dictionary]=[]
+	for target: String in groups:
+		var indices: Dictionary=groups[target]
+		if indices.size()!=4: continue
+		var times: Array[float]=[]
+		var eligible:=true
+		for prop: StringName in PROPS:
+			var tr: int=indices[prop]
+			if source.track_get_interpolation_type(tr)!=Animation.INTERPOLATION_LINEAR or source.value_track_get_update_mode(tr)!=Animation.UPDATE_CONTINUOUS:
+				eligible=false
+			for k: int in source.track_get_key_count(tr):
+				var t: float=source.track_get_key_time(tr,k)
+				if not times.has(t): times.append(t)
+				if source.track_get_key_transition(tr,k)!=1.0: eligible=false
+		if not eligible: continue
+		times.sort()
+		var test:=Animation.new()
+		test.length=source.length
+		test.loop_mode=source.loop_mode
+		var combined: int=test.add_track(Animation.TYPE_VALUE)
+		test.track_set_path(combined,NodePath(target+":transform"))
+		test.track_set_interpolation_type(combined,Animation.INTERPOLATION_LINEAR)
+		test.track_set_interpolation_loop_wrap(combined,true)
+		for t: float in times: test.track_insert_key(combined,t,_pose(source,indices,t))
+		var max_error:=0.0
+		var max_t:=0.0
+		for i: int in range(2401):
+			var t: float=source.length*float(i)/2400.0
+			var a: Transform2D=_pose(source,indices,t)
+			var b: Variant=test.value_track_interpolate(combined,t)
+			if not b is Transform2D:
+				max_error=INF
+				break
+			var e: float=_error(a,b)
+			if e>max_error:
+				max_error=e
+				max_t=t
+		# Also check immediately before/after every original key.
+		for key: float in times:
+			for epsilon: float in [-0.000001,0.0,0.000001]:
+				var t: float=clampf(key+epsilon,0.0,source.length)
+				var e: float=_error(_pose(source,indices,t),test.value_track_interpolate(combined,t))
+				if e>max_error:
+					max_error=e
+					max_t=t
+		var row: Dictionary={"target":target,"keys":times.size(),"error":max_error,"worst_time":max_t}
+		if max_error>LIMIT:
+			rejected.append(row)
+			continue
+		var destination: int=result.add_track(Animation.TYPE_VALUE)
+		result.track_set_path(destination,test.track_get_path(combined))
+		result.track_set_interpolation_type(destination,Animation.INTERPOLATION_LINEAR)
+		result.track_set_interpolation_loop_wrap(destination,true)
+		for k: int in test.track_get_key_count(combined):
+			result.track_insert_key(destination,test.track_get_key_time(combined,k),test.track_get_key_value(combined,k))
+		for tr: int in indices.values(): remove.append(tr)
+		accepted.append(row)
+	remove.sort()
+	for i: int in range(remove.size()-1,-1,-1): result.remove_track(remove[i])
+	var dest: String=path.replace(".tres","_compiled_candidate.tres")
+	assert(ResourceSaver.save(result,dest)==OK)
+	return {"path":path,"candidate":dest,"before":source.get_track_count(),"after":result.get_track_count(),"accepted":accepted,"rejected":rejected}
+
+func _pose(anim: Animation, tracks: Dictionary, t: float) -> Transform2D:
+	return Transform2D(anim.value_track_interpolate(tracks[&"rotation"],t),anim.value_track_interpolate(tracks[&"scale"],t),anim.value_track_interpolate(tracks[&"skew"],t),anim.value_track_interpolate(tracks[&"position"],t))
+
+func _error(a: Transform2D,b: Transform2D) -> float:
+	return maxf(maxf((a.x-b.x).length(),(a.y-b.y).length()),(a.origin-b.origin).length())

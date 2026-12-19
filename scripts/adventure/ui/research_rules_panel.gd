@@ -12,6 +12,8 @@ const Layout = preload("res://scripts/adventure/ui/research_panel_skin.gd")
 const Meta = preload("res://scripts/adventure/ui/research_ui_meta.gd")
 ## 规则文本和数据排版的入口。
 const Content = preload("res://scripts/adventure/ui/research_rules_content.gd")
+## 缩放整块公式和图表，纵向滚动交给原生容器。
+const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
 ## 页眉、题签和正文共用字族及纸面配色。
 const Style = preload("res://scripts/adventure/ui/research_rules_style.gd")
 ## 开合动效由已有组件负责，可靠处理入场中途退出。
@@ -47,7 +49,7 @@ func _ready() -> void:
 	var header: Panel = Style.panel(paper, Rect2(38, 20, area.size.x - 76, 76), cover_color, Style.EDGE) # 深色页眉把章节导航和纸面正文分开。
 	var icon: String = "overlays/star_filled.png" if mode == "upgrade" else "icons/category_plants.png" # 和主导航使用相同图案。
 	Art.image(header, icon, Vector2(21, 12), Vector2(52, 52))
-	Style.label(header, Meta.title(mode) + "规则", Rect2(85, 0, 575, header.size.y), 40, Style.CREAM, Style.bold)
+	Style.label(header, Meta.title(mode) + Global.localization.revision_text("ui.adventure.ui.research_rules_panel._ready", "规则"), Rect2(85, 0, 575, header.size.y), 40, Style.CREAM, Style.bold)
 	_body = Control.new()
 	_body.position = Vector2(38, 112)
 	_body.size = area.size - Vector2(76, 148)
@@ -82,7 +84,7 @@ func dismiss(play_sound: bool = true) -> void:
 ## 在 [param header] 右侧添加互斥的章节题签，保持阅读页标题位置不动。
 func _draw_chapters(header: Control) -> void:
 	var group := ButtonGroup.new() # 始终保留一个活动章节。
-	var width: float = 198.0 # 含五字章节名和两侧内边距。
+	var width: float = 246.0 if Global.mobile.enabled else 198.0 # 含五字章节名和两侧内边距。
 	var stride: float = width + 10.0 # 同组按钮等距排列。
 	var start: float = header.size.x - 16 - (stride * CHAPTERS.size() - 10) # 最右题签与封面保留边距。
 	var idle: StyleBoxFlat = Style.box(Color("fff1d211"), Color("d9b97752"), 8) # 未选题签留出封面底色。
@@ -96,11 +98,14 @@ func _draw_chapters(header: Control) -> void:
 		button.text = CHAPTERS[index]
 		button.position = Vector2(start + stride * index, 13)
 		button.size = Vector2(width, 50)
+		if Global.mobile.enabled:
+			button.position.y = 4
+			button.size.y = 68
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.toggle_mode = true
 		button.button_group = group
 		button.add_theme_font_override("font", Style.bold)
-		button.add_theme_font_size_override("font_size", 26)
+		button.add_theme_font_size_override("font_size", Global.mobile.font_size(26, 29, 34))
 		button.add_theme_color_override("font_color", Style.CREAM)
 		button.add_theme_color_override("font_focus_color", Style.CREAM)
 		button.add_theme_color_override("font_hover_color", Style.GOLD)
@@ -131,6 +136,8 @@ func _select_chapter(index: int, animate: bool) -> void:
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(page)
 	Content.draw(page, mode, index)
+	if Global.mobile.enabled:
+		_stack_sections(page)
 	if animate:
 		SoundManager.play_other_SFX(&"tap")
 		page.position.x = offset
@@ -145,3 +152,33 @@ func _on_motion_closed() -> void:
 	hide()
 	closed.emit()
 	queue_free()
+
+## 将 [param page] 中已排好的说明卡片按原顺序流式排列，整块保留上下标和公式相对位置。
+## 普通卡独占一行，转职位阶自动排成两列，整页宽的提醒带缩窄后可以换行。
+func _stack_sections(page: Control) -> void:
+	var blocks := page.get_children() # 仅搬移本章节刚刚绘制的内容。
+	var scroll := ContentScroll.new() # 页眉、章节和返回按钮始终留在滚动区之外。
+	page.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var flow := HFlowContainer.new() # 题卡自身的设计坐标不受引擎重新排布影响。
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 18)
+	flow.add_theme_constant_override("v_separation", 22)
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll.add_child(flow)
+	var zoom := minf(1.85, 1.42 * Global.mobile.text_scale) # 给右侧滚动条和纸边留白。
+	for block: Control in blocks: # 展示控件均为无操作的规则卡，手势由外层原生容器接收。
+		if block.size.x > page.size.x * 0.8:
+			block.size = Vector2(802, 110)
+			for child: Node in block.get_children(): # 横跨双栏的尾注改成两至三行。
+				if child is Label:
+					child.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					child.size = block.size - Vector2(20, 0)
+		var slot := Control.new() # 容器只处理缩放后的占位，原卡片内的矢量文字仍由引擎直接绘制。
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.custom_minimum_size = (block.size * zoom).ceil()
+		flow.add_child(slot)
+		block.reparent(slot, false)
+		block.position = Vector2.ZERO
+		block.scale = Vector2.ONE * zoom

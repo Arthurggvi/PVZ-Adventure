@@ -47,6 +47,14 @@ func set_rendering(enabled: bool) -> void:
 	if not enabled and _red_mask.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		_red_mask.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
+## 仅在确定不再采样遮罩的常亮状态使用。暂停和时停必须保留最后一帧。
+## 保留灯源、投影图集及批次；下次黑暗由 render_lights 恢复原采样密度。
+func release_idle_targets() -> void:
+	if render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		return
+	size = Vector2i(2, 2)
+	_red_mask.size = Vector2i(2, 2)
+
 ## 返回红光遮罩，供战场单独设定红光色调与曝光。
 func red_texture() -> ViewportTexture:
 	return _red_mask.get_texture()

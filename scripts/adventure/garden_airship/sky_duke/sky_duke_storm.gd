@@ -21,6 +21,8 @@ const BLUE_CORE := Color(0.71, 0.90, 1.0)
 const RED_RIM := Color(0.74, 0.065, 0.15)
 ## 暖色线芯只在狭窄横截面达到峰值。
 const RED_CORE := Color(1.0, 0.66, 0.60)
+## 风暴背面透在天空中的深酒红余痕。
+const RED_WAKE := Color(0.23, 0.029, 0.071)
 ## 不同阶段沿用同一个池；兼容档绘制其中 40 个暖色槽。
 const EMBER_COUNT := 54
 
@@ -51,6 +53,8 @@ var _response := Vector3.ZERO
 var _focus := BODY_CENTER
 ## 只调节密度和线条强度的热度包络，0 为蓝阶段，1 为红阶段。
 var _heat := 0.0
+## 二阶段随本体压暗而收拢的权重，范围 0 至 1。
+var _compression := 0.0
 
 
 ## 固定前后批次的实际 Z，让角色精灵遮挡背面弧段。
@@ -84,9 +88,9 @@ func configure(seed_value: int) -> void:
 
 ## [param seconds] 为连续战斗秒，[param phase] 为真实阶段，[param wind_local] 为本地像素每秒。[br]
 ## [param action] 为动作名，[param action_age] 为动作经过秒数。[param strength] 控制淡入淡出，
-## [param reduced] 使用兼容预算。不推进战斗状态，暂停时可重复提交同一时间。
+## [param dimming] 为本体呼吸的压暗比例，[param reduced] 使用兼容预算。
 func update_frame(seconds: float, phase: int, wind_local: Vector2, action: StringName,
-		action_age: float, strength: float, reduced: bool) -> void:
+		action_age: float, strength: float, dimming: float, reduced: bool) -> void:
 	if _rear == null:
 		return
 	var warm: bool = phase >= 2 # 事件到来即选择当前阶段的色相。
@@ -94,6 +98,7 @@ func update_frame(seconds: float, phase: int, wind_local: Vector2, action: Strin
 	var blend: float = 1.0 if _last_seconds < 0.0 else 1.0 - exp(-17.0 * maxf(0.0, seconds - _last_seconds)) # 按战斗时间吸收流场变化。
 	_last_seconds = seconds
 	_heat = lerpf(_heat, target_heat, blend)
+	_compression = smoothstep(0.08, 0.82, dimming) if warm else 0.0
 	_response = _response.lerp(_action_flow(action, action_age), blend)
 	var target: Vector2 = BODY_CENTER # 传送和环境气爆向躯干中心收拢。
 	if action == &"command":
@@ -110,7 +115,7 @@ func update_frame(seconds: float, phase: int, wind_local: Vector2, action: Strin
 		_submit_orbits(seconds, amount, reduced, rim, core)
 		_submit_embers(seconds, wind_local, amount, reduced, rim, core)
 		if warm and not reduced and action == &"idle":
-			_front.add_discharge(BODY_CENTER, seconds, _variation, amount * _heat, rim)
+			_front.add_discharge(BODY_CENTER, seconds, _variation, amount * _heat * (0.76 + 0.35 * _compression), rim)
 	_rear.end_frame()
 	_front.end_frame()
 
@@ -123,15 +128,26 @@ func _submit_orbits(seconds: float, amount: float, reduced: bool, rim: Color, co
 		var orbit: Vector3 = ORBITS[index] # 横纵半径和纵向锚点。
 		var wobble: float = seconds * 2.1 + float(index) * 2.3 + _variation # 扭曲相位随有效时间连续演进。
 		var angle: float = seconds * TAU * (1.04 + float(index) * 0.13) + sin(wobble) * 0.25 + _variation + float(index) * 2.6 # 各轨错峰旋转。
-		var span: float = lerpf(1.06, 1.44, _heat) + 0.22 * sin(wobble * 0.79) # 不闭合的短弧角域。
+		var span: float = lerpf(1.06, 1.75, _heat) + 0.22 * sin(wobble * 0.79) # 赤风展开为更长的断弧。
+		var deck_side: bool = index == 1 and _heat > 0.01 # 腰侧保留一股摆动的回流，末列时也能看到它的主体。
+		if deck_side:
+			var deck_angle: float = PI - span * 0.52 + 0.55 * sin(wobble * 1.24) # 围绕甲板一侧的方向扫过，弧尾继续摆动。
+			angle = lerp_angle(angle, deck_angle, _heat)
 		var radii := Vector2(orbit.x * (1.0 - 0.57 * _response.x + 0.21 * absf(_response.y) - 0.30 * _response.z),
 			orbit.y * (1.0 - 0.34 * _response.x + 1.03 * _response.z)) # 横扫伸展横轴，指天时抬高气流。
-		var center: Vector2 = BODY_CENTER + Vector2(17.0 * _response.y, orbit.z - 24.0 * _response.z) # 收拢前每条轨道的独立锚点。
+		radii *= 1.0 + _heat * 0.14 - _compression * 0.16
+		var center: Vector2 = BODY_CENTER + Vector2(17.0 * _response.y - _heat * 14.0, orbit.z - 24.0 * _response.z) # 暖色风暴向甲板可见侧展开。
 		center = center.lerp(_focus, _response.x * 0.60)
 		var tilt: float = TILTS[index] - 0.53 * _response.z # 向上号令带走原有水平轴。
-		var intensity: float = amount * lerpf(0.23, 0.90, _heat) * (1.0 if index < 2 else _heat * 0.83) # 晴日天空前仍读得到赤色外缘。
-		var width: float = lerpf(1.18, 3.15, _heat) * (1.0 - 0.25 * _response.x) # 羽边和细芯在实际镜头缩放下独立成形。
+		var intensity: float = amount * lerpf(0.23, 0.88 + 0.12 * _compression, _heat) * (1.0 if index < 2 else _heat * 0.83) # 呼吸谷底的赤色外缘更清楚。
+		var width: float = lerpf(1.18, 4.4 + 1.2 * _compression, _heat) * (1.0 - 0.25 * _response.x) # 吸入时让聚拢的气流更厚。
 		var range_angles := Vector2(angle, span) # 起始角和角域供前后层共用。
+		if _heat > 0.01:
+			var wake := Color(RED_WAKE, intensity * _heat * (0.52 if deck_side else 0.32)) # 越靠近甲板侧，暗红卷边越厚。
+			var wake_width: float = width * (3.4 if deck_side else 2.35) # 以柔边的宽度表现空气厚度。
+			_rear.add_arc(center, radii, tilt, range_angles, wobble, wake_width, wake, wake, false)
+			if deck_side:
+				_front.add_arc(center, radii, tilt, range_angles, wobble, wake_width, wake, wake, true)
 		_rear.add_arc(center, radii, tilt, range_angles, wobble, width, Color(rim, intensity * 0.85), Color(core, intensity), false)
 		_front.add_arc(center, radii, tilt, range_angles, wobble, width, Color(rim, intensity * 0.89), Color(core, intensity), true)
 
@@ -143,26 +159,32 @@ func _submit_embers(seconds: float, wind_local: Vector2, amount: float, reduced:
 	var cold_count: int = 5 if reduced else 8 # 冷阶段以少量风切呈现。
 	var warm_count: int = 40 if reduced else EMBER_COUNT # 兼容档仍有完整下风带。
 	var count: int = cold_count if _heat < 0.01 else warm_count # 同一个槽的年龄不会因阶段变化重置。
-	var air: Vector2 = wind_local.limit_length(220.0) * lerpf(0.68, 1.06, _heat) + Vector2(_response.y * 235.0, -_response.z * 218.0) # 赤色下风带能飞出衣摆轮廓。
+	var air: Vector2 = wind_local.limit_length(220.0) * lerpf(0.68, 1.06, _heat) + Vector2(_response.y * 235.0, -_response.z * 218.0) # 粒子仍接收飞艇局部阵风及发令推力。
+	var pull: float = lerpf(_response.x, 1.0, 0.34 * _compression) # 暗下时余烬反卷，技能收拢仍以原动作时间为准。
+	var trail_rim: Color = rim.lerp(RED_WAKE, 0.82 * _heat) # 少数长尾带有深色的外侧烟痕。
+	var trail_core: Color = core.lerp(RED_RIM, 0.66 * _heat) # 暗尾的线芯仍带可见赤光。
 	for index: int in count: # 沿发梢、肩部和下摆交错采样。
 		var ember: Ember = _embers[index] # 同一个槽在两个色相下共用起点与速度。
 		var age: float = fposmod(seconds + ember.lifetime.y, ember.lifetime.x) # 卡顿可跳过已过期粒子。
 		var life: float = age / ember.lifetime.x # 出生为 0，消失为 1。
 		var fade: float = smoothstep(0.0, 0.12, life) * (1.0 - smoothstep(0.52, 1.0, life)) # 槽位回绕时两端透明。
-		var energy: float = fade * amount * lerpf(0.28, 0.92, _heat) * (1.0 if index < cold_count else _heat) # 平滑建立暖色密度。
+		var energy: float = fade * amount * lerpf(0.28, 0.90 + 0.10 * _compression, _heat) * (1.0 if index < cold_count else _heat) # 平滑建立暖色密度与呼吸强度。
 		if energy < 0.014:
 			continue
-		var gust: Vector2 = air * ember.motion.x # 槽位惯性不同，稳定风中也有速度差。
+		var recirculation: float = _heat if index % 3 != 0 else 0.0 # 部分暖色余烬向甲板内卷，其余仍顺着舷外风。
+		var trail: float = recirculation if index % 6 == 1 else 0.0 # 用现有槽位交错放出少量厚的深红拖尾。
+		var gust: Vector2 = (air - Vector2(278.0 * recirculation, 0.0)) * ember.motion.x # 两股流保持一致的动作推力。
 		var rise := Vector2(0.0, ember.motion.y + 11.0 * sin(seconds * 9.1 + float(index))) # 细小竖向扰动，当前为像素每秒。
-		var point: Vector2 = ember.origin + age * (gust * (0.26 + 0.64 * life) + rise) # 年龄越大受风路程增长越快。
+		var point: Vector2 = ember.origin - Vector2(59.0 * recirculation, 0.0) + age * (gust * (0.26 + 0.64 * life) + rise) # 逆风侧从肩线和衣摆内侧卷起。
 		var eddy: Vector2 = Vector2.from_angle(seconds * 8.7 + float(index) * 2.4) * Vector2(21.0, 12.0) # 收束时仍有绕焦点的短回旋。
-		var inward: Vector2 = _focus + eddy - point # 沿真实聚点反推方向，而非翻转拖尾贴图。
-		var velocity: Vector2 = (gust * (0.26 + 1.28 * life) + rise).lerp(inward * 2.9, _response.x * 0.84) # 拖尾沿当前切向延伸。
-		point += inward * _response.x * (0.46 + 0.50 * life)
-		var length: float = clampf(3.0 + velocity.length() * (0.029 + 0.043 * life), 3.0, 26.0) # 下风加速后更长。
-		var radius: float = lerpf(lerpf(1.45, 2.05, _heat), 0.54, life) * ember.weight # 羽化半宽随年龄收细。
+		var inward: Vector2 = _focus + eddy - point # 聚拢朝实际动作焦点偏转。
+		var velocity: Vector2 = (gust * (0.26 + 1.28 * life) + rise).lerp(inward * 2.9, pull * 0.84) # 拖尾沿回卷与横风的合成方向延伸。
+		point += inward * pull * (0.46 + 0.50 * life)
+		var length: float = clampf(3.0 + 7.0 * _heat + velocity.length() * (0.029 + 0.043 * life), 3.0, 26.0 + 16.0 * _heat) + 12.0 * trail # 深色长尾越过发光的余烬层。
+		var radius: float = lerpf(1.45 + 1.09 * _heat + 1.70 * trail, 0.54, life) * ember.weight # 羽化半宽随年龄收细。
 		var layer: Batch = _front if index % 5 < 2 else _rear # 大部分余烬从风衣后方脱离。
-		layer.add_ember(point, velocity.normalized(), length, radius, Color(rim, energy), Color(core, energy * ember.weight))
+		layer.add_ember(point, velocity.normalized(), length, radius, Color(trail_rim if trail > 0.0 else rim, energy),
+			Color(trail_core if trail > 0.0 else core, energy * ember.weight))
 
 
 ## 把 [param action] 的 [param age] 映射到收束量、横向推力、抬升量。

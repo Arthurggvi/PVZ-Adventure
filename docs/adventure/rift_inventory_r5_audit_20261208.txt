@@ -1,0 +1,41 @@
+时空乱流局内背包第五轮严审 2026-12-08
+
+范围：当前正式 v1 配置与真实控制器，实际主档事务、事件连续领取、后台计时保存、战果回执和回场背包。
+本轮未修改生产代码或正式玩家存档。直接使用当前工作区，期间并发提交推进至 80c5b5d6。
+测试在隔离 APPDATA/LOCALAPPDATA 下使用真实 SaveService、独立写门和测试时钟。
+战果使用正式桥的结算接口与测试事实，不声称完成整场真实战斗。
+
+结果：
+test_inventory_r5_controller: 47/47，0 engine errors，退出0。
+test_inventory_r5_picker: 8/8，但1个 SCRIPT ERROR，退出0，必须判为失败。
+独立验收 runner 退出1，禁止以55/55的断言计数宣称合格。
+初次回场测试在幕布未揭开时注入开包命令，被正常门禁拒绝；
+后续按真实揭幕条件测试通过，不计产品缺陷。
+
+真实主档验证：
+正式图书馆事件揭晓候选时不提前发书；选择第一本时故意阻断备份写入，
+真实磁盘和库存完全不变，重试成功；双击领取只发放一次。
+后台计时保存增加修订，不改库存；第二本正确入账。事件、控制器、磁盘一致；
+离开事件后打开实际背包，2本书均在库存。
+正式 RiftRunBattleBridge 胜利结算，本次样本奖励1本附魔书；
+战果回执及物件投影、图标解析、重复胜利拒绝、真实主档重读、回场后背包三类数量均通过。
+未复现资产丢失。
+
+新缺陷：事件目标选择器未在状态变更前取得交互权限。
+scripts/rift/ui/production/event/rift_event_chapter.gd:563-564 _pick_target
+失物招领单步选书，使用实际可见两个按钮的 pressed 回调，同帧送达。
+第一回调使 _step=1，第二回调在 _locked 生效后仍直接读取 _steps[1]；
+数组越界，Godot记录 SCRIPT ERROR。没有实际资产变动或进程崩溃。
+这是人工同帧信号注入，普通触控是否能到达该时序尚未实测。
+同一机制的静态风险：_turn_page、_back_picker 在调用 _turn_local 的锁判断前修改本地状态；
+_pick_star 在 _submit 检查前产生预览。未单独将这些推测计为实证缺陷。
+修正方向：统一目标选择、返回、翻页、预览的本地交互权限/步骤身份检查；
+先接纳再修改，不用索引夹紧或吞异常伪造通过。
+保留已有测试；新增验收器扫描脚本/引擎错误与退出状态。
+
+测试入口：
+tests/rift/test_inventory_r5_controller.tscn
+tests/rift/test_inventory_r5_picker.tscn
+tests/rift/run_inventory_r5_audit.py --godot <Godot.exe>
+日志：D:/Dev/PvZ/_review/pvz-rift-inventory-r5-audit-gate-9f9wv6ai/
+未执行安卓真机、整场真实战斗、安装包导出；未提交 Git。

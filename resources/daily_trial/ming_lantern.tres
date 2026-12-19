@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/ming_lantern/ming_lantern_encounter_rules.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+action_interval = 10.0
+pierce_zombies = true
+rod_hp = 2000
+friendly_damage_ratio = 0.3
+wave_zombie_push_cells = 1.6
+plant_freeze_seconds = 6.0
+tide_return_wave = true
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.ming_lantern.encounter"
+boss_type = 4
+timing = 5
+max_health_override = 250000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 2
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 5.0
+summon_count = 2
+phase_two_summon_count = 3
+max_alive_periodic_summons = 8
+summon_zombie_weights = Dictionary[int, int]({
+1: 6,
+3: 3,
+5: 2,
+6: 2,
+7: 2,
+8: 2
+})
+summon_tier_weights = Dictionary[StringName, int]({
+&"elite": 1
+})
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "ming_lantern"
+revision = "1"
+title = "明灯"
+description = "致幻洋流 · 噩梦 · 25 万生命\n援军均为三阶。明灯的技能对友军造成 30% 伤害，灯条生命为 2000。\n首浪推僵尸 1.6 格，海啸随后每行回卷一道浪，只推植物。\n震荡冻结植物 6 秒，解冻后减速 4 秒。"
+stage_number = 101
+phase_kind = 2
+encounter = SubResource("TrialEncounter")

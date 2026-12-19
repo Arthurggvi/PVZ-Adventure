@@ -1,0 +1,136 @@
+# 任务与引导 Implementation Plan
+> For agentic workers: use superpowers:subagent-driven-development; task checkboxes track the approved implementation.
+Goal: 实装玩家旅程方案，29项任务、更慷慨的一次性奖励、自然成语标题、短引导和可执行导航。
+Architecture: 复用现有 AdventureQuestService、库存/研究/模式事务、AdventureToolbar 与 SceneTransition；拆分目录、目标证据、奖励事务、展示投影，避免单文件混杂与逐帧扫描。模式事实随原存档事务提交，UI只导航和呈现。
+Tech Stack: 现有 Godot 4 / GDScript / 现有本地化门面，无新依赖、Autoload或AI美术。
+Spec: PVZ_任务与引导_玩家体验审批稿_v1.txt；用户本轮授权实装并要求提高奖励、标题成语/谚语、“拿手好戏”、引导精简。
+Base: cf302f0a（已包含成长完整性保护）；worktree D:\Dev\PvZ\_review\quest-onboarding-20261203。
+
+## Global Constraints
+- 遵守工程 AGENTS.md：默认不新增/运行测试；更新已有失效引用；不能宣称已运行测试。
+- 保留成长完整性/限时奖励/保存失败回滚；不动玩家存档，不做真实领奖来验证。
+- 中文说明性注释；新文件与本轮重构文件每个不超过200行。不要机械分割同一职责，不新增运行时诊断。
+- 主线只认真实通关；制卡成长线不挡主线；历史按可靠证据补认；完成、看过说明、领取互相独立。
+- 正式发行不可用内容在新生成、旧记录展示、推荐、领奖中统一过滤。
+- 标题自然成语/俗语；角色培养标题必须“拿手好戏”；说明以一到两行短句为主；详细规则可重看。
+- 技术命名、稳定任务ID不随中文标题变化；导航复用现有门面，前往不自动提交消费或开战。
+- 不修改关卡战斗数值、学校玩法开关、每日5项经济规则或追加经验。
+- 所有实际代码修改完成后本地提交，只提交本任务；不push。保留主仓未跟踪torchwood_charge_ledger.gd.uid。
+
+## Review Focus
+- 保存失败/切档时金币、物品、卡UID/顺序/图鉴、奖励领取状态一起回滚。
+- 四星可选一阶书、已经转职的物种也可选；金币先领、书稍后领；老档只补增量一次。
+- 旧通关/掉星/首局裂隙早败/未领取上一章时后继进度均正常。
+- 发行裁剪、未进入模式、玩家手动追踪与关闭引导不出现死目标/自动抢回。
+- 异步窗口未就绪、关卡首次封面保密、手机无法悬停时仍可执行/看懂导航与两行规则。
+
+## Approved copy
+first_expedition=初出茅庐
+first_craft=自力更生
+solid_defense=固若金汤
+dusk_approaches=日薄西山
+silent_hour=万籁俱寂
+strike_at_the_heart=直捣黄龙
+unravel_the_clues=抽丝剥茧
+hundred_night_battle=决一死战
+tempered_card=千锤百炼
+rising_adventurer=崭露头角
+peril_on_the_lawn=危机四伏
+besieged_camp=四面楚歌
+graveyard_sunset=长夜漫漫
+return_of_the_dead=死灰复燃
+daily_login=日积月累
+daily_boss=擒贼先擒王
+daily_frontline_sweep=横扫千军
+daily_rift_settlement=满载而归
+daily_ladder_clear=更上一层楼
+thank_you=萍水相逢
+sewer_passage=别有洞天
+wonderland_coast=乘风破浪
+wonderland_depths=渐入佳境
+wonderland_wilds=披荆斩棘
+first_enhancement=牛刀小试
+first_promotion=脱胎换骨
+character_training=拿手好戏
+ladder_first_boss=步步高升
+rift_first_boss=旗开得胜
+
+## Exact reward schedule
+保持所有旧基础奖励不变；新增经验全部0；道具用ItemRegistry真名（seedling_pot为育苗花盆）。
+sewer_passage: 10000金币, growth_agent_lv2×3,fertilizer_lv2×3。
+wonderland_coast: 40000金币, growth_agent_lv3×4,fertilizer_lv3×4,seedling_pot×8。
+wonderland_depths: 60000金币, growth_agent_lv4×4,fertilizer_lv4×4,seedling_pot×16。
+wonderland_wilds: 80000金币, growth_agent_lv5×4,fertilizer_lv5×4,seedling_pot×32。
+first_enhancement: 3000金币,growth_agent_lv2×2,fertilizer_lv2×2。
+first_promotion: 10000金币,seedling_pot×8。
+character_training: 8000金币。
+ladder_first_boss: 20000金币,growth_agent_lv3×3,fertilizer_lv3×3。
+rift_first_boss: 30000金币,growth_agent_lv3×3,fertilizer_lv3×3。
+solid_defense追加journey_v1包: 3000金币,0星P001PeaShooter卡×2,growth_agent_lv1×2。
+tempered_card追加journey_v1包: 8000金币,growth_agent_lv5×1；另有独立待选一阶书×1。
+新增任务261000金币，旧任务追加11000，合计272000额外一次性金币。
+高阶生长剂并非高星通用：Lv1–5分别服务0→1至4→5；展示沿用真实规则。
+
+### Task 1: 任务定义、进度证据与奖励事务
+Files: scripts/adventure/quests/*.gd（quest_onboarding_service除外）；必要研究、角色、天梯、裂隙事务和Global加载接入；scripts/localization/quest_text.gd仅任务显示适配；已有测试失效引用。
+Interfaces:
+- AdventureQuestCatalog.TASKS/definition/GROUP_IDS/GROUPS与现有QuestService公共签名保持。
+- QuestService新增 choice_options(state,id)->Array[Dictionary] 与 claim_choice(state,inventory,wallet,persist,id,choice_id,book_id)->String。choice_id固定first_promotion_book；候选含id/name/description/plant_type，取权威书目与已有本地化。
+- rows保留现有字段，补数值current/total、当前章节next_stage、真实待领取cards/items/coins、choice_pending(bool)/choice_id；选择奖励挂待选不阻挡金币。
+- QuestService.observe_modes(state,ladder_checkpoint,rift_checkpoint)->bool只同步可靠历史/正式存档证据到任务事实，不写磁盘；由已加载档案与正式模式事务使用，不能读全局偷偷改别档。
+- QuestState增加可选facts字典以及tracked_id(String),tracking_manual(bool),tracking_collapsed(bool)，旧档默认空/false。QuestService.set_tracking(state,wallet,persist,id,manual=true,collapsed=false)->bool保存并回滚。
+- 可复用奖励包与植物卡奖励；旧奖励不重发；原additional_equipment_rewards语义保持。
+Requirements:
+- first_craft移side；solid_defense只需first_expedition完成+营地普通通关，accept_history=true，删required_plant_type。
+- sewer_passage接silent_hour之后，strike_at_the_heart新前置sewer_passage但旧完成/解锁不能撤回。
+- 三章stage检查点来自正式stage registry：海岸洋流/圣堂/雪山；深入平原/飞艇/森林/学校；荒原冻土/熔炉/恶地。按真实普通通关累计，不因上一章未领奖而阻塞。
+- 初次强化真实成功；四星目标>=4或可靠成功历史，永久确认；首次转职任意合法卡/可靠已提交事件；角色培养仅真实CRYSTAL增长（不算初始1级、园丁或Don胜场）。
+- 天梯首胜后出现，floor5已通补认。裂隙任意正式局推进至少10房后出现，boss_wins/bosses>=1可靠记录直接补认；boss_defeat为玩家失败，不能当胜利。不强制终局。
+- facts在原交易/模式持久化事务内更新并回滚，不先save后再独立save造成假成功/丢进度。加载只用可靠原记录补认。
+- 未达门槛/无该模式发行入口的任务不呈现；已完成旧档仍保留数据。
+- 奖励候选按持有植物物种的一阶书，不走五星可转职资格，已有转职卡也可选；单独选择领奖，同一规范保存回滚；不造券。
+- 奖励投影必须与实际本次发放一致，不能把旧档补领奖显示为原金币/经验。
+- 同步时不要每帧/每秒重复扫描整个跨模式历史；加载和原领域变更时补证据；已完成不重新扫描。
+Steps:
+- [x] 拆分目录/进度/奖励/行投影为清楚职责，保留外部入口。
+- [x] 实装上述9项、29标题、追加包、选择奖励与历史证据，并在原事务接入。
+- [x] 人工检查差异、引用、JSON协议、资源身份；仅静态语法检查（如果已有工具），不运行测试或游戏。
+- [x] 更新已有失效测试引用；本地commit；输出本次新增接口/真实验证边界。
+
+### Task 2: 目标导航、短提示与帮助入口
+Files: quests/quest_onboarding_service.gd；ui/quest_window/directory/onboarding与小型UI模块；tutorial目录；toolbar门面呈现；research/library/player定位公共方法；地图/战前/续战/模式最小接入。
+Consumes: Task1目录/rows/choice_options/claim_choice/set_tracking及持久QuestState。
+Produces:
+- 稳定目的地字典，经现有AdventureToolbar.request_feature和SceneTransition执行；等待真实modal可用再定位；请求取消/切档/失败恢复，不自动开战。
+- 单目标卡只在town/island/wonderland宿主，最多2可选去向；玩家手动选择不被抢回，折叠/关闭保存。
+- 奖励结果支持领取并去合成/去装备/稍后选书；单独书本选择可看技能后确认。
+- 持久关闭自动提示、逐条重看入口；沿用TutorialProgress事务和ALLOWED_STEPS，不重置奖励/业务事实。
+Requirements:
+- 完整落实批准稿开局/营地/成长/地图/装备角色/天梯裂隙流程，短文案动态读取真实报价。
+- research壳转发guide_target：craft/upgrade/promotion/character，library guide_tab，player focus_equipment只定位。
+- 单目标、短句、现有素材/字体；移动端点击可读，禁止悬停专属信息或每帧全量查询。
+- 第一次战前选卡必须提示真实当前卡位；坚果入阵后立即结束提醒；既有卡可跳过合成演示但不伪造合成任务。
+- 洋流水面备战无可用方案时去领奖/合成/当前岛内下一关/材料来源；不新锁地图。
+- 洋流续战原确认里说明最右列退场；圣堂亡影与净化；雪山挡弹；飞艇草皮；森林感染僵尸；学校只按正式实际开关。
+- 四星开馆只简述找书与五星一转；转换/合成在首次进入对应页时解释；付费动作由玩家确认。
+- 收集器领奖前写领取起7天，角色页装备；不自动领限时奖励；徽章只装饰。
+- 天梯确认选卡实际扣次边界；首胜再讲积分，100换1，不默认买未持有角色。
+- 裂隙沿用现有手册，不另造课程；关闭不消费；日常资格不催结束；未体验模式日常初始折叠。
+Steps:
+- [x] 目标/导航与奖励UI先接Task1，拆掉不准确与冗余公告。
+- [x] 按实际宿主接短提示、持久关闭及重看；所有动作通过原领域入口。
+- [x] 全覆盖对照18个玩家情境进行源码审阅，静态核验引用/语法；不冒称实机通过。
+- [x] 新上下文整轮审阅后处理重要缺陷，提交并并入原develop当前HEAD（保留其他并行提交）；不push。
+
+
+## 实装与收尾记录
+- 核心任务、奖励与证据：6252804d；任务界面与导航：73bc3ead、26c8cf2f。
+- 战前、地图、天梯、裂隙接入：82f1d987；类型修正：b22bb346；返回失败保护：a42de3b5。
+- 精简提示、手册、输入隔离与窗口真实定位：f9c48553。
+- 71 个变更产品脚本在正常编辑器上下文显式 reload，错误 0；未运行游戏或测试。
+- 独立核心审阅无重要缺陷；独立 UI 审阅发现的 4 项重要缺陷及手柄返回问题均已修正。
+- 本地合入并行已提交内容 4c4847f8，merge a26e0d33；每日试炼当前无正式关卡，不添加任务。
+- 天梯迁移 9f244dec 已合入；适配提交 ae9d299c，任务前往改为打开岛内真实面板，等入场完成后定位。
+- 99 个变更产品脚本 editor reload 失败 0、错误 0；再以并行奖励展示四文件作未提交兼容夹具，102 脚本检查同样失败 0、错误 0。
+- 独立集成审阅确认既有面板重复请求、接受后关闭、首胜积分说明、默认晶石选择及准备返回语义。
+- 已快进并回原工程 develop（代码提交 ae9d299cecc8bae704bc57597c3a30206ef2c3f7）。仅对重叠的 Session 文件短暂保存并恢复，内容核对与隔离检查结果一致；其他并行修改和未跟踪文件保留，没有纳入本轮提交，没有 push。

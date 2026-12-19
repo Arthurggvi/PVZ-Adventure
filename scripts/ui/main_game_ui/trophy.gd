@@ -17,6 +17,8 @@ const WHITEOUT_SECONDS := 5.0
 @onready var glow: Node2D = $Glow
 ## 按钮禁用后忽略重复的奖杯拾取请求。
 @onready var trophy_button: TextureButton = $TrophyButton
+## 结算预览自行轮换、淡出和响应奖杯点击。提前切场时由奖杯回收。
+var _seed_reward: Control
 
 ## 播放奖杯待机光晕，并按玩法决定是否立即保存原版进度。
 func _ready():
@@ -27,8 +29,10 @@ func _ready():
 	tween.tween_property(pick_up_glow, "scale", Vector2(1, 1), 1.0) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.set_loops()  # 无限循环
-	# 僵尸岛通关由独立状态服务结算，奖杯生成时不写入原版进度。
-	if not AdventureSession.owns_battle(main_game.game_para):
+	# 冒险通关由会话结算。只有允许档案奖励的原版战斗在创建奖杯时保存档案。
+	if AdventureSession.owns_battle(main_game.game_para):
+		_seed_reward = AdventureSession.show_boss_seed_reward(main_game, false, trophy_button)
+	elif main_game.allows_profile_battle_rewards():
 		Global.save_service.save_now()
 
 ## 先整批收取普通掉落，再在白屏演出中收取保底物品和首通钱币。
@@ -59,6 +63,11 @@ func _on_trophy_button_pressed() -> void:
 	await tween_glow.finished
 	main_game.drop_item_manager.finish_victory_collection()
 	EventBus.push_event("win_main_game")
+
+## 奖杯被切场或失败流程释放时，回收它在独立 UI 层上的回执。
+func _exit_tree() -> void:
+	if is_instance_valid(_seed_reward):
+		_seed_reward.queue_free()
 
 
 ## 锤子模式中悬停奖杯时显示鼠标，方便点击。

@@ -10,6 +10,10 @@ class_name WaveBandDefinition
 @export var last_wave: int = 0
 ## 随机池的基础战力下限；0 沿用自然波预算，大波和战场倍率仍按规则叠加。
 @export var minimum_regular_power: int = 0
+## Optional total planned count range, including scheduled groups. Zero preserves legacy budget-driven waves.
+@export var spawn_count_range: Vector2i = Vector2i.ZERO
+## Bare/cone/bucket weights for rocket zombies in this band; zero preserves native equal sampling.
+@export var rocket_armor_weights: Vector3i = Vector3i.ZERO
 ## 普通僵尸专用物种池，不使用 Boss 类型字段。
 @export var zombie_weights: Dictionary[CharacterRegistry.ZombieType, int] = {}
 ## 等阶 ID 必须存在于调用方明确提供的已定义目录，零权重也不能引用不存在的等阶。
@@ -17,6 +21,11 @@ class_name WaveBandDefinition
 ## 可选：按物种覆盖等阶权重，键为 ZombieType，值为 {tier_id: 权重}。
 ## 未列出的物种沿用 [member tier_weights]；用于同一波段内不同物种需要不同等阶比例时。
 @export var species_tier_weights: Dictionary = {}
+## Independent bonus species tier pool. Empty inherits regular tiers.
+@export var bonus_tier_weights: Dictionary[StringName, int] = {}
+
+func resolved_bonus_tiers() -> Dictionary[StringName, int]:
+	return tier_weights if bonus_tier_weights.is_empty() else bonus_tier_weights
 
 ## [param known_tier_ids] 是已定义等阶目录；空目录不会隐式创建基础或高级等阶。
 func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:
@@ -27,8 +36,14 @@ func validate(known_tier_ids: Array[StringName] = []) -> PackedStringArray:
 		errors.append("波段[%s]的波次闭区间无效。" % band_id)
 	if minimum_regular_power < 0:
 		errors.append("波段[%s]的基础战力下限不能为负数。" % band_id)
+	if spawn_count_range != Vector2i.ZERO and (spawn_count_range.x < 1 or spawn_count_range.y < spawn_count_range.x):
+		errors.append("Invalid wave-band spawn count range: " + str(band_id))
+	if rocket_armor_weights.x < 0 or rocket_armor_weights.y < 0 or rocket_armor_weights.z < 0:
+		errors.append("Invalid rocket armor weights: " + str(band_id))
 	errors.append_array(validate_pool(zombie_weights, tier_weights, known_tier_ids))
 	errors.append_array(validate_species_tier_weights(zombie_weights, species_tier_weights, known_tier_ids))
+	if not bonus_tier_weights.is_empty():
+		errors.append_array(validate_tier_weights(bonus_tier_weights, known_tier_ids))
 	return errors
 
 ## 校验 [param zombies] 与 [param tiers]；[param known_tier_ids] 来自实际定义方，不读取单例。

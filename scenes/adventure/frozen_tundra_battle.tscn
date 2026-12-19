@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="battle"]
+[ext_resource type="Script" path="res://scripts/adventure/frozen_tundra_battle.gd" id="entry"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/frozen_tundra/board.webp" id="art"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/frozen_tundra/surface_mask.png" id="mask"]
+[ext_resource type="Shader" path="res://shaders/adventure/wonderland/frozen_tundra_ground.gdshader" id="ground"]
+[ext_resource type="Script" path="res://scripts/weather/snow/snow_environment_controller.gd" id="snow"]
+[ext_resource type="Script" path="res://scripts/weather/snow/snow_visual_profile.gd" id="profile"]
+[ext_resource type="AudioStream" path="res://resources/adventure/audio/snow_mountains_light_wind.ogg" id="wind"]
+[ext_resource type="Script" path="res://scripts/adventure/frozen_tundra/rail_ambience.gd" id="ambience"]
+[ext_resource type="AudioStream" path="res://assets/adventure/wonderland/battle/frozen_tundra/rail_resonance.ogg" id="rail"]
+
+[sub_resource type="Resource" id="TundraSnow"]
+script = ExtResource("profile")
+initial_channels = Vector3(0.12,0.35,0.25)
+wind_direction = Vector2(1,0.05)
+wind_speed = Vector2(28,156)
+fall_speed = Vector2(30,60)
+haze_color = Color(0.81,0.83,0.85,1)
+lens_frost_alpha = 0.0
+surface_material_mask = ExtResource("mask")
+enable_lens = false
+open_ground_drift = 0.88
+horizon_haze = 0.23
+horizon_uv_y = 0.145
+wind_audio_gain = 0.86
+visual_snow_gain = 3.4
+normalize_visual_gust = true
+wind_gust_gain = 1.05
+wind_loop = ExtResource("wind")
+
+[sub_resource type="ShaderMaterial" id="GroundMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("ground")
+shader_parameter/surface_material_mask = ExtResource("mask")
+
+[sub_resource type="RectangleShape2D" id="Defeat"]
+size = Vector2(150,750)
+
+[sub_resource type="RectangleShape2D" id="Detect"]
+size = Vector2(1500,750)
+
+[node name="FrozenTundraBattle" instance=ExtResource("battle")]
+script = ExtResource("entry")
+
+[node name="BackgroundManager" parent="Manager" node_paths=PackedStringArray("background","snow_environment")]
+background = NodePath("../../CanvasLayerBG/BoardArt")
+snow_environment = NodePath("../../SnowEnvironment")
+
+[node name="ZombieManager" parent="Manager" index="1"]
+zombie_range_pos_x = Vector2(-300,1330)
+
+[node name="Background" parent="CanvasLayerBG" index="0"]
+self_modulate = Color(1,1,1,0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome"]
+position = Vector2(-28.93,367)
+shape = SubResource("Defeat")
+
+[node name="BoardArt" type="Sprite2D" parent="CanvasLayerBG"]
+z_index = -1
+position = Vector2(-150,0)
+scale = Vector2(0.853125,0.9375)
+texture = ExtResource("art")
+centered = false
+material = SubResource("GroundMaterial")
+
+[node name="SnowEnvironment" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("snow")
+profile = SubResource("TundraSnow")
+quality_mode = 1
+
+[node name="RailAmbience" type="AudioStreamPlayer2D" parent="." node_paths=PackedStringArray("snow")]
+position = Vector2(1030,100)
+stream = ExtResource("rail")
+bus = &"SFX"
+volume_db = -26.0
+max_distance = 1800.0
+attenuation = 0.75
+script = ExtResource("ambience")
+snow = NodePath("../SnowEnvironment")
+
+[node name="Camera2D" parent="." index="18"]
+zoom = Vector2(0.8,0.8)
+limit_left = -150
+limit_top = 0
+limit_right = 1215
+limit_bottom = 750
+zombie_preview_position = Vector2(-117.5,0)
+listen_for_battle_shake = false
+
+[node name="CollisionShape2D" parent="DetectComponentGlobal/Area2D"]
+position = Vector2(555,375)
+shape = SubResource("Detect")

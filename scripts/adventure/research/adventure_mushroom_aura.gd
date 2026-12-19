@@ -44,8 +44,7 @@ func _bind() -> void:
 		return
 	_plant.signal_character_death.connect(_clear, CONNECT_ONE_SHOT)
 	_plant.tree_exiting.connect(_schedule_exit_cleanup)
-	_plant.child_entered_tree.connect(_on_source_child_entered)
-	_plant.child_exiting_tree.connect(_on_source_child_exiting)
+	_game.board.plant_activity_changed.connect(_on_activity_changed)
 	_game.board.plant_relocated.connect(_on_board_change)
 	for cell: PlantCell in _game.board.cells(): # 只订阅变化，实际刷新仅查询来源九宫格。
 		cell.signal_plant_create.connect(_on_board_change.unbind(2))
@@ -63,15 +62,10 @@ func _bind() -> void:
 func _on_board_change() -> void:
 	_refresh()
 
-## [param child] 为来源新子节点；无效化入树立即撤销全部贡献。
-func _on_source_child_entered(child: Node) -> void:
-	if child is AdventurePlantNullification:
-		_clear()
-
-## [param child] 为离开的来源子节点；待无效化彻底摘除再重新授予。
-func _on_source_child_exiting(child: Node) -> void:
-	if child is AdventurePlantNullification:
-		_refresh.call_deferred()
+## [param plant] 的实际封锁变化可能改变来源或邻近受益者，净化不必删除状态节点。
+func _on_activity_changed(plant: Plant000Base) -> void:
+	if plant == _plant or MushroomPlantQuery.is_mushroom(plant):
+		_refresh()
 
 ## 当前控制器与来源必须仍在首次战场，真实占位且未被无效化。
 func _source_active() -> bool:
@@ -87,7 +81,7 @@ func _refresh() -> void:
 	for cell: PlantCell in _game.board.neighbors(_plant.plant_cell): # 拓扑一步邻接包含中心格。
 		if not is_instance_valid(cell) or cell.is_queued_for_deletion():
 			continue
-		for target: Plant000Base in cell.living_plants(): # 多格或重复登记只发一次来源。
+		for target: Plant000Base in cell.living_plants(true): # 多格或重复登记只发一次来源。
 			if not target.is_node_ready() or not MushroomPlantQuery.is_active(target, _game) \
 					or not MushroomPlantQuery.is_mushroom(target) or not _accept_target.call(target):
 				continue

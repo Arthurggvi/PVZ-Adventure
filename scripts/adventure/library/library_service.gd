@@ -5,6 +5,8 @@ extends RefCounted
 const Rules = preload("res://scripts/adventure/library/library_rules.gd")
 ## 货架状态仅由事务替换。
 const Stock = preload("res://scripts/adventure/library/library_stock.gd")
+## 共用商店的纯公历日期校验。
+const DayRules = preload("res://scripts/adventure/shop/shop_state.gd")
 ## 跨服务实例防止金币变化信号重入图书馆事务。
 static var _committing := false
 ## 打开窗口时注入的档案对象。
@@ -15,7 +17,7 @@ var _inventory: AdventureInventoryService
 var _wallet: GlobalGameState
 ## 全局存档服务的同步保存回调。
 var _persist: Callable
-## 本机自然日回调，沿用日常任务时间口径。
+## 日历事务来源；注入确定性时钟时沿用该回调。
 var _clock: Callable
 ## 本服务专用随机源，不修改全局随机种子。
 var _rng := RandomNumberGenerator.new()
@@ -23,12 +25,12 @@ var _rng := RandomNumberGenerator.new()
 ## [param state]、[param inventory]、[param wallet] 必须属于同一档案；[param persist] 返回保存是否成功。
 ## [param clock] 可替换自然日来源，默认与日常任务一致。
 func _init(state: AdventureState, inventory: AdventureInventoryService, wallet: GlobalGameState,
-		persist: Callable, clock: Callable = AdventureQuestService.today) -> void:
+		persist: Callable, clock: Callable = Callable()) -> void:
 	_state = state
 	_inventory = inventory
 	_wallet = wallet
 	_persist = persist
-	_clock = clock
+	_clock = clock if clock.is_valid() else AdventureQuestService.checkpoint_today
 	_rng.randomize()
 
 ## 返回当前档案的货架副本，调用者只能凭版本提交操作。
@@ -117,7 +119,12 @@ func _run(action: String, revision: int = -1, slot: int = -1, ids: Array[String]
 ## 在持锁期间校验 [param action] 与参数，构造变更后统一保存；任何失败恢复原资产。
 ## [param revision]、[param slot] 为货架定位，[param ids] 为完整投入列表，[param target_plant] 限定定向产出。
 func _execute(action: String, revision: int, slot: int, ids: Array[String], target_plant: int) -> Dictionary:
-	var today: String = _clock.call() # 与窗口显示周期比较使用同一日期口径。
+	# 转换和合成没有日历依赖；货架事务必须先确认已持久化的经济日。
+	var today: String = ""
+	if action in ["daily", "refresh", "buy"]:
+		today = str(_clock.call())
+		if today.is_empty() or not DayRules.valid_day(today):
+			return _error("游戏时间暂不可用，请重试")
 	var current: Stock = _state.library # 本次操作开始时的货架对象。
 	var next_stock: Stock = Stock.from_dict(current.to_dict()) # 工作副本，成功提交前不污染真实货架。
 	if next_stock == null:
@@ -133,7 +140,7 @@ func _execute(action: String, revision: int, slot: int, ids: Array[String], targ
 				if revision != current.revision or current.day.is_empty() or current.day != today:
 					return _error("书架已更新，请重新选择")
 				if current.refresh_used:
-					return _error("今日已换一批，明日 00:00 后可再次使用")
+					return _error("今日已换一批，次日北京时间 00:00 后可用")
 				fee = Rules.REFRESH_COST
 			if fee > _wallet.coin_value:
 				return _error("金币不足")

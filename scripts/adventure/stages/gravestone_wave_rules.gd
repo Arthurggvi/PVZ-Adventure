@@ -7,6 +7,8 @@ class_name GravestoneWaveRules
 @export var flag_count := Vector2i.ZERO
 @export var flag_summons_one_per_grave := false
 @export var flag_zombie_delay_seconds := 1.0
+## 旗帜墓碑召唤的明确等阶；空值保留旧版无等阶绑定的行为。
+@export var flag_summon_tier: StringName = &""
 
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -17,6 +19,8 @@ func validate() -> PackedStringArray:
 			errors.append("墓碑生成范围非法")
 	if flag_zombie_delay_seconds < 0.0 or not is_finite(flag_zombie_delay_seconds):
 		errors.append("墓碑出怪延迟非法")
+	if flag_summon_tier != &"" and not AdventureZombieTierCatalog.tier_ids().has(flag_summon_tier):
+		errors.append("墓碑召唤引用了未定义的等阶。")
 	return errors
 
 ## Every third wave and flag additions are additive if both apply.

@@ -83,13 +83,13 @@ func update(space: Space, world_position: Vector2, audio_position: Vector3, dept
 	if reset:
 		player.position = audio_position
 		player.pitch_scale = pitch
-		player.attenuation_filter_cutoff_hz = Space.filter_frequency(audio_position.length())
+		player.attenuation_filter_cutoff_hz = Space.filter_frequency(audio_position)
 		_target_pitch = pitch
 	elif not doppler:
 		_target_pitch = pitch
 	elif elapsed >= 0.003:
 		var previous := space.project(_previous_world, _previous_depth) # 与最新锚点共享同一帧投影。
-		var radial_speed := ((audio_position - previous) / elapsed).dot(audio_position.normalized()) # 正值远离。
+		var radial_speed := (audio_position.length() - previous.length()) / elapsed # 听距增加为远离，横向转过听者时避免声像变化混入测速。
 		var ratio := SOUND_SPEED / (SOUND_SPEED + clampf(radial_speed, -0.35 * SOUND_SPEED, 0.55 * SOUND_SPEED)) # 分母远离零点。
 		_target_pitch = pitch * clampf(ratio, 0.88, 1.15)
 	if reset or elapsed >= 0.003:
@@ -116,7 +116,7 @@ func advance(delta: float) -> void:
 	_mix_db = lerpf(_mix_db, target_db, mix_step)
 	player.volume_db = _mix_db + linear_to_db(maxf(_envelope, 0.0001))
 	player.pitch_scale = lerpf(player.pitch_scale, _target_pitch, mix_step)
-	var cutoff := Space.filter_frequency(target_position.length()) # 距离频谱在单个源上变化。
+	var cutoff := Space.filter_frequency(target_position) # 距离与高度的音色随同一声源平滑变化。
 	player.attenuation_filter_cutoff_hz = lerpf(player.attenuation_filter_cutoff_hz, cutoff, mix_step)
 	if not _one_shot and not releasing and not player.playing:
 		player.play()

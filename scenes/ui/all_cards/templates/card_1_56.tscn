@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/card.tscn" id="Card"]
+[ext_resource type="Texture2D" path="res://assets/image/ui/ui_card/SeedPacket_Larger.png" id="Packet"]
+[ext_resource type="Texture2D" path="res://assets/adventure/plants/plant_idle_portraits.png" id="Portrait"]
+[ext_resource type="Script" path="res://scripts/resources/card/card_reference.gd" id="Reference"]
+
+[sub_resource type="Resource" id="CardReference_1_56"]
+script = ExtResource("Reference")
+card_type = 1
+content_id = 56
+
+[node name="CitronCard" instance=ExtResource("Card")]
+layout_mode = 2
+card_reference = SubResource("CardReference_1_56")
+
+[node name="CardBg" parent="." index="0"]
+texture = ExtResource("Packet")
+
+[node name="Citron" type="Node2D" parent="CardBg/CharacterStatic" index="0"]
+position = Vector2(0.265, 16.56)
+scale = Vector2(0.42, 0.42)
+
+[node name="Artwork" type="Sprite2D" parent="CardBg/CharacterStatic/Citron"]
+texture_filter = 4
+position = Vector2(1.75, -38.25)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("Portrait")
+region_enabled = true
+region_rect = Rect2(10, 10, 163, 153)
+region_filter_clip_enabled = true

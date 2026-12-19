@@ -28,3 +28,8 @@ func reinforce_placement(_snapshot: Dictionary, _cell: PlantCell, _condition: Re
 ## [param _cell] 为已成功占用的中心格；[param _profile] 是本次使用的冻结配置。
 func player_placement_committed(_cell: PlantCell, _profile: PlantSpawnProfile) -> void:
 	pass
+
+## [param plant] 原生占格与状态恢复均成功的实体；[param _snapshot] 出生配方。
+## 不负责费用，不在预检或 ready 时调用；复生和临时生成均共享此通知。
+func placement_committed(_plant: Plant000Base,_snapshot: Dictionary) -> void:
+	pass

@@ -12,10 +12,14 @@ var cells: Array[PlantCell] = []
 var _ground_flames: Array[JalapenoFireVisual] = []
 ## 引爆列只决定火浪的表现先后，命中范围仍由 [member rows] 和 [member cells] 决定。
 var _origin_column: int = 0
+## 原植株冻结的火焰色阶，主爆与地火共用。
+var _promotion_rank: int = 0
 
 ## 从 [param origin] 的棋盘建立范围。[param spread] 扩至邻行，[param cross] 加入所在列。
-func configure(origin: PlantCell, spread: bool, cross: bool) -> void:
+## [param promotion_rank] 决定主爆和地火色阶，0 为原色。
+func configure(origin: PlantCell, spread: bool, cross: bool, promotion_rank: int = 0) -> void:
 	_board = origin.board
+	_promotion_rank = promotion_rank
 	_origin_column = origin.row_col.y
 	for lane: int in range(maxi(0, origin.combat_lane - int(spread)), mini(_board.extent.x, origin.combat_lane + int(spread) + 1)): # 合法空行仍是完整攻击行。
 		rows.append(lane)
@@ -31,12 +35,12 @@ func display(ground: bool) -> void:
 	for cell: PlantCell in cells: # 覆盖格随所在平台移动。
 		if not is_instance_valid(cell) or cell.is_queued_for_deletion():
 			continue
-		JalapenoFireVisual.spawn_cell(cell, _origin_column)
+		JalapenoFireVisual.spawn_cell(cell, _origin_column, false, _promotion_rank)
 		if not rows.has(cell.combat_lane):
 			if is_instance_valid(cell.ladder):
 				cell.ladder.ladder_death()
 		if ground:
-			_ground_flames.append(JalapenoFireVisual.spawn_cell(cell, _origin_column, true))
+			_ground_flames.append(JalapenoFireVisual.spawn_cell(cell, _origin_column, true, _promotion_rank))
 
 ## 回收本来源仍在播放的地火，完整行及额外纵列的原生爆炸表现自行结束。
 func clear_ground() -> void:

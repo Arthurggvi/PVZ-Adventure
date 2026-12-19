@@ -50,3 +50,28 @@ CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
 - burst_tail_r7.ogg（12,252 字节）将 flyby_r5.ogg 的短破风与项目内 assets/adventure/zombies/arbiter_x/audio/wreck_fire.ogg 的燃烧片段限带混合，分别收束气浪和余火。风声源为 Mildly Useless 及 Luke.RUSTLTD，CC0 1.0，作品与许可链接见上。燃烧声为 TheWoodlandNomad 的 Fire Crackle and Flames 001，CC0 1.0。
   https://freesound.org/people/TheWoodlandNomad/sounds/363093/
   CC0 1.0 允许修改及再分发。完整许可 https://creativecommons.org/publicdomain/zero/1.0/
+
+苍穹公爵进攻号角
+- sky_duke_command.ogg 使用 Elwood P. Dowd 的 Original foghorn at East Brother Island Lighthouse 录音，CC0 1.0。
+  作品 https://commons.wikimedia.org/wiki/File:Original_foghorn_at_East_Brother_Island_Lighthouse.ogg
+- 截取号角起声并滤波、压缩、添加短反射，混入上述 burst_impact_r7.ogg 的低频气压，编码为 48 kHz 单声道 Vorbis，单次触发。
+
+苍穹公爵主掠过音效
+- sky_duke_jet_pass.ogg 使用 qubodup 的 Jet Plane Flyby.flac 公开预览，CC0 1.0。上游为美国政府机构视频的真实掠过录音。
+  作品 https://freesound.org/people/qubodup/sounds/189446/
+- 截取推力逼近与掠过段，压缩时长、带通均衡和限峰，编码为 48 kHz 单声道 Vorbis。花园飞艇的 3D 声源生成左右声像。
+
+苍穹公爵二阶段远处发射声
+- sky_duke_distant_launch.wav 与 sky_duke_distant_launch_lead.wav 使用 NASA 历史音频 Discovery STS-131: Sound of Launch。
+  档案 https://www.nasa.gov/historical-sounds/
+  原录音 https://www.nasa.gov/wp-content/uploads/2015/01/590189main_ringtone_131_launchNats.mp3
+  使用说明 https://www.nasa.gov/nasa-brand-center/images-and-media/
+- 从发动机实录截取 0.575 秒起的 0.238 秒喷流，以及 0.005 秒起的 2.120 秒领弹推力段。领弹保留持续轰鸣，中高频先散，较低的余韵随后渐隐至静音。32 kHz 单声道采样，领弹使用 QOA 导入。所有发射逐发独立定位。
+
+花园飞艇战斗机甲板爆炸
+- fighter_deck_blast.ogg 的主爆取自 Michel Baradari 的 2 High Quality Explosions 中的 explode.wav，由 qubodup 发布。许可为 CC BY 3.0。
+  作品 https://opengameart.org/content/2-high-quality-explosions
+  许可 https://creativecommons.org/licenses/by/3.0/
+- 余响取自 tcpp 的 Explosion 10.ogg，作者已将该音效释放到公有领域。
+  作品和授权 https://commons.wikimedia.org/wiki/File:Explosion_10.ogg
+- 截取并对齐主爆和反射，去除过低频率，均衡撞击主体与余响，再做限峰和末尾渐隐，编码为 48 kHz 单声道 Vorbis。混音文件按 CC BY 3.0 提供，文件内也保留两段音效的作者、来源及许可信息。

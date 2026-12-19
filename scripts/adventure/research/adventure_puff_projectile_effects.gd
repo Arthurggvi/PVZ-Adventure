@@ -4,10 +4,10 @@ class_name AdventurePuffProjectileEffects
 
 ## 发射所属战场，母株死亡不影响已发出的弹体。
 var _game: MainGameManager
-## 发射所属轮次，防止同场景下一轮收到旧弹体或晚到命中。
-var _round_index: int = 0
-## 发射所属冒险阶段；普通与噩梦共用战场和轮次时仍拒绝旧孢子，非冒险为空。
-var _phase: StagePhaseDefinition
+## 发射所属战场的统一租约；同场续战也会使旧毒杀和延迟入树失效。
+var _lease: PhaseBattleLease
+## 实际出手时冻结的代数。
+var _ticket: int = -1
 ## 不可变来源配方，用于直接击杀或中毒击杀后的繁殖。
 var _profile: PlantSpawnProfile
 ## 每颗孢子独立保存的转职规则。
@@ -27,8 +27,8 @@ var _casualty: Character000Base
 func configure(game: MainGameManager, profile: PlantSpawnProfile, rules: Dictionary,
 		origin: Vector2, cell_pitch: float, source_id: int) -> void:
 	_game = game
-	_round_index = game.curr_game_round
-	_phase = AdventureSession.get_active_phase(game.game_para)
+	_lease = (game.bullets as ProjectileRuntime).current_battle_lease() if game.bullets is ProjectileRuntime else null
+	_ticket = _lease.generation if _lease != null else -1
 	_profile = profile
 	_rules = rules.duplicate(true)
 	_origin = origin
@@ -43,7 +43,9 @@ func attach_to_battle() -> void:
 			or _game.bullets.is_queued_for_deletion() or not _game.bullets.is_inside_tree():
 		queue_free()
 		return
-	_game.bullets.add_child(self)
+	if _rules.has("puff_corpse"):
+		combat_hit_resolved.connect(_on_status_hit)
+	ProjectileRuntime.attach(_game.bullets, self)
 
 ## [param delta] 为本物理帧秒数；结算或换轮后先回收，再考虑移动和射程。
 func _physics_process(delta: float) -> void:
@@ -76,10 +78,14 @@ func attack_once(enemy: Character000Base):
 	if is_instance_valid(enemy) and enemy is ZB000Base and enemy.is_death:
 		_casualty = enemy
 	if is_instance_valid(_casualty) and _rules.has("puff_infection") and _profile != null:
-		AdventurePuffPropagation.infect(_casualty, _profile)
-	if is_instance_valid(enemy) and not enemy.is_death and not enemy.is_queued_for_deletion() \
-			and not enemy.is_hypno and (enemy is Zombie000Base or enemy is ZB000Base):
-		_apply_corpse_effect(enemy)
+		AdventurePuffPropagation.infect(_casualty, _profile, _lease, _ticket)
+
+## 使用 [param receipt] 的承伤者抽取状态。[param _point] 和 [param _contact_id] 仅描述几何接触。
+func _on_status_hit(receipt: Dictionary, _point: Vector2, _contact_id: int) -> void:
+	var recipient := HpComponent.hit_recipient(receipt) # 护卫代伤后仅对实际接收者生效。
+	if _battle_active() and is_instance_valid(recipient) and not recipient.is_death and not recipient.is_queued_for_deletion() \
+			and not recipient.is_hypno and (recipient is Zombie000Base or recipient is ZB000Base):
+		_apply_corpse_effect(recipient)
 
 ## [param zombie] 为直接碰撞目标；沿用原生背击真实伤害和受击闪白。
 ## 使用原生弹体共用命中入口，保留共享防具倍率及同一生命组件返回的实际死亡角色。
@@ -102,11 +108,7 @@ func _distance_factor() -> float:
 
 ## 返回弹体仍处于原战场、原轮次和原阶段正式战斗中；结算或场景释放后停止附加效果。
 func _battle_active() -> bool:
-	return is_instance_valid(_game) and _game.is_inside_tree() and not _game.is_queued_for_deletion() \
-		and _game == Global.main_game and _game.get_tree().current_scene == _game \
-		and _game.curr_game_round == _round_index \
-		and AdventureSession.get_active_phase(_game.game_para) == _phase \
-		and _game.main_game_progress == MainGameManager.E_MainGameProgress.MAIN_GAME \
+	return _lease != null and _lease.is_active(_ticket) \
 		and not TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.GameOver, false) \
 		and not TreePauseManager.curr_pause_factor.get(TreePauseManager.E_PauseFactor.AdventureContinue, false)
 
@@ -120,7 +122,7 @@ func _apply_corpse_effect(target: Character000Base) -> void:
 		return
 	var context: Dictionary = {} # 中毒归属绑定静态函数和配方，不绑定即将销毁的弹体。
 	if _rules.has("puff_infection") and _profile != null:
-		context["on_kill"] = AdventurePuffPropagation.infect.bind(_profile)
+		context["on_kill"] = AdventurePuffPropagation.infect.bind(_profile, _lease, _ticket)
 	match _weighted_index(rule):
 		0:
 			AdventurePlantNegativeEffects.apply(target, AdventurePlantNegativeEffects.Kind.POISON,

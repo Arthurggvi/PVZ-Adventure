@@ -26,6 +26,39 @@ var blacklist_refresh_zombie_types: Array[CharacterRegistry.ZombieType] = [
 	CharacterRegistry.ZombieType.Z038ArbiterX, ## Arbiter is only spawned by explicit waves or manual scenes.
 	CharacterRegistry.ZombieType.Z039CannonTurret, ## 导弹炮塔由明确波次或手动召唤出场。
 	CharacterRegistry.ZombieType.Z040TransportAirship, ## 运输舰按预排波次出场。
+	CharacterRegistry.ZombieType.Z041RocketImp, ## 仅由显式冒险波次或技能生成。
+	CharacterRegistry.ZombieType.Z042RocketZombie, ## 仅由显式冒险波次或技能生成。
+	CharacterRegistry.ZombieType.Z043Mushroom, ## 仅由明确关卡生成。
+	CharacterRegistry.ZombieType.Z044FungalBody, ## 只由死亡转换生成。
+	CharacterRegistry.ZombieType.Z045TofuTurkey, # Summoned ally only.
+	CharacterRegistry.ZombieType.Z046UrbanJackson,
+	CharacterRegistry.ZombieType.Z047UrbanDancer,
+	CharacterRegistry.ZombieType.Z048UrbanPole,
+	CharacterRegistry.ZombieType.Z049UrbanPaper,
+	CharacterRegistry.ZombieType.Z050UrbanBalloon,
+	CharacterRegistry.ZombieType.Z051UrbanGargantuar,
+	CharacterRegistry.ZombieType.Z052CarnivalParcel, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z053CarnivalUnicycle, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z054CarnivalTrapeze, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z055CarnivalBullseye, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z056CarnivalStrongman, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z057CarnivalCannon, # 仅由嘉年华波次或显式召唤入场。
+	CharacterRegistry.ZombieType.Z058CarnivalPhotographer, # 仅由嘉年华波次或显式召唤入场。
+	# 钟楼的工位与敌人共享战斗时钟。座钟只随修表匠落地。
+	CharacterRegistry.ZombieType.Z059ClockBucket,
+	CharacterRegistry.ZombieType.Z060ClockDoor,
+	CharacterRegistry.ZombieType.Z061Mainspring,
+	CharacterRegistry.ZombieType.Z062Pocketwatch,
+	CharacterRegistry.ZombieType.Z063Restorer,
+	CharacterRegistry.ZombieType.Z064Regulator,
+	CharacterRegistry.ZombieType.Z065Loom,
+	CharacterRegistry.ZombieType.Z066StandingClock,
+	# 林溪水客不加入旧关、砸罐或混合地形的通用随机池。
+	CharacterRegistry.ZombieType.Z067Angler,
+	CharacterRegistry.ZombieType.Z068Punter,
+	CharacterRegistry.ZombieType.Z069LotusImp,
+	CharacterRegistry.ZombieType.Z070FireflyCatcher,
+	CharacterRegistry.ZombieType.Z071BottleDrifter,
 	CharacterRegistry.ZombieType.Z1001BobsledSingle,
 ]
 
@@ -43,7 +76,6 @@ var blacklist_plant_types_with_pot: Array[CharacterRegistry.PlantType] = [
 	CharacterRegistry.PlantType.Null,
 	CharacterRegistry.PlantType.P036CoffeeBean,
 	CharacterRegistry.PlantType.P999Imitater,
-	CharacterRegistry.PlantType.P1000Sprout,
 ]
 ## 随机罐子刷新的僵尸黑名单,白名单使用自然刷怪白名单
 var blacklist_zombie_types_with_pot: Array[CharacterRegistry.ZombieType] = [

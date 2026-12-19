@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "你看见埃德加去哪儿了吗？"
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "他应该是趁乱逃跑了。"
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "可他跑去哪儿了？怎么跑的？"
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "哦快看，地上有个东西！"
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "这看起来不像是做玉米卷的机器......"
+
+[sub_resource type="Resource" id="Line5"]
+script = ExtResource("line")
+text = "不管这个了，我知道他一定会去个地方。"
+
+[sub_resource type="Resource" id="Line6"]
+script = ExtResource("line")
+text = "他曾经提到过......我第一次看见他的地方。"
+
+[sub_resource type="Resource" id="Line7"]
+script = ExtResource("line")
+text = "时不我待！我们现在就去找他！"
+
+[sub_resource type="Resource" id="Line8"]
+script = ExtResource("line")
+text = "目的地就是......"
+
+[sub_resource type="Resource" id="Line9"]
+script = ExtResource("line")
+text = "奇境大陆！！！"
+is_crazy = true
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4"), SubResource("Line5"), SubResource("Line6"), SubResource("Line7"), SubResource("Line8"), SubResource("Line9")])
+is_enter_up = true

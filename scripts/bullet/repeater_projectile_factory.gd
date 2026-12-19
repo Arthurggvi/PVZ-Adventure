@@ -15,13 +15,7 @@ const STAR_PATH: String = "res://scenes/bullet/bullet_repeater_star.tscn"
 static func create(kind: StringName, shot: RepeaterShotContext, scaled_damage: int = -1,
 		generation: int = 0, color_index: int = 0) -> Bullet000NormBase:
 	var star_variant: bool = kind == &"star_dark" or kind == &"star_light" # 分裂星的演出标识独立于原生星弹颜色。
-	var scene: PackedScene # 按能力选择场景，不改变全局子弹注册表。
-	if kind == &"":
-		scene = Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet001Pea)
-	else:
-		var path: String = FIRE_PATH if kind in [&"ember", &"hell"] else (
-			STAR_PATH if star_variant else PEA_PATH) # 原生素材继承保持一致。
-		scene = load(path) as PackedScene
+	var scene: PackedScene = scene_for(kind)
 	if scene == null:
 		push_error("双发转职弹体场景缺失")
 		return null
@@ -32,6 +26,8 @@ static func create(kind: StringName, shot: RepeaterShotContext, scaled_damage: i
 	bullet.attack_validity = _source_is_active.bind(shot)
 	if scaled_damage >= 0:
 		bullet.attack_value = scaled_damage
+	elif kind in [&"ember", &"hell"]:
+		bullet.attack_value = 20 # 双发变种不继承普通火豆的双倍直击。
 	if kind != &"":
 		bullet.set("shot", shot)
 		bullet.set(&"variant_kind" if star_variant else &"kind", kind)
@@ -40,6 +36,14 @@ static func create(kind: StringName, shot: RepeaterShotContext, scaled_damage: i
 		bullet.set("generation", generation)
 		bullet.set("color_index", color_index)
 	return bullet
+
+## 纯数据阶段只解析原生资源，不实例化；实际工厂和待发队列共用。
+static func scene_for(kind: StringName) -> PackedScene:
+	if kind == &"":
+		return Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet001Pea)
+	var star_variant: bool = kind == &"star_dark" or kind == &"star_light"
+	var path: String = FIRE_PATH if kind in [&"ember", &"hell"] else (STAR_PATH if star_variant else PEA_PATH)
+	return load(path) as PackedScene
 
 ## [param shot] 由绑定参数强持有；普通豌豆被火炬换形后仍保留原战场门禁。
 static func _source_is_active(shot: RepeaterShotContext) -> bool:

@@ -3,8 +3,8 @@ extends Control
 
 ## 复用头像贴图、文字和导航按钮构造。
 const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
-## 与角色面板共享已装配的时装，并为档案框生成取景。
-const PortraitArt = preload("res://scripts/adventure/ui/player_portrait_art.gd")
+## 常驻档案只持有装备头像取景，不提前加载研究所和试穿页的时装展示脚本。
+const EquipmentArt = preload("res://scripts/adventure/ui/player_equipment_art.gd")
 ## 只在人物外沿做渐隐，使立绘接入各样式的底图。
 const PORTRAIT_BLEND = preload("res://shaders/adventure/profile_portrait.gdshader")
 ## 战外界面统一的设计分辨率，用于计算头像框缩放。
@@ -29,6 +29,8 @@ var _battle_width: float = 0.0
 var _battle_margin: float = 0.0
 ## 可选父画布缩放；负值继续使用原来的视口自适配。
 var _canvas_scale := -1.0
+## 地图手机卡片随可用区定位，不受地图缩放和战斗投影影响。
+var _map_card := false
 ## 动作按钮默认在头像下方，菜单可显式放在右侧。
 var _action_origin := Vector2(12, FRAME_SIZE.y + 10)
 ## 仅由海滨主菜单在入树前启用的紧凑暖色表现。
@@ -54,6 +56,8 @@ func _ready() -> void:
 	# 用户索引信号在档案加载前触发，下一轮读取已经完成切换的角色状态。
 	Global.user_manager.signal_users_update.connect(_refresh, Object.CONNECT_DEFERRED)
 	Global.player_changed.connect(_refresh)
+	if _map_card or _battle_width > 0.0:
+		Global.mobile.layout_changed.connect(_fit_viewport)
 	get_viewport().size_changed.connect(_fit_viewport)
 	_fit_viewport()
 	_refresh()
@@ -75,7 +79,6 @@ func configure_battle_layout(width: float, margin: float, skin: ValhallaBattleSk
 func _build_avatar(bounds: Rect2) -> void:
 	_avatar = Art.image(self, "", bounds.position, bounds.size)
 	_avatar.name = &"Avatar"
-	_avatar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var blend := ShaderMaterial.new() # 每套布局以自己的逻辑尺寸归一化渐隐范围。
 	blend.shader = PORTRAIT_BLEND
 	blend.set_shader_parameter("extent", bounds.size)
@@ -141,6 +144,12 @@ func _build_default_presentation() -> void:
 	_badge.size = Vector2(116, 73)
 	add_child(_badge)
 
+## 档案卡仅有一个操作。沿用按钮的按下、取消、焦点和抬起规则，让整张卡片都能触发。
+class ProfileAction extends Button:
+	## [param point] 在小按钮局部，换回卡片坐标后按同一边界判断。
+	func _has_point(point: Vector2) -> bool:
+		return Rect2(Vector2.ZERO, get_parent_control().size).has_point(position + point)
+
 ## 构造海滨专用的暖黑小卡片，头像与操作均收在卡片内部。
 func _build_coastal_presentation() -> void:
 	size = COASTAL_FRAME_SIZE
@@ -191,6 +200,19 @@ func _fit_viewport() -> void:
 	if _battle_width > 0.0:
 		scale = Vector2.ONE * (_battle_width / BATTLE_FRAME_SIZE.x)
 		position = Vector2(_battle_margin, _battle_margin)
+		if Global.mobile.enabled:
+			position = Global.mobile.safe_rect(_battle_margin).position
+			if _valhalla == null:
+				_player_name.clip_text = true
+				_player_name.position = Vector2(23, 176)
+				_player_name.size = Vector2(354, 56)
+				_player_name.add_theme_font_override("font", ThemeDB.fallback_font)
+				_player_name.add_theme_font_size_override("font_size", Global.mobile.font_size(26, 31, 37))
+		return
+	if _map_card:
+		var area: Rect2 = Global.mobile.safe_rect(10.0) # 关卡节点在其下方，档案卡高度不超过可用区的六分之一。
+		scale = Vector2.ONE * minf(0.78 * Global.mobile.ui_scale, area.size.y / (6.0 * COASTAL_FRAME_SIZE.y))
+		position = area.position
 		return
 	if _canvas_scale > 0.0:
 		scale=Vector2.ONE*_canvas_scale
@@ -202,7 +224,7 @@ func _fit_viewport() -> void:
 ## 添加宿主的 [param caption] 动作并连接 [param callback]；海滨按钮收在卡片右下角。
 func add_action(caption: String, callback: Callable) -> void:
 	if _coastal_presentation:
-		_add_coastal_action(caption, callback)
+		_add_coastal_action(Global.localization.text("mobile.back", "返回") if _map_card else caption, callback)
 		return
 	var button_size := Vector2(270, 62) # 与地图原有返回按钮宽度一致。
 	var button := Art.action_button(self, caption, "buttons/action_neutral",
@@ -212,7 +234,7 @@ func add_action(caption: String, callback: Callable) -> void:
 
 ## 在卡片内添加 [param caption] 小按钮；有效的 [param callback] 使用原有宿主入口。
 func _add_coastal_action(caption: String, callback: Callable) -> void:
-	var button := Button.new() # 使用原生焦点和点击信号，紧凑样式不引入额外操作层。
+	var button: Button = ProfileAction.new() if Global.mobile.enabled else Button.new() # 整卡触控仍使用原生按钮。
 	button.name = "Action"
 	button.text = caption
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -250,20 +272,36 @@ func _add_coastal_action(caption: String, callback: Callable) -> void:
 	add_child(button)
 	button.position = _action_origin
 	button.size = Vector2(76, 34)
+	if Global.mobile.enabled:
+		Global.mobile.layout_changed.connect(_fit_coastal_text.bind(button))
+		_fit_coastal_text(button)
+
+## [param button] 保留在头像和等级右侧，长档案名在有限行宽内省略。
+func _fit_coastal_text(button: Button) -> void:
+	_player_name.add_theme_font_size_override("font_size", mini(30, roundi(21 * Global.mobile.text_scale)))
+	_player_name.position.y = 10
+	_player_name.size.y = 42
+	button.add_theme_font_size_override("font_size", mini(25, roundi(20 * Global.mobile.text_scale)))
+	button.position = Vector2(199, 61)
+	button.size = Vector2(87, 45)
 
 ## 同步已成功加载的档案；访客使用默认头像且不显示虚构等级。
 func _refresh() -> void:
 	var loaded: bool = Global.save_service.is_current_profile_loaded() # 选择器可能正在切换或回滚档案。
-	var avatar: Texture2D = PortraitArt.DEFAULT_AVATAR # 访客也显示默认人物的头像。
-	_player_name.text = Global.user_manager.curr_user_name if loaded else "未选择存档"
+	var avatar: Texture2D = EquipmentArt.DEFAULT_AVATAR # 访客也显示默认人物的头像。
+	_player_name.text = Global.user_manager.curr_user_name if loaded else Global.localization.revision_text("ui.adventure.ui.adventure_profile_hud._refresh", "未选择存档")
 	_badge.visible = loaded
 	if loaded:
 		var state: AdventureState = Global.global_game_state.adventure_state # 当前档案已确认有效。
 		var equipment := PlayerEquipmentService.new(state.equipment) # 由装备服务判断时装的有效装配状态。
 		var outfits: Array[Dictionary] = equipment.rows(EquipmentDefinition.Slot.OUTFIT) # 同次刷新共用一份有效装配投影。
-		avatar = PortraitArt.equipped_avatar(outfits)
+		avatar = EquipmentArt.equipped_avatar(outfits)
 		_badge.present(int(PlayerProgression.progress(state.experience).level))
-	_avatar.texture = PortraitArt.framed_avatar(avatar, _avatar.size)
+	# 都市人生头像从整幅原画裁下，缩到战斗栏时要从原画的对应缩小层取样。
+	var headshot := avatar as AtlasTexture # 使用头像已有的整图裁切，避免加载第二份资源。
+	var city: bool = headshot != null and headshot.atlas != null and headshot.atlas.resource_path.begins_with("res://assets/adventure/ui/player/city_life/") # 仅作用于整图式头像。
+	_avatar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if city else CanvasItem.TEXTURE_FILTER_LINEAR
+	_avatar.texture = EquipmentArt.framed_avatar(avatar, _avatar.size)
 
 ## [param factor] 使用宿主原画比例；[param action_position] 为本组件局部按钮位置。
 func configure_canvas_layout(factor: float, action_position: Vector2) -> void:
@@ -271,6 +309,12 @@ func configure_canvas_layout(factor: float, action_position: Vector2) -> void:
 	_action_origin=action_position
 	if is_node_ready():
 		_fit_viewport()
+
+## 两张地图复用同一头像与等级样式，手机的操作区域扩展到整张卡片。
+func configure_map_presentation() -> void:
+	if Global.mobile.enabled and not is_inside_tree():
+		_map_card = true
+		configure_coastal_presentation()
 
 ## 海滨主菜单在加入场景树前显式启用；原画尺寸为 296×118，宿主负责卡片位置。
 ## 已进入场景树时不重建控件，避免重复档案信号和宿主动作。

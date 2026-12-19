@@ -20,6 +20,8 @@ static func apply(frame: Dictionary, entry: Dictionary, time: float, affected: b
 		_defense(frame, id, values, age, active)
 	elif ATTACK_IDS.has(id):
 		_attack(frame, id, values, age, active)
+	elif id in [&"flashover", &"ghost_fire", &"fire_seed"]:
+		_fire_mark(frame, id, age, active)
 	elif id == &"detonation_charge":
 		var points: int = mini(10, floori(age / 0.45)) if active else 0 # 十次积累后清零并展示爆发波。
 		frame["counter"] = float(points) / 10.0 if points < 10 else 0.0
@@ -46,6 +48,38 @@ static func apply(frame: Dictionary, entry: Dictionary, time: float, affected: b
 		frame["aux"] = amount
 		frame["metric"] = "示例产量 %d" % amount
 		frame["detail"] = "同一次生产 · 产量变化"
+
+## [param frame] 的两侧使用相同初始条件。[param id] 选择标记，[param age] 为示例秒数，[param active] 表示右侧已施加。
+static func _fire_mark(frame: Dictionary, id: StringName, age: float, active: bool) -> void:
+	var ticks: int = floori(age / 0.5) # 每半秒一次真实灼烧的示意。
+	frame["effect"] = "fire" if age > 0.0 else ""
+	frame["hit"] = _pulse(age, 0.5)
+	match id:
+		&"flashover":
+			var points: int = mini(10, ticks) if active else 0 # 示例只持续到首次满点。
+			frame["counter"] = points / 10.0 if points < 10 else 0.0
+			frame["metric"] = "引爆值 %d / 10" % points if points < 10 else "满10点，引爆清零"
+			frame["detail"] = "每跳增加1点" if active else "只有灼烧伤害"
+			if age >= 5.0:
+				frame["effect"] = ""
+				frame["hit"] = maxf(0.0, 1.0 - (age - 5.0) / 0.8)
+				frame["special"] = "detonation" if active else ""
+		&"ghost_fire":
+			var seconds: float = maxf(0.0, 2.0 - age + (ticks if active else 0)) # 秒数叠加，跳伤频率保持不变。
+			frame["metric"] = "灼烧剩余 %.1f 秒" % seconds
+			frame["detail"] = "每跳续燃1秒" if active else "初始灼烧2秒"
+			if seconds <= 0.0:
+				frame["effect"] = ""
+				frame["hit"] = 0.0
+		&"fire_seed":
+			var fatal: bool = age >= 4.5 # 前后分别示意一次普通受伤和死亡。
+			var since: float = age - 4.5 if fatal else age # 切换示例时重新显示命中反馈。
+			frame["hit"] = maxf(0.0, 1.0 - since / 0.8)
+			frame["special"] = "detonation" if fatal and active else ""
+			frame["metric"] = "邻敌未获得状态"
+			if active:
+				frame["metric"] = "邻敌＋4秒、＋8点" if fatal else "邻敌＋1秒、＋2点"
+			frame["detail"] = "死亡时的传递量" if fatal else "受伤时的传递量"
 
 ## 在 [param frame] 中为 [param id] 按 [param values] 演示周期伤害；[param age] 为状态时间，[param active] 控制是否附加。
 static func _periodic(frame: Dictionary, id: StringName, values: Dictionary, age: float, active: bool) -> void:

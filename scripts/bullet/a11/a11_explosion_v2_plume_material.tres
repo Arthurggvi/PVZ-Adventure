@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://scripts/bullet/a11/a11_explosion_v2_plume.gdshader" id="1_plume"]
+
+[sub_resource type="FastNoiseLite" id="PlumeNoise"]
+seed = 789045
+frequency = 0.057
+
+[sub_resource type="NoiseTexture2D" id="PlumeField"]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("PlumeNoise")
+
+[resource]
+shader = ExtResource("1_plume")
+shader_parameter/noise_field = SubResource("PlumeField")

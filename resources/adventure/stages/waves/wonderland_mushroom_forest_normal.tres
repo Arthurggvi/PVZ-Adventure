@@ -1,0 +1,315 @@
+[gd_resource type="Resource" script_class="WaveProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_band_definition.gd" id="band"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_spawn_group.gd" id="spawn"]
+
+[sub_resource type="Resource" id="B1"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_1"
+first_wave = 1
+last_wave = 3
+minimum_regular_power = 14
+spawn_count_range = Vector2i(1, 2)
+zombie_weights = Dictionary[int, int]({1: 70, 3: 30})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B4"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_4"
+first_wave = 4
+last_wave = 9
+minimum_regular_power = 28
+spawn_count_range = Vector2i(3, 4)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B10"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_10"
+first_wave = 10
+last_wave = 10
+minimum_regular_power = 63
+spawn_count_range = Vector2i(9, 9)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_43_R2"]
+script = ExtResource("spawn")
+wave = 10
+row = 2
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_43_R5"]
+script = ExtResource("spawn")
+wave = 10
+row = 5
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_1"]
+script = ExtResource("spawn")
+wave = 10
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_3"]
+script = ExtResource("spawn")
+wave = 10
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_5"]
+script = ExtResource("spawn")
+wave = 10
+zombie_weights = Dictionary[int, int]({5: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G10_22"]
+script = ExtResource("spawn")
+wave = 10
+zombie_weights = Dictionary[int, int]({22: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B11"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_11"
+first_wave = 11
+last_wave = 19
+minimum_regular_power = 49
+spawn_count_range = Vector2i(5, 7)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G14_43"]
+script = ExtResource("spawn")
+wave = 14
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G18_43"]
+script = ExtResource("spawn")
+wave = 18
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B20"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_20"
+first_wave = 20
+last_wave = 20
+minimum_regular_power = 84
+spawn_count_range = Vector2i(12, 12)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_43_R1"]
+script = ExtResource("spawn")
+wave = 20
+row = 1
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_43_R4"]
+script = ExtResource("spawn")
+wave = 20
+row = 4
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_1"]
+script = ExtResource("spawn")
+wave = 20
+count_range = Vector2i(4, 4)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_3"]
+script = ExtResource("spawn")
+wave = 20
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_5"]
+script = ExtResource("spawn")
+wave = 20
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({5: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G20_22"]
+script = ExtResource("spawn")
+wave = 20
+zombie_weights = Dictionary[int, int]({22: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B21"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_21"
+first_wave = 21
+last_wave = 29
+minimum_regular_power = 56
+spawn_count_range = Vector2i(6, 8)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G24_43"]
+script = ExtResource("spawn")
+wave = 24
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G28_43"]
+script = ExtResource("spawn")
+wave = 28
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B30"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_30"
+first_wave = 30
+last_wave = 30
+minimum_regular_power = 98
+spawn_count_range = Vector2i(14, 14)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_43_R3"]
+script = ExtResource("spawn")
+wave = 30
+row = 3
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_43_R6"]
+script = ExtResource("spawn")
+wave = 30
+row = 6
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_1"]
+script = ExtResource("spawn")
+wave = 30
+count_range = Vector2i(4, 4)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_3"]
+script = ExtResource("spawn")
+wave = 30
+count_range = Vector2i(4, 4)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_5"]
+script = ExtResource("spawn")
+wave = 30
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({5: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G30_22"]
+script = ExtResource("spawn")
+wave = 30
+zombie_weights = Dictionary[int, int]({22: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B31"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_31"
+first_wave = 31
+last_wave = 39
+minimum_regular_power = 63
+spawn_count_range = Vector2i(7, 9)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G34_43"]
+script = ExtResource("spawn")
+wave = 34
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G38_43"]
+script = ExtResource("spawn")
+wave = 38
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B40"]
+script = ExtResource("band")
+band_id = &"wonderland.mushroom_forest.normal.wave_40"
+first_wave = 40
+last_wave = 40
+minimum_regular_power = 112
+spawn_count_range = Vector2i(16, 16)
+zombie_weights = Dictionary[int, int]({1: 35, 3: 35, 5: 20, 22: 10})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_43_R2"]
+script = ExtResource("spawn")
+wave = 40
+row = 2
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_43_R4"]
+script = ExtResource("spawn")
+wave = 40
+row = 4
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_43_R6"]
+script = ExtResource("spawn")
+wave = 40
+row = 6
+zombie_weights = Dictionary[int, int]({43: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_1"]
+script = ExtResource("spawn")
+wave = 40
+count_range = Vector2i(4, 4)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_3"]
+script = ExtResource("spawn")
+wave = 40
+count_range = Vector2i(4, 4)
+zombie_weights = Dictionary[int, int]({3: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_5"]
+script = ExtResource("spawn")
+wave = 40
+count_range = Vector2i(3, 3)
+zombie_weights = Dictionary[int, int]({5: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="G40_22"]
+script = ExtResource("spawn")
+wave = 40
+count_range = Vector2i(2, 2)
+zombie_weights = Dictionary[int, int]({22: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[resource]
+script = ExtResource("profile")
+profile_id = &"wonderland.mushroom_forest.normal.waves"
+wave_count = 40
+max_zombies_per_wave = 16
+use_classic_spawn_timing = true
+classic_opening_seconds = 35.0
+wave_interval_multiplier = 1.4
+flag_waves = Array[int]([10, 20, 30])
+conceal_until_encountered = Array[int]([43])
+scheduled_spawns = Array[ExtResource("spawn")]([SubResource("G10_43_R2"), SubResource("G10_43_R5"), SubResource("G10_1"), SubResource("G10_3"), SubResource("G10_5"), SubResource("G10_22"), SubResource("G14_43"), SubResource("G18_43"), SubResource("G20_43_R1"), SubResource("G20_43_R4"), SubResource("G20_1"), SubResource("G20_3"), SubResource("G20_5"), SubResource("G20_22"), SubResource("G24_43"), SubResource("G28_43"), SubResource("G30_43_R3"), SubResource("G30_43_R6"), SubResource("G30_1"), SubResource("G30_3"), SubResource("G30_5"), SubResource("G30_22"), SubResource("G34_43"), SubResource("G38_43"), SubResource("G40_43_R2"), SubResource("G40_43_R4"), SubResource("G40_43_R6"), SubResource("G40_1"), SubResource("G40_3"), SubResource("G40_5"), SubResource("G40_22")])
+bands = Array[ExtResource("band")]([SubResource("B1"), SubResource("B4"), SubResource("B10"), SubResource("B11"), SubResource("B20"), SubResource("B21"), SubResource("B30"), SubResource("B31"), SubResource("B40")])

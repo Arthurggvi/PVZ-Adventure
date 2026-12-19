@@ -16,4 +16,3 @@ description = "佩戴养着水母和金鱼的铜制潜水头盔。"
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"glass_sea_diver_tidal_shock"

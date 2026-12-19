@@ -18,7 +18,8 @@ static func detonate(game: MainGameManager, position: Vector2, lane: int,
 	var areas: Array[Area2D] = CombatExplosion.query_areas(
 		game.get_world_2d().direct_space_state, profile, position)
 	var hit: Dictionary[int, bool] = {}
-	var kills: Array[Vector2] = []
+	var kill_count: int = 0 # 减冷却和实际击杀数包含复生体。
+	var sun_origins: Array[Vector2] = [] # 仅具备掉落资格的死者产生阳光。
 	var damage: int = maxi(0, int(parameters.get("damage", 0)))
 	var allowed: int = int(parameters.get("statuses", 21))
 	for area: Area2D in areas:
@@ -37,21 +38,24 @@ static func detonate(game: MainGameManager, position: Vector2, lane: int,
 			var death_position: Vector2 = zombie.global_position
 			zombie.be_bomb(damage, false)
 			if zombie.is_death:
-				kills.append(death_position)
+				kill_count += 1
+				if zombie.allows_loot_drops:
+					sun_origins.append(death_position)
 		elif target is ZB000Base or target is EnemyStructureBase:
 			if is_instance_valid(target.hurt_box_component) and target.hurt_box_component.is_enabling:
 				hit[target.get_instance_id()] = true
 				var death_position: Vector2 = target.global_position
 				target.be_attacked_bullet(damage, BulletRegistry.AttackMode.Penetration, false, false)
 				if target is ZB000Base and target.is_death:
-					kills.append(death_position)
-	_award_kills(game, kills, parameters)
-	return kills.size()
+					kill_count += 1
+					sun_origins.append(death_position)
+	_award_kills(game, kill_count, sun_origins, parameters)
+	return kill_count
 
-## 所有击杀收益基于本次爆炸中从存活变为死亡的目标，护甲破坏不算击杀。
-static func _award_kills(game: MainGameManager, kills: Array[Vector2],
+## 按实际击杀数 [param kill_count] 缩短来源卡冷却，仅在允许掉落的 [param sun_origins] 生成阳光。
+static func _award_kills(game: MainGameManager, kill_count: int, sun_origins: Array[Vector2],
 		parameters: Dictionary) -> void:
-	if kills.is_empty():
+	if kill_count == 0:
 		return
 	var seconds: float = float(parameters.get("cooldown_per_kill", 0.0))
 	if seconds > 0.0 and is_instance_valid(game.card_manager):
@@ -60,11 +64,11 @@ static func _award_kills(game: MainGameManager, kills: Array[Vector2],
 		if is_instance_valid(cards):
 			var card: Card = cards.find_plant_card_by_uid(uid) # 只返还来源卡的冷却。
 			if card != null:
-				card.adventure_adjust_remaining_cooldown(-seconds * kills.size())
+				card.adventure_adjust_remaining_cooldown(-seconds * kill_count)
 	var sun_value: int = int(parameters.get("sun_per_kill", 0))
 	if sun_value <= 0 or not is_instance_valid(game.suns):
 		return
-	for origin: Vector2 in kills:
+	for origin: Vector2 in sun_origins:
 		var sun: Sun = SceneRegistry.SUN.instantiate() as Sun
 		if sun == null:
 			return

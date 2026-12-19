@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/player/equipment_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/lilizi.png" id="3"]
+
+[sub_resource type="AtlasTexture" id="Avatar"]
+atlas = ExtResource("3")
+region = Rect2(360, 90, 440, 440)
+filter_clip = true
+
+[resource]
+script = ExtResource("1")
+id = &"lilizi"
+display_name = "狸狸子"
+description = "有人问我的梦想是什么\n或许是整日吃喝玩乐吧  做一个出色的独立游戏制作人"
+description_strikethrough = "或许是整日吃喝玩乐吧"
+slot = 0
+icon = SubResource("Avatar")
+portrait = ExtResource("3")

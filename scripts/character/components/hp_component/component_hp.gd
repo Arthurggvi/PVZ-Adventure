@@ -11,6 +11,54 @@ var degradation_fraction: float = 0.0
 var stacked_degradation_fraction: float = 0.0
 ## 有独立上限的具名劣化；同族来源共用上限，不截断旧的无限叠加通道。
 var _capped_degradation: Dictionary[StringName, float] = {}
+## 来源独立的临时非叠加劣化；与原永久非叠加通道取最大值，离开光照仅撤销对应来源。
+var _temporary_degradation_sources: Dictionary[int, float] = {}
+## 独立只增承伤的可叠加易伤；不消耗攻击力，也不借用有100层上限的脆弱通道。
+var stacked_vulnerability_fraction: float = 0.0
+## Temporary incoming-only vulnerability. Independent sources take the strongest value.
+var _temporary_vulnerability_sources: Dictionary[int, float] = {}
+
+## Zero removes only the specified source; negative status suppression is checked at damage resolution.
+func set_temporary_vulnerability_source(source_id: int, fraction: float) -> void:
+	if not is_finite(fraction) or fraction < 0.0:
+		return
+	if fraction > 0.0:
+		_temporary_vulnerability_sources[source_id] = fraction
+	else:
+		_temporary_vulnerability_sources.erase(source_id)
+
+func temporary_vulnerability_fraction() -> float:
+	var strongest: float = 0.0
+	for source_id: int in _temporary_vulnerability_sources:
+		strongest = maxf(strongest, _temporary_vulnerability_sources[source_id])
+	return strongest
+
+## [param source_id] 是光环实例；[param fraction] 为正时登记，零时撤销，不影响永久状态。
+func set_temporary_degradation_source(source_id: int, fraction: float) -> void:
+	if not is_finite(fraction):
+		return
+	if fraction > 0.0:
+		if _temporary_degradation_sources.get(source_id, 0.0) == fraction:
+			return
+		_temporary_degradation_sources[source_id] = fraction
+	elif not _temporary_degradation_sources.erase(source_id):
+		return
+	refresh_degradation_visual()
+
+## [param fraction] 为本次叠加的易伤百分点比例；永久保留至该单位结束。
+func add_stacked_vulnerability(fraction: float) -> void:
+	if fraction > 0.0 and is_finite(fraction) and owner_character.can_receive_negative_effects():
+		stacked_vulnerability_fraction += fraction
+
+## 染色反映真实生效的劣化；受净化时只停止表现，不清除来源。
+func refresh_degradation_visual() -> void:
+	if is_instance_valid(owner_character) and is_instance_valid(owner_character.body):
+		owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.Degradation,
+			Color(0.55, 0.57, 0.58) if effective_degradation_fraction() > 0.0 else Color.WHITE)
+
+## 返回当前实际生效的劣化比例；原始总比例仍供状态与净化查询。
+func effective_degradation_fraction() -> float:
+	return 0.0 if is_instance_valid(owner_character) and owner_character.negative_effects_suppressed() else total_degradation_fraction()
 
 ## [param fraction] 本次非负劣化比例；非有限值与非正数不生效。
 ## [param stackable] 为 true 时仅累加独立通道，否则保持原有取最强值规则。
@@ -29,9 +77,7 @@ func apply_degradation(fraction: float, stackable: bool = false) -> void:
 		stacked_degradation_fraction = next_value
 	else:
 		degradation_fraction = next_value
-	if is_instance_valid(owner_character) and is_instance_valid(owner_character.body):
-		owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.Degradation,
-			Color(0.55, 0.57, 0.58) if total_degradation_fraction() > 0.0 else Color.WHITE)
+	refresh_degradation_visual()
 
 ## 为 [param family] 累加 [param fraction] 点比例，并仅把本族限制在 [param cap]。
 ## 家族名与正有限数值必须有效；既有不可叠加和无限叠加通道保持原值。
@@ -42,23 +88,25 @@ func apply_capped_degradation(fraction: float, cap: float, family: StringName) -
 		return
 	var current: float = _capped_degradation.get(family, 0.0) # 只累计本效果族的贡献。
 	_capped_degradation[family] = maxf(current, minf(cap, current + fraction))
-	if is_instance_valid(owner_character) and is_instance_valid(owner_character.body):
-		owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.Degradation, Color(0.55, 0.57, 0.58))
+	refresh_degradation_visual()
 
 ## 清除所有劣化通道和对应染色，保留其他承伤修正及颜色层。
 func clear_degradation() -> void:
 	degradation_fraction = 0.0
 	stacked_degradation_fraction = 0.0
 	_capped_degradation.clear()
-	if is_instance_valid(owner_character) and is_instance_valid(owner_character.body):
-		owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.Degradation, Color.WHITE)
+	refresh_degradation_visual()
 
 ## 脆弱的最大层数；每层只增加一个百分点的承伤。
 const MAX_BRITTLENESS_STACKS: int = 100
 ## 当前脆弱层数；按实际承伤者结算，任何输出计算都不读取它。
 var brittleness_stacks: int = 0
-## 创伤每层提供一点随本次攻击进入防御的固定伤害；默认没有创伤。
-var cactus_wound_stacks: int = 0
+## 多株与死亡传播共用的目标创伤上限，避免长战斗无限成长。
+const MAX_CACTUS_WOUND_STACKS: int = 50
+## 每层提供一点附伤，但单次附伤最多为原始伤害的两倍；默认没有创伤。
+var cactus_wound_stacks: int = 0:
+	set(value): # 统一覆盖直接施加、继承与角色换形恢复，旧快照也不能突破上限。
+		cactus_wound_stacks = clampi(value, 0, MAX_CACTUS_WOUND_STACKS)
 
 ## 增加 [param stacks] 层脆弱。免疫负面状态的角色保持原层数，多个来源共用目标上限。
 func add_brittleness(stacks: int) -> void:
@@ -68,10 +116,21 @@ func add_brittleness(stacks: int) -> void:
 
 ## 返回各独立劣化通道的总比例，仅用于结算和表现，不反写任一通道。
 func total_degradation_fraction() -> float:
-	var total: float = degradation_fraction + stacked_degradation_fraction # 旧两通道保持原有含义。
+	var strongest: float = degradation_fraction # 永久与临时非叠加效果共同取最强值。
+	for source_id: int in _temporary_degradation_sources: # 无光环时无额外分配或计算。
+		strongest = maxf(strongest, _temporary_degradation_sources[source_id])
+	var total: float = strongest + stacked_degradation_fraction # 独立叠加通道保持原语义。
 	for family: StringName in _capped_degradation: # 按效果族累计，避免为每次承伤创建值数组。
 		total += _capped_degradation[family]
 	return total
+
+## 读取 [param receipt] 中通过命中资格和护卫分流的接收者。拒绝、重复或失效命中返回空。
+## 格挡与伤害免疫可以令实际扣血为零，是否免疫附带控制由目标独立决定。
+static func hit_recipient(receipt: Variant) -> Character000Base:
+	if not receipt is Dictionary or receipt.get("duplicate_hit", false):
+		return null
+	var recipient: Variant = receipt.get("recipient") # 同步伤害或死亡回调可能已经移除实体。
+	return recipient if is_instance_valid(recipient) and recipient is Character000Base else null
 
 ## 清空显式传入的 [param receipt]，并以 [param recipient] 初始化本次命中的回执。
 ## 省略或传非字典时不保存状态；拒绝伤害也必须返回零，不能沿用调用方的旧值。
@@ -92,7 +151,7 @@ func missing_health_percent() -> int:
 
 ## [param amount] 为出手基础伤害。缺失生命只读当前血池，治疗会即时影响下次出手。
 func outgoing_damage(amount: int) -> int:
-	var multiplier: float = maxf(0.0, 1.0 - total_degradation_fraction()) # 各类劣化依照原有加算顺序。
+	var multiplier: float = maxf(0.0, 1.0 - effective_degradation_fraction()) # 各类劣化依照原有加算顺序。
 	if missing_health_damage_per_percent > 0.0:
 		multiplier *= 1.0 + missing_health_percent() * missing_health_damage_per_percent
 	return maxi(0, roundi(float(amount) * multiplier))
@@ -100,17 +159,18 @@ func outgoing_damage(amount: int) -> int:
 ## 返回用于复制的持久战斗效果，避免新实例持有旧实例的可变字典。
 func copy_persistent_health_effects() -> Dictionary:
 	return {"degradation": degradation_fraction, "stacked": stacked_degradation_fraction,
-		"capped": _capped_degradation.duplicate(), "brittleness": brittleness_stacks, "cactus_wound": cactus_wound_stacks}
+		"capped": _capped_degradation.duplicate(), "brittleness": brittleness_stacks, "cactus_wound": cactus_wound_stacks,
+		"vulnerability": stacked_vulnerability_fraction}
 
 ## 恢复 [param effects] 中已在旧个体结算的持久效果；不会施加新的伤害。
 func restore_persistent_health_effects(effects: Dictionary) -> void:
 	cactus_wound_stacks = int(effects.get("cactus_wound", 0))
+	stacked_vulnerability_fraction = float(effects.get("vulnerability", 0.0))
 	degradation_fraction = float(effects["degradation"])
 	stacked_degradation_fraction = float(effects["stacked"])
 	_capped_degradation = effects["capped"].duplicate()
 	brittleness_stacks = int(effects["brittleness"])
-	owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.Degradation,
-		Color(0.55, 0.57, 0.58) if total_degradation_fraction() > 0.0 else Color.WHITE)
+	refresh_degradation_visual()
 ## 当前生效的限时无敌来源，按来源 ID 记录，可与脚本无敌叠加。
 var _immunity_sources: Dictionary[int, bool] = {}
 ## 角色控制的无敌窗口；直接生命调整仍可通过专用旁路执行。
@@ -144,6 +204,19 @@ var is_death := false
 var _body_loss_cause: CombatHitScope.DeathCause = CombatHitScope.DeathCause.NORMAL
 ## 第一次达到死亡阈值时冻结的死因，尸体后续扣血不能改写。
 var death_cause: CombatHitScope.DeathCause = CombatHitScope.DeathCause.NORMAL
+## 本体实际扣血时的攻击语义；嵌套命中使用局部保存/恢复。
+var _body_loss_tags: int = 0
+## 第一次死亡时冻结本击标签，供已有附着状态观察致死电伤、爆炸。
+var death_hit_tags: int = 0
+## 可选治疗转移入口；由实际状态拥有者安装和撤销，默认空。
+var healing_redirect: Callable
+## 可选单次有效伤害和本体损失过滤，缺省原生行为不变。
+var combat_damage_filter: Callable
+var combat_body_filter: Callable
+## 在同步扣血与死亡信号期间公开当前伤害事件；僵尸实伤通知沿用同一事务，支持嵌套结算。
+var active_body_hit_scope: CombatHitScope
+## 实际治疗无法填入本体时的独立观察入口。
+var heal_overflow: Callable
 
 ## 死亡判定阈值；当前血量不高于该值时首次触发死亡信号，默认 0。
 var death_hp:int = 0
@@ -165,10 +238,18 @@ var curr_hp:int:
 		if value <= death_hp and not is_death:
 			is_death = true
 			death_cause = _body_loss_cause
+			death_hit_tags = _body_loss_tags
+			# 致死攻击的亡语资格在任何死亡观察者前冻结；保留生命周期与掉落通知。
+			if not death_effects_allowed() and is_instance_valid(owner_character):
+				owner_character.is_can_death_language = false
 			before_death.emit(death_cause)
 			## 角色死亡
 			signal_hp_component_death.emit()
 
+
+## 返回本次死亡是否允许派生亡语；活体的受击能力及正常死亡清理不受影响。
+func death_effects_allowed() -> bool:
+	return not is_death or (death_hit_tags & CombatHitScope.HitTag.SUPPRESS_DEATH_EFFECTS) == 0
 
 ## 血量损失信号(curr_hp:当前血量值),给血量变化组件(僵尸\坚果\南瓜)使用
 signal signal_hp_loss(curr_hp:int, is_drop:bool)
@@ -182,6 +263,8 @@ signal combat_attack_received(raw_damage: int)
 signal combat_hp_damaged(amount: int)
 ## 本次真实战斗损失的全部可消耗血池，含临时护甲；排除过量伤害与脚本强制操作。
 signal combat_health_lost(amount: int)
+## [param amount] 通过原生治疗入口实际恢复的本体生命，不包括存档或出生赋值。
+signal combat_healed(amount: int)
 
 func _ready() -> void:
 	damage_block.changed.connect(_on_damage_block_changed)
@@ -254,14 +337,31 @@ func living_health_fraction() -> float:
 
 ## Reusable HP restoration: clamp to the active combat maximum and notify
 ## observers without inventing damage or allowing resurrection.
+## 独立治疗倍率，缺省维持原生。只在真实治疗入口应用一次。
+var incoming_heal_factor: float=1.0
+## 真实战斗承伤的独立倍率，缺省为 1，只结算一次，不放大脚本扣血。
+var incoming_damage_factor: float = 1.0
+## 默认魅惑后免受遭遇易伤，明确覆盖全场僵尸的效果才开启此项。
+var incoming_damage_includes_hypno := false
+
 func heal(amount: int) -> int:
+	amount=roundi(float(amount)*incoming_heal_factor)
 	if amount <= 0 or is_death or owner_character.is_death:
 		return 0
-	var before: int = curr_hp
-	curr_hp = mini(max_hp, curr_hp + amount)
+	var available: int = mini(amount, maxi(0, max_hp - curr_hp)) # 只转移本应实际恢复的生命。
+	if available > 0 and healing_redirect.is_valid() and bool(healing_redirect.call(available)):
+		return 0 # 状态已经接管该次治疗，不重复恢复原目标。
+	if heal_overflow.is_valid() and amount > available:
+		heal_overflow.call(amount - available)
+	if available <= 0:
+		return 0
+	var before: int = curr_hp # 原生本体实际治疗。
+	curr_hp = mini(max_hp, curr_hp + available)
 	var restored: int = curr_hp - before
 	if restored > 0:
 		signal_hp_loss.emit(curr_hp, false)
+		if combat_healed.has_connections():
+			combat_healed.emit(restored)
 	return restored
 
 ## attack_value(int): 掉血的值
@@ -282,32 +382,57 @@ func Hp_loss(attack_value:int, _bullet_mode:BulletRegistry.AttackMode =BulletReg
 		is_drop_on_death=true, trigger_be_attack_SFX:=true, is_drop_2:=true,
 		bonus_damage: int = 0, bonus_cap: int = -1, receipt: Variant = null,
 		hit_scope: CombatHitScope = null):
+	if not _can_receive_battle_view_hit():
+		reset_hit_receipt(receipt, null)
+		return false
 	reset_hit_receipt(receipt, owner_character)
 	if hit_scope != null and not hit_scope.try_claim(owner_character):
 		return false
+	if hit_scope != null and hit_scope.adjust_damage.is_valid() and not _bypass_damage_block:
+		var adjusted: Vector2i=hit_scope.adjust_damage.call(attack_value,bonus_damage,owner_character)
+		attack_value=adjusted.x
+		bonus_damage=adjusted.y
 	var actual_loss: int = 0 # 只记录本次攻击真实消耗的血池，脚本生命调整不计入。
 	var body_loss: int = 0 # 在扣血前采样，后续死亡/治疗回调不能改写本击损失。
+	var floor_intercepted: bool = false # 只记录被植物生命下限实际限制的本体伤害。
 	var was_alive: bool = not is_death # 尸体后续扣血不能重复触发战斗损失收益。
 	var raw_damage: int = attack_value + maxi(0, bonus_damage) # 主伤与附伤只发出一次原始攻击事件。
 	# 保留原始攻击事件，护甲和格挡不能将“正在被攻击”伪装成脱战。
 	var combat: bool = raw_damage > 0 and not _bypass_damage_block and not is_damage_immune()
 	if combat:
 		combat_attack_received.emit(raw_damage)
-	attack_value = resolve_damage(attack_value, bonus_damage, bonus_cap)
+	var direct_loss: bool = hit_scope != null and hit_scope.direct_health_loss and not _bypass_damage_block
+	attack_value = resolve_scoped_damage((0 if is_damage_immune() else maxi(0,attack_value)) if direct_loss else resolve_damage(attack_value, bonus_damage, bonus_cap),hit_scope)
 	if hit_scope != null and hit_scope.boss_damage_cap >= 0 and owner_character is ZB000Base:
 		attack_value = mini(attack_value, hit_scope.boss_damage_cap)
 	if combat:
+		if combat_damage_filter.is_valid():
+			attack_value = clampi(int(combat_damage_filter.call(attack_value)), 0, attack_value)
+		if intercept_fatal_combat_damage(attack_value, direct_loss):
+			attack_value = 0 # 本击完全被献祭抵消，不能继续消耗护甲。
 		var before_armor: int = attack_value # 已减伤但尚未被临时护甲吸收的本次容量。
-		attack_value = absorb_temporary_armor(attack_value)
-		if combat_minimum_hp > 0:
-			attack_value = mini(attack_value, maxi(0, curr_hp - combat_minimum_hp))
+		if not direct_loss:
+			attack_value = absorb_temporary_armor(attack_value)
+		var armor_loss: int = maxi(0, before_armor - attack_value) # 只计算真正消耗的护甲，不把免死拦截算成实伤。
+		var minimum: int = effective_combat_minimum_hp() # 原生Boss阈值及独立植物保护共用本体损失门禁。
+		if minimum > 0:
+			var capped: int = mini(attack_value, maxi(0, curr_hp - minimum)) # 保持原本体下限公式。
+			floor_intercepted = capped < attack_value and minimum > combat_minimum_hp and owner_character is Plant000Base
+			attack_value = capped
+		if combat_body_filter.is_valid():
+			attack_value = clampi(int(combat_body_filter.call(attack_value,hit_scope,receipt)),0,attack_value)
 		body_loss = mini(attack_value, curr_hp) if was_alive else 0
 		if attack_value > 0:
 			combat_hp_damaged.emit(mini(attack_value, curr_hp))
-		actual_loss = maxi(0, before_armor - attack_value) + mini(attack_value, curr_hp) if was_alive else 0
+		actual_loss = armor_loss + mini(attack_value, curr_hp) if was_alive else 0
 		if was_alive and actual_loss > 0:
 			combat_health_lost.emit(actual_loss)
+	var previous_scope: CombatHitScope = active_body_hit_scope # 保存外层结算身份。
+	active_body_hit_scope = hit_scope
 	apply_body_loss(attack_value, hit_scope.death_cause if hit_scope != null else CombatHitScope.DeathCause.NORMAL)
+	active_body_hit_scope = previous_scope
+	if floor_intercepted and not is_death:
+		CharacterSkillRuntime.report_plant_floor_intercept(owner_character as Plant000Base)
 	if receipt is Dictionary:
 		receipt["actual_loss"] = actual_loss
 		receipt["body_loss"] = body_loss
@@ -321,6 +446,18 @@ func Hp_loss(attack_value:int, _bullet_mode:BulletRegistry.AttackMode =BulletReg
 		_play_hit_sound(sfx_be_attack_body)
 
 	return curr_hp == 0
+
+## 延迟命中也按当前视口复核；退场、存档恢复等强制生命调整照常执行。
+func _can_receive_battle_view_hit() -> bool:
+	if not is_instance_valid(owner_character):
+		return true
+	# 强制退场必须完成原生死亡通知；战斗处决和卸甲不能借旁路攻击迷雾。
+	if _bypass_damage_block and owner_character.phase_allows_forced_loss():
+		return true
+	if not owner_character.phase_allows_hit():
+		return false
+	var hurt_box: HurtBoxComponent = owner_character.hurt_box_component # 正式战斗的敌方角色才主动启用视口限制。
+	return not is_instance_valid(hurt_box) or hurt_box.is_in_battle_view()
 
 ## 播放 [param kind] 的受击声，锚定本体真实受击框。原版战场仍使用同一音效池。
 func _play_hit_sound(kind: SoundManagerClass.TypeBeAttackSFX) -> void:
@@ -367,15 +504,18 @@ func resolve_damage(damage: int, bonus_damage: int = 0, bonus_cap: int = -1) -> 
 		return maxi(0, damage + (mini(bonus, bonus_cap) if bonus_cap >= 0 else bonus))
 	if is_damage_immune():
 		return 0
-	var degradation: float = (degradation_fraction + stacked_degradation_fraction
-		if _capped_degradation.is_empty() else total_degradation_fraction()) # 有具名效果时按原顺序合成。
-	var amplification: float = 1.0 + degradation + brittleness_stacks * 0.01 # 两项独立，只在承伤放大前合计。
+	var suppressed: bool = is_instance_valid(owner_character) and owner_character.negative_effects_suppressed() # 只抑制负面增伤，不改变正向防御。
+	var degradation: float = 0.0 if suppressed else total_degradation_fraction() # 临时来源与永久劣化共用有效值。
+	var amplification: float = 1.0 + degradation + (0.0 if suppressed else brittleness_stacks * 0.01 + stacked_vulnerability_fraction + temporary_vulnerability_fraction())
+	amplification *= 1.0 + CharacterSkillRuntime.cold_vulnerability_for(owner_character)
+	amplification *= 1.0 + CharacterSkillRuntime.armor_vulnerability_for(owner_character)
+	amplification *= 1.0 + CharacterSkillRuntime.boss_vulnerability_for(owner_character)
 	var amplified: int = maxi(0, roundi(float(damage + bonus) * amplification)) # 无附伤时逐值沿用旧计算。
 	if bonus > 0 and bonus_cap >= 0:
 		var primary: int = maxi(0, roundi(float(damage) * amplification)) # 本次主伤独立保留，不受附伤上限削减。
 		amplified = primary + mini(bonus_cap, maxi(0, amplified - primary))
-	if cactus_wound_stacks > 0 and (damage > 0 or bonus > 0):
-		amplified += cactus_wound_stacks # 创伤不另发受击，也不改变原有附伤的上限。
+	if not suppressed and cactus_wound_stacks > 0 and (damage > 0 or bonus > 0):
+		amplified += mini(cactus_wound_stacks, maxi(0, damage + bonus) * 2) # 微量高频伤害按本击封顶，不另发受击。
 	var unblocked: int = damage_block.reduce(amplified) if damage_block.value != 0 else amplified # 零格挡保留非负伤害。
 	if unblocked <= 0:
 		return 0
@@ -383,7 +523,21 @@ func resolve_damage(damage: int, bonus_damage: int = 0, bonus_cap: int = -1) -> 
 	if missing_health_reduction_per_percent > 0.0:
 		independent_reduction = minf(missing_health_reduction_cap,
 			missing_health_percent() * missing_health_reduction_per_percent)
-	return damage_reduction.reduce(unblocked, independent_reduction)
+	var resolved: int = damage_reduction.reduce(unblocked, independent_reduction) # 普通命中、护甲分流和预解析矩阵共用同一结果。
+	# 原生免疫、强制调整与减伤之后只结算一次；保留后续护甲、硬上限及受击回执。
+	if incoming_damage_factor != 1.0 and (incoming_damage_includes_hypno or not (owner_character is Zombie000Base and owner_character.is_hypno)):
+		resolved = maxi(0, roundi(float(resolved) * incoming_damage_factor))
+	# 余香独立乘入常规伤害，只在真正承伤者完成原减伤后结算一次。
+	var friendly_scale: float = CharacterSkillRuntime.friendly_damage_scale_for(owner_character)
+	return resolved if friendly_scale == 1.0 else roundi(float(resolved) * friendly_scale)
+
+## 植物子类可在真实致死前完整拦截本击；普通生命、僵尸和僵王不改变原行为。
+func intercept_fatal_combat_damage(_amount: int, _direct_loss: bool) -> bool:
+	return false
+
+## 当前有效的本体生命下限；植物子类可以合成限时来源，不覆盖Boss原字段。
+func effective_combat_minimum_hp() -> int:
+	return combat_minimum_hp
 
 ## [param source_id] 无敌效果的来源 ID；[param enabled] 为 true 时添加该来源，为 false 时移除。
 func set_immunity_source(source_id: int, enabled: bool) -> void:
@@ -393,16 +547,20 @@ func set_immunity_source(source_id: int, enabled: bool) -> void:
 		_immunity_sources.erase(source_id)
 	_update_damage_immunity_tint()
 
-## 返回脚本无敌或任一限时无敌来源是否仍然生效。
-func is_damage_immune() -> bool:
+## 原生无敌与战斗相位受击资格是不同的规则；只有原生无敌拥有红色状态表现。
+func has_native_damage_immunity() -> bool:
 	return damage_immune or not _immunity_sources.is_empty()
+
+func is_damage_immune() -> bool:
+	return has_native_damage_immunity() \
+		or (is_instance_valid(owner_character) and not owner_character.phase_allows_hit())
 
 
 ## 按角色的实际无敌状态同步本体滤镜，死亡时移除滤镜。
 func _update_damage_immunity_tint() -> void:
 	if not is_instance_valid(owner_character) or not is_instance_valid(owner_character.body):
 		return
-	owner_character.body.set_damage_immunity_tint(is_damage_immune() and not owner_character.is_death)
+	owner_character.body.set_damage_immunity_tint(has_native_damage_immunity() and not owner_character.is_death)
 
 
 ## [param amount] 有效格挡；独立染色通道避免与冰冻、受击和阶段颜色互相覆盖。
@@ -410,3 +568,28 @@ func _on_damage_block_changed(amount: int) -> void:
 	if is_instance_valid(owner_character) and is_instance_valid(owner_character.body):
 		owner_character.body.set_other_color(BodyCharacter.E_ChangeColors.DamageBlock,
 			Color(0.72, 1.0, 0.96) if amount > 0 else Color.WHITE)
+
+## [param amount] 主动生命成本；只扣本体，不能被护甲/减伤抵消，至少保留死亡阈值以上1生命。
+## 返回实际消耗量；不制造受击/反伤事件。
+func pay_health_cost(amount: int) -> int:
+	if amount <= 0 or is_death:
+		return 0
+	var paid: int = mini(amount, maxi(0, curr_hp - death_hp - 1))
+	if paid > 0:
+		apply_body_loss(paid)
+		signal_hp_loss.emit(curr_hp, false)
+	return paid
+
+## [param new_max] 存活单位的新上限。保留已损失生命点数；增加上限等额增加当前生命。
+## 不发受击或治疗事件，不能用上限改变复活尸体。
+func resize_combat_health(new_max: int) -> void:
+	if is_death or new_max<=death_hp or max_hp==new_max:
+		return
+	var missing: int=maxi(0,max_hp-curr_hp)
+	max_hp=new_max
+	curr_hp=clampi(new_max-missing,death_hp+1,new_max)
+	signal_hp_loss.emit(curr_hp,false)
+
+## [param damage] 已结算原生防御的伤害；[param _scope] 可选真实伤害类别。默认不增加减伤。
+func resolve_scoped_damage(damage: int,_scope: CombatHitScope) -> int:
+	return damage

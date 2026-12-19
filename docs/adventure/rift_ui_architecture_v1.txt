@@ -1,0 +1,34 @@
+时空乱流 · 正式入口与UI架构 V1
+一、正式入口
+世界地区地图第四卡 rift 位于设计坐标 [1310,207,304,184]，沿用现有地图地区选择器。
+正式可用性集中于 RiftModeAccess。完整内容构建开放正式模式；现有 release_shipping 裁剪包不含完整奇境战斗资源，因此保持隐藏，不能仅解除门禁而生成死入口。
+地图到大厅使用 SceneTransition；不新增 Loader、Autoload 或全局资源缓存。正式桌面依赖清单仅 rules 和现有地图纸，按需预备。
+正式大厅 scenes/rift/rift_lobby.tscn 复用 scenes/rift/rift_run.tscn，entry_screen=true。开始/继续在同一控制器切页；战斗直接返回运行态，不重复进入大厅。
+resources/rift/run_v1.tres 为正式权威规则入口；原 development/run_settlement_v1.tres 已迁移。数值资源未重做。保留内容身份 DEV_RIFT_SETTLEMENT_V1_16，避免已有确定性种子或存档兼容发生改变。
+旧开发探针独立使用非发奖的 run_themes_v1.tres，不再经正式地图进入。
+二、持久化
+RiftRunStorage 只负责同一档案内的 production/development 命名空间和 V16 接管。首次成功正式事务将匹配的旧 V16 活动局移入正式域；不复制可领赏对局，不迁移不匹配的旧版本；其他开发记录、历史、奖励收据和日负荷保留。
+RiftRunRepository 继续校验版本和档案身份，使用原主档事务、原子保存、奖励幂等和失败回滚。界面不得直接写档、修改权威余额或重新抽取卡牌。切场前提交计时；失败保留房间和时钟。
+三、UI组件
+scripts/rift/ui/production：
+RiftRunScreen：导航、玩家意图、事务调用、计时和场景交接。
+RiftRunView：1440×810 等比布局、顶部状态、当前页、底部操作。
+RiftRouteDesk：当前真实三选一卡；未来房间只使用卡背；不提前生成。
+RiftUiStyle/RiftUiCard/RiftRoomEmblem：共享颜色、字体、卡片及纹章；后续替换美术层，不改事务和卡牌身份。
+RiftInventoryView/RiftCardText/RiftTargetChoices：库存分页、卡牌说明、真实装配及目标选择投影。
+RiftRoomView/RiftActionSheet：房间公共壳与分步行动选择，真实报价及确认。
+RiftShopRoom/RiftForgeRoom/RiftEventRoom：商店、铁匠、事件独立页面，分别复用已冻结货架、加工规则和公开事件视图。
+RiftGrowthView：等级、试炼、主题选择。
+RiftFinalView：终局实际回执、奖励与评分详情。历史窗口复用已有轻量记录组件，按需实例化。
+RiftBattleView：战斗视图协议，正式 RiftBattleHud 与旧 RiftBattlePanel 共用；不由 UI 判定胜负。
+RiftFormationPreview：静态布阵预览，沿用原真实植物部署与撤销事务。
+四、战斗时序
+点击战斗房间卡 -> 成功保存已选房 -> 原生切场 -> 备战 -> 批量提交阵容 -> 正式战斗。
+正式 HUD 只呈现状态、当前有限卡栏与按需背包，保留战中换装及灰烬投放。战果由原生敌军清场及待执行事件规则判定。结算成功后显示真实阳光、经验、卡牌、附魔书或失去生命，0.75s真实时间后自动返回，手动提前离开亦可；失败保留重试。无奖杯拾取或额外掉落道具。Boss实际死亡、伤害和派生事件判定不绕过。
+五、性能与阶段边界
+当前为正式UI基础架构及可操作页面，不是最终美术验收版本。入口缩略图为小型程序绘制裂隙；沿用原地图框/纸。房间卡纹章程序绘制，无逐帧更新。当前以点击选择和点击部署为主，独立卡面插画、拖拽手势、战斗专属完整HUD、精细动效和手机实机布局后续制作。现有裁剪发行包的资源排除配置不在本轮改动范围。
+新UI按当前阶段建页，库存和目标分页，历史不加载回放；不预建其他房间，不提前抽卡。所有玩法数值继续使用原权威目录。
+六、验收
+隔离档案诊断 FORMAL_MIGRATION_OK / FORMAL_UI_PASS：正式规则、四地区地图目录、V16首次事务迁移、正式大厅/路线/背包实例化及HUD尺寸核对。没有宣称真实完整战斗、最终插画或移动端验收完成。
+
+既有隔离无界面回归：lazy_startup、lazy_audio、threaded_scene_loading、boot_to_menu、threaded_battle_route、lazy_toolbar_modal 均输出 PASS。formal_final 输出 FORMAL_UI_PASS。部分进程退出存在对象/资源未释放警告，未做图形过渡帧、地图真实点击、乱流完整战斗及移动端验收。证据位于 D:\Dev\PvZ\_review\rift_ui_20261125。

@@ -1,0 +1,7716 @@
+{
+  "type": "simple",
+  "id": "PlantTurkeypult_1200",
+  "res": "1200",
+  "parent": "PlantTurkeypult",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 294,
+      "id": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "path": [
+        "atlases",
+        "PlantTurkeypult_1200_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "type": "Image",
+      "slot": 18320,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_108X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_108x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 908,
+      "ay": 515,
+      "aw": 108,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18321,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_10X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_10x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 84,
+      "ay": 747,
+      "aw": 10,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18322,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_10X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_10x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 966,
+      "ay": 815,
+      "aw": 10,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18323,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_115X110",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_115x110"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 246,
+      "ay": 199,
+      "aw": 115,
+      "ah": 110,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18324,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_11X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_11x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 871,
+      "ay": 582,
+      "aw": 11,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18325,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_11X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_11x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1010,
+      "ay": 336,
+      "aw": 11,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18326,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_12X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_12x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 620,
+      "ay": 742,
+      "aw": 12,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18327,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_12X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_12x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 265,
+      "ay": 877,
+      "aw": 12,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18328,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_12X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_12x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 880,
+      "ay": 856,
+      "aw": 12,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18329,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_12X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_12x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1010,
+      "ay": 314,
+      "aw": 12,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18330,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_13X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_13x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 896,
+      "ay": 871,
+      "aw": 13,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18331,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_13X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_13x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 328,
+      "ay": 632,
+      "aw": 13,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18332,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_14X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_14x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 333,
+      "ay": 877,
+      "aw": 14,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18333,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_14X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_14x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 426,
+      "ay": 874,
+      "aw": 14,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18334,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_14X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_14x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1010,
+      "ay": 264,
+      "aw": 14,
+      "ah": 28,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18335,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_16X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_16x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 105,
+      "ay": 234,
+      "aw": 16,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18336,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_17X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_17x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 591,
+      "ay": 873,
+      "aw": 17,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18337,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_17X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_17x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1007,
+      "ay": 747,
+      "aw": 17,
+      "ah": 15,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18338,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_17X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_17x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 685,
+      "ay": 858,
+      "aw": 17,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18339,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_17X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_17x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 105,
+      "ay": 298,
+      "aw": 17,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18340,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_18X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_18x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 655,
+      "ay": 870,
+      "aw": 18,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18341,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_18X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_18x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 84,
+      "ay": 330,
+      "aw": 18,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18342,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_202X96",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_202x96"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 217,
+      "ay": 101,
+      "aw": 202,
+      "ah": 96,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18343,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_20X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_20x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 898,
+      "ay": 658,
+      "aw": 20,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18344,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_20X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_20x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 594,
+      "ay": 371,
+      "aw": 20,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18345,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_214X98",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_214x98"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 217,
+      "ay": 1,
+      "aw": 214,
+      "ah": 98,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18346,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_214X103",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_214x103"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 214,
+      "ah": 103,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18347,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_22X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_22x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 120,
+      "ay": 848,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18348,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_23X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_23x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 545,
+      "ay": 839,
+      "aw": 23,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18349,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_25X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_25x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 518,
+      "ay": 839,
+      "aw": 25,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18350,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_26X49",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_26x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 515,
+      "ay": 771,
+      "aw": 26,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18351,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_28X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_28x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 156,
+      "ay": 829,
+      "aw": 28,
+      "ah": 28,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18352,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_28X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_28x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 682,
+      "ay": 588,
+      "aw": 28,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18353,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_28X49",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_28x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 423,
+      "ay": 763,
+      "aw": 28,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18354,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_35X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_35x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 689,
+      "ay": 795,
+      "aw": 35,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18355,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_39X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_39x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 84,
+      "ay": 763,
+      "aw": 39,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18356,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_40X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_40x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 201,
+      "ay": 616,
+      "aw": 40,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18357,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_40X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_40x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 351,
+      "ay": 763,
+      "aw": 40,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18358,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_40X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_40x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 309,
+      "ay": 734,
+      "aw": 40,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18359,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_43X51",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_43x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 681,
+      "aw": 43,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18360,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_47X30",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_47x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 762,
+      "ay": 756,
+      "aw": 47,
+      "ah": 30,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18361,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_49X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_49x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 291,
+      "ay": 650,
+      "aw": 49,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18362,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_51X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_51x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 849,
+      "ay": 341,
+      "aw": 51,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18363,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_51X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_51x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 649,
+      "ay": 659,
+      "aw": 51,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18364,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_55X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_55x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 336,
+      "ay": 468,
+      "aw": 55,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18365,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_56X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_56x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 950,
+      "ay": 619,
+      "aw": 56,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18366,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_57X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_57x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 48,
+      "ay": 653,
+      "aw": 57,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18367,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_61X53",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_61x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 563,
+      "aw": 61,
+      "ah": 53,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18368,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_61X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_61x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 961,
+      "ay": 1,
+      "aw": 61,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18369,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_6X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_6x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 902,
+      "ay": 341,
+      "aw": 6,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18370,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_74X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_74x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 309,
+      "ay": 705,
+      "aw": 74,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18371,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_74X60",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_74x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 402,
+      "ay": 466,
+      "aw": 74,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18372,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_80X97",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_80x97"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 363,
+      "ay": 282,
+      "aw": 80,
+      "ah": 97,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18373,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_8X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_8x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 583,
+      "ay": 451,
+      "aw": 8,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18374,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_8X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_8x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 466,
+      "ay": 562,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18375,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_8X8_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_8x8_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 571,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18376,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_8X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_8x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 466,
+      "ay": 528,
+      "aw": 8,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18377,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_97X96",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_97x96"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 911,
+      "ay": 264,
+      "aw": 97,
+      "ah": 96,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18378,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_9X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_9x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 433,
+      "aw": 9,
+      "ah": 9,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18379,
+      "id": "IMAGE_PLANT_TURKEYPULT_TURKEYPULT_9X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "turkeypult",
+        "turkeypult_9x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 375,
+      "aw": 9,
+      "ah": 12,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18380,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_10X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_10x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 207,
+      "ay": 876,
+      "aw": 10,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18381,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_10X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_10x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 504,
+      "ay": 846,
+      "aw": 10,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18382,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_119X119",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_119x119"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 790,
+      "ay": 154,
+      "aw": 119,
+      "ah": 119,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18383,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_11X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_11x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 556,
+      "ay": 872,
+      "aw": 11,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18384,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_11X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_11x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 48,
+      "ay": 618,
+      "aw": 11,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18385,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_11X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_11x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 835,
+      "ay": 394,
+      "aw": 11,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18386,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_122X126",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_122x126"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 421,
+      "ay": 154,
+      "aw": 122,
+      "ah": 126,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18387,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_130X151",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_130x151"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 565,
+      "ay": 1,
+      "aw": 130,
+      "ah": 151,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18388,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_132X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_132x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 413,
+      "aw": 132,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18389,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_14X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_14x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 819,
+      "ay": 871,
+      "aw": 14,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18390,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_15X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_15x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 219,
+      "ay": 876,
+      "aw": 15,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18391,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_15X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_15x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 769,
+      "ay": 871,
+      "aw": 15,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18392,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_15X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_15x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 504,
+      "ay": 870,
+      "aw": 15,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18393,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_15X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_15x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 726,
+      "ay": 869,
+      "aw": 15,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18394,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_15X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_15x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1008,
+      "ay": 618,
+      "aw": 15,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18395,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_16X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_16x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 873,
+      "aw": 16,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18396,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_16X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_16x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 619,
+      "ay": 862,
+      "aw": 16,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18397,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_17X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_17x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 19,
+      "ay": 875,
+      "aw": 17,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18398,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_17X26",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_17x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 888,
+      "ay": 520,
+      "aw": 17,
+      "ah": 26,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18399,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_18X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_18x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 580,
+      "ay": 742,
+      "aw": 18,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18400,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_18X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_18x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 114,
+      "ay": 872,
+      "aw": 18,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18401,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_18X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_18x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1006,
+      "ay": 811,
+      "aw": 18,
+      "ah": 20,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18402,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_20X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_20x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 518,
+      "ay": 822,
+      "aw": 20,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18403,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_20X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_20x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 216,
+      "ay": 855,
+      "aw": 20,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18404,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_20X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_20x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 455,
+      "ay": 850,
+      "aw": 20,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18405,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_21X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_21x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 199,
+      "ay": 556,
+      "aw": 21,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18406,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_21X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_21x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 386,
+      "ay": 847,
+      "aw": 21,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18407,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_22X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_22x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 626,
+      "ay": 572,
+      "aw": 22,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18408,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_22X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_22x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 807,
+      "ay": 847,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18409,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_23X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_23x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 726,
+      "ay": 795,
+      "aw": 23,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18410,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_24X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_24x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 324,
+      "ay": 864,
+      "aw": 24,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18411,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_24X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_24x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 966,
+      "ay": 836,
+      "aw": 24,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18412,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_24X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_24x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 256,
+      "ay": 815,
+      "aw": 24,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18413,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_25X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_25x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 896,
+      "ay": 844,
+      "aw": 25,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18414,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_25X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_25x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 635,
+      "ay": 792,
+      "aw": 25,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18415,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_26X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_26x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 649,
+      "ay": 644,
+      "aw": 26,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18416,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_28X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_28x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 260,
+      "ay": 682,
+      "aw": 28,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18417,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_28X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_28x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 331,
+      "ay": 835,
+      "aw": 28,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18418,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_30X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_30x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 751,
+      "ay": 824,
+      "aw": 30,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18419,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_30X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_30x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 75,
+      "ay": 801,
+      "aw": 30,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18420,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_31X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_31x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 84,
+      "ay": 399,
+      "aw": 31,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18421,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_31X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_31x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 379,
+      "ay": 814,
+      "aw": 31,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18422,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_32X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_32x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 898,
+      "ay": 704,
+      "aw": 32,
+      "ah": 65,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18423,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_33X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_33x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 160,
+      "ay": 793,
+      "aw": 33,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18424,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_35X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_35x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 598,
+      "ay": 778,
+      "aw": 35,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18425,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_35X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_35x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 178,
+      "ay": 720,
+      "aw": 35,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18426,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_35X54",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_35x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 816,
+      "ay": 708,
+      "aw": 35,
+      "ah": 54,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18427,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_36X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_36x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 984,
+      "ay": 445,
+      "aw": 36,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18428,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_37X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_37x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 833,
+      "ay": 820,
+      "aw": 37,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18429,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_39X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_39x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 680,
+      "ay": 753,
+      "aw": 39,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18430,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_42X42",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_42x42"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 724,
+      "ay": 712,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18431,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_42X42_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_42x42_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 768,
+      "ay": 712,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18432,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_47X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_47x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 282,
+      "ay": 826,
+      "aw": 47,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18433,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_47X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_47x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 241,
+      "ay": 789,
+      "aw": 47,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18434,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_47X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_47x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 72,
+      "ay": 500,
+      "aw": 47,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18435,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_48X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_48x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 415,
+      "ay": 669,
+      "aw": 48,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18436,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_49X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_49x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 529,
+      "ay": 700,
+      "aw": 49,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18437,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_50X66",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_50x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 888,
+      "ay": 551,
+      "aw": 50,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18438,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_52X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_52x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 844,
+      "ay": 658,
+      "aw": 52,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18439,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_53X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_53x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 292,
+      "ay": 776,
+      "aw": 53,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18440,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_53X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_53x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 475,
+      "ay": 648,
+      "aw": 53,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18441,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_55X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_55x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 849,
+      "ay": 275,
+      "aw": 55,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18442,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_56X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_56x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 125,
+      "ay": 768,
+      "aw": 56,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18443,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_5X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_5x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 826,
+      "ay": 464,
+      "aw": 5,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18444,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_5X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_5x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 329,
+      "ay": 404,
+      "aw": 5,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18445,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_60X60",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_60x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 752,
+      "ay": 524,
+      "aw": 60,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18446,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_62X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_62x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 196,
+      "ay": 682,
+      "aw": 62,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18447,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_65X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_65x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 759,
+      "ay": 448,
+      "aw": 65,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18448,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_68X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_68x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 499,
+      "ay": 746,
+      "aw": 68,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18449,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_69X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_69x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 583,
+      "ay": 509,
+      "aw": 69,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18450,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_69X93",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_69x93"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 688,
+      "ay": 365,
+      "aw": 69,
+      "ah": 93,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18451,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_74X68",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_74x68"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 908,
+      "ay": 445,
+      "aw": 74,
+      "ah": 68,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18452,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_77X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_77x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 682,
+      "ay": 620,
+      "aw": 77,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18453,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_7X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_7x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 725,
+      "ay": 578,
+      "aw": 7,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18454,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_80X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_80x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 246,
+      "ay": 612,
+      "aw": 80,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18455,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_81X81",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_81x81"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 849,
+      "ay": 362,
+      "aw": 81,
+      "ah": 81,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18456,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_84X87",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_84x87"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 445,
+      "ay": 282,
+      "aw": 84,
+      "ah": 87,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18457,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_89X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_89x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 64,
+      "ay": 577,
+      "aw": 89,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18458,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_8X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_8x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 466,
+      "ay": 542,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18459,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_8X8_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_8x8_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 551,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18460,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_8X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_8x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 123,
+      "ay": 458,
+      "aw": 8,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18461,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_96X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_96x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 716,
+      "ay": 586,
+      "aw": 96,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18462,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_TURKEYPULT_PLANTFOOD_TURKEY_AVATAR_9X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_avatar",
+        "turkeypult_plantfood_turkey_avatar_9x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 421,
+      "ay": 118,
+      "aw": 9,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18463,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_10X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_10x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 236,
+      "ay": 876,
+      "aw": 10,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18464,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_10X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_10x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 350,
+      "ay": 872,
+      "aw": 10,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18465,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_119X119",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_119x119"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 125,
+      "ay": 199,
+      "aw": 119,
+      "ah": 119,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18466,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_11X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_11x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 382,
+      "ay": 873,
+      "aw": 11,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18467,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_11X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_11x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 783,
+      "ay": 824,
+      "aw": 11,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18468,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_11X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_11x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 835,
+      "ay": 416,
+      "aw": 11,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18469,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_122X126",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_122x126"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 545,
+      "ay": 154,
+      "aw": 122,
+      "ah": 126,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18470,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_130X151",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_130x151"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 697,
+      "ay": 1,
+      "aw": 130,
+      "ah": 151,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18471,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_132X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_132x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 135,
+      "ay": 439,
+      "aw": 132,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18472,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_14X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_14x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 835,
+      "ay": 871,
+      "aw": 14,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18473,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_15X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_15x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 298,
+      "ay": 876,
+      "aw": 15,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18474,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_15X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_15x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 786,
+      "ay": 871,
+      "aw": 15,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18475,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_15X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_15x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 521,
+      "ay": 870,
+      "aw": 15,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18476,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_15X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_15x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 969,
+      "ay": 869,
+      "aw": 15,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18477,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_15X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_15x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1008,
+      "ay": 640,
+      "aw": 15,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18478,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_16X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_16x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 395,
+      "ay": 873,
+      "aw": 16,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18479,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_16X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_16x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 637,
+      "ay": 862,
+      "aw": 16,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18480,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_17X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_17x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 569,
+      "ay": 875,
+      "aw": 17,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18481,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_17X26",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_17x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1007,
+      "ay": 719,
+      "aw": 17,
+      "ah": 26,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18482,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_18X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_18x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 600,
+      "ay": 742,
+      "aw": 18,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18483,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_18X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_18x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 362,
+      "ay": 872,
+      "aw": 18,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18484,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_18X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_18x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 260,
+      "ay": 855,
+      "aw": 18,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18485,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_20X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_20x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 923,
+      "ay": 866,
+      "aw": 20,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18486,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_20X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_20x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 238,
+      "ay": 855,
+      "aw": 20,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18487,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_20X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_20x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 747,
+      "ay": 853,
+      "aw": 20,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18488,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_21X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_21x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 409,
+      "ay": 847,
+      "aw": 21,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18489,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_22X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_22x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 844,
+      "ay": 639,
+      "aw": 22,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18490,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_22X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_22x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 96,
+      "ay": 848,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18491,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_23X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_23x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 902,
+      "ay": 797,
+      "aw": 23,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18492,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_24X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_24x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 50,
+      "ay": 865,
+      "aw": 24,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18493,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_24X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_24x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 992,
+      "ay": 836,
+      "aw": 24,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18494,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_24X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_24x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 575,
+      "ay": 815,
+      "aw": 24,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18495,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_25X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_25x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 846,
+      "aw": 25,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18496,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_25X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_25x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 662,
+      "ay": 792,
+      "aw": 25,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18497,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_26X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_26x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 591,
+      "ay": 858,
+      "aw": 26,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18498,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_28X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_28x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 429,
+      "ay": 719,
+      "aw": 28,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18499,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_28X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_28x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 66,
+      "ay": 836,
+      "aw": 28,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18500,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_30X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_30x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 34,
+      "ay": 825,
+      "aw": 30,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18501,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_30X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_30x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 543,
+      "ay": 804,
+      "aw": 30,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18502,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_31X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_31x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 930,
+      "ay": 771,
+      "aw": 31,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18503,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_31X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_31x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 412,
+      "ay": 814,
+      "aw": 31,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18504,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_32X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_32x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 932,
+      "ay": 704,
+      "aw": 32,
+      "ah": 65,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18505,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_33X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_33x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 195,
+      "ay": 793,
+      "aw": 33,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18506,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_35X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_35x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 38,
+      "ay": 788,
+      "aw": 35,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18507,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_35X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_35x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 215,
+      "ay": 720,
+      "aw": 35,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18508,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_35X54",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_35x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 853,
+      "ay": 708,
+      "aw": 35,
+      "ah": 54,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18509,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_36X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_36x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 107,
+      "ay": 653,
+      "aw": 36,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18510,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_37X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_37x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 479,
+      "ay": 822,
+      "aw": 37,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18511,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_39X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_39x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 721,
+      "ay": 756,
+      "aw": 39,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18512,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_42X42",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_42x42"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 97,
+      "ay": 719,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18513,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_42X42_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_42x42_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 385,
+      "ay": 719,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18514,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_47X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_47x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 107,
+      "ay": 829,
+      "aw": 47,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18515,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_47X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_47x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 930,
+      "ay": 789,
+      "aw": 47,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18516,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_47X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_47x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 365,
+      "ay": 528,
+      "aw": 47,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18517,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_48X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_48x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 973,
+      "ay": 669,
+      "aw": 48,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18518,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_49X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_49x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 46,
+      "ay": 701,
+      "aw": 49,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18519,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_50X66",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_50x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 940,
+      "ay": 551,
+      "aw": 50,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18520,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_53X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_53x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 543,
+      "ay": 778,
+      "aw": 53,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18521,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_53X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_53x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 530,
+      "ay": 648,
+      "aw": 53,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18522,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_55X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_55x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 478,
+      "ay": 527,
+      "aw": 55,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18523,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_56X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_56x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 183,
+      "ay": 768,
+      "aw": 56,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18524,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_5X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_5x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 393,
+      "ay": 468,
+      "aw": 5,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18525,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_5X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_5x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 329,
+      "ay": 414,
+      "aw": 5,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18526,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_60X60",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_60x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 654,
+      "ay": 526,
+      "aw": 60,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18527,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_62X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_62x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 465,
+      "ay": 700,
+      "aw": 62,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18528,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_65X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_65x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 516,
+      "ay": 451,
+      "aw": 65,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18529,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_68X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_68x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 569,
+      "ay": 753,
+      "aw": 68,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18530,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_69X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_69x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 223,
+      "ay": 515,
+      "aw": 69,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18531,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_69X93",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_69x93"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 445,
+      "ay": 371,
+      "aw": 69,
+      "ah": 93,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18532,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_77X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_77x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 396,
+      "ay": 630,
+      "aw": 77,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18533,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_7X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_7x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 734,
+      "ay": 578,
+      "aw": 7,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18534,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_80X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_80x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 64,
+      "ay": 615,
+      "aw": 80,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18535,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_81X81",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_81x81"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 932,
+      "ay": 362,
+      "aw": 81,
+      "ah": 81,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18536,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_84X87",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_84x87"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 531,
+      "ay": 282,
+      "aw": 84,
+      "ah": 87,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18537,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_89X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_89x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 155,
+      "ay": 578,
+      "aw": 89,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18538,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_8X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_8x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 466,
+      "ay": 552,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18539,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_8X8_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_8x8_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 561,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18540,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_8X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_8x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 524,
+      "aw": 8,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18541,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_96X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_96x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 414,
+      "ay": 596,
+      "aw": 96,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18542,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_LV5_TURKEYPULT_PLANTFOOD_TURKEY_LV5_9X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey_lv5",
+        "turkeypult_plantfood_turkey_lv5_9x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 421,
+      "ay": 135,
+      "aw": 9,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18543,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_10X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_10x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 442,
+      "ay": 874,
+      "aw": 10,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18544,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_10X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_10x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 216,
+      "ay": 829,
+      "aw": 10,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18545,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_119X119",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_119x119"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 669,
+      "ay": 154,
+      "aw": 119,
+      "ah": 119,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18546,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_11X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_11x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 769,
+      "ay": 853,
+      "aw": 11,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18547,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_11X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_11x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 328,
+      "ay": 612,
+      "aw": 11,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18548,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_11X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_11x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 835,
+      "ay": 372,
+      "aw": 11,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18549,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_122X126",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_122x126"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 106,
+      "aw": 122,
+      "ah": 126,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18550,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_130X151",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_130x151"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 433,
+      "ay": 1,
+      "aw": 130,
+      "ah": 151,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18551,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_132X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_132x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 195,
+      "ay": 394,
+      "aw": 132,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18552,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_14X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_14x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 871,
+      "ay": 604,
+      "aw": 14,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18553,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_15X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_15x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 361,
+      "ay": 835,
+      "aw": 15,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18554,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_15X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_15x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 477,
+      "ay": 871,
+      "aw": 15,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18555,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_15X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_15x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1003,
+      "ay": 869,
+      "aw": 15,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18556,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_15X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_15x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 107,
+      "ay": 801,
+      "aw": 15,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18557,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_15X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_15x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 396,
+      "ay": 604,
+      "aw": 15,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18558,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_16X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_16x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 538,
+      "ay": 872,
+      "aw": 16,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18559,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_16X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_16x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 162,
+      "ay": 859,
+      "aw": 16,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18560,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_17X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_17x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 575,
+      "ay": 804,
+      "aw": 17,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18561,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_17X26",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_17x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 594,
+      "ay": 407,
+      "aw": 17,
+      "ah": 26,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18562,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_18X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_18x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 920,
+      "ay": 658,
+      "aw": 18,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18563,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_18X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_18x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 94,
+      "ay": 872,
+      "aw": 18,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18564,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_18X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_18x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1006,
+      "ay": 789,
+      "aw": 18,
+      "ah": 20,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18565,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_19X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_19x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 570,
+      "ay": 855,
+      "aw": 19,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18566,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_20X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_20x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 512,
+      "ay": 593,
+      "aw": 20,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18567,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_20X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_20x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 28,
+      "ay": 854,
+      "aw": 20,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18568,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_20X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_20x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 594,
+      "ay": 435,
+      "aw": 20,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18569,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_21X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_21x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 199,
+      "ay": 530,
+      "aw": 21,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18570,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_22X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_22x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 396,
+      "ay": 265,
+      "aw": 22,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18571,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_22X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_22x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 783,
+      "ay": 847,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18572,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_23X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_23x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 337,
+      "ay": 311,
+      "aw": 23,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18573,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_24X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_24x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 298,
+      "ay": 863,
+      "aw": 24,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18574,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_24X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_24x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 816,
+      "ay": 674,
+      "aw": 24,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18575,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_24X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_24x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 230,
+      "ay": 815,
+      "aw": 24,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18576,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_25X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_25x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 833,
+      "ay": 844,
+      "aw": 25,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18577,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_25X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_25x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 979,
+      "ay": 789,
+      "aw": 25,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18578,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_26X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_26x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 654,
+      "ay": 509,
+      "aw": 26,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18579,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_28X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_28x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 402,
+      "ay": 447,
+      "aw": 28,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18580,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_28X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_28x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 186,
+      "ay": 829,
+      "aw": 28,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18581,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_30X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_30x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 351,
+      "ay": 734,
+      "aw": 30,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18582,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_30X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_30x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 347,
+      "ay": 800,
+      "aw": 30,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18583,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_31X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_31x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 363,
+      "ay": 265,
+      "aw": 31,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18584,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_31X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_31x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 813,
+      "aw": 31,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18585,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_32X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_32x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 992,
+      "ay": 551,
+      "aw": 32,
+      "ah": 65,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18586,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_33X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_33x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 125,
+      "ay": 793,
+      "aw": 33,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18587,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_35X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_35x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 776,
+      "aw": 35,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18588,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_35X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_35x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 141,
+      "ay": 720,
+      "aw": 35,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18589,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_35X54",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_35x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 478,
+      "ay": 466,
+      "aw": 35,
+      "ah": 54,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18590,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_36X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_36x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 402,
+      "ay": 381,
+      "aw": 36,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18591,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_37X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_37x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 927,
+      "ay": 815,
+      "aw": 37,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18592,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_39X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_39x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 639,
+      "ay": 753,
+      "aw": 39,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18593,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_42X42",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_42x42"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 636,
+      "ay": 709,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18594,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_42X42_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_42x42_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 680,
+      "ay": 709,
+      "aw": 42,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18595,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_47X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_47x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 761,
+      "ay": 620,
+      "aw": 47,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18596,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_47X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_47x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 800,
+      "ay": 788,
+      "aw": 47,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18597,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_47X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_47x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 260,
+      "ay": 702,
+      "aw": 47,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18598,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_47X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_47x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 617,
+      "ay": 282,
+      "aw": 47,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18599,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_48X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_48x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 702,
+      "ay": 659,
+      "aw": 48,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18600,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_49X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_49x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 585,
+      "ay": 696,
+      "aw": 49,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18601,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_50X66",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_50x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 414,
+      "ay": 528,
+      "aw": 50,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18602,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_53X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_53x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 875,
+      "ay": 771,
+      "aw": 53,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18603,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_53X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_53x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 594,
+      "ay": 644,
+      "aw": 53,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18604,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_55X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_55x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 363,
+      "ay": 199,
+      "aw": 55,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18605,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_56X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_56x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 966,
+      "ay": 764,
+      "aw": 56,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18606,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_5X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_5x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 329,
+      "ay": 424,
+      "aw": 5,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18607,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_5X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_5x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 329,
+      "ay": 394,
+      "aw": 5,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18608,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_60X60",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_60x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 826,
+      "ay": 520,
+      "aw": 60,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18609,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_62X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_62x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 752,
+      "ay": 674,
+      "aw": 62,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18610,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_65X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_65x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 269,
+      "ay": 439,
+      "aw": 65,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18611,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_67X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_67x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 683,
+      "ay": 460,
+      "aw": 67,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18612,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_68X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_68x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 429,
+      "ay": 738,
+      "aw": 68,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18613,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_69X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_69x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 500,
+      "aw": 69,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18614,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_69X93",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_69x93"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 617,
+      "ay": 365,
+      "aw": 69,
+      "ah": 93,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18615,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_77X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_77x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 871,
+      "ay": 619,
+      "aw": 77,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18616,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_7X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_7x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 716,
+      "ay": 578,
+      "aw": 7,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18617,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_7X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_7x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 466,
+      "ay": 572,
+      "aw": 7,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18618,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_80X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_80x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 512,
+      "ay": 610,
+      "aw": 80,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18619,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_81X81",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_81x81"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 330,
+      "aw": 81,
+      "ah": 81,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18620,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_84X87",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_84x87"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 125,
+      "ay": 106,
+      "aw": 84,
+      "ah": 87,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18621,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_89X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_89x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 535,
+      "ay": 572,
+      "aw": 89,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18622,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_8X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_8x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 123,
+      "ay": 472,
+      "aw": 8,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18623,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_8X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_8x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 419,
+      "aw": 8,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18624,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_96X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_96x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 246,
+      "ay": 578,
+      "aw": 96,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18625,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PLANTFOOD_TURKEY_TURKEYPULT_PLANTFOOD_TURKEY_9X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_plantfood_turkey",
+        "turkeypult_plantfood_turkey_9x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 421,
+      "ay": 101,
+      "aw": 9,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18626,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_PLANTFOOD_AVATAR_TURKEYPULT_PROJECTILE_PLANTFOOD_AVATAR_102X94",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile_plantfood_avatar",
+        "turkeypult_projectile_plantfood_avatar_102x94"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 234,
+      "aw": 102,
+      "ah": 94,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18627,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_PLANTFOOD_AVATAR_TURKEYPULT_PROJECTILE_PLANTFOOD_AVATAR_39X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile_plantfood_avatar",
+        "turkeypult_projectile_plantfood_avatar_39x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 966,
+      "ay": 719,
+      "aw": 39,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18628,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_PLANTFOOD_TURKEYPULT_PROJECTILE_PLANTFOOD_92X88",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile_plantfood",
+        "turkeypult_projectile_plantfood_92x88"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 669,
+      "ay": 275,
+      "aw": 92,
+      "ah": 88,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18629,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_10X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_10x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 432,
+      "ay": 447,
+      "aw": 10,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18630,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_15X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_15x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 117,
+      "ay": 399,
+      "aw": 15,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18631,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_16X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_16x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 76,
+      "ay": 865,
+      "aw": 16,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18632,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_16X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_16x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 280,
+      "ay": 863,
+      "aw": 16,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18633,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_18X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_18x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 860,
+      "ay": 856,
+      "aw": 18,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18634,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_26X49",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_26x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 487,
+      "ay": 771,
+      "aw": 26,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18635,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_28X49",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_28x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 393,
+      "ay": 763,
+      "aw": 28,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18636,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_40X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_40x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 734,
+      "aw": 40,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18637,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_71X73",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_71x73"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 835,
+      "ay": 445,
+      "aw": 71,
+      "ah": 73,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18638,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_88X77",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_88x77"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 105,
+      "ay": 320,
+      "aw": 88,
+      "ah": 77,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18639,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_PROJECTILE_TURKEYPULT_PROJECTILE_89X81",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_projectile",
+        "turkeypult_projectile_89x81"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 246,
+      "ay": 311,
+      "aw": 89,
+      "ah": 81,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18640,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_108X108",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_108x108"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 911,
+      "ay": 154,
+      "aw": 108,
+      "ah": 108,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18641,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_10X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_10x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 636,
+      "ay": 696,
+      "aw": 10,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18642,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_11X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_11x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 292,
+      "ay": 766,
+      "aw": 11,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18643,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_11X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_11x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 864,
+      "ay": 877,
+      "aw": 11,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18644,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_11X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_11x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 851,
+      "ay": 877,
+      "aw": 11,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18645,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_11X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_11x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 379,
+      "ay": 800,
+      "aw": 11,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18646,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_11X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_11x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 413,
+      "ay": 873,
+      "aw": 11,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18647,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_120X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_120x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 458,
+      "aw": 120,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18648,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_130X151",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_130x151"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 829,
+      "ay": 1,
+      "aw": 130,
+      "ah": 151,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18649,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_13X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_13x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 48,
+      "ay": 638,
+      "aw": 13,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18650,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_14X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_14x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 880,
+      "ay": 871,
+      "aw": 14,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18651,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_14X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_14x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 803,
+      "ay": 871,
+      "aw": 14,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18652,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_14X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_14x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 292,
+      "ay": 749,
+      "aw": 14,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18653,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_14X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_14x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1010,
+      "ay": 294,
+      "aw": 14,
+      "ah": 18,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 18654,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_15X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_15x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 743,
+      "ay": 876,
+      "aw": 15,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18655,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_15X10_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_15x10_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 248,
+      "ay": 877,
+      "aw": 15,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18656,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_15X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_15x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 986,
+      "ay": 869,
+      "aw": 15,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18657,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_16X8",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_16x8"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 675,
+      "ay": 877,
+      "aw": 16,
+      "ah": 8,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18658,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_16X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_16x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 315,
+      "ay": 877,
+      "aw": 16,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18659,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_16X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_16x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 144,
+      "ay": 859,
+      "aw": 16,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18660,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_16X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_16x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 344,
+      "ay": 578,
+      "aw": 16,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18661,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_16X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_16x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 84,
+      "ay": 366,
+      "aw": 16,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18662,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_17X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_17x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 455,
+      "ay": 873,
+      "aw": 17,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18663,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_17X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_17x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 105,
+      "ay": 267,
+      "aw": 17,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18664,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_19X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_19x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 186,
+      "ay": 858,
+      "aw": 19,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18665,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_20X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_20x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 704,
+      "ay": 869,
+      "aw": 20,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18666,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_21X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_21x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 337,
+      "ay": 358,
+      "aw": 21,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18667,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_21X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_21x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 432,
+      "ay": 850,
+      "aw": 21,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18668,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_22X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_22x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 945,
+      "ay": 869,
+      "aw": 22,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18669,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_22X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_22x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 661,
+      "ay": 839,
+      "aw": 22,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18670,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_22X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_22x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 872,
+      "ay": 820,
+      "aw": 22,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18671,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_22X41",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_22x41"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 601,
+      "ay": 815,
+      "aw": 22,
+      "ah": 41,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18672,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_23X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_23x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 479,
+      "ay": 846,
+      "aw": 23,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18673,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_23X23_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_23x23_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 361,
+      "ay": 847,
+      "aw": 23,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18674,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_24X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_24x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 385,
+      "ay": 705,
+      "aw": 24,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18675,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_24X41",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_24x41"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 453,
+      "ay": 807,
+      "aw": 24,
+      "ah": 41,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18676,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_26X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_26x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 475,
+      "ay": 630,
+      "aw": 26,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18677,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_26X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_26x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 719,
+      "ay": 842,
+      "aw": 26,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18678,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_27X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_27x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 594,
+      "ay": 610,
+      "aw": 27,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18679,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_28X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_28x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 365,
+      "ay": 515,
+      "aw": 28,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18680,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_28X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_28x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 927,
+      "ay": 839,
+      "aw": 28,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18681,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_28X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_28x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 689,
+      "ay": 828,
+      "aw": 28,
+      "ah": 28,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18682,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_31X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_31x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 800,
+      "ay": 814,
+      "aw": 31,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18683,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_32X42",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_32x42"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 453,
+      "ay": 763,
+      "aw": 32,
+      "ah": 42,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18684,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_32X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_32x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 716,
+      "ay": 526,
+      "aw": 32,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18685,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_34X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_34x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 625,
+      "ay": 839,
+      "aw": 34,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18686,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_36X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_36x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 762,
+      "ay": 788,
+      "aw": 36,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18687,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_38X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_38x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 252,
+      "ay": 749,
+      "aw": 38,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18688,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_39X39",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_39x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 43,
+      "ay": 747,
+      "aw": 39,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18689,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_43X16",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_43x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 282,
+      "ay": 845,
+      "aw": 43,
+      "ah": 16,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18690,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_43X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_43x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 223,
+      "ay": 484,
+      "aw": 43,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18691,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_44X69",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_44x69"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 195,
+      "ay": 320,
+      "aw": 44,
+      "ah": 69,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18692,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_45X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_45x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 535,
+      "ay": 527,
+      "aw": 45,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18693,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_45X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_45x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1,
+      "ay": 618,
+      "aw": 45,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18694,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_48X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_48x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 290,
+      "ay": 802,
+      "aw": 48,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18695,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_49X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_49x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 145,
+      "ay": 672,
+      "aw": 49,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18696,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_50X58",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_50x58"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 344,
+      "ay": 604,
+      "aw": 50,
+      "ah": 58,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18697,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_51X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_51x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 849,
+      "ay": 797,
+      "aw": 51,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18698,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_53X54",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_53x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 146,
+      "ay": 616,
+      "aw": 53,
+      "ah": 54,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18699,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_54X54",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_54x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 626,
+      "ay": 588,
+      "aw": 54,
+      "ah": 54,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18700,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_55X55",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_55x55"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 582,
+      "aw": 55,
+      "ah": 55,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18701,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_57X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_57x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 135,
+      "ay": 399,
+      "aw": 57,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18702,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_5X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_5x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 826,
+      "ay": 472,
+      "aw": 5,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18703,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_60X68",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_60x68"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 961,
+      "ay": 77,
+      "aw": 60,
+      "ah": 68,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18704,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_62X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_62x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 811,
+      "ay": 764,
+      "aw": 62,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18705,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_63X85",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_63x85"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 337,
+      "ay": 381,
+      "aw": 63,
+      "ah": 85,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18706,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_69X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_69x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 294,
+      "ay": 515,
+      "aw": 69,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18707,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_6X5",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_6x5"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 961,
+      "ay": 147,
+      "aw": 6,
+      "ah": 5,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18708,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_6X6",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_6x6"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 826,
+      "ay": 448,
+      "aw": 6,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18709,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_6X6_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_6x6_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 826,
+      "ay": 456,
+      "aw": 6,
+      "ah": 6,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18710,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_6X7",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_6x7"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 902,
+      "ay": 351,
+      "aw": 6,
+      "ah": 7,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18711,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_71X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_71x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 342,
+      "ay": 669,
+      "aw": 71,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18712,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_73X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_73x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 898,
+      "ay": 669,
+      "aw": 73,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18713,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_74X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_74x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 759,
+      "ay": 372,
+      "aw": 74,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18714,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_76X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_76x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 121,
+      "ay": 530,
+      "aw": 76,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18715,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_76X78",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_76x78"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 516,
+      "ay": 371,
+      "aw": 76,
+      "ah": 78,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18716,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_7X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_7x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 814,
+      "ay": 538,
+      "aw": 7,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18717,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_81X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_81x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 761,
+      "ay": 639,
+      "aw": 81,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18718,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_84X95",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_84x95"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 763,
+      "ay": 275,
+      "aw": 84,
+      "ah": 95,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18719,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_88X30",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_88x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 201,
+      "ay": 650,
+      "aw": 88,
+      "ah": 30,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18720,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_8X13",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_8x13"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 389,
+      "aw": 8,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18721,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_8X13_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_8x13_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 404,
+      "aw": 8,
+      "ah": 13,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18722,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_98X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_98x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 123,
+      "ay": 484,
+      "aw": 98,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18723,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_98X47",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_98x47"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 583,
+      "ay": 460,
+      "aw": 98,
+      "ah": 47,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 18724,
+      "id": "IMAGE_EFFECTS_TURKEYPULT_TURKEY_TURKEYPULT_TURKEY_9X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "turkeypult_turkey",
+        "turkeypult_turkey_9x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTTURKEYPULT_1200_00",
+      "ax": 1015,
+      "ay": 359,
+      "aw": 9,
+      "ah": 14,
+      "aflags": 13
+    }
+  ]
+}

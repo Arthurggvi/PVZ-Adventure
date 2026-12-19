@@ -142,6 +142,8 @@ float owner_mask(vec2 screen_uv) {
 	return 1.0;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	if (beam.g <= 0.0 && beam.b <= 0.0) {
 		discard; // 已离开场地的实例不再计算柱身和地面反光。
@@ -157,6 +159,6 @@ void fragment() {
 		}
 		COLOR = foot; // 石砖批次在角色下方，进入同一世界光场。
 	} else {
-		COLOR = shaft_color(impact, recoil) * owner_mask(SCREEN_UV);
+		COLOR = shaft_color(impact, recoil) * owner_mask(game_uv(SCREEN_UV));
 	}
 }

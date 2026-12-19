@@ -4,8 +4,15 @@ class_name Plant051Bloomerang
 
 ## 按出战星级冻结投掷和命中音色。
 const Audio = preload("res://scripts/character/plant/bloomerang_audio.gd")
+## 实际离手参数进入已有相位队列，而不是提前实例化冻结的镖。
+const PhaseShot = preload("res://scripts/character/plant/bloomerang_phase_shot.gd")
+const Deferred = preload("res://scripts/battle/phase_deferred_call.gd")
+## 原生翻帧时跟随花冠的转职帽子。
+const PromotionArt = preload("res://scripts/adventure/plant_art/adventure_bloomerang_promotion_art.gd")
 ## 幂等保存本株已选转职事件，不修改原始卡片或其他植物。
 var _rules: Dictionary = {}
+## 外部武器使用原生动作和索敌时，不同时启动本物种自然攻击周期。
+var external_weapon: bool=false
 ## 唯一自然攻击时钟，动画中断和接镖均不能把它锁死。
 var _cycle: BloomerangAttackCycle = BloomerangAttackCycle.new()
 ## 本次自然事务的冻结战斗身份及伤害配置；结束或取消时释放。
@@ -53,10 +60,12 @@ func _enter_tree() -> void:
 
 ## 正常出战才建立机械状态；展示和花园仍只播放原待机动作。
 func _ready() -> void:
+	if plant_spawn_profile != null:
+		PromotionArt.apply_to_body($Body/BodyCorrect, plant_spawn_profile.promotion_tier())
 	super()
 	_animation.animation_finished.connect(_on_animation_finished)
-	set_physics_process(character_init_type == E_CharacterInitType.IsNorm)
-	if character_init_type != E_CharacterInitType.IsNorm:
+	set_physics_process(character_init_type == E_CharacterInitType.IsNorm and not external_weapon)
+	if character_init_type != E_CharacterInitType.IsNorm or external_weapon:
 		return
 	_game = Global.main_game
 	_round_index = _game.curr_game_round if is_instance_valid(_game) else -1
@@ -72,11 +81,12 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(_game) and _game.curr_game_round != _round_index:
 		_cancel_attack()
 		_round_index = _game.curr_game_round
+	if not phase_allows_attack():
+		return # 胶片只兑现已离手的镖；原生时钟保留未发余量。
 	if not _can_emit():
 		_cancel_attack()
 		return
 	var edges: Vector2 = BloomerangEmitter.battle_edges(self) # 本帧真实视野，平台移动时不沿用旧中心。
-	BloomerangEmitter.update_detection(_detect, edges)
 	var step: Dictionary = _cycle.advance(delta * _owner_speed * _attack_multiplier) # 所有自然动作只消费这一个时钟。
 	if bool(step.sound):
 		Audio.play_throw(_sound_tier, _launch)
@@ -95,7 +105,8 @@ func _physics_process(delta: float) -> void:
 		if _animation.current_animation in [&"", &"attack"]:
 			_animation.play(&"idle")
 	if _cycle.can_begin():
-		if BloomerangEmitter.has_target(self, _detect, _rules.has("bloomerang_sweep"), edges):
+		var blind: bool = is_instance_valid(battle_phase_policy) and battle_phase_policy.allows_unbound_actor_charge(self)
+		if blind or BloomerangEmitter.has_target(self, _detect, _rules.has("bloomerang_sweep"), edges, _launch.global_position):
 			_begin_attack()
 		else:
 			_cycle.retry_target()
@@ -122,15 +133,23 @@ func _emit_shot(shot: BloomerangShotContext) -> bool:
 	if not _can_emit() or shot == null or not shot.is_active() \
 			or shot.source_id != get_instance_id():
 		return false
+	if is_instance_valid(battle_phase_policy) and battle_phase_policy.allows_unbound_actor_charge(self):
+		var task: PhaseCombatTask = Deferred.capture(PhaseShot.execute.bind(shot, _launch.global_position,
+			lane, _detect.can_attack_zombie_status, _detect.can_attack_plant_status, _sound_tier))
+		return battle_phase_policy.store_committed_attack(task)
 	var bullet: Bullet017Boomerang = BloomerangEmitter.create(self, _launch, _detect, shot, _sound_tier) # 先配置，再登记，最后入树。
 	if bullet == null:
 		return false
-	var projectile_id: int = bullet.get_instance_id() # 一枚真实弹对应一个可消费的回收身份。
+	register_committed_boomerang(bullet)
+	ProjectileRuntime.attach(shot.game.bullets, bullet)
+	return true
+
+## [param bullet] 是本株真实离手镖；普通与延迟入树共用回收登记。
+func register_committed_boomerang(bullet: Bullet017Boomerang) -> void:
+	var projectile_id: int = bullet.get_instance_id() # 每次真实回收只消费一个身份。
 	_in_flight[projectile_id] = true
 	bullet.returned.connect(_on_boomerang_returned, CONNECT_ONE_SHOT)
 	bullet.tree_exiting.connect(_forget_projectile.bind(projectile_id), CONNECT_ONE_SHOT)
-	shot.game.bullets.add_child(bullet)
-	return true
 
 ## [param projectile_id] 必须属于本株尚未消费的真实弹；[param shot] 保留原出手战场及方向。
 ## 先消费身份再补投，补投不投风切概率、不重置冷却，也不能再次触发螺旋。
@@ -140,7 +159,7 @@ func _on_boomerang_returned(projectile_id: int, shot: BloomerangShotContext) -> 
 	_in_flight.erase(projectile_id)
 	if not _can_emit() or shot == null or not shot.is_active() or shot.source_id != get_instance_id():
 		return
-	if shot.allow_echo and not shot.is_split and _emit_shot(shot.for_echo()):
+	if shot.allow_echo and not shot.is_split and BattlePhasePolicy.execution_open(shot.game) and _emit_shot(shot.for_echo()):
 		Audio.play_throw(_sound_tier, _launch)
 	if not _cycle.is_busy() and _animation.current_animation != &"catch":
 		_animation.play(&"catch")

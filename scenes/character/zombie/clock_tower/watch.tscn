@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_016_jackbox.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/pocket.gd" id="pocket"]
+
+[node name="ZombiePocketwatch" instance=ExtResource("base")]
+script = ExtResource("pocket")
+zombie_type = 62
+iron_type = 0
+sfx_enter_name = &""
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

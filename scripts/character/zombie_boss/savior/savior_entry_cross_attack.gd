@@ -1,4 +1,4 @@
-## 救主入场十字的物理轨迹与命中。表现从同一个 Cross 读取着地位置。
+## 救主四向光柱的物理轨迹与命中。表现从同一份轨迹读取着地位置。
 extends RefCounted
 
 ## 第一次创建轨迹时通知表现分配四束光。
@@ -39,6 +39,8 @@ class Cross:
 	var points := PackedVector2Array()
 	## 同一株植物无论占格数或经过的柱数，在此十字内只命中一次。
 	var hit_ids: Dictionary[int, bool] = {}
+	## 安乐使用的灼烧秒数；0 时执行入场十字的伤害与劣化。
+	var burn_seconds: float = 0.0
 
 ## 用当前棋盘格和植物层结算十字。
 var _board: BoardRuntime
@@ -61,8 +63,8 @@ func configure(board: BoardRuntime) -> void:
 	_board = board
 
 ## 让 [param casters] 中至多三位出战救主同步下落。重复实体与已离场实体不会增加一组柱。
-## 上一轮尚未结束时只替换本入场演出自己的柱体、照明和音效。
-func begin(casters: Array[ZB000Base]) -> void:
+## [param burn_seconds] 为正时，命中使用安乐的灼烧结算。开始时清理上一组柱体。
+func begin(casters: Array[ZB000Base], burn_seconds: float = 0.0) -> void:
 	clear()
 	_floor = BoardQueries.bounds(_board.cells())
 	if not _floor.has_area():
@@ -76,6 +78,7 @@ func begin(casters: Array[ZB000Base]) -> void:
 		seen[caster.get_instance_id()] = true
 		var cross := Cross.new() # 四道柱体和命中记录均在本组独立维护。
 		cross.caster = caster
+		cross.burn_seconds = burn_seconds
 		var foot: Vector2 = caster.shadow.global_position # 与教堂现有的身体投影使用相同地面垂足。
 		var nearest: PlantCell = BoardQueries.nearest(_board, foot) # 兼容棋盘右沿和场内出场。
 		if nearest == null:
@@ -176,10 +179,13 @@ func _sweep_plants(cross: Cross, points: PackedVector2Array, cells: Array[PlantC
 				if foot.distance_squared_to(closest) > radius_squared:
 					continue
 				cross.hit_ids[id] = true
-				plant.be_hit_from(DAMAGE, cross.caster, BulletRegistry.AttackMode.Real, false)
-				if not _crosses.has(cross) or not _caster_is_present(cross.caster):
-					return
-				AdventurePlantNegativeEffects.apply(plant, AdventurePlantNegativeEffects.Kind.DEGRADATION, 0, DEGRADATION)
+				if cross.burn_seconds > 0.0:
+					AdventurePlantNegativeEffects.apply(plant, AdventurePlantNegativeEffects.Kind.BURN, 0, cross.burn_seconds)
+				else:
+					plant.be_hit_from(DAMAGE, cross.caster, BulletRegistry.AttackMode.Real, false)
+					if not _crosses.has(cross) or not _caster_is_present(cross.caster):
+						return
+					AdventurePlantNegativeEffects.apply(plant, AdventurePlantNegativeEffects.Kind.DEGRADATION, 0, DEGRADATION)
 				break
 
 ## 自然结束只撤销轨迹，触地声音可播完尾音。

@@ -157,7 +157,7 @@ func start_next_game_zombie_wave_mananger_update(finish_current_round: bool = fa
 ## 计算当前进度并更新进度条
 func set_progress_bar(curr_flag:int=-1):
 	var curr_progress = curr_wave % max_wave_one_round * progress_bar_segment_every_wave
-	flag_progress_bar.set_progress(curr_progress, curr_flag)
+	flag_progress_bar.set_progress(curr_progress, curr_flag, curr_wave % max_wave_one_round + 1, max_wave_one_round)
 
 ## 仅冒险阶段的独立波次重初始化；取消全部旧计时与 await 后重置波次编号。
 ## 新阶段可拥有与普通阶段完全不同的波数及波段配置。
@@ -186,7 +186,7 @@ func start_first_wave():
 	var refresh_generation: int = _refresh_generation # 首波保护与进度计时都只属于当前阶段。
 	var profile: WaveProfile = zombie_wave_create_manager.adventure_wave_profile # 本次开波使用的阶段配置。
 	if profile != null and profile.use_classic_spawn_timing and profile.classic_opening_protection:
-		await _wait_for_natural_spawn(profile.classic_opening_seconds)
+		await wait_for_natural_spawn(profile.classic_opening_seconds)
 	if not _is_wave_refresh_current(refresh_generation):
 		return
 	if profile != null:
@@ -203,6 +203,8 @@ func start_first_wave():
 
 ## 停止自然波次与进度计时并失效旧轮等待；下一轮进入战斗也不会恢复旧波流程。
 func stop_wave_refresh() -> void:
+	if is_instance_valid(zombie_manager) and is_instance_valid(zombie_manager.periodic_updates):
+		zombie_manager.periodic_updates.cancel_wave_appearance()
 	_refresh_generation += 1
 	_spawning_wave = false
 	_mower_started_wave_counts.clear()
@@ -217,17 +219,21 @@ func stop_wave_refresh() -> void:
 		timer.timeout.emit()
 	_advancement_unblocked.emit()
 
-## 等待 [param seconds] 个未被挂起的自然波次秒数；调用方在返回后核对刷新代数。
-func _wait_for_natural_spawn(seconds: float) -> void:
+## 等待 [param seconds] 个未被挂起的自然波次秒数；取消或旧阶段返回 false。
+func wait_for_natural_spawn(seconds: float) -> bool:
+	var generation: int = _refresh_generation
+	if not _is_wave_refresh_current(generation):
+		return false
 	var timer := Timer.new() # 正式波次管理器持有的单次自然等待。
 	timer.one_shot = true
 	add_child(timer)
 	_natural_wait_timers.append(timer)
 	timer.paused = is_advancement_suspended
-	timer.start(seconds)
+	timer.start(maxf(seconds, 0.00001)) # Timer.start(0) 会沿用默认时长，零延迟应在下一有效步完成。
 	await timer.timeout
 	_natural_wait_timers.erase(timer)
 	timer.queue_free()
+	return _is_wave_refresh_current(generation)
 
 ## 返回 [param refresh_generation] 是否仍属于当前刷新流程，且所属关卡仍处于正式战斗。
 func _is_wave_refresh_current(refresh_generation: int) -> bool:
@@ -279,7 +285,7 @@ func start_next_wave() -> void:
 		return
 	var runtime: AdventureBattleRuntime = zombie_manager.main_game.adventure_runtime # 当前阶段的清场遭遇配置。
 	if curr_wave >= 0 and is_instance_valid(runtime) and runtime.has_wave_clear_encounter(curr_wave + 1) \
-			and zombie_manager.get_natural_wave_count(curr_wave) > 0:
+			and (zombie_manager.get_natural_wave_count(curr_wave) > 0 or runtime.has_pending_grave_wave(curr_wave + 1)):
 		# 计时到点也必须等目标波清空；遭遇结束后发放这次推进。
 		_pending_advancement = true
 		return
@@ -347,7 +353,9 @@ func start_next_wave() -> void:
 		wave_all_hp += zombie.contained_zombie_wave_health()
 		if zombie is Zombie014Bobsled:
 			wave_all_hp += zombie.passenger_wave_health()
-	var interval_multiplier: float = profile.wave_interval_multiplier if profile != null else 1.0 # 从本波所属阶段读取波间计时。
+	var interval_multiplier := 1.0 # 正常倒计时和提前刷新共用本波的间隔倍率。
+	if profile != null:
+		interval_multiplier = profile.wave_interval_multiplier / AdventureCombatAccess.spawn_rate_for(zombie_manager.game_para)
 	zombie_wave_refresh_manager.update_wave_health_data(wave_all_hp, curr_wave_type, curr_wave, interval_multiplier)
 	signal_wave_refresh.emit(is_final)
 	if profile != null:
@@ -357,6 +365,11 @@ func start_next_wave() -> void:
 ## 石壳归零后调用；预留的普僵生命已经计入初始预算，不重复增减血量或推进波次。
 ## 支援单位或不属于当前名单的来源不修改自然波次；调用方随后退役旧石像。
 func replace_stone_statue_with_zombie(statue: Zombie000Base, replacement: Zombie000Base) -> void:
+	transfer_wave_member(statue, replacement, 0)
+
+## 将 [param statue] 的波次成员身份交给 [param replacement]；[param health_difference] 为旧剩余减去新剩余生命。
+## 普通重编译重新计入剩余血量；石壳已预留后续生命，差额传零。原成员必须在调用方确认转换后退役。
+func transfer_wave_member(statue: Zombie000Base, replacement: Zombie000Base, health_difference: int = 0) -> void:
 	if not is_instance_valid(statue) or not is_instance_valid(replacement) \
 			or replacement.is_queued_for_deletion() or not replacement.is_inside_tree() \
 			or not zombie_manager.all_zombies_1d.has(replacement):
@@ -371,6 +384,8 @@ func replace_stone_statue_with_zombie(statue: Zombie000Base, replacement: Zombie
 		statue.signal_zombie_hp_loss.disconnect(receiver)
 		if not replacement.signal_zombie_hp_loss.is_connected(receiver):
 			replacement.signal_zombie_hp_loss.connect(receiver)
+		if health_difference != 0: # 同一已启用波次按真实转换前后血池差更新，不重置波间时钟。
+			zombie_wave_refresh_manager.judge_half_refresh(health_difference, statue.curr_wave)
 
 
 ## [param sled] 已损毁的雪橇；[param crew] 继承原波次的下车队员。
@@ -386,9 +401,11 @@ func replace_bobsled_with_crew(sled: Zombie014Bobsled, crew: Array[Zombie000Base
 	for member: Zombie000Base in crew:
 		member.signal_zombie_hp_loss.connect(zombie_wave_refresh_manager.judge_half_refresh)
 
-## [param source] 发起号令的存活 Boss；[param zombie_types] 本批额外援军；[param tier_id] 整波等阶。
-## 复用正式旗帜波的红字及警报，从常规出生点刷出旗帜僵尸和援军，不推进自然波次。
-func spawn_support_flag_wave(source: ZB000Base, zombie_types: Array[CharacterRegistry.ZombieType], tier_id: StringName) -> void:
+## [param source] 发起号令的存活 Boss；[param zombie_types] 本批援军名单；[param tier_id] 整波等阶。
+## [param formation] 为真时，名单已包括旗帜僵尸，按顺序给各行轮流分配；否则额外生成旗帜僵尸。
+## 复用正式旗帜波的红字和警报，援军由常规出生点进场，不推进自然波次。
+func spawn_support_flag_wave(source: ZB000Base, zombie_types: Array[CharacterRegistry.ZombieType],
+		tier_id: StringName, formation: bool = false) -> void:
 	if _support_flag_wave_pending or not zombie_manager.is_game_running() or source.is_death:
 		return
 	_support_flag_wave_pending = true
@@ -398,9 +415,14 @@ func spawn_support_flag_wave(source: ZB000Base, zombie_types: Array[CharacterReg
 	if not _is_wave_refresh_current(generation) or not is_instance_valid(source) \
 		or source.is_death or source.is_queued_for_deletion():
 		return
-	zombie_wave_create_manager.spawn_stage_support(CharacterRegistry.ZombieType.Z002Flag, tier_id)
-	for zombie_type: CharacterRegistry.ZombieType in zombie_types: # 按正常选行及出生点生成本批援军。
-		zombie_wave_create_manager.spawn_stage_support(zombie_type, tier_id)
+	var row_count: int = zombie_manager.all_zombie_rows.size() # 警报结束时战场的实际行数。
+	if row_count == 0:
+		return
+	if not formation:
+		zombie_wave_create_manager.spawn_boss_support(source, CharacterRegistry.ZombieType.Z002Flag, tier_id)
+	for index: int in zombie_types.size(): # 每组先铺满所有行，再补下一组，保留全场数量限制。
+		var lane: int = index % row_count if formation else -1 # 非编队仍使用普通援军的默认选行。
+		zombie_wave_create_manager.spawn_boss_support(source, zombie_types[index], tier_id, lane)
 
 ## 请求生成墓碑后等待 1 个游戏秒，再从本关卡墓碑生成僵尸；停止、切轮或结束战斗时取消。
 func call_tombstone_create_zombie():
@@ -409,7 +431,7 @@ func call_tombstone_create_zombie():
 	if not _is_wave_refresh_current(refresh_generation):
 		return
 	EventBus.push_event("create_tombstone", [randi()%3+1])
-	await _wait_for_natural_spawn(1.0)
+	await wait_for_natural_spawn(1.0)
 	if not _is_wave_refresh_current(refresh_generation):
 		return
 	# 从所属关卡读取墓碑列表，避免旧协程恢复时访问新关卡的全局引用。

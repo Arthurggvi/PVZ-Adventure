@@ -149,14 +149,15 @@ func _run() -> void:
             "fifth miner small radius-one explosion installed")
     if miner_tier != null:
         miner_tier.set_process(false)
-        miner5.is_dig = false
+        miner5.phase = Zombie018Digger.Phase.Dizzy
         miner_tier._process(0.01)
         _check(is_equal_approx(float(miner5.influence_speed_factors.get(
                 Character000Base.E_Influence_Speed_Factor.AdventureTierStance, 1.0)), 1.5),
                 "fifth miner surface walking speed +50%")
-        miner_tier._on_surfaced()
-        _check(miner5.move_component.move_mode == MoveComponent.E_MoveMode.Speed,
-                "tier3 miner skips stalled surface transition and begins rightward speed movement")
+        miner5._begin_walk(true)
+        _check(miner5.instant_rear_walk and miner5.phase == Zombie018Digger.Phase.WalkingRear
+                and miner5.direction_x_root == -1 and miner5.move_component.move_mode == MoveComponent.E_MoveMode.Ground,
+                "tier3 miner skips rear dizziness and preserves native walking direction")
 
     var cull_manager := ZombieManager.new()
     cull_manager.all_zombies_1d.append(jack4)

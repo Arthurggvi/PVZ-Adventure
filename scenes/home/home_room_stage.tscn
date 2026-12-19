@@ -1,0 +1,72 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/world/home_starter_world.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/home/camera/home_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/home/models/starter/starter_shell.glb" id="6"]
+[ext_resource type="Shader" path="res://shaders/home/interior_backdrop.gdshader" id="10"]
+[ext_resource type="Script" path="res://scripts/home/world/home_daylight.gd" id="11"]
+
+[sub_resource type="Environment" id="Environment"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.17, 0.23, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.89, 0.91, 0.97, 1)
+ambient_light_energy = 0.69
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 2
+tonemap_mode = 1
+tonemap_exposure = 1.0
+tonemap_white = 1.72
+
+[sub_resource type="ShaderMaterial" id="StageFinish"]
+shader = ExtResource("10")
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("StageFinish")
+size = Vector2(100, 100)
+
+[node name="HomeRoomStage" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-62, -38, 0)
+light_color = Color(1, 0.94, 0.85, 1)
+light_energy = 0.46
+light_specular = 0.35
+shadow_enabled = true
+shadow_bias = 0.11
+shadow_normal_bias = 2.0
+shadow_opacity = 0.57
+shadow_blur = 2.7
+directional_shadow_mode = 0
+directional_shadow_max_distance = 38.0
+
+[node name="SkyBounce" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-46, 141, 0)
+light_color = Color(0.80, 0.89, 1, 1)
+light_energy = 0.17
+light_specular = 0.15
+
+[node name="Daylight" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="InteriorBackdrop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.179, 0)
+cast_shadow = 0
+mesh = SubResource("Ground")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="LivingRoom" parent="World" instance=ExtResource("6")]
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+near = 0.12
+far = 65.0

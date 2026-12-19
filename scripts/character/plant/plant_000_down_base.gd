@@ -15,7 +15,7 @@ func supported_plants() -> Array[Plant000Base]:
 			or not is_instance_valid(plant_cell) or plant_cell.is_queued_for_deletion() \
 			or plant_cell.get_support_plant() != self or not is_instance_valid(down_plant_container):
 		return result
-	for target: Plant000Base in plant_cell.living_plants(): # 格子枚举同时包含正常占用与伴生登记。
+	for target: Plant000Base in plant_cell.living_plants(true): # 格子枚举同时包含正常占用与伴生登记。
 		if target != self and target.is_node_ready() and down_plant_container.is_ancestor_of(target) \
 				and not result.has(target):
 			result.append(target)

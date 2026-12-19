@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RiftCycleRules" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_cycle_rules.gd" id="1"]
+[resource]
+script = ExtResource("1")
+initial_theme = "dev_plain"
+boss_floor_trial_order = "after_boss_only"
+trial_repeat_policy = "unique_per_cycle"
+theme_choice_count = 2
+themes = {"dev_plain":{"label":"安息平原（曲线验证）","stage":104,"generation_lanes":[0,1,2,3,4],"fallback_bosses":["dev_black","dev_white"]},"dev_camp":{"label":"没落营地（曲线验证）","stage":2,"generation_lanes":[0,1,2,3,4],"native_boss":"dev_black"},"dev_forest":{"label":"蘑菇森林（曲线验证）","stage":106,"generation_lanes":[0,1,2,3,4,5],"fallback_bosses":["dev_black","dev_white"]},"dev_grave":{"label":"墓地下游（曲线验证）","stage":4,"generation_lanes":[0,1,2,3,4],"native_boss":"dev_white"}}
+bosses = {"dev_black":{"label":"黑将军（曲线验证）","config":"res://resources/rift/development/boss_black_probe.tres","xp":50},"dev_white":{"label":"白爵士（曲线验证）","config":"res://resources/rift/development/boss_white_probe.tres","xp":50}}
+trials = {"undead":{"label":"不死者 · 本体生命 +8%","body_factor":1.08},"steel":{"label":"钢铁军团 · 防具生命 +12%，本体 +2%","armor_factor":1.12,"body_factor":1.02},"fortify":{"label":"坚固阵线 · 本体 +5%，防具 +6%","body_factor":1.05,"armor_factor":1.06},"king":{"label":"君王之怒 · Boss生命 +12%，本体 +3%","boss_factor":1.12,"body_factor":1.03},"embers":{"label":"余烬 · 一阶威胁低于20","score_below":20,"death_damage":150,"death_damage_by_cycle":[150,240,375,600]},"remains":{"label":"尸骸 · 一阶威胁低于30，防具 +3%","score_below":30,"death_damage":100,"death_damage_by_cycle":[100,160,250,400],"armor_factor":1.03},"resolve":{"label":"不屈意志 · 本体 +6%，Boss +6%","body_factor":1.06,"boss_factor":1.06},"escort":{"label":"王之护卫 · 防具 +8%，Boss +6%","armor_factor":1.08,"boss_factor":1.06}}
+payout_bands = Array[Dictionary]([{"wins":0,"boss_wins":0,"coins":0,"items":[]},{"wins":5,"boss_wins":0,"coins":100,"items":[{"id":"fertilizer_lv1","min":1,"max":2}]},{"wins":10,"boss_wins":1,"coins":300,"items":[{"id":"fertilizer_lv2","min":1,"max":2},{"id":"growth_agent_lv1","min":1,"max":2}]}])

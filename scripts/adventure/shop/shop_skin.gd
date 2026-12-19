@@ -93,7 +93,7 @@ static func button(parent: Node, caption: String, rect: Rect2, callback: Callabl
 	node.position = rect.position
 	node.size = rect.size
 	node.add_theme_font_override("font", BODY_FONT)
-	node.add_theme_font_size_override("font_size", 22)
+	node.add_theme_font_size_override("font_size", Global.mobile.font_size(22, 25, 30))
 	node.add_theme_color_override("font_color", CREAM)
 	node.add_theme_color_override("font_hover_color", CREAM)
 	node.add_theme_color_override("font_pressed_color", CREAM)

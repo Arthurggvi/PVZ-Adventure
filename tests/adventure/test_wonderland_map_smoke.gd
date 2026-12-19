@@ -9,6 +9,16 @@ func _initialize() -> void:
 
 ## 返回码0表示基础合同通过；不代表图形观感/用户真实交互已经验收。
 func _run() -> void:
+    # The shipped atlas must remain byte-exact with the authoring import.
+    var atlas_base := "res://assets/adventure/wonderland/masks/water/runtime/water_state_atlas"
+    var original := (load(atlas_base + ".exr") as Texture2D).get_image()
+    var packed := (load(atlas_base + ".res") as Texture2D).get_image()
+    if original.get_size() != packed.get_size() or original.get_format() != packed.get_format() or original.get_data() != packed.get_data():
+        push_error("Wonderland runtime water atlas differs from the source")
+        quit(1)
+        return
+    original = null
+    packed = null
     var map_scene: PackedScene = load("res://scenes/adventure/wonderland_map.tscn")
     var destination_catalog: Script = load("res://scripts/adventure/destination_catalog.gd")
     var node: Node2D = map_scene.instantiate() as Node2D # 正式场景，使用同一GDScript与资源清单。
@@ -29,8 +39,8 @@ func _run() -> void:
     for destination: Dictionary in picker_layout.get("destinations", []):
         if destination.get("id", "") == "wonderland":
             wonderland_entry = destination
-    if wonderland_entry.is_empty() or not destination_catalog.can_enter(wonderland_entry):
-        push_error("Wonderland destination picker route invalid")
+    if not wonderland_entry.is_empty():
+        push_error("Wonderland destination must remain hidden without a loaded profile")
         quit(1)
         return
     for entry: Dictionary in catalog:

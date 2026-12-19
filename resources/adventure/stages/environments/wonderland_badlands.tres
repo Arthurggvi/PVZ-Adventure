@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AdventureBattleEnvironment" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/wonderland_badlands.tres" id="board"]
+
+[resource]
+script = ExtResource("environment")
+board_definition = ExtResource("board")
+background_texture_path = "res://assets/adventure/wonderland/battle/badlands/board.webp"
+accelerate_offscreen_zombies = true
+background = 0
+daytime = true
+daytime_sun = true
+lawn_mowers = false

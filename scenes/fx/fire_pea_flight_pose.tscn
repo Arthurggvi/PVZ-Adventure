@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/fire_pea_flight_pose.gd" id="1"]
+
+[ext_resource type="ArrayMesh" path="res://resources/fx/fire_pea_pose_mesh.res" id="pose_mesh"]
+[ext_resource type="Texture2D" path="res://resources/fx/fire_pea_pose_atlas.res" id="pose_atlas"]
+[ext_resource type="ShaderMaterial" path="res://resources/fx/fire_pea_pose_ink.tres" id="pose_ink"]
+
+[node name="FirePeaFlightPose" type="Node2D"]
+script = ExtResource("1")
+pose_mesh = ExtResource("pose_mesh")
+pose_atlas = ExtResource("pose_atlas")
+pose_ink = ExtResource("pose_ink")
+draws_pose = true

@@ -161,7 +161,7 @@ func create_one_group_min_zombie():
 ## 计算当前进度并更新进度条
 func set_progress_bar(curr_flag=-1):
 	var curr_progress :float = curr_all_group_min_num_sum * progress_bar_segment_every_groud_min
-	flag_progress_bar.set_progress(curr_progress, curr_flag)
+	flag_progress_bar.set_progress(curr_progress, curr_flag, curr_wave + 1, max_wave)
 
 ## 推进本关卡的小组与波次；每次延迟恢复和外部回调返回后重验刷新资格。
 func _on_hammer_zombie_timer_timeout() -> void:

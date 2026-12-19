@@ -1,5 +1,6 @@
 // 融合体短跨帧与保色死亡消散；双原画先对齐脚点，不推算或拉扯表面特征。
 shader_type canvas_item;
+#include "res://shaders/adventure/wonderland/phase_mist.gdshaderinc"
 
 // 相邻的完整原画编号，正反向循环均由外部唯一相位决定。
 uniform int next_frame : hint_range(0, 11) = 0;
@@ -19,6 +20,7 @@ varying vec4 vertex_tint;
 
 // 只记录形变前的位置；挤压、呼吸和下塌由外部表现节点负责。
 void vertex() {
+	phase_world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	source_pixel = VERTEX;
 	vertex_tint = COLOR;
 }
@@ -53,4 +55,5 @@ void fragment() {
 	vec3 surface = mix(source.rgb, vec3(0.43, 0.39, 0.36), rim * 0.36); // 边缘轻微变灰，原画仍可辨认。
 	surface += vec3(0.085, 0.073, 0.043) * clamp(hit_strength, 0.0, 1.0); // 短促暖灰提亮。
 	COLOR = vec4(surface, source.a * coverage);
+	COLOR = phase_surface(COLOR, UV);
 }

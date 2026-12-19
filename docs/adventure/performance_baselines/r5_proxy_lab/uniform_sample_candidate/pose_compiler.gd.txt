@@ -1,0 +1,102 @@
+## 仅用于隔离验证。真实分件几何离线采样，运行只提交共享网格和独立连续相位。
+extends RefCounted
+
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const ShaderSource=preload("res://tools/performance/r5_proxy_lab/pose_proxy.gdshader")
+const SAMPLE_HZ: float=240.0
+var fixture:=Fixture.new()
+
+## 不支持的贴图、颜色、显隐和绘制拓扑，拒绝快路径；不强行删除。
+func compile(reference: Node2D,clip: StringName) -> Dictionary:
+	var player: AnimationPlayer=reference.get_node("AnimationPlayer")
+	var length: float=player.get_animation(clip).length
+	fixture.seek(reference,clip,0.0)
+	var first: Array[Dictionary]=fixture.parts(reference)
+	if first.is_empty():
+		return {}
+	var atlas: Texture2D=first[0].texture
+	var uv:=PackedVector2Array()
+	var vertices:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var indices:=PackedInt32Array()
+	for part: Dictionary in first:
+		if not part.valid or part.texture!=atlas:
+			return {}
+		var base: int=vertices.size()
+		vertices.append_array(part.corners)
+		uv.append_array(part.uv)
+		for j: int in 4:
+			colors.append(part.color)
+		indices.append_array(PackedInt32Array([base,base+1,base+2,base,base+2,base+3]))
+	var n: int=ceili(length*SAMPLE_HZ)+1
+	# Exact last row maps to clip end; cursor uses equal normalized intervals.
+	var rate: float=float(n-1)/length
+	var raw:=PackedFloat32Array()
+	raw.resize(vertices.size()*n*4)
+	var bounds: Rect2=Rect2(vertices[0],Vector2.ZERO)
+	for i: int in n:
+		# Looping clips' end equals the next cycle start; no interpolation across a discontinuity.
+		var phase: float=length*float(i)/float(n-1)
+		fixture.seek(reference,clip,phase)
+		var parts: Array[Dictionary]=fixture.parts(reference)
+		if parts.size()!=first.size():
+			return {}
+		for j: int in parts.size():
+			var part: Dictionary=parts[j]
+			if not part.valid or part.path!=first[j].path or part.texture!=atlas or part.uv!=first[j].uv or part.color!=first[j].color:
+				return {}
+			for corner: int in 4:
+				var v: Vector2=part.corners[corner]
+				var offset: int=(i*vertices.size()+j*4+corner)*4
+				raw[offset]=v.x
+				raw[offset+1]=v.y
+				raw[offset+3]=1.0
+				bounds=bounds.expand(v)
+	var image: Image=Image.create_from_data(vertices.size(),n,false,Image.FORMAT_RGBAF,raw.to_byte_array())
+	var table: ImageTexture=ImageTexture.create_from_image(image)
+	var mesh:=ArrayMesh.new()
+	var arrays: Array=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	arrays[Mesh.ARRAY_TEX_UV]=uv
+	arrays[Mesh.ARRAY_COLOR]=colors
+	arrays[Mesh.ARRAY_INDEX]=indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	mesh.custom_aabb=AABB(Vector3(bounds.position.x,bounds.position.y,-1),Vector3(bounds.size.x,bounds.size.y,2))
+	var material:=ShaderMaterial.new()
+	material.shader=ShaderSource
+	material.set_shader_parameter("pose_table",table)
+	material.set_shader_parameter("samples_per_second",rate)
+	material.set_shader_parameter("sample_count",n)
+	return {"mesh":mesh,"texture":atlas,"material":material,"table":table,"raw":raw,
+		"clip":str(clip),"length":length,"rate":rate,"samples":n,"vertices":vertices.size(),"parts":first.size(),"bytes":raw.size()*4}
+
+func proxy(recipe: Dictionary) -> MeshInstance2D:
+	var node:=MeshInstance2D.new()
+	node.mesh=recipe.mesh
+	node.texture=recipe.texture
+	node.material=recipe.material
+	return node
+
+func seek(node: MeshInstance2D,phase: float) -> void:
+	node.set_instance_shader_parameter(&"phase_seconds",phase)
+
+## CPU mirror of shader interpolation for geometry error measurement at off-grid arbitrary phases.
+func compare_geometry(reference: Node2D,recipe: Dictionary,phase: float) -> float:
+	fixture.seek(reference,StringName(recipe.clip),phase)
+	var actual: Array[Dictionary]=fixture.parts(reference)
+	assert(actual.size()==int(recipe.parts))
+	var cursor: float=clampf(phase*float(recipe.rate),0.0,float(recipe.samples-1))
+	var a: int=floori(cursor)
+	var b: int=mini(a+1,int(recipe.samples)-1)
+	var weight: float=cursor-float(a)
+	var raw: PackedFloat32Array=recipe.raw
+	var n: int=int(recipe.vertices)
+	var error: float=0.0
+	for j: int in actual.size():
+		for corner: int in 4:
+			var left: int=(a*n+j*4+corner)*4
+			var right: int=(b*n+j*4+corner)*4
+			var predicted: Vector2=Vector2(raw[left],raw[left+1]).lerp(Vector2(raw[right],raw[right+1]),weight)
+			error=maxf(error,predicted.distance_to(actual[j].corners[corner]))
+	return error

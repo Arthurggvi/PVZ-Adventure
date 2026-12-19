@@ -35,16 +35,8 @@ func get_template(reference: ResourceCardReference) -> Card:
 	var key: Vector2i = reference.get_template_key() # 普通卡与模仿卡共享基础模板。
 	if _templates.has(key):
 		return _templates[key]
-	var packed: PackedScene = load(path) as PackedScene # 已由切场准备的资源会复用 ResourceLoader 缓存。
-	if packed == null or not packed.can_instantiate():
-		push_error("AllCards：卡牌模板无法加载：" + path)
-		return null
-	var instance: Node = packed.instantiate() # 先保留原节点，错误类型也能立即释放。
-	var card := instance as Card # 只接受具有稳定基础身份的卡牌场景。
-	if card == null or card.card_reference == null or card.card_reference.is_imitater \
-			or card.card_reference.get_template_key() != key:
-		instance.free()
-		push_error("AllCards：模板身份与生成索引不一致，请运行 tools/card_catalog.py：" + path)
+	var card: Card = _instantiate_source(path, key) # 模板和候选直接实例化共用同一身份校验。
+	if card == null:
 		return null
 	if not is_instance_valid(_template_root):
 		_template_root = Control.new()
@@ -55,6 +47,34 @@ func get_template(reference: ResourceCardReference) -> Card:
 		get_tree().process_frame.connect(_release_templates, CONNECT_ONE_SHOT)
 	_template_root.add_child(card) # 保留原 _ready 初始化费用、种植条件及静态图容器。
 	_templates[key] = card
+	return card
+
+## 从 [param path] 实例化一张未入树的基础卡，必须与目录键 [param key] 一致，非法资源返回空。
+func _instantiate_source(path: String, key: Vector2i) -> Card:
+	var packed := ResourceLoader.get_cached_ref(path) as PackedScene # 先复用当前批次仍持有的场景。
+	if packed == null:
+		packed = load(path) as PackedScene
+	if packed == null or not packed.can_instantiate():
+		push_error("AllCards：卡牌模板无法加载：" + path)
+		return null
+	var instance: Node = packed.instantiate() # 先保留原节点，错误类型也能立即释放。
+	var card := instance as Card # 只接受具有稳定基础身份的卡牌场景。
+	if card == null or card.card_reference == null or card.card_reference.is_imitater \
+			or card.card_reference.get_template_key() != key:
+		instance.free()
+		push_error("AllCards：模板身份与生成索引不一致，请运行 tools/card_catalog.py：" + path)
+		return null
+	return card
+
+## [param reference] 的原生候选或悬停卡直接从同一场景创建，按 [param context] 入树一次。
+## 每张卡都有自己的引用、按钮和外观节点，复用的是切场批次中的 PackedScene。
+func create_selection_card(reference: ResourceCardReference, context: Card.CardContext) -> Card:
+	if not is_battle_card(reference):
+		return null
+	var card := _instantiate_source(get_template_path(reference), reference.get_template_key()) # 不先创建隐藏卡再复制整棵节点树。
+	if card != null:
+		card.card_reference = reference.copy_reference()
+		card.card_context = context
 	return card
 
 ## 本批同步复制已经完成；释放源节点，不影响独立卡面持有的资源。

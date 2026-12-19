@@ -43,13 +43,18 @@ func _run() -> void:
 	assert(not transition.busy and not transition.curtain.visible, "成功返回却未切场景时必须揭幕恢复")
 	# 快速取消可打断入场；动画期间的程序选择同样不能抢跑或创建进度。
 	menu.entry_layer.controls["harbor"].activated.emit("harbor")
-	var opening := await _wait_for_picker(false) # 资源准备完成但尚未展开的纸图。
+	var opening := await _wait_for_picker(false) # 资源准备完成但尚未展开的航海图。
 	assert(opening.is_animating() and not opening.is_presented())
 	opening._select_destination("zombie_island")
 	opening.destination_selected.emit("zombie_island")
 	assert(not FileAccess.file_exists(path) and not AdventureSession.adventure_active)
+	while opening._assembling: # 等待取景开始，再检查这一拍的真实画面状态。
+		await get_tree().process_frame
 	await get_tree().create_timer(0.06).timeout
-	assert(opening.get_node("MotionRoot").modulate.a > 0.0 and opening.get_node("MotionRoot").modulate.a < 1.0)
+	if opening.uses_harbor_motion():
+		assert(opening._harbor._travel > 0.0 and opening._harbor._travel < 1.0)
+	else:
+		assert(opening.get_node("MotionRoot").modulate.a > 0.0 and opening.get_node("MotionRoot").modulate.a < 1.0)
 	get_tree().root.size = Vector2i(1280, 720)
 	var cancel := InputEventKey.new() # 在真正入场中发送 ESC，随后重复关闭仍只退场一次。
 	cancel.keycode = KEY_ESCAPE
@@ -67,7 +72,7 @@ func _run() -> void:
 		menu.entry_layer.controls["harbor"].activated.emit("harbor")
 		await _wait_for_picker()
 		var cycle_picker := _destination_picker() # 本次打开的独立场景。
-		assert(cycle_picker.has_node("ModalMotion"), "纸图开关动效尚未接入")
+		assert(cycle_picker.has_node("ModalMotion"), "航海图开关动效尚未接入")
 		assert(cycle_picker.is_presented() and not cycle_picker.is_animating())
 		assert(cycle_picker.get_node("MotionRoot").scale == Vector2.ONE)
 		assert(cycle_picker.get_node("MotionRoot").position == Vector2.ZERO)
@@ -75,49 +80,62 @@ func _run() -> void:
 		assert(get_tree().current_scene == menu and not AdventureSession.adventure_active)
 		assert(not FileAccess.file_exists(path) and AdventureSession.progress == null)
 		assert(cycle_picker.get_signal_connection_list("destination_selected").size() == 1)
-		var cycle_island: TextureButton = cycle_picker.get_node("MotionRoot/DesignCanvas/Cards/zombie_island") # 默认焦点卡片。
-		var town_card: TextureButton = cycle_picker.get_node("MotionRoot/DesignCanvas/Cards/town") # 返回海滨主菜单的卡片。
-		var wonderland_card: TextureButton = cycle_picker.get_node("MotionRoot/DesignCanvas/Cards/wonderland") # 已开放的奇境大陆卡片。
+		var chart: Control = cycle_picker.canvas.chart # 图框与地标共享批准预览的安全区。
+		var cycle_island: BaseButton = chart.pins["zombie_island"] # 僵尸岛图钉。
+		var town_pin: BaseButton = chart.pins["town"] # 此时为当前所在的海滨港口。
+		assert(not chart.pins.has("wonderland"), "新档航海图不得出现奇境大陆")
 		assert(cycle_island.has_focus() and not cycle_island.disabled)
-		assert(not town_card.disabled and town_card.focus_mode == Control.FOCUS_ALL)
-		assert(not town_card.get_node("DisabledOverlay").visible)
-		assert(cycle_island.position == Vector2(1090, 682) and cycle_island.size == Vector2(304, 184))
-		assert(town_card.position == Vector2(808, 447) and town_card.size == Vector2(304, 184))
-		assert(cycle_island.get_node("NameBounds/NameLabel").text == "僵尸岛")
-		assert(cycle_island.get_node("NameBounds/NameLabel").horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER)
-		assert(cycle_island.get_node("NameBounds/NameLabel").vertical_alignment == VERTICAL_ALIGNMENT_CENTER)
-		assert(cycle_island.get_node("NameBounds").get_rect() == Rect2(58, 143, 188, 32))
-		assert(cycle_island.get_node("NameBounds/NameLabel").get_global_rect().get_center().is_equal_approx(cycle_island.get_node("NameBounds").get_global_rect().get_center()))
+		assert(not town_pin.disabled and town_pin.focus_mode == Control.FOCUS_ALL)
+		assert(cycle_island.accessibility_name == "僵尸岛")
+		assert(town_pin.accessibility_name == "海滨城镇")
+		cycle_island.grab_focus()
 		await _key(KEY_TAB)
-		assert(town_card.has_focus())
+		assert(town_pin.has_focus())
 		await _key(KEY_TAB)
-		assert(wonderland_card.has_focus())
+		if RiftModeAccess.available():
+			assert(chart.pins["rift"].has_focus())
+			await _key(KEY_TAB)
+		if chart.pins.has("ladder"):
+			assert(chart.pins["ladder"].has_focus())
+			await _key(KEY_TAB)
+		assert(chart.pins["haze"].has_focus())
 		await _key(KEY_TAB)
-		assert(cycle_picker.get_node("MotionRoot/DesignCanvas/Close").has_focus())
+		assert(chart.pins["sunlit_stream"].has_focus())
+		await _key(KEY_TAB)
+		assert(cycle_picker.canvas.action.has_focus())
+		await _key(KEY_TAB)
+		assert(cycle_picker.canvas.back.has_focus())
 		await _key(KEY_TAB)
 		assert(cycle_island.has_focus())
 		if cycle == 0:
-			# 临时移除当前档案身份，走正式僵尸岛导航的失败恢复路径。
-			Global.user_manager.curr_user_name = ""
+			# 档案身份失效会按既有许可协议关闭选择器，不能继续读取已经回收的窗口。
 			cycle_island.pressed.emit()
-			Global.user_manager.curr_user_name = username # 同步入口已拒绝；避免把错误恢复用例变成跨帧换档取消。
+			Global.user_manager.curr_user_name = ""
+			cycle_picker.canvas.action.pressed.emit()
+			Global.user_manager.curr_user_name = username # 恢复合法身份后，旧许可仍已撤销。
 			await _frames()
-			assert(not AdventureSession.adventure_active and not cycle_picker.get_node("InputShield").visible)
-			assert(cycle_picker.get_node("EntryError").visible)
-			cycle_picker.get_node("EntryError").hide()
+			assert(not AdventureSession.adventure_active and not is_instance_valid(cycle_picker))
+			assert(_destination_picker() == null and menu.entry_layer.controls["harbor"].input_allowed)
+			# 原入口重新取得许可；后续尺寸、输入锁和存档字节断言继续使用真实新节点。
+			menu.entry_layer.controls["harbor"].activated.emit("harbor")
+			await _wait_for_picker()
+			cycle_picker = _destination_picker()
+			chart = cycle_picker.canvas.chart
+			cycle_island = chart.pins["zombie_island"]
+			town_pin = chart.pins["town"]
 		for dimensions: Vector2i in [Vector2i(1920,1080), Vector2i(1280,720), Vector2i(1066,600), Vector2i(1024,768)]: # 验证真实窗口的安全区。
 			get_tree().root.size = dimensions
 			await _frames()
 			var canvas: Control = cycle_picker.get_node("MotionRoot/DesignCanvas") # 所有层共用一个等比变换。
 			assert(is_equal_approx(canvas.scale.x, canvas.scale.y))
-			for item: Control in [cycle_picker.get_node("MotionRoot/DesignCanvas/Paper"), cycle_island, town_card, cycle_picker.get_node("MotionRoot/DesignCanvas/Close")]: # 完整矩形包括边框。
+			for item: Control in [chart, cycle_island, town_pin, cycle_picker.canvas.action, cycle_picker.canvas.back]: # 图框和确认键整体位于安全区。
 				assert(cycle_picker.get_global_rect().encloses(item.get_global_rect()))
 		get_tree().root.size = Vector2i(1066, 600)
 		await _frames()
 		assert(not AdventureToolbar.request_feature("settings"))
 		assert(AdventureToolbar.modal_for("settings") == null)
 		if cycle == 0:
-			await _mouse_click(cycle_picker.get_node("MotionRoot/DesignCanvas/Close"))
+			await _mouse_click(cycle_picker.canvas.back)
 		else:
 			await _key(KEY_ESCAPE)
 		await _frames()
@@ -127,10 +145,12 @@ func _run() -> void:
 		assert(FileAccess.get_file_as_bytes(native_path) == native_bytes)
 		assert(FileAccess.get_file_as_bytes("user://current_user.ini") == identity_bytes)
 		assert(player == SoundManager.bgm_play and player.stream == town and player.get_playback_position() >= before)
-	# 在主菜单选择城镇应收起纸图，并保留当前场景实例。
+	# 在主菜单选择当前城镇并确认后，应收起航海图及保留同一场景。
 	menu.entry_layer.controls["harbor"].activated.emit("harbor")
-	await _wait_for_picker()
-	await _key(KEY_TAB)
+	var town_picker := await _wait_for_picker() # 真实海图的港口选择。
+	town_picker.canvas.chart.pins["town"].grab_focus()
+	await _joy_accept()
+	town_picker.canvas.action.grab_focus()
 	await _joy_accept()
 	assert(_destination_picker() == null and get_tree().current_scene == menu)
 	assert(not AdventureSession.adventure_active and AdventureSession.progress == null)
@@ -138,8 +158,10 @@ func _run() -> void:
 	menu.entry_layer.controls["harbor"].activated.emit("harbor")
 	await _wait_for_picker()
 	var picker := _destination_picker() # 首次实际进入僵尸岛的选择器。
-	var island: TextureButton = picker.get_node("MotionRoot/DesignCanvas/Cards/zombie_island") # 开放地区卡片。
+	var island: BaseButton = picker.canvas.chart.pins["zombie_island"] # 开放地区的地标。
 	await _mouse_click(island)
+	assert(not AdventureSession.adventure_active)
+	await _mouse_click(picker.canvas.action)
 	await _wait_for_scene(AdventureSession.MAP_SCENE)
 	assert(get_tree().current_scene.scene_file_path == AdventureSession.MAP_SCENE)
 	assert(AdventureSession.progress.started and FileAccess.file_exists(native_path) and not FileAccess.file_exists(path))
@@ -148,12 +170,17 @@ func _run() -> void:
 	await _frames()
 	assert(AdventureToolbar.request_feature("map"))
 	await _wait_for_picker()
-	var island_picker := _destination_picker() # 从僵尸岛工具栏打开的同一纸图。
+	var island_picker := _destination_picker() # 从僵尸岛工具栏打开的同一航海图。
 	assert(AdventureSession.progress.record_victory()) # 仅在测试中模拟已通关状态。
+	# 本用例专测航海导航；草坪战后家园赠礼与剧情完整回归在 wonderland-story 中执行。
+	assert(HomeRepository.current_profile().grant_opening_gift())
+	var steps: Script = load("res://scripts/adventure/tutorial/tutorial_progress.gd")
+	assert(steps.complete_story(Global.global_game_state.adventure_state, Global.global_game_state, Global.save_service.save_now, steps.HOME_OPENING))
 	Global.refresh_quests()
 	assert(Global.save_service.save_now())
 	var saved := FileAccess.get_file_as_bytes(native_path) # 已赠卡、已解锁的字节基线。
-	await _mouse_click(island_picker.get_node("MotionRoot/DesignCanvas/Cards/town"))
+	await _mouse_click(island_picker.canvas.chart.pins["town"])
+	await _mouse_click(island_picker.canvas.action)
 	await _wait_for_scene("res://scenes/main/01StartMenuCoastal.tscn")
 	menu = get_tree().current_scene
 	# 场景换入并不代表玩家看到了城镇；等待真实揭幕，再检查合成结果。
@@ -171,7 +198,7 @@ func _run() -> void:
 	assert(town_textures > 0)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
-		var town_frame: Image = menu.host.output_view.get_texture().get_image() # 只读最终城镇背景，避免 UI 掩盖白屏。
+		var town_frame: Image = menu.host.capture_image() # 只读最终城镇背景，避免 UI 掩盖白屏。
 		var frame_error := CoastalFrameCheck.error_for(town_frame) # 揭幕后的画面失败原因。
 		if not frame_error.is_empty():
 			push_error("FAIL: " + frame_error)
@@ -182,15 +209,15 @@ func _run() -> void:
 	assert(Global.user_manager.curr_user_name == username)
 	assert(FileAccess.get_file_as_bytes(native_path) == saved)
 	assert(FileAccess.get_file_as_bytes("user://current_user.ini") == identity_bytes)
-	var prompt: Control = AdventureToolbar._onboarding._spotlight # 首关通关后的教学可选择稍后继续。
 	await get_tree().process_frame
-	if prompt.is_visible_in_tree():
-		prompt._later.pressed.emit()
+	assert(not AdventureToolbar._onboarding.blocks_scene_entries()) # 首关通关后的短提示允许直接打开航海图。
 	menu.entry_layer.controls["harbor"].activated.emit("harbor")
 	await _wait_for_picker()
 	picker = _destination_picker()
-	island = picker.get_node("MotionRoot/DesignCanvas/Cards/zombie_island")
+	island = picker.canvas.chart.pins["zombie_island"]
 	island.grab_focus()
+	await _key(KEY_ENTER)
+	picker.canvas.action.grab_focus()
 	await _key(KEY_ENTER)
 	await _wait_for_scene(AdventureSession.MAP_SCENE)
 	assert(get_tree().current_scene.scene_file_path == AdventureSession.MAP_SCENE)
@@ -239,7 +266,6 @@ func _mouse_click(button: BaseButton) -> void:
 	await _frames()
 	if button.name == &"zombie_island":
 		assert(button.is_hovered() and button.is_pressed())
-		assert(button.get_node("ActiveState").texture.resource_path.ends_with("island_pressed.png"))
 	down = down.duplicate()
 	down.pressed = false
 	Input.parse_input_event(down)

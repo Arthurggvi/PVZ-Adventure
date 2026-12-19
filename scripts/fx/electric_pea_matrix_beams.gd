@@ -12,8 +12,38 @@ const INSTANCE_STRIDE: int = 12
 ## 起始容量不限制实际可见的连线数，超出后按二次幂增长。
 const INITIAL_CAPACITY: int = 128
 
-## 当前所有线段的变换及等阶，在稳定容量内复用。
-var _instance_data := PackedFloat32Array()
+## 只含数值的单帧主线实例数据。每次由一个准备任务独占，主线程收回后才交给 MultiMesh。
+class Geometry:
+	## 单位面片的仿射变换与等阶。按容量复用旧缓冲的未使用尾部。
+	var data := PackedFloat32Array()
+	## 已分配的实例数，无线段时也保留既有容量。
+	var capacity: int = 0
+	## 本次排除退化线段后实际显示的实例数。
+	var used: int = 0
+
+	## [param endpoints] 是相对宿主的成对端点，[param ranks] 给出相应的颜色等阶。
+	## 按原始顺序打包，不访问场景树、网格资源或渲染服务。
+	func build(endpoints: PackedVector2Array, ranks: PackedInt32Array) -> void:
+		used = 0
+		if ranks.size() > capacity:
+			capacity = maxi(INITIAL_CAPACITY, nearest_po2(ranks.size()))
+			data.resize(capacity * INSTANCE_STRIDE)
+		for index: int in range(ranks.size()): # 一次线性打包取代四层各自构造顶点和索引。
+			var start: Vector2 = endpoints[index * 2] # 本条真实线段的第一端。
+			var direction: Vector2 = endpoints[index * 2 + 1] - start # 单位面片的局部 X 轴伸缩至线段长度。
+			if direction.length_squared() <= 0.000001:
+				continue
+			var normal: Vector2 = direction.normalized().orthogonal() # 局部 Y 轴保持世界像素宽度。
+			var center: Vector2 = start + direction * 0.5 # 使两端覆盖真实球心。
+			var base: int = used * INSTANCE_STRIDE # RenderingServer 二维变换写入两行各四个浮点。
+			data[base] = direction.x
+			data[base + 1] = normal.x
+			data[base + 3] = center.x
+			data[base + 4] = direction.y
+			data[base + 5] = normal.y
+			data[base + 7] = center.y
+			data[base + 8] = float(ranks[index]) * 0.25
+			used += 1
 
 
 ## 建立共享网格、五档材质数据与绘制顺序。
@@ -33,38 +63,14 @@ func _ready() -> void:
 	material = beam_material
 
 
-## 从 [param endpoints] 的起止点对和 [param ranks] 同步主线；坐标相对矩阵父节点。
-## 原连接顺序与每条线的等阶随传入快照保留，空快照清空可见实例。
-func update_lines(endpoints: PackedVector2Array, ranks: PackedInt32Array) -> void:
-	if ranks.is_empty():
-		if multimesh.visible_instance_count != 0:
-			multimesh.visible_instance_count = 0
-		return
-	if ranks.size() > multimesh.instance_count:
-		var capacity: int = maxi(INITIAL_CAPACITY, nearest_po2(ranks.size())) # 只按活跃线段峰值扩容。
-		multimesh.instance_count = capacity
-		_instance_data.resize(capacity * INSTANCE_STRIDE)
-	var used: int = 0 # 退化零长度线段不提交 GPU。
-	for index: int in range(ranks.size()): # 一次线性打包取代四层各自构造顶点和索引。
-		var start: Vector2 = endpoints[index * 2] # 本条真实线段的第一端。
-		var direction: Vector2 = endpoints[index * 2 + 1] - start # 单位面片的局部 X 轴伸缩至线段长度。
-		if direction.length_squared() <= 0.000001:
-			continue
-		var normal: Vector2 = direction.normalized().orthogonal() # 局部 Y 轴保持世界像素宽度。
-		var center: Vector2 = start + direction * 0.5 # 使两端覆盖真实球心。
-		var base: int = used * INSTANCE_STRIDE # RenderingServer 二维变换写入两行各四个浮点。
-		_instance_data[base] = direction.x
-		_instance_data[base + 1] = normal.x
-		_instance_data[base + 3] = center.x
-		_instance_data[base + 4] = direction.y
-		_instance_data[base + 5] = normal.y
-		_instance_data[base + 7] = center.y
-		_instance_data[base + 8] = float(ranks[index]) * 0.25
-		used += 1
-	if used > 0:
-		multimesh.buffer = _instance_data
-	if used != multimesh.visible_instance_count:
-		multimesh.visible_instance_count = used
+## 从已回收的 [param geometry] 提交主线。只在真正绘制时配置网格及可见数。
+func submit(geometry: Geometry) -> void:
+	if geometry.capacity > multimesh.instance_count:
+		multimesh.instance_count = geometry.capacity
+	if geometry.used > 0:
+		multimesh.buffer = geometry.data
+	if geometry.used != multimesh.visible_instance_count:
+		multimesh.visible_instance_count = geometry.used
 
 
 ## 返回 [param channel] 色阶通道的着色器向量数组。

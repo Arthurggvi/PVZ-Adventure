@@ -2,6 +2,9 @@
 extends Node2D
 class_name JalapenoFireVisual
 
+## 一至四转的爆炸与本体共用金、蓝、紫、黑色表。
+const RankColors = preload("res://scripts/adventure/plant_art/adventure_promotion_colors.gd")
+
 ## 原始 fire.reanim 的三帧燃烧与九帧上升熄灭，包含导入场景曾遗漏的中间帧。
 const FRAMES: Array[Texture2D] = [
 	preload("res://assets/reanim/fire1.png"), preload("res://assets/reanim/fire2.png"),
@@ -35,9 +38,11 @@ var _elapsed: float = 0.0
 var _preview_frozen: bool = false
 
 ## 在 [param cell] 的地面创建火焰。[param origin_column] 是引爆列；[param ground] 选择持续地火。
-## 返回由调用方持有的表现节点；主火自行结束，地火必须由原伤害控制器回收。
-static func spawn_cell(cell: PlantCell, origin_column: int, ground: bool = false) -> JalapenoFireVisual:
+## [param promotion_rank] 决定火焰颜色，0 保留原色。主火自行结束，地火由调用方回收。
+static func spawn_cell(cell: PlantCell, origin_column: int, ground: bool = false,
+		promotion_rank: int = 0) -> JalapenoFireVisual:
 	var flame := JalapenoFireVisual.new() # 每格持有自己的表现，跟随移动平台而不移交给 bombs。
+	flame.material = RankColors.blast_material(promotion_rank)
 	flame.is_ground = ground
 	flame.cell_width = cell.size.x
 	flame.variation = float(cell.row_col.y * 7 + cell.row_col.x * 3)

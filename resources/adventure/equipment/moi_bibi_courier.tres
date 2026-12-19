@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/player/equipment_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/city_life/moi.webp" id="2"]
+
+[sub_resource type="AtlasTexture" id="Avatar"]
+atlas = ExtResource("2")
+region = Rect2(530, 56, 586, 586)
+filter_clip = true
+
+[resource]
+script = ExtResource("1")
+id = &"moi_bibi_courier"
+display_name = "哔哔外卖骑手·莫伊"
+description = "“您好，哔哔外卖。您的草莓蛋糕……在盒子里翻了个身。”"
+slot = 0
+icon = SubResource("Avatar")
+portrait = ExtResource("2")

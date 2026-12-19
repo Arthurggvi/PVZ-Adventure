@@ -6,15 +6,18 @@ class_name Plant040MelonPult
 const Ground = preload("res://scripts/adventure/research/cabbage_landing.gd")
 ## 幻影蓄力只使用现有画布。
 const Phantom = preload("res://scripts/adventure/research/melon_phantom_visual.gd")
-## 转职标记和弹体使用同一组命中行为。
-enum Power { SCATTER = 1, HEAVY = 2, SHATTER = 4, KNOCKBACK = 8, BURST = 16, STUN = 32, KRATOS = 64, FORMATION = 128 }
-
+## 实战、卡面及图鉴共用瓜脸服饰。
+const MelonPultArt = preload("res://scripts/adventure/plant_art/adventure_melon_pult_promotion_art.gd")
+## 共享投掷规划与相位任务。
+const Volley=preload("res://scripts/adventure/research/melon_volley.gd")
+const Deferred=preload("res://scripts/battle/phase_deferred_call.gd")
+const Power=Volley.Power
 ## 克拉托斯的固定蓄力时长，单位游戏秒。
 const CHARGE_SECONDS: float = 1.0
 ## 同一次齐射的相邻西瓜离手间隔，单位游戏秒。
-const MELON_SPACING: float = 0.04
+const MELON_SPACING: float = Volley.MELON_SPACING
 ## 列阵的两轮完整齐射错峰，单位游戏秒。
-const SALVO_SPACING: float = 0.28
+const SALVO_SPACING: float = Volley.SALVO_SPACING
 ## 邻行索敌沿用本行原生射线的前向长度。
 const SIGHT_DISTANCE: float = 1000.0
 ## 仅此株投掷动画结束时解除本轮的 OneShot 占用。
@@ -23,17 +26,6 @@ const THROW_ANIMATION: StringName = &"MelonPult_shooting"
 const SPAWN_LIMIT: int = 12
 ## 弹体容器独占的帧号和当前帧已占用的发射配额。
 const SPAWN_BUDGET: StringName = &"_melon_promotion_spawn_budget"
-
-## 一个射击方向，列阵可多次复用。空目标时仍保留真实格和瞄准点。
-class Toss:
-	## 锁定敌人，变为友军或退场时改飞预定落点。
-	var target: Character000Base
-	## 预定格供动态棋盘重新投影空行和重磅的固定落点。
-	var cell: PlantCell
-	## 目标为空或失效时使用的瞄准点。
-	var aim: Vector2
-	## 逻辑攻击行，落点与当前平台重投影时更新。
-	var row: int
 
 ## 原生动画、索敌和攻击计时入口。
 @onready var attack_component: AttackComponentBulletMelon = $AttackComponent
@@ -50,11 +42,13 @@ var _windup_shot: RepeaterShotContext
 ## 此次原生离手捕获的战场归因和真实数值。
 var _shot: RepeaterShotContext
 ## 每轮齐射的独立瞄准表，仅复制索引与时间，不复制落点数据。
-var _pattern: Array[Toss] = []
+var _pattern: Array[Volley.Toss] = []
 ## 含列阵附加轮次的总瓜数；只在实际发射后递增游标。
 var _toss_count: int = 0
 ## 下一枚瓜在本轮的序号。
 var _toss_index: int = 0
+## 重磅同次齐射次弹伤害预算，冻结在弹体引用中，不跨轮共享。
+var _heavy_budget: Dictionary = {}
 ## 已排定的投掷离手时间，以首次离手为零秒。
 var _salvo_elapsed: float = 0.0
 ## 后续弹沿用首个真实离手位置相对母株的坐标，平台移动会一同跟随。
@@ -73,6 +67,12 @@ func configure_promotions(events: Array[Dictionary]) -> void:
 			"melon_kratos": _powers |= Power.KRATOS
 			"melon_formation": _powers |= Power.FORMATION
 
+## 按本株入场前冻结的转数给瓜脸装配服饰。
+func _ready() -> void:
+	if plant_spawn_profile != null:
+		MelonPultArt.apply_to_body($Body/BodyCorrect, plant_spawn_profile.promotion_tier())
+	super()
+
 ## 正常出战保留投手组件；仅转职植株安装蓄力及多发逻辑。
 func ready_norm_signal_connect() -> void:
 	super()
@@ -81,21 +81,21 @@ func ready_norm_signal_connect() -> void:
 	if _powers == 0:
 		return
 	attack_component.prepare_volley = _prepare_attack
-	attack_component.shoot_override = _release_volley
+	attack_component.install_shoot_override(_release_volley,AttackComponentBulletBase.PayloadTargetRequirement.UNBOUND)
 	attack_component.animation_tree.animation_finished.connect(_finish_swing)
 	if _powers & Power.KRATOS:
 		body.draw.connect(_draw_charge)
 	if _powers & Power.SCATTER:
-		attack_component.target_override = _choose_scatter_target
-		attack_component.set_requires_target(false)
+		attack_component.detect_component.configure_active_scope(DetectComponent.ActiveQuery.Scope.NEIGHBOR_FORWARD)
 
 ## 原生时钟到期后选择目标。高攻速时不截断已经承诺的齐射、蓄力与甩篮。
 func _prepare_attack() -> void:
 	if is_death or is_cold_frozen() or not attack_component.is_attack_res or _swing_active \
 			or _charge_elapsed >= 0.0 or _toss_index < _toss_count:
 		return
-	var target: Character000Base = attack_component._choose_pult_target() # 普通和散射各用自己的检测器。
-	if not Ground.can_hit(target, attack_component.can_attack_zombie_status):
+	var blind: bool=attack_component.phase_charges_unbound()
+	var target: Character000Base=null if blind else attack_component._choose_pult_target()
+	if not blind and not Ground.can_hit(target,attack_component.can_attack_zombie_status):
 		return
 	_windup_shot = RepeaterShotContext.from_plant(self)
 	if _windup_shot == null:
@@ -120,6 +120,8 @@ func _finish_swing(animation_name: StringName) -> void:
 
 ## [param delta] 推进游戏秒；冰冻时停在当前蓄力进度及投掷间隔。
 func _physics_process(delta: float) -> void:
+	if not phase_allows_attack():
+		return # 尚未离手的蓄力在胶片暂停。
 	var frozen: bool = is_cold_frozen() # 零速只暂停有效排程，过期轮次仍在下方回收。
 	if _charge_elapsed >= 0.0:
 		if is_death or _windup_shot == null or not _windup_shot.is_active() or not attack_component.is_attack_res:
@@ -129,8 +131,9 @@ func _physics_process(delta: float) -> void:
 			_charge_elapsed += delta
 			if _charge_elapsed + 0.000001 >= CHARGE_SECONDS:
 				_charge_elapsed = -1.0
-				var target: Character000Base = attack_component._choose_pult_target() # 蓄满时允许重新取得仍有效的目标。
-				if Ground.can_hit(target, attack_component.can_attack_zombie_status):
+				var blind: bool=attack_component.phase_charges_unbound()
+				var target: Character000Base=null if blind else attack_component._choose_pult_target()
+				if blind or Ground.can_hit(target,attack_component.can_attack_zombie_status):
 					_start_swing(target)
 				else:
 					_windup_shot = null
@@ -158,43 +161,6 @@ func _draw_charge() -> void:
 func _melon_socket() -> Vector2:
 	return _held_melon.to_global(_held_melon.get_rect().get_center())
 
-## 返回本行原生目标优先、否则相邻行离家最近的敌人。
-func _choose_scatter_target() -> Character000Base:
-	var game: MainGameManager = Global.main_game # 使用真实的攻击行。
-	if not is_instance_valid(game):
-		return null
-	var targets: Dictionary[int, Character000Base] = _scatter_targets(game.zombie_manager) # 最多三个已选方向。
-	if targets.has(lane):
-		return targets[lane]
-	var best: Character000Base # 相邻两行有目标时选 X 更靠前的敌人。
-	for candidate: Character000Base in targets.values(): # 这里没有空行占位。
-		if best == null or candidate.global_position.x < best.global_position.x:
-			best = candidate
-	return best
-
-## 在 [param manager] 的本行及相邻行取各自的一个敌人；不为单颗弹扫描全盘。
-func _scatter_targets(manager: ZombieManager) -> Dictionary[int, Character000Base]:
-	var targets: Dictionary[int, Character000Base] = {} # 只包含实际目标，空行由齐射计划补齐。
-	var fallback: Character000Base = attack_component.detect_component.update_first_enemy() # 本行墓碑只在无可用普通目标时使用。
-	for candidate: Character000Base in attack_component.detect_component.get_all_enemy_can_be_attacked(): # 本行保留 Boss 及原生碰撞检测。
-		if not candidate.is_in_group(&"lobber_secondary_targets") and Ground.can_hit(candidate, attack_component.can_attack_zombie_status):
-			if not targets.has(lane) or candidate.global_position.x < targets[lane].global_position.x:
-				targets[lane] = candidate
-	if not targets.has(lane) and Ground.can_hit(fallback, attack_component.can_attack_zombie_status):
-		targets[lane] = fallback
-	for row: int in range(maxi(0, lane - 1), mini(lane + 2, manager.all_zombies_2d.size())): # 边路永远不生成盘外行。
-		if row == lane or not manager.is_lane_open(row):
-			continue
-		for reference: Variant in manager.all_zombies_2d[row]: # 相邻行从在场名册取活敌。
-			if not is_instance_valid(reference) or not Ground.can_hit(reference, attack_component.can_attack_zombie_status):
-				continue
-			var x: float = reference.hurt_box_component.global_position.x # 和本行的原生检测面用同一个前向距离。
-			if x < global_position.x - 16.0 or x > global_position.x + SIGHT_DISTANCE:
-				continue
-			if not targets.has(row) or x < targets[row].hurt_box_component.global_position.x:
-				targets[row] = reference
-	return targets
-
 ## 只在真正离手时抽取一次重磅、计数列阵，并冻结整轮伤害与锁定信息。
 func _release_volley() -> void:
 	if is_death or is_cold_frozen() or _toss_index < _toss_count or attack_component._aimed_lane < 0:
@@ -216,60 +182,24 @@ func _release_volley() -> void:
 		target_row = primary.lane if primary.lane >= 0 else target_row
 	else:
 		primary = null
-	_pattern.clear()
-	if _powers & Power.SCATTER:
-		_plan_scatter(aim)
-	elif (_powers & Power.HEAVY) != 0 and randf() < 0.50:
-		_plan_heavy(primary, aim, target_row)
-	else:
-		_add_toss(primary, aim, target_row)
-	_toss_count = _pattern.size() * _volley_count()
+	var repeats: int=_volley_count() # 列阵贡献在离手时冻结。
+	if attack_component.phase_charges_unbound():
+		var origin: Vector2=_melon_socket()
+		var task: PhaseCombatTask=Deferred.capture(Volley.execute_deferred.bind(_shot,_powers,attack_component.can_attack_zombie_status,global_position.x,origin,repeats,attack_component.attack_sfx))
+		battle_phase_policy.store_committed_attack(task)
+		attack_component.signal_shoot_bullet.emit()
+		_shot=null
+		set_physics_process(false)
+		return
+	_heavy_budget={}
+	_pattern=Volley.build(_shot,_powers,attack_component.can_attack_zombie_status,global_position.x,primary,aim,target_row)
+	_toss_count=_pattern.size()*repeats
 	_toss_index = 0
 	_salvo_elapsed = 0.0
 	_release_socket = to_local(_melon_socket())
 	attack_component.signal_shoot_bullet.emit()
 	_send_due()
 	set_physics_process(_toss_index < _toss_count)
-
-## 本行和实际可用的相邻行各一颗。无目标的方向以 [param aim] 的横坐标瞄准。
-func _plan_scatter(aim: Vector2) -> void:
-	var manager: ZombieManager = _shot.game.zombie_manager # 由正式棋盘判断行是否存在。
-	var targets: Dictionary[int, Character000Base] = _scatter_targets(manager) # 甩篮后单次更新三行目标。
-	for row: int in [lane, lane - 1, lane + 1]: # 本行先发，两个侧向瓜顺次扇开。
-		if not manager.is_lane_open(row):
-			continue
-		var target: Character000Base = targets.get(row) # 空行仍然获得一发。
-		var point: Vector2 = target.hurt_box_component.global_position if target != null \
-			else Ground.foot_at(_shot, null, aim.x, row) - Vector2(0, 30) # 空行从同列真实地面抬到受击高度。
-		_add_toss(target, point, row)
-
-## 对 [param primary] 所在的 [param row] 在 [param aim] 附近铺六个落点。
-## 先用中心，再用其余可用邻格；角落不足六格时才绕回使用已有格。
-func _plan_heavy(primary: Character000Base, aim: Vector2, row: int) -> void:
-	var foot: Vector2 = Ground.foot_at(_shot, primary, aim.x, row) # 受击位置与地面格分开。
-	var center: PlantCell = _shot.board.cell_at_ground_point(foot, row) # 高低地、动态甲板保留权威格。
-	if center == null:
-		center = _shot.board.nearest_cell(foot, row)
-	var cells: Array[PlantCell] = _shot.board.neighbors(center) if center != null else [] # 3×3 的有效同板邻接。
-	cells.erase(center)
-	var manager: ZombieManager = _shot.game.zombie_manager # 已坠落的攻击行不计入炮阵。
-	cells = cells.filter(func(cell: PlantCell) -> bool: return manager.is_lane_open(cell.combat_lane))
-	cells.shuffle()
-	if center != null:
-		cells.push_front(center)
-	_add_toss(primary, aim, row, center)
-	for index: int in range(1, 6): # 首颗锁定主体，其余向不同格地面抛射。
-		var cell: PlantCell = cells[index % cells.size()] if not cells.is_empty() else null # 盘外无格时仍完成六发。
-		_add_toss(null, aim, cell.combat_lane if cell != null else row, cell)
-
-## [param target] 是可选锁定；[param point]、[param row] 和 [param cell] 组成落空时的世界锚点。
-func _add_toss(target: Character000Base, point: Vector2, row: int, cell: PlantCell = null) -> void:
-	var toss := Toss.new() # 同轮列阵反复读取这份瞄准数据。
-	toss.target = target
-	toss.aim = point
-	toss.row = row
-	toss.cell = cell
-	_pattern.append(toss)
 
 ## 使用植物的逻辑列计数；本列所有存活西瓜投手（含自身）各贡献一次额外齐射。
 func _volley_count() -> int:
@@ -304,7 +234,7 @@ func _send_due() -> void:
 			quota.y += 1
 			host.set_meta(SPAWN_BUDGET, quota)
 			_toss_index += 1
-			_throw(_pattern[within], within == 0)
+			_throw(_pattern[within], within == 0, repeat)
 			if not _shot.is_active() or is_death:
 				_toss_index = _toss_count
 				break
@@ -313,37 +243,8 @@ func _send_due() -> void:
 		_pattern.clear()
 
 ## 发射原生西瓜。[param toss] 可跟随活敌或实际移动格，[param first] 决定是否播放本轮甩篮声。
-func _throw(toss: Toss, first: bool) -> void:
-	var target: Character000Base = toss.target if is_instance_valid(toss.target) and Ground.can_hit(toss.target, attack_component.can_attack_zombie_status) else null # 离场快照不会复活目标。
-	var row: int = target.lane if target != null and target.lane >= 0 else toss.row # 跟随已经换行的目标。
-	var aim: Vector2 = target.hurt_box_component.global_position if target != null else toss.aim # 仍真实瞄向受击点。
-	if target == null and is_instance_valid(toss.cell):
-		row = toss.cell.combat_lane
-		aim = toss.cell.get_spawn_global_position() - Vector2(0, 30)
-	if not _shot.game.zombie_manager.is_lane_open(row):
-		return
-	var origin: Vector2 = to_global(_release_socket) # 对齐上一帧真实篮口并继承当前平台位移。
-	var bullet := Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet012Melon).instantiate() as Bullet012Melon # 保留原生碰撞及落地特效。
-	bullet.configure_promotion((_powers & Power.SHATTER) != 0, (_powers & Power.KNOCKBACK) != 0, \
-		(_powers & Power.STUN) != 0, (_powers & Power.KRATOS) != 0, target == null and is_instance_valid(toss.cell))
-	attack_component.signal_bullet_instantiated.emit(bullet)
-	var damage: float = _shot.damage_multiplier # 爆碎 +30% 已由冻结卡加入，翻倍分别乘算。
-	if _powers & Power.BURST:
-		damage *= 2.0
-	if _powers & Power.KRATOS:
-		damage *= 2.0
-	bullet.init_bullet({
-		Bullet000NormBase.E_InitParasAttr.IsActivateLane: true,
-		Bullet000NormBase.E_InitParasAttr.BulletLane: row,
-		Bullet000NormBase.E_InitParasAttr.Position: _shot.game.bullets.to_local(origin),
-		Bullet000NormBase.E_InitParasAttr.Direction: Vector2.RIGHT,
-		Bullet000NormBase.E_InitParasAttr.CanAttackZombieState: attack_component.can_attack_zombie_status,
-		Bullet000NormBase.E_InitParasAttr.Enemy: target,
-		Bullet000NormBase.E_InitParasAttr.EnemyGloPos: aim,
-		Bullet000NormBase.E_InitParasAttr.DamageMultiplier: damage,
-		Bullet000NormBase.E_InitParasAttr.AttackContext: _shot.attack_context,
-		Bullet000NormBase.E_InitParasAttr.AttackValidity: _shot.is_active,
-	})
-	_shot.game.bullets.add_child(bullet)
-	if first:
+func _throw(toss: Volley.Toss,first: bool,repeat: int) -> void:
+	var origin: Vector2=to_global(_release_socket)
+	var repeats: int=roundi(float(_toss_count)/_pattern.size())
+	if Volley.fire(_shot,_powers,attack_component.can_attack_zombie_status,toss,first,repeat,_pattern.size(),repeats,_heavy_budget,origin,attack_component.signal_bullet_instantiated.emit) and first:
 		attack_component.play_throw_sfx(origin)

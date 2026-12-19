@@ -16,4 +16,3 @@ description = "金色短发、黑色制服与一杆超长骑枪。"
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"don_quixote_charge"

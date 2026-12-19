@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1203" height="426" viewBox="0 0 601.5 213">
+  <title>不凋花</title>
+  <defs>
+    <linearGradient id="ivory" gradientUnits="userSpaceOnUse" x1="0" y1="35" x2="0" y2="172">
+      <stop stop-color="#fffbed"/>
+      <stop offset=".46" stop-color="#fff0c9"/>
+      <stop offset=".49" stop-color="#f3d69a"/>
+      <stop offset=".78" stop-color="#e8be7e"/>
+      <stop offset="1" stop-color="#fff0be"/>
+    </linearGradient>
+    <linearGradient id="foliage" gradientUnits="userSpaceOnUse" x1="0" y1="29" x2="57" y2="192">
+      <stop stop-color="#e3edaf"/>
+      <stop offset=".54" stop-color="#99bd75"/>
+      <stop offset="1" stop-color="#527b51"/>
+    </linearGradient>
+    <g id="lettering" transform="translate(58 0) skewX(-6)">
+      <path transform="translate(63.5 0)" d="M15.8 61.3L98.2 56.3L102.7 41.1L10.1 47.1Z M54.4 52.7L42 83.9L26.2 107.2L9.4 120.9L12.2 133.8L36.5 117.2L55.2 90.8L68.7 53Z M47.1 80.1L47.5 161.9L58.3 167.3L58.8 75.3Z M68.2 92.9L93.2 123.4L105.6 120.3L74.3 81.8Z"/>
+      <path transform="translate(190.5 0)" d="M4.8 75.1L15.2 88.7L28 86L12.5 63.7Z M15.8 145.2L25.7 120.9L17.5 111.7L3.6 145.4Z M43 57.4L96.6 50L93.4 143.8L90.2 153L87.6 151.3L78.7 164.2L97.7 168L107.5 146.8L106.4 39.1L36.9 45.5Z M34.1 53.8L31.6 111.4L26.1 139L19.8 156.8L29.9 166.9L40.8 143.4L46.1 112.9L45.8 49.2Z M51.9 88.9L89 84L92.4 68.6L45.3 74.8Z M63.8 63.2L62.3 102.3L73.8 108.3L76.6 59Z M50.7 110.2L88.8 104.9L92.6 91.8L44.3 97.6Z M56.1 122.1L79.6 117.3L77.7 136.4L58 140.6L59.3 119L46.5 113.6L47.8 152.8L88.6 145.9L88.9 107.1L49.7 110.5Z"/>
+      <path transform="translate(317.5 0)" d="M8 54 114 49 121 54 118 63 9 69 3 63Z M26 36 38 32 44 36 49 77 37 83 31 78Z M80 33 95 29 100 35 89 76 76 81 70 76Z M36 80 50 85 52 92 Q36 118 7 134 L0 130 3 122 Q24 106 36 80Z M29 108 44 100 46 109 45 167 35 175 28 170Z M63 85 76 82 82 87 81 149 Q82 156 89 156 L100 156 Q109 154 112 140 L118 144 119 158 Q116 173 101 174 L81 173 Q63 173 63 157Z M104 90 117 97 117 104 Q100 126 76 133 L72 122 Q91 108 104 90Z"/>
+    </g>
+    <path id="petal" d="M0 0 C-8 -4 -11 -15 -4 -19 C1 -22 8 -18 8 -12 C8 -8 4 -3 0 0Z"/>
+    <g id="bloom">
+      <use xlink:href="#petal"/>
+      <use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/>
+      <use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/>
+    </g>
+    <g id="wreath">
+      <path d="M46 174 Q30 168 24 151 Q23 169 37 179 Q20 178 9 168 Q17 188 43 188 Q56 198 86 199 Q126 201 167 189 Q121 196 92 193 Q63 191 46 174Z
+               M72 191 Q56 179 54 168 Q73 174 78 191Z
+               M517 43 Q545 39 558 25 Q551 37 547 44 Q568 37 580 22 Q579 40 562 48 Q580 48 590 40 Q583 55 561 56 Q540 63 519 51Z
+               M545 54 Q561 52 572 60 Q560 68 545 57Z"/>
+    </g>
+  </defs>
+
+  <use xlink:href="#wreath" fill="url(#foliage)" stroke="#1c3c30" stroke-width="4" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" transform="translate(0 8)" fill="#386247" stroke="#162f29" stroke-width="12" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="#6d7844" stroke="#244a36" stroke-width="9" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="#f6d79d" stroke="#bace86" stroke-width="2.6" stroke-linejoin="round"/>
+  <use xlink:href="#lettering" fill="url(#ivory)"/>
+
+  <g transform="translate(550 37) rotate(18) scale(.86)">
+    <use xlink:href="#bloom" fill="#fff3cd" stroke="#624d39" stroke-width="2.8" stroke-linejoin="round"/>
+    <path fill="#d69965" d="M0 -5 5 -2 4 4 -1 6 -6 2 -5 -2Z"/>
+    <path fill="#fff0b3" d="M0 -3 2 -1 1 2 -2 1 -3 -1Z"/>
+  </g>
+  <g transform="translate(47 177) rotate(-12) scale(.58)">
+    <use xlink:href="#bloom" fill="#f4c79b" stroke="#69493a" stroke-width="3.6" stroke-linejoin="round"/>
+    <path fill="#fff2bf" d="M0 -6 5 -3 5 3 -1 7 -6 2 -5 -3Z"/>
+  </g>
+</svg>

@@ -40,18 +40,8 @@ func can_receive_cold() -> bool:
 
 
 ## 黑影没有可以魅惑的本体，保持原来的敌我归属。
-func be_hypno() -> void:
-	pass
-
-
-## 忽略原版投掷物附带的 [param _butter_time] 秒黄油定身。
-func be_butter(_butter_time: float = 4.0) -> void:
-	pass
-
-
-## 忽略投射物附带的 [param _distance] 像素击退，按普通步态继续靠近植物。
-func apply_projectile_knockback(_distance: float) -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false
 
 
 ## [param _lawn_mover] 为尝试执行原生直接碾压的推车，黑影不进入其死亡演出。

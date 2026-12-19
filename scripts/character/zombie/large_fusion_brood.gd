@@ -66,6 +66,9 @@ func resolve_death() -> void:
 	if _death_consumed:
 		return
 	_death_consumed = true
+	if not _source.hp_component.death_effects_allowed():
+		_pending.clear() # 致死抑制同时撤销本击尚未兑现的子体。
+		return
 	_death_slot_available = true
 	_flush_births()
 	if not _can_spawn():
@@ -101,12 +104,13 @@ func _flush_births() -> void:
 		for _index: int in range(batch.count): # 逐只生成，沿用管理器的地形与实体上限保护。
 			_spawn_one(batch.lane, batch.world_x)
 
-## [param lane] 和 [param world_x] 为出生位置；普通僵尸只继承母体等阶。
+## [param lane] 和 [param world_x] 为出生位置；普通僵尸继承母体的等阶及掉落资格。
 func _spawn_one(lane: int, world_x: float) -> void:
 	if _can_spawn():
 		var replaces: Zombie000Base = _source if _death_slot_available else null # 每次死亡只转移一个已占名额。
 		var child: Zombie000Base = _birth_game.zombie_manager.create_skill_zombie(
-			CharacterRegistry.ZombieType.Z001Norm, lane, world_x, _source.adventure_tier_id, replaces) # 沿用管理器的登记与计数。
+			CharacterRegistry.ZombieType.Z001Norm, lane, world_x, _source.adventure_tier_id, replaces, Callable(),
+			{Zombie000Base.E_ZInitAttr.AllowsLootDrops: _source.allows_loot_drops}) # 所有后代共用母体的掉落资格。
 		if is_instance_valid(child):
 			_death_slot_available = false
 			child_spawned.emit(child)
@@ -114,7 +118,7 @@ func _spawn_one(lane: int, world_x: float) -> void:
 ## 只允许在母体所属的活动战局生成；不检查死亡标记，以便结算致死一击和亡语。
 func _can_spawn() -> bool:
 	return is_instance_valid(_source) and _source.is_inside_tree() and not _source.retiring_from_battle \
-		and not _source.is_queued_for_deletion() \
+		and _source.hp_component.death_effects_allowed() and not _source.is_queued_for_deletion() \
 		and is_instance_valid(_birth_game) and _birth_game.is_inside_tree() \
 		and not _birth_game.is_queued_for_deletion() and _birth_game == Global.main_game \
 		and _birth_game.is_ancestor_of(_source) and _birth_game.curr_game_round == _birth_round \

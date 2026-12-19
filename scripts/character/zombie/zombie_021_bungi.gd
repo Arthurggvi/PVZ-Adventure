@@ -1,4 +1,4 @@
-## 蹦极僵尸沿用自身下降与上升流程；偷取结束通知召唤者，死亡仍走普通僵尸统计。
+## 蹦极僵尸在偷取前跟随目标格；偷取结束通知召唤者，死亡仍走普通僵尸统计。
 extends Zombie000Base
 class_name Zombie021Bungi
 
@@ -13,7 +13,7 @@ const ROPE_MASK: ShaderMaterial = preload("res://shader_material/body_mask.tres"
 
 ## 被偷植物表现的挂载容器，随僵尸一起上升。
 @onready var bungi_container: Node2D = $Body/BodyCorrect/BungiContainer
-## 身体下降和上升使用的局部偏移节点，根节点始终保留落点坐标。
+## 身体下降和上升使用的局部偏移节点，动画高度与根节点的落点随动独立。
 @onready var body_correct: Node2D = $Body/BodyCorrect
 ## 上升动画前需要切换父节点的绳子。
 @onready var bungee_cords: Node2D = $Body/BodyCorrect/Zombie_bungi_body/BungeeCords
@@ -29,7 +29,7 @@ const ROPE_MASK: ShaderMaterial = preload("res://shader_material/body_mask.tres"
 @export var is_grab: bool = false
 ## 已被保护伞弹开，本次不能继续偷取植物。
 @export var is_umbrella_raise: bool = false
-## 出战前注入的目标格子，实际抓取时读取其中最新的植物。
+## 出战前锁定的目标格子；跟随其平台位姿，实际抓取时读取其中最新的植物。
 var plant_cell: PlantCell
 ## 是否跳过靶子和下降前的两秒预警；博士召唤时在入树前设置为 true，普通出怪默认保留预警。
 var skip_spawn_warning: bool = false
@@ -45,6 +45,11 @@ var _is_raising: bool = false
 var _drop_tween: Tween
 ## 落地后等待抓取的计时器，行动受控期间暂停。
 var _grab_timer: SpeedTimer
+## 上一次同步的目标格世界脚点，入场时取初值，用于叠加平台位移。
+var _last_target_foot: Vector2
+## 当前下降的地面偏移，首次接触地面后关闭保护伞判定窗口。
+var _descent_ground_y: float
+var _umbrella_landing_closed: bool = false
 
 
 ## 在新实例入树前统一注入出战参数；只保存引用与标记，不访问 onready 节点或重置运行状态。[br]
@@ -60,12 +65,17 @@ func initialize_spawn(target_cell: PlantCell, skip_warning: bool = false, rope_a
 ## 根据入场参数决定是否显示预警；两种模式共用下降和落地等待，每次异步恢复都检查中断。
 func ready_norm() -> void:
 	super()
-	if not is_instance_valid(plant_cell):
+	set_physics_process(false)
+	if not _has_target_cell():
 		push_error("Zombie021Bungi：正常出战前必须注入目标格子。")
 		character_death_disappear.call_deferred()
 		return
+	if plant_cell.get_parent() is BoardSurface:
+		_last_target_foot = plant_cell.get_spawn_global_position()
+		set_physics_process(true)
 	_initialize_rope_mask()
 	hurt_box_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	_descent_ground_y = body_correct.position.y
 	body_correct.position.y -= 600
 	if skip_spawn_warning:
 		# 入树时立即隐藏，不创建靶子 Tween 或前置计时器，直接开始下降。
@@ -83,11 +93,14 @@ func ready_norm() -> void:
 	_drop_tween.set_parallel()
 	_drop_tween.tween_callback(_mark_drop_end).set_delay(1.8)
 	_drop_tween.tween_callback(_enable_descent_hurt_box).set_delay(1.3)
-	_drop_tween.tween_property(body_correct, "position:y", body_correct.position.y + 600, 2.0).set_trans(Tween.TRANS_BACK)
+	_drop_tween.tween_method(_apply_descent_height, body_correct.position.y, _descent_ground_y, 2.0).set_trans(Tween.TRANS_BACK)
 	_update_steal_pause(speed_factor_product())
 	await _drop_tween.finished
 	_drop_tween = null # 完成信号与 Tween 失效可能不在同一刻，变速回调不能再暂停或重播它。
 	if not _can_continue_descent():
+		return
+	if not _sync_target_cell():
+		raise_start()
 		return
 	signal_bungee_landed.emit()
 	if not _can_continue_descent():
@@ -112,6 +125,7 @@ func ready_norm() -> void:
 func ready_show() -> void:
 	super()
 	set_process(false)
+	set_physics_process(false)
 	bungee_target.visible = false
 	shadow.visible = false
 
@@ -168,10 +182,62 @@ func _update_rope_mask() -> void:
 	_rope_material.set_shader_parameter(&"cutoff_y", bungee_anchor.global_position.y)
 
 
+## [param _delta] 为物理帧间隔；直接读取平台脚点，硬控暂停下降时仍可随台移动。
+func _physics_process(_delta: float) -> void:
+	if _can_continue_descent():
+		_sync_target_cell()
+
+
+## 目标格仍在树中时才可读取脚点、攻击行和占用。
+func _has_target_cell() -> bool:
+	return is_instance_valid(plant_cell) and plant_cell.is_inside_tree() and not plant_cell.is_queued_for_deletion()
+
+
+## 对齐预警靶、身体和影子的落点基准；返回当前格是否仍可到达。
+func _sync_target_cell() -> bool:
+	if not _has_target_cell():
+		return false
+	if not is_physics_processing():
+		return true # 旧棋盘沿用出生时的固定落点和坡面修正。
+	var surface := plant_cell.get_parent() as BoardSurface # 地块由所属战斗的平台直接持有。
+	if surface == null or not is_instance_valid(surface.game):
+		return false
+	var manager: ZombieManager = surface.game.zombie_manager # 复用本场的攻防行及登记。
+	var next_lane: int = plant_cell.combat_lane # 平台的脚点投影可能已经跨过进攻线。
+	if not manager.is_lane_open(next_lane):
+		return false
+	var foot: Vector2 = plant_cell.get_spawn_global_position() # 最新世界脚点同时包含横向和纵向位移。
+	if foot != _last_target_foot:
+		global_position += foot - _last_target_foot
+		_last_target_foot = foot
+	if next_lane != lane:
+		var row: ZombieRow = manager.all_zombie_rows[next_lane] # 用实际所在行的绘制层级和水陆属性。
+		lane = next_lane
+		curr_zombie_row_type = row.zombie_row_type
+		signal_lane_update.emit()
+		_reparent_with_action_timers(row)
+	return true
+
+
 ## 下降阶段仍活动时才能恢复回调，避免死亡或被弹开后再次抓取、开启受击。
 func _can_continue_descent() -> bool:
 	return is_inside_tree() and not is_queued_for_deletion() and not is_death and not _is_raising and not is_umbrella_raise
 
+
+## [param height] 为下降补间的局部高度，落地后不再检查保护伞。
+func _apply_descent_height(height: float) -> void:
+	if not _can_continue_descent():
+		return
+	body_correct.position.y = height
+	if _umbrella_landing_closed or _descent_ground_y - height > 40.0:
+		return
+	var guard := Plant038UmbrellaLeaf.covering(plant_cell)
+	if guard != null:
+		guard.trigger_guard()
+		SoundManager.play_character_SFX(&"boing", self, global_position)
+		be_umbrella_leaf()
+	elif height >= _descent_ground_y:
+		_umbrella_landing_closed = true
 
 ## 延迟切换动画状态，取消下降后不再修改。
 func _mark_drop_end() -> void:
@@ -189,9 +255,11 @@ func _enable_descent_hurt_box() -> void:
 func raise_start() -> void:
 	if _is_raising or is_death or is_queued_for_deletion():
 		return
+	var can_steal: bool = not is_hypno and not is_umbrella_raise and _sync_target_cell() # 抓取前最后一次对齐当前格。
 	_is_raising = true
+	set_physics_process(false)
 	_stop_drop_tween()
-	if not is_umbrella_raise and is_instance_valid(plant_cell):
+	if can_steal:
 		bungi_plant_cell(plant_cell)
 	# 植物死亡可能同步触发其他效果，先确认自己仍存活再继续返回。
 	if is_death or is_queued_for_deletion():
@@ -213,6 +281,8 @@ func raise_start() -> void:
 
 ## [param target_cell] 当前目标格子；目标消失则空手返回，每次最多偷一层植物。
 func bungi_plant_cell(target_cell: PlantCell) -> void:
+	if is_hypno:
+		return
 	if not is_instance_valid(target_cell) or target_cell.is_queued_for_deletion():
 		return
 	# 植物死亡回调可能释放表现节点或攻击自己，接收后必须重新验证。
@@ -258,5 +328,12 @@ func be_umbrella_leaf() -> void:
 	if is_death or is_queued_for_deletion() or _is_raising or is_umbrella_raise:
 		return
 	is_umbrella_raise = true
+	z_index = 101
+	set_physics_process(false)
 	_stop_drop_tween()
 	_finish_steal()
+
+func _on_hypnotized() -> void:
+	super()
+	# A charmed bungee has no enemy plant task. The native empty ascent owns cleanup.
+	raise_start()

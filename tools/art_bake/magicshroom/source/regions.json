@@ -1,0 +1,3422 @@
+{
+  "type": "simple",
+  "id": "PlantMagicShroom_1200",
+  "res": "1200",
+  "parent": "PlantMagicShroom",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 251,
+      "id": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "path": [
+        "atlases",
+        "PlantMagicShroom_1200_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 1024,
+      "height": 2048
+    },
+    {
+      "type": "Image",
+      "slot": 11047,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_10X9",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_10x9"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 412,
+      "ay": 741,
+      "aw": 10,
+      "ah": 9,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11048,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_10X10",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_10x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 412,
+      "ay": 729,
+      "aw": 10,
+      "ah": 10,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11049,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_10X12",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_10x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 412,
+      "ay": 715,
+      "aw": 10,
+      "ah": 12,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11050,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_10X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_10x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 412,
+      "ay": 686,
+      "aw": 10,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11051,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_117X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_117x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 97,
+      "ay": 1358,
+      "aw": 117,
+      "ah": 65,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11052,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_118X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_118x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 478,
+      "ay": 1336,
+      "aw": 118,
+      "ah": 65,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11053,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_119X118",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_119x118"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 902,
+      "ay": 907,
+      "aw": 119,
+      "ah": 118,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11054,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_11X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_11x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 412,
+      "ay": 702,
+      "aw": 11,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11055,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_123X74",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_123x74"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 114,
+      "ay": 1282,
+      "aw": 123,
+      "ah": 74,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11056,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_12X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_12x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 279,
+      "ay": 1056,
+      "aw": 12,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11057,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_135X116",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_135x116"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 132,
+      "ay": 1164,
+      "aw": 135,
+      "ah": 116,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11058,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_13X11",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_13x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 643,
+      "ay": 1062,
+      "aw": 13,
+      "ah": 11,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11059,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_149X171",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_149x171"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 751,
+      "ay": 907,
+      "aw": 149,
+      "ah": 171,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11060,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_14X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_14x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 279,
+      "ay": 1015,
+      "aw": 14,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11061,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_15X14",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_15x14"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 279,
+      "ay": 1040,
+      "aw": 15,
+      "ah": 14,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11062,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_15X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_15x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 553,
+      "ay": 1039,
+      "aw": 15,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11063,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_16X15",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_16x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 625,
+      "ay": 1062,
+      "aw": 16,
+      "ah": 15,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11064,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_16X24",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_16x24"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 553,
+      "ay": 1013,
+      "aw": 16,
+      "ah": 24,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11065,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_172X172",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_172x172"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 797,
+      "ay": 564,
+      "aw": 172,
+      "ah": 172,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11066,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_177X147",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_177x147"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 572,
+      "ay": 766,
+      "aw": 177,
+      "ah": 147,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11067,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_17X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_17x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1004,
+      "ay": 1429,
+      "aw": 17,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11068,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_18X18",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_18x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 842,
+      "ay": 1426,
+      "aw": 18,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11069,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_18X18_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_18x18_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 862,
+      "ay": 1426,
+      "aw": 18,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11070,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_18X18_3",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_18x18_3"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 882,
+      "ay": 1426,
+      "aw": 18,
+      "ah": 18,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11071,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_18X30",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_18x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1004,
+      "ay": 1353,
+      "aw": 18,
+      "ah": 30,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11072,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_20X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_20x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 738,
+      "ay": 1312,
+      "aw": 20,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11073,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_20X20_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_20x20_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1004,
+      "ay": 1385,
+      "aw": 20,
+      "ah": 20,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11074,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_20X20_3",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_20x20_3"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1004,
+      "ay": 1407,
+      "aw": 20,
+      "ah": 20,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11075,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_20X60",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_20x60"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 723,
+      "ay": 915,
+      "aw": 20,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11076,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_20X60_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_20x60_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 723,
+      "ay": 977,
+      "aw": 20,
+      "ah": 60,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11077,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_21X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_21x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 426,
+      "ay": 1382,
+      "aw": 21,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11078,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_21X26",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_21x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 239,
+      "ay": 1311,
+      "aw": 21,
+      "ah": 26,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11079,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_21X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_21x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 723,
+      "ay": 1039,
+      "aw": 21,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11080,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_220X177",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_220x177"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 801,
+      "ay": 1,
+      "aw": 220,
+      "ah": 177,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11081,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_22X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_22x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 110,
+      "ay": 1579,
+      "aw": 22,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11082,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_22X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_22x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 191,
+      "ay": 1425,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11083,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_22X22_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_22x22_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 374,
+      "ay": 1454,
+      "aw": 22,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11084,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_25X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_25x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 711,
+      "ay": 1312,
+      "aw": 25,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11085,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_273X245",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_273x245"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 297,
+      "ay": 766,
+      "aw": 273,
+      "ah": 245,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11086,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_28X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_28x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 602,
+      "ay": 1583,
+      "aw": 28,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11087,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_294X280",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_294x280"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 733,
+      "aw": 294,
+      "ah": 280,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11088,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_30X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_30x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 458,
+      "ay": 1597,
+      "aw": 30,
+      "ah": 28,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11089,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_30X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_30x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 564,
+      "ay": 1403,
+      "aw": 30,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11090,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_30X34_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_30x34_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 564,
+      "ay": 1439,
+      "aw": 30,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11091,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_30X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_30x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 881,
+      "ay": 1223,
+      "aw": 30,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11092,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_32X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_32x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 273,
+      "ay": 1580,
+      "aw": 32,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11093,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_33X21",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_33x21"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 216,
+      "ay": 1358,
+      "aw": 33,
+      "ah": 21,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11094,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_33X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_33x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 991,
+      "ay": 1562,
+      "aw": 33,
+      "ah": 38,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11095,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_35X22",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_35x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 911,
+      "ay": 1604,
+      "aw": 35,
+      "ah": 22,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11096,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_35X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_35x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 177,
+      "ay": 1579,
+      "aw": 35,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11097,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_35X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_35x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 140,
+      "ay": 1578,
+      "aw": 35,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11098,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_35X41",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_35x41"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 565,
+      "ay": 1574,
+      "aw": 35,
+      "ah": 41,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11099,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_369X329",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_369x329"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 426,
+      "ay": 435,
+      "aw": 369,
+      "ah": 329,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11100,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_36X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_36x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 673,
+      "ay": 1312,
+      "aw": 36,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11101,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_36X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_36x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 787,
+      "ay": 1588,
+      "aw": 36,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11102,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_36X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_36x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 153,
+      "ay": 1425,
+      "aw": 36,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11103,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_36X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_36x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 527,
+      "ay": 1574,
+      "aw": 36,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11104,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_36X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_36x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 953,
+      "ay": 1562,
+      "aw": 36,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11105,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_373X432",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_373x432"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 426,
+      "ay": 1,
+      "aw": 373,
+      "ah": 432,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11106,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_37X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_37x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 979,
+      "ay": 541,
+      "aw": 37,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11107,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_37X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_37x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 737,
+      "ay": 1589,
+      "aw": 37,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11108,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_37X25",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_37x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 371,
+      "ay": 1277,
+      "aw": 37,
+      "ah": 25,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11109,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_37X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_37x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 751,
+      "ay": 867,
+      "aw": 37,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11110,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_38X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_38x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 833,
+      "ay": 1334,
+      "aw": 38,
+      "ah": 28,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11111,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_38X29",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_38x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 793,
+      "ay": 1334,
+      "aw": 38,
+      "ah": 29,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11112,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_39X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_39x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 829,
+      "ay": 1561,
+      "aw": 39,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11113,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_39X44_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_39x44_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 870,
+      "ay": 1561,
+      "aw": 39,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11114,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_40X40",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_40x40"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 911,
+      "ay": 1562,
+      "aw": 40,
+      "ah": 40,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11115,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_40X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_40x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 444,
+      "ay": 1550,
+      "aw": 40,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11116,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_423X444",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_423x444"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 423,
+      "ah": 444,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11117,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_43X49",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_43x49"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 751,
+      "ay": 766,
+      "aw": 43,
+      "ah": 49,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11118,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_45X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_45x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 654,
+      "ay": 1533,
+      "aw": 45,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11119,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_45X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_45x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 607,
+      "ay": 1531,
+      "aw": 45,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11120,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_45X51",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_45x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 188,
+      "ay": 1526,
+      "aw": 45,
+      "ah": 51,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11121,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_46X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_46x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 340,
+      "ay": 1535,
+      "aw": 46,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11122,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_46X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_46x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 140,
+      "ay": 1526,
+      "aw": 46,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11123,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_49X63",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_49x63"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 971,
+      "ay": 564,
+      "aw": 49,
+      "ah": 63,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11124,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_50X56",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_50x56"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 972,
+      "ay": 808,
+      "aw": 50,
+      "ah": 56,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11125,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_50X62",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_50x62"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 968,
+      "ay": 316,
+      "aw": 50,
+      "ah": 62,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11126,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_51X57",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_51x57"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 972,
+      "ay": 749,
+      "aw": 51,
+      "ah": 57,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11127,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_52X58",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_52x58"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 971,
+      "ay": 629,
+      "aw": 52,
+      "ah": 58,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11128,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_52X58_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_52x58_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 972,
+      "ay": 689,
+      "aw": 52,
+      "ah": 58,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11129,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_53X53",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_53x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 238,
+      "ay": 1521,
+      "aw": 53,
+      "ah": 53,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11130,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_54X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_54x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 388,
+      "ay": 1535,
+      "aw": 54,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11131,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_54X66",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_54x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 968,
+      "ay": 248,
+      "aw": 54,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11132,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_55X41",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_55x41"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 550,
+      "ay": 1531,
+      "aw": 55,
+      "ah": 41,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11133,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_58X56",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_58x56"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 238,
+      "ay": 1463,
+      "aw": 58,
+      "ah": 56,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11134,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_68X77",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_68x77"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 304,
+      "ay": 1454,
+      "aw": 68,
+      "ah": 77,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11135,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_72X46",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_72x46"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 479,
+      "ay": 1013,
+      "aw": 72,
+      "ah": 46,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11136,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_74X71",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_74x71"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 939,
+      "ay": 1448,
+      "aw": 74,
+      "ah": 71,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11137,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_78X58",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_78x58"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1469,
+      "aw": 78,
+      "ah": 58,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11138,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_7X7",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_7x7"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 968,
+      "ay": 380,
+      "aw": 7,
+      "ah": 7,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11139,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_84X79",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_84x79"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1388,
+      "aw": 84,
+      "ah": 79,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11140,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_85X84",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_85x84"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 332,
+      "ay": 600,
+      "aw": 85,
+      "ah": 84,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11141,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_86X80",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_86x80"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 916,
+      "ay": 1366,
+      "aw": 86,
+      "ah": 80,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11142,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_86X80_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_86x80_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 216,
+      "ay": 1381,
+      "aw": 86,
+      "ah": 80,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11143,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_87X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_87x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 374,
+      "ay": 1485,
+      "aw": 87,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11144,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_88X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_88x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 659,
+      "ay": 1483,
+      "aw": 88,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11145,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_94X89",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_94x89"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1297,
+      "aw": 94,
+      "ah": 89,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11146,
+      "id": "IMAGE_PLANT_MAGICSHROOM_MAGICSHROOM_95X59",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "plant",
+        "magicshroom",
+        "magicshroom_95x59"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 842,
+      "ay": 1448,
+      "aw": 95,
+      "ah": 59,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11147,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_19X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_19x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 449,
+      "ay": 1382,
+      "aw": 19,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11148,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_20X20",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_20x20"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 538,
+      "ay": 1305,
+      "aw": 20,
+      "ah": 20,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11149,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_23X23",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_23x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 762,
+      "ay": 1401,
+      "aw": 23,
+      "ah": 23,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11150,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_32X35",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_32x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 654,
+      "ay": 1580,
+      "aw": 32,
+      "ah": 35,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11151,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_34X37",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_34x37"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 38,
+      "ay": 1579,
+      "aw": 34,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11152,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_34X37_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_34x37_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 74,
+      "ay": 1579,
+      "aw": 34,
+      "ah": 37,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11153,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_34X38",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_34x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 701,
+      "ay": 1578,
+      "aw": 34,
+      "ah": 38,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11154,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_36X39",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_36x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 235,
+      "ay": 1576,
+      "aw": 36,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11155,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_36X41",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_36x41"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 388,
+      "ay": 1574,
+      "aw": 36,
+      "ah": 41,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11156,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_38X42",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_38x42"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 986,
+      "ay": 1309,
+      "aw": 38,
+      "ah": 42,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11157,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_38X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_38x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 986,
+      "ay": 1264,
+      "aw": 38,
+      "ah": 43,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11158,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_39X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_39x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 486,
+      "ay": 1550,
+      "aw": 39,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11159,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_40X44",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_40x44"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 787,
+      "ay": 1542,
+      "aw": 40,
+      "ah": 44,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11160,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_43X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_43x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 979,
+      "ay": 380,
+      "aw": 43,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11161,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_EFFECT_MAGICSHROOM_CARD_EFFECT_45X51",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card_effect",
+        "magicshroom_card_effect_45x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 979,
+      "ay": 488,
+      "aw": 45,
+      "ah": 51,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11162,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_MAGICSHROOM_CARD_40X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card",
+        "magicshroom_card_40x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 745,
+      "ay": 1542,
+      "aw": 40,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11163,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_MAGICSHROOM_CARD_42X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card",
+        "magicshroom_card_42x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 751,
+      "ay": 817,
+      "aw": 42,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11164,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_MAGICSHROOM_CARD_45X51",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card",
+        "magicshroom_card_45x51"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 979,
+      "ay": 435,
+      "aw": 45,
+      "ah": 51,
+      "aflags": 13
+    },
+    {
+      "type": "Image",
+      "slot": 11165,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_CARD_MAGICSHROOM_CARD_49X56",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_card",
+        "magicshroom_card_49x56"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 424,
+      "ay": 1136,
+      "aw": 49,
+      "ah": 56,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11166,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_113X31",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_113x31"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 749,
+      "ay": 1509,
+      "aw": 113,
+      "ah": 31,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11167,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_129X166",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_129x166"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1015,
+      "aw": 129,
+      "ah": 166,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11168,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_165X209",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_165x209"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 801,
+      "ay": 180,
+      "aw": 165,
+      "ah": 209,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11169,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_27X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_27x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 239,
+      "ay": 1282,
+      "aw": 27,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11170,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_45X45",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_45x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 293,
+      "ay": 1533,
+      "aw": 45,
+      "ah": 45,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11171,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_57X56",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_57x56"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 81,
+      "ay": 1521,
+      "aw": 57,
+      "ah": 56,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11172,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_58X27",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_58x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 478,
+      "ay": 1305,
+      "aw": 58,
+      "ah": 27,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11173,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_64X64",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_64x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 484,
+      "ay": 1484,
+      "aw": 64,
+      "ah": 64,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11174,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_64X94",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_64x94"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 87,
+      "ay": 1425,
+      "aw": 64,
+      "ah": 94,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11175,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_83X83",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_83x83"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 673,
+      "ay": 1227,
+      "aw": 83,
+      "ah": 83,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11176,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_HIT_MAGICSHROOM_HIT_85X151",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_hit",
+        "magicshroom_hit_85x151"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 332,
+      "ay": 447,
+      "aw": 85,
+      "ah": 151,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11177,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_100X102",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_100x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 269,
+      "ay": 1277,
+      "aw": 100,
+      "ah": 102,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11178,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_103X100",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_103x100"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 881,
+      "ay": 1264,
+      "aw": 103,
+      "ah": 100,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11179,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_105X75",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_105x75"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 371,
+      "ay": 1305,
+      "aw": 105,
+      "ah": 75,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11180,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_105X122",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_105x122"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 914,
+      "ay": 1027,
+      "aw": 105,
+      "ah": 122,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11181,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_109X111",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_109x111"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 914,
+      "ay": 1151,
+      "aw": 109,
+      "ah": 111,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11182,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_110X107",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_110x107"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 561,
+      "ay": 1227,
+      "aw": 110,
+      "ah": 107,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11183,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_110X109",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_110x109"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 769,
+      "ay": 1223,
+      "aw": 110,
+      "ah": 109,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11184,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_111X112",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_111x112"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1183,
+      "aw": 111,
+      "ah": 112,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11185,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_118X65",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_118x65"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 673,
+      "ay": 1334,
+      "aw": 118,
+      "ah": 65,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11186,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_121X58",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_121x58"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 793,
+      "ay": 1366,
+      "aw": 121,
+      "ah": 58,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11187,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_135X93",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_135x93"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 424,
+      "ay": 1210,
+      "aw": 135,
+      "ah": 93,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11188,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_142X145",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_142x145"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 625,
+      "ay": 1080,
+      "aw": 142,
+      "ah": 145,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11189,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_143X139",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_143x139"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 279,
+      "ay": 1136,
+      "aw": 143,
+      "ah": 139,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11190,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_143X141",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_143x141"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 769,
+      "ay": 1080,
+      "aw": 143,
+      "ah": 141,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11191,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_144X146",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_144x146"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 479,
+      "ay": 1062,
+      "aw": 144,
+      "ah": 146,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11192,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_145X147",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_145x147"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 132,
+      "ay": 1015,
+      "aw": 145,
+      "ah": 147,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11193,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_149X145",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_149x145"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 572,
+      "ay": 915,
+      "aw": 149,
+      "ah": 145,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11194,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_173X167",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_173x167"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 797,
+      "ay": 738,
+      "aw": 173,
+      "ah": 167,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11195,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_176X171",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_176x171"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 801,
+      "ay": 391,
+      "aw": 176,
+      "ah": 171,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11196,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_17X17",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_17x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 239,
+      "ay": 1339,
+      "aw": 17,
+      "ah": 17,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11197,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_180X121",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_180x121"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 297,
+      "ay": 1013,
+      "aw": 180,
+      "ah": 121,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11198,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_1X1",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_1x1"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1020,
+      "ay": 316,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11199,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_1X1_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_1x1_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1020,
+      "ay": 319,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11200,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_1X1_3",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_1x1_3"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1020,
+      "ay": 322,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11201,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_1X1_4",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_1x1_4"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1020,
+      "ay": 325,
+      "aw": 1,
+      "ah": 1,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11202,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_21X19",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_21x19"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 403,
+      "ay": 1382,
+      "aw": 21,
+      "ah": 19,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11203,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_28X34",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_28x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 50,
+      "ay": 1529,
+      "aw": 28,
+      "ah": 34,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11204,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_30X28",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_30x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 426,
+      "ay": 1596,
+      "aw": 30,
+      "ah": 28,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11205,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_30X30",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_30x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 297,
+      "ay": 733,
+      "aw": 30,
+      "ah": 30,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11206,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_329X284",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_329x284"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 447,
+      "aw": 329,
+      "ah": 284,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11207,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_32X32",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_32x32"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 342,
+      "ay": 1581,
+      "aw": 32,
+      "ah": 32,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11208,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_33X33",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_33x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 307,
+      "ay": 1581,
+      "aw": 33,
+      "ah": 33,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11209,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_35X36",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_35x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1579,
+      "aw": 35,
+      "ah": 36,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11210,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_39X39",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_39x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 972,
+      "ay": 866,
+      "aw": 39,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11211,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_42X43",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_42x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 701,
+      "ay": 1533,
+      "aw": 42,
+      "ah": 43,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11212,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_47X48",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_47x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 1,
+      "ay": 1529,
+      "aw": 47,
+      "ah": 48,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11213,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_54X66",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_54x66"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 968,
+      "ay": 180,
+      "aw": 54,
+      "ah": 66,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11214,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_65X50",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_65x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 864,
+      "ay": 1509,
+      "aw": 65,
+      "ah": 50,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11215,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_67X52",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_67x52"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 598,
+      "ay": 1336,
+      "aw": 67,
+      "ah": 52,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11216,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_71X39",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_71x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 931,
+      "ay": 1521,
+      "aw": 71,
+      "ah": 39,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11217,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_78X77",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_78x77"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 762,
+      "ay": 1426,
+      "aw": 78,
+      "ah": 77,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11218,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_78X78",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_78x78"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 332,
+      "ay": 686,
+      "aw": 78,
+      "ah": 78,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11219,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_78X79",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_78x79"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 484,
+      "ay": 1403,
+      "aw": 78,
+      "ah": 79,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11220,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_79X80",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_79x80"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 681,
+      "ay": 1401,
+      "aw": 79,
+      "ah": 80,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11221,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_79X80_2",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_79x80_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 403,
+      "ay": 1403,
+      "aw": 79,
+      "ah": 80,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11222,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_81X79",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_81x79"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 598,
+      "ay": 1401,
+      "aw": 81,
+      "ah": 79,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11223,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_83X61",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_83x61"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 153,
+      "ay": 1463,
+      "aw": 83,
+      "ah": 61,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11224,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_93X47",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_93x47"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 564,
+      "ay": 1482,
+      "aw": 93,
+      "ah": 47,
+      "aflags": 15
+    },
+    {
+      "type": "Image",
+      "slot": 11225,
+      "id": "IMAGE_EFFECTS_MAGICSHROOM_PROJECTILE_MAGICSHROOM_PROJECTILE_97X70",
+      "path": [
+        "images",
+        "1200",
+        "plant2",
+        "effects",
+        "magicshroom_projectile",
+        "magicshroom_projectile_97x70"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00",
+      "ax": 304,
+      "ay": 1382,
+      "aw": 97,
+      "ah": 70,
+      "aflags": 15
+    }
+  ]
+}

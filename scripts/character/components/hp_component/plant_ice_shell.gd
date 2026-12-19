@@ -13,6 +13,9 @@ signal durability_changed(amount: int)
 var _plant: Plant000Base
 ## 本次冰壳剩余耐久；破壳时交回原生解冻入口。
 var _hp: int = 0
+## Capacity of the current shell, not the global default.
+var _capacity: int = MAX_HP
+
 ## 猎人造成的持久冰封；只随破壳、清寒、死亡或真正离树解除。
 var _persistent: bool = false
 ## 挂在原生命面板中的独立耐久标签，遵循植物血量显示设置。
@@ -42,21 +45,39 @@ func setup(plant: Plant000Base, label_parent: Control) -> void:
 func is_active() -> bool:
 	return current_hp() > 0
 
+## 当前实际容量，包括关卡施加的耐久倍率。
+func capacity() -> int:
+	return _capacity
+
+## 记录内部耐久。处于负面抑制时外部读数为零，解除抑制后仍应恢复原壳。
+func rewind_durability() -> Vector3i:
+	return Vector3i(_capacity, _hp, int(_persistent))
+
+## [param state] 为冻结生效时的实际容量、剩余耐久和持久标记，回溯时不再套用关卡倍率。
+func restore_durability(state: Vector3i) -> void:
+	if state.x <= 0 or state.y <= 0 or not _is_ordinary_frozen():
+		return
+	_capacity = state.x
+	_hp = mini(_capacity, state.y)
+	_persistent = state.z != 0
+	_update_label()
+
 ## 返回当前可消耗耐久；不以生命面板可见性作为战斗资格。
 func current_hp() -> int:
-	return _hp if _is_ordinary_frozen() else 0
+	return _hp if _is_ordinary_frozen() and not _plant.negative_effects_suppressed() else 0
 
 ## 返回是否由猎人维持本次普通冻结；原有定时冻结不得延长或替换它。
 func is_persistent() -> bool:
-	return _persistent and is_active()
+	return _persistent and _hp > 0 and _is_ordinary_frozen()
 
 ## 为已通过外部控制资格检查的植物准备持久冰壳，返回是否首次授予。
 ## 调用方须在同一同步调用中进入原生冻结；已有任意寒冷冻结均拒绝。
-func begin_persistent() -> bool:
-	if not _is_live_plant() or is_active() or _plant.is_cold_frozen():
+func begin_persistent(durability: int=MAX_HP) -> bool:
+	if durability<=0 or not _is_live_plant() or _hp > 0 or _plant.has_stored_freeze():
 		return false
 	_persistent = true
-	_hp = MAX_HP
+	_capacity = preload("res://scripts/adventure/snow_mountain_balance.gd").durability_for(Global.main_game, durability)
+	_hp = _capacity
 	_update_label()
 	return true
 
@@ -77,8 +98,16 @@ func _on_speed_changed(_rate: float) -> void:
 		_clear()
 		return
 	if _hp == 0:
-		_hp = MAX_HP
+		_capacity = preload("res://scripts/adventure/snow_mountain_balance.gd").durability_for(Global.main_game, MAX_HP)
+		_hp = _capacity
 	_update_label()
+	if _plant.negative_effects_suppressed():
+		# 代理是实际阻挡，不可继续生效；耐久、持久性和冻结来源保持原值。
+		var target: PlantIceShellTarget = _target
+		_target = null
+		if is_instance_valid(target):
+			target.retire()
+		return
 	_ensure_target.call_deferred()
 
 ## 物理碰撞回调结束后才创建代理，避免在物理查询刷新中修改碰撞形状。
@@ -130,7 +159,7 @@ func _clear() -> void:
 	if is_instance_valid(target):
 		target.retire()
 
-## 死亡和真正退场清理持久视觉与控制，不创建解冻保护计时器。
+## 死亡和真正退场时清理持久冰壳的表现与控制。
 func _clear_owner_state() -> void:
 	if is_instance_valid(_plant):
 		_plant.clear_cold()
@@ -144,6 +173,6 @@ func _on_tree_exiting() -> void:
 ## 冰壳和技能护甲分行显示，不覆盖植物本体生命数字。
 func _update_label() -> void:
 	if is_instance_valid(_label):
-		_label.visible = _hp > 0
+		_label.visible = current_hp() > 0
 		_label.text = "冰壳 %d" % _hp
 	durability_changed.emit(_hp)

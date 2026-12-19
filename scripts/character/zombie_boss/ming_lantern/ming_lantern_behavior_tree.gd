@@ -15,6 +15,10 @@ var _rng := RandomNumberGenerator.new()
 var _wait: float = TURN_INTERVAL
 ## 自上次滔天以来已启动的普通行动轮数，两技能连放也只算一轮。
 var _turns := 0
+## 遭遇可选配置，原时钟不变。
+var tuning: BossSkillTuning
+## Optional encounter clock without switching to the alternate skill rules.
+var interval_override: float = 0.0
 
 ## 给每个实战实例初始化独立的抽签序列。
 func _init() -> void:
@@ -26,11 +30,12 @@ func tick(delta: float, busy: bool, powered: bool) -> Array[StringName]:
 	_wait = maxf(0.0, _wait - delta)
 	if busy or not is_zero_approx(_wait):
 		return []
-	if _turns >= TIDAL_AFTER:
+	if _turns >= (int(tuning.parameters.tidal_after) if tuning!=null else TIDAL_AFTER):
 		return [&"tidal"]
 	var pool: Array[StringName] = REGULAR_SKILLS.duplicate() # 本轮的可选技能，首选抽出后不重复。
 	var selected: Array[StringName] = [pool.pop_at(_rng.randi_range(0, pool.size() - 1))] # 一阶段只释放这一次。
-	if powered:
+	var period: int=int(tuning.parameters.dual_period) if tuning!=null else 1
+	if powered and period>0 and (_turns+1)%period==0:
 		selected.append(pool[_rng.randi_range(0, pool.size() - 1)])
 	return selected
 
@@ -41,4 +46,4 @@ func start_turn(action: StringName) -> void:
 
 ## 入场或滔天结束后重新给出完整的下一轮等待时间。
 func restart_wait() -> void:
-	_wait = TURN_INTERVAL
+	_wait = interval_override if interval_override > 0.0 else (float(tuning.parameters.interval) if tuning!=null else TURN_INTERVAL)

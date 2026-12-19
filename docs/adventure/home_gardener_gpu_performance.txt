@@ -1,0 +1,26 @@
+# 家园园丁 GPU 专项优化 / 2026-12-05
+
+## 实装
+- 服装（含草帽、头发）使用导入模型现有的 Godot LOD，不重建 Mesh、不复制蒙皮或贴图。脸部及其表情形变始终保留默认 lod_bias=1。
+- 按实际相机投影直径选择服装偏置：小于等于 80 视口像素为 0.25；中景 0.5；大于等于 370 为 1。阈值有 12 像素滞回；只在档位改变时向 MeshInstance3D 写入。每帧在既有角色外观回调中更新，不依赖房间模式、相机距离硬编码、平台或 FPS。
+- 园丁着色器正常表情跳过悲伤及含泪图；无泪时跳过含泪图；完全不透明时跳过覆盖率抖动测试。保持原 alpha 裁剪、光照、阴影和泪痕公式。
+- 保留城镇背景、MSAA、分辨率、实体阴影、面部 LOD、所有物理与家具行为。未改导入设置。
+
+## 验证
+环境：Godot 4.7.2，OpenGL Compatibility，RTX 5060 Laptop，1066x600，2x MSAA，关闭 VSync。隔离 QA 工程，真实家园场景和 12 件家具，冻结角色姿势及日光，隐藏游戏 HUD。每阶段两组交错重复，40 帧预热、180 帧采样。GPU 时间为引擎 viewport 计时中位数的组间均值；不是整场 FPS。
+
+正式自适应策略：旧/新可见图元与阴影图元（整个测试视口）：
+总览：40375 -> 34242；19930 -> 13797；GPU 0.3505 -> 0.3325 ms。
+普通跟拍：79193 -> 54667；58704 -> 34178；GPU 0.3655 -> 0.3445 ms。
+极近景：132215 -> 132215；111726 -> 111726；GPU 0.418 -> 0.412 ms。
+夜景哭脸极近景：图元不变；GPU 0.4055 -> 0.448 ms，本轮未证明夜景有性能收益，存在计时波动或回退可能。
+总览与跟拍 GPU 结果仅代表本机该场景；CPU 帧间隔和 P95 有波动，不能声称总体 FPS 提升。
+
+逐像素：着色器单独 A/B 共六种场景（总览、普通跟拍、极近景、夜景哭脸、擦泪与 0.53 覆盖率、无泪悲伤），相同 LOD 的图像逐像素相同。最终自适应策略在极近景和夜景哭脸像素完全一致。总览/普通跟拍超过 5/255 最大通道差异的像素分别为 0.07598% / 0.28283%，来自服装 LOD（细小缝线、轮廓），非无损优化。更激进的极近景偏置 0.25/0.5 未采用。
+正式策略的边界与滞回断言通过，脸部偏置始终 1；HOME_ADAPTIVE_LOD_PASS，进程退出码 0。
+此前既有 starter_roughness.png UID 路径回退警告仍存在，未处理。
+
+## 复验
+使用隔离 QA 工程，不用正式存档。基线为本次修改前的 gardener_paint.gdshader（ae62e73f），复制为隔离工程根目录 gardener_baseline.gdshader。将 benchmark_home_gardener_gpu.tscn 作为入口，设置 HOME_GPU_EVIDENCE 为存在的输出目录；使用 --rendering-method gl_compatibility --disable-vsync --resolution 1066x600 --audio-driver Dummy。
+原始记录：.godot/tools/home_navigation_qa_20261205/gpu_evidence/production_lod_policy.log、shader_lod_ab.log、lod_compare_final.log、lod_fine.log 与对应 PNG。
+Android/iOS 真机、不同分辨率及长期运行未测。不得据本轮推断移动端 FPS 或功耗。

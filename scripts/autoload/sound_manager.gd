@@ -1,32 +1,81 @@
+## 音乐及音效的惰性加载、战斗混音和场景路由入口。
 extends Node
 class_name SoundManagerClass
 
 enum Bus {MASTER, BGM, SFX}
 
+## 音轨校准只读取离线增益表，保留原音量滑杆及播放器淡化。
+const BgmTrackGain := preload("res://scripts/autoload/bgm_track_gain.gd")
+## 音效组沿环境的近战路线发送，切换环境时才创建或释放子总线。
+const GroupBus := preload("res://scripts/autoload/sfx_group_bus.gd")
+## 爆炸密度及各类声部上限。
+const ExplosionMix := preload("res://scripts/autoload/explosion_mix.gd")
+## 普通池当前的啃咬路由租约。
+var _bite_mix := GroupBus.new(GroupBus.BITE_BUS)
+## 普通池当前的爆炸路由租约。
+var _explosion_bus := GroupBus.new(ExplosionMix.BUS)
+## 普通池与定位池共享本场爆炸历史。
+var _explosion_mix := ExplosionMix.new()
+
 ## 音效语义通道；UI 和警告旁路远近空间分流，场景可在 SFX 总线上统一处理，音乐保持独立。
 enum SFXSpace {COMBAT, DISTANT, UI}
 ## 当前场景对音效路由的弱所有权，离场不延长场景生命周期。
 var _environment_owner: WeakRef
+## 仅狸狸子实际战斗启用的临时声源映射；普通场景为空，不加载任何故障素材。
+var _battle_audio_corruption: WeakRef
+
+## [param source] 必须是当前战斗持有的声源租约。
+func set_battle_audio_corruption(source: Node) -> void:
+	_battle_audio_corruption = weakref(source)
+
+## 只能撤销自己的租约。
+func clear_battle_audio_corruption(source: Node) -> void:
+	if _battle_audio_corruption != null and _battle_audio_corruption.get_ref() == source:
+		_battle_audio_corruption = null
+
+## [param stream]、[param pitch] 为原声；没有合法租约时不创建字典。
+func _corrupted_sound(stream: AudioStream, pitch: float, source: Node = null) -> Dictionary:
+	if _battle_audio_corruption == null:
+		return {}
+	var owner: Node = _battle_audio_corruption.get_ref() as Node
+	if not is_instance_valid(owner):
+		_battle_audio_corruption = null
+		return {}
+	var game: MainGameManager = Global.main_game
+	if not is_instance_valid(game) or get_tree().current_scene != game or not game.is_ancestor_of(owner):
+		return {}
+	if is_instance_valid(source) and source != game and not game.is_ancestor_of(source):
+		return {}
+	return owner.remap(stream, pitch)
+
 ## 由场景提供的近战与远处通道，不缓存环境资源。
 var _environment_routes: Dictionary = {}
 ## 操作、奖励和警告走基础 SFX；是否附加统一环境滤镜由当前场景决定。
 const CLEAR_FEEDBACK: Array[StringName] = [
-	&"gravebutton", &"bleep", &"tap", &"buttonclick", &"pause", &"points", &"coin", &"diamond",
+	&"gravebutton", &"bleep", &"tap", &"buttonclick", &"pause", &"points", &"coin", &"diamond", &"battle_fast_forward",
 	&"chime", &"moneyfalls", &"buzzer", &"seedlift", &"shovel", &"tap2", &"siren", &"awooga", &"finalwave",
 	&"hugewave", &"losemusic", &"readysetplant", &"scream", &"winmusic", &"plant1", &"plant2", &"plant_water",
+	&"home_seed_sow", &"home_can_handle", &"home_watering", &"home_harvest_coins",
+	&"home_harvest_pull", &"home_harvest_card", &"home_seed_recover", &"home_seed_land",
 ]
 ## 远方叫声采用较深低通；啃食、命中和投掷保留近战瞬态。
 const DISTANT_VOICES: Array[StringName] = [
 	&"SquashHmm", &"Rarrgh", &"Dancer", &"zamboni", &"dolphin_appears", &"jackinthebox",
 	&"bungee_scream", &"gargantudeath", &"imp", &"bossexplosion",
 ]
+## 结算乐段历史上使用短音效池，停止音乐时也应跟主曲一起断开。
+const MUSIC_STINGS: Array[StringName] = [&"winmusic", &"losemusic"]
 
 ## [param owner] 租用本场的 [param combat] 和 [param distant] 总线；不改 SFX、BGM 或 Master 的效果。
 func set_environment_routes(owner: Node, combat: StringName, distant: StringName) -> void:
 	_environment_owner = weakref(owner)
 	_environment_routes = {SFXSpace.COMBAT: combat, SFXSpace.DISTANT: distant}
+	var old_bite := _bite_mix.replace_route(combat) # 先建立新子总线，再迁移旧声部。
+	var old_explosion := _explosion_bus.replace_route(combat) # 爆炸沿同一环境路线单独压缩。
 	for player: AudioStreamPlayer in sfx_bullet_pool: # 跨阶段仍在播放的短音效也平滑进入介质。
-		player.bus = spatial_sfx_bus(player.get_meta("sfx_space", SFXSpace.COMBAT))
+		player.bus = _pool_bus(player.get_meta("sfx_space", SFXSpace.COMBAT), player.get_meta("sfx_family", &""))
+	_bite_mix.release(old_bite)
+	_explosion_bus.release(old_explosion)
 	for player: AudioStreamPlayer in [rain_player, storm_rain_player, boss_phase_roar_player]: # 全局专用环境播放器仍服从同一音效音量。
 		player.bus = spatial_sfx_bus(SFXSpace.DISTANT)
 
@@ -36,8 +85,12 @@ func clear_environment_routes(owner: Node) -> void:
 		return
 	_environment_owner = null
 	_environment_routes.clear()
+	var old_bite := _bite_mix.replace_route(&"SFX") # 归还至基础啃咬分组。
+	var old_explosion := _explosion_bus.replace_route(&"SFX") # 归还至基础爆炸分组。
 	for player: AudioStreamPlayer in sfx_bullet_pool: # 池复用前恢复正式 SFX，避免关卡退出后残留湿声。
-		player.bus = &"SFX"
+		player.bus = _pool_bus(SFXSpace.COMBAT, player.get_meta("sfx_family", &""))
+	_bite_mix.release(old_bite)
+	_explosion_bus.release(old_explosion)
 	for player: AudioStreamPlayer in [rain_player, storm_rain_player, boss_phase_roar_player]: # 专用播放器与池使用同一回收时机。
 		player.bus = &"SFX"
 
@@ -47,6 +100,14 @@ func spatial_sfx_bus(space: SFXSpace = SFXSpace.COMBAT) -> StringName:
 		return &"SFX"
 	var route: StringName = _environment_routes.get(space, &"SFX") # 按名字查询，允许其他场景创建自己的总线。
 	return route if AudioServer.get_bus_index(route) >= 0 else &"SFX"
+
+## [param family] 为混音分组，啃咬和爆炸分别处理，其他声音保留 [param space] 的环境路线。
+func _pool_bus(space: SFXSpace, family: StringName) -> StringName:
+	if family == GroupBus.BITE_FAMILY:
+		return _bite_mix.bus()
+	if ExplosionMix.LIMITS.has(family):
+		return _explosion_bus.bus()
+	return spatial_sfx_bus(space)
 
 @onready var bgm_play: AudioStreamPlayer = $BGMPlay
 @onready var sfx_all: Node = $SFXAll
@@ -131,9 +192,117 @@ func _physics_process(delta: float) -> void:
 		curr_frame_sfx.clear()
 
 #region 播放音乐和音效
-func play_bgm(stream: AudioStream):
-	bgm_play.stream = stream
+## 确认退出后的单次交接，仍由现有音频服务拥有；没有第二个全局退出控制器。
+var _quit_committed: bool = false
+
+## 仅由已通过保存确认的正式退出入口及隔离验收调用。
+func quit_after_audio_release(exit_code: int = 0) -> void:
+	if _quit_committed:
+		return
+	_quit_committed = true
+	var tree: SceneTree = get_tree()
+	tree.auto_accept_quit = false
+	if _rift_handoff != null:
+		_rift_handoff.kill()
+	# 不清全局资源缓存，不延迟或变更普通切场/音量；只等实际退出回收。
+	var drain: Script = preload("res://scripts/autoload/audio_exit_drain.gd")
+	var receipt: Dictionary = await drain.drain(tree)
+	print("退出音频回收：", JSON.stringify(receipt))
+	tree.quit(exit_code)
+
+## 唯一的模式级音乐所有者；城镇和冒险不加载编排器或裂隙音轨。
+var rift_music: Node
+## 仅在已接纳的退场交接中持有淡化动画。
+var _rift_handoff: Tween
+## 交接前城镇播放器本身的线性音量（总线滑杆保持独立）。
+var _town_level := 1.0
+## 长存门面记住失焦状态，即使通知发生在异步进场之前。
+var _rift_unfocused := false
+## 移动系统挂起独立于窗口焦点。
+var _rift_suspended := false
+
+## [param what] 的前后台事件只影响裂隙会话，未进入时不创建资源。
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _rift_unfocused = true
+		NOTIFICATION_APPLICATION_FOCUS_IN: _rift_unfocused = false
+		NOTIFICATION_APPLICATION_PAUSED: _rift_suspended = true
+		NOTIFICATION_APPLICATION_RESUMED: _rift_suspended = false
+		_: return
+	if is_instance_valid(rift_music):
+		rift_music.player.stream_paused = _rift_unfocused or _rift_suspended
+
+## 模式内所有切场和 UI 更新均复用当前会话。
+func enter_rift_music() -> void:
+	if owns_rift_music(): return
+	if is_instance_valid(rift_music):
+		_rift_handoff.kill()
+		_release_rift(rift_music)
+	stop_music()
+	bgm_play.stream = null
+	var score_script := load("res://scripts/rift/audio/rift_music_director.gd") as Script # 到大厅才加载。
+	if score_script == null: return
+	rift_music = score_script.new()
+	add_child(rift_music)
+	if not rift_music.start_session(_rift_unfocused or _rift_suspended): _release_rift(rift_music)
+
+## 切场空窗仍保持权威；只有离开整个模式才交还旧入口。
+func owns_rift_music() -> bool:
+	return is_instance_valid(rift_music) and not rift_music.leaving
+
+## [param state] 为已提交的房间、开战或战果；没有会话时请求无副作用。
+func set_rift_music_state(state: StringName) -> void:
+	if owns_rift_music(): rift_music.request(state)
+
+## 仅在目标城镇已被 SceneTree 接纳的回调中执行一次。
+func leave_rift_music() -> void:
+	if not owns_rift_music(): return
+	rift_music.leaving = true
+	_town_level = bgm_play.volume_linear
+	bgm_play.volume_linear = 0.0
+	play_town_bgm()
+	_rift_handoff = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	_rift_handoff.tween_property(rift_music.player, "volume_linear", 0.0, .36)
+	_rift_handoff.parallel().tween_property(bgm_play, "volume_linear", _town_level, .36)
+	_rift_handoff.tween_callback(_release_rift.bind(rift_music))
+
+## [param owner] 必须仍是同一会话；先移出树释放其总线，再允许重新创建。
+func _release_rift(owner: Node) -> void:
+	if owner != rift_music: return
+	rift_music = null
+	if owner.leaving: bgm_play.volume_linear = _town_level
+	remove_child(owner)
+	owner.queue_free()
+	_rift_handoff = null
+
+## 播放 [param stream] 并按原曲校准。场景可用 [param rendered] 提供实时渲染流，沿用同一播放器和音量设置。
+func play_bgm(stream: AudioStream, rendered: AudioStream = null) -> void:
+	if owns_rift_music() or _current_battle_has_cut_music():
+		return
+	bgm_play.stream = rendered if rendered != null else stream
+	BgmTrackGain.apply(stream)
 	bgm_play.play()
+
+
+## 立即停止主曲及音效池中的结算音乐，保留爆炸、风场和操作声音。
+func stop_music() -> void:
+	if owns_rift_music(): return
+	bgm_play.stop()
+	for player: AudioStreamPlayer in sfx_bullet_pool: # 只收回池中确实在播放音乐的声部。
+		if not player.playing or player.stream == null:
+			continue
+		for kind: StringName in MUSIC_STINGS: # 根据路由登记的资源路径识别结算乐段。
+			if player.stream.resource_path == SFXOtherMap[kind]:
+				player.stop()
+				break
+
+
+## 允许已进退场的当前战斗保持断乐，离场后不持有全局静音状态。
+func _current_battle_has_cut_music() -> bool:
+	var scene: Node = get_tree().current_scene # 音乐接管只问当前场景，不延长战局寿命。
+	return is_instance_valid(scene) and scene.has_method(&"is_battle_music_cut") \
+		and bool(scene.call(&"is_battle_music_cut"))
+
 
 ## 播放 [param stream] 指定的背景音乐；相同曲目正在播放时保持进度，避免从头重播。
 func play_bgm_if_changed(stream: AudioStream) -> void:
@@ -143,6 +312,7 @@ func play_bgm_if_changed(stream: AudioStream) -> void:
 
 ## 菜单与地图共用城镇曲目和现有 BGM 总线；同一曲目保持播放位置。
 func play_town_bgm() -> void:
+	if owns_rift_music(): return
 	# ResourceLoader 缓存保证两场景取得同一个流；循环参数不影响播放器或音量设置。
 	var town := load("res://assets/adventure/audio/mus_town.wav") as AudioStreamWAV
 	town.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -228,6 +398,12 @@ const SFXCharacterMap := {
 	&"Throw1":"res://assets/audio/SFX/plant/throw1.ogg",
 	## 樱桃炸弹爆炸
 	&"CherryBomb":"res://assets/audio/SFX/plant/cherrybomb.ogg",
+	## 借用樱桃和土豆雷首响的被动爆破，连发时与引爆值共享密度。
+	&"ChainCherry":"res://assets/audio/SFX/plant/cherrybomb.ogg",
+	&"ChainPotato":"res://assets/audio/SFX/plant/potato_mine.ogg",
+	## 引爆值和火种沿用完整首响，跟发只加载截短并滤波的冲击声。
+	&"Detonation":"res://assets/audio/SFX/zombie/explosion.ogg",
+	&"DetonationFollow":"res://resources/audio/sfx/detonation_follow.wav",
 	## 转基因玉米炮的落地爆裂和低频余震，首次命中才加载。
 	&"CornCobImpact": "res://resources/audio/sfx/corn_cob_impact.wav",
 	## 土豆雷爆炸
@@ -390,21 +566,28 @@ var sfx_bullet_pool = []
 ## 用 SFX 对象池播放 [param sfx_resource]，并应用本次的 [param volume_db] 和 [param pitch_scale]。
 ## 默认同帧合并相同资源；[param deduplicate_in_frame] 为 false 时保留每次播放事件。
 ## [param space] 指定近战、远声或清晰反馈；每次取出播放器都重新路由，防止池复用串线。
+## [param family] 为可选的音色类别，用于啃咬和爆炸分组混音。
 ## 返回实际使用的播放器，播放被合并时返回 null。
 func play_sfx_with_pool(sfx_resource: AudioStream, volume_db: float = 0.0,
 		pitch_scale: float = 1.0, deduplicate_in_frame: bool = true,
-		space: SFXSpace = SFXSpace.COMBAT) -> AudioStreamPlayer:
+		space: SFXSpace = SFXSpace.COMBAT, family: StringName = &"") -> AudioStreamPlayer:
 	if deduplicate_in_frame:
 		if sfx_resource in curr_frame_sfx:
 			return null
 		curr_frame_sfx.append(sfx_resource)
 
 	var player: AudioStreamPlayer # 本次取得的闲置播放器，没有闲置实例时创建。
+	var remaining: int = ExplosionMix.LIMITS.get(family, 0) # 爆炸需扫描全部声部，其他声音找到空位即返回。
 	# 从池中获取可用播放器
 	for p: AudioStreamPlayer in sfx_bullet_pool: # 已挂在 SFX 总线上的池内实例。
-		if not p.playing:
+		if not p.playing and player == null:
 			player = p
-			break
+			if remaining == 0:
+				break
+		elif remaining > 0 and p.playing and p.get_meta("sfx_family", &"") == family:
+			remaining -= 1
+			if remaining == 0:
+				return null
 
 	# 如果没有可用播放器，创建新的
 	if not player:
@@ -416,7 +599,8 @@ func play_sfx_with_pool(sfx_resource: AudioStream, volume_db: float = 0.0,
 
 	## 配置播放器
 	player.set_meta("sfx_space", space)
-	player.bus = spatial_sfx_bus(space)
+	player.set_meta("sfx_family", family)
+	player.bus = _pool_bus(space, family)
 	player.stream = sfx_resource
 	player.volume_db = volume_db
 	player.pitch_scale = pitch_scale
@@ -459,17 +643,38 @@ func world_audio_for(source: Node) -> Node:
 ## [param stream] 沿用原素材，以 [param source] 确定作用域。[param point] 默认取 Node2D 的视觉原点。
 ## [param volume_db]、[param pitch_scale] 与 [param deduplicate] 保留原音效参数。
 ## [param family] 和 [param priority] 供局内池分区合并与保留关键瞬态，[param space] 保持原总线语义。
+## 爆炸先按真实时间合并，再向两个池之一提交，避免旧的物理帧去重重复吞音。
 ## 只有回退到原播放器时才返回该播放器。接管路径只播放一份。
 func play_world_sfx(stream: AudioStream, source: Node, point: Vector2 = Vector2.INF,
 		volume_db: float = 0.0, pitch_scale: float = 1.0, family: StringName = &"combat",
 		deduplicate: bool = true, priority: int = 0, space: SFXSpace = SFXSpace.COMBAT) -> AudioStreamPlayer:
+	if ExplosionMix.GROUPS.has(family):
+		family = ExplosionMix.GROUPS[family]
+		var game: MainGameManager = Global.main_game # 只取身份，混音历史不持有场景。
+		var burst := _explosion_mix.take(family, game.get_instance_id() if is_instance_valid(game) else 0) # 同时爆炸只发一声。
+		if burst == null:
+			return null
+		if burst.short_tail:
+			stream = _stream(SFXCharacterMap[&"DetonationFollow"])
+			if stream == null:
+				return null
+		if family == &"Detonation":
+			priority = 0 # 被动连锁不占用定位池的关键事件预留槽。
+		volume_db += burst.gain_db
+		pitch_scale *= burst.pitch
+		deduplicate = false
+	if space != SFXSpace.UI and is_instance_valid(source):
+		var fault: Dictionary = _corrupted_sound(stream, pitch_scale, source)
+		if not fault.is_empty():
+			stream = fault.stream
+			pitch_scale = fault.pitch
 	var router: Node = world_audio_for(source) # 每次只使用本场战斗授权的局内接收器。
 	if router != null and router.is_node_ready() and space != SFXSpace.UI:
 		var at: Vector2 = source.global_position if not point.is_finite() and source is Node2D else point # 事件坐标优先于节点原点。
 		if at.is_finite():
 			router.play_at(stream, at, volume_db, pitch_scale, family, 0.65 if space == SFXSpace.DISTANT else 0.0, priority)
 			return null
-	return play_sfx_with_pool(stream, volume_db, pitch_scale, deduplicate, space)
+	return play_sfx_with_pool(stream, volume_db, pitch_scale, deduplicate, space, family)
 
 ## 从 [param cue] 的真实挂点播放同一声音。[param family] 和 [param priority] 控制局内池的合并与保留。
 ## 支持空间池时归还旧播放器的职责；其它战场仍由原节点负责声像和生命周期。
@@ -563,6 +768,8 @@ const SFXOtherMap := {
 	&"bleep":"res://assets/audio/SFX/button/bleep.ogg",
 	##
 	&"tap":"res://assets/audio/SFX/button/tap.ogg",
+	## 开启快进的双段上扬提示音，首次切换才读取。
+	&"battle_fast_forward": "res://resources/audio/sfx/battle_fast_forward.res",
 	## 选项按钮
 	&"buttonclick":"res://assets/audio/SFX/button/buttonclick.ogg",
 	## 暂停
@@ -629,20 +836,30 @@ const SFXOtherMap := {
 	&"vase_breaking": "res://assets/audio/SFX/item/vase_breaking.ogg",
 
 
-	##-------------------------- 花园相关 --------------------------
-	&"watering":"res://assets/audio/SFX/garden/watering.ogg",
-	&"fertilizer":"res://assets/audio/SFX/garden/fertilizer.ogg",
-	&"bugspray":"res://assets/audio/SFX/garden/bugspray.ogg",
-	&"phonograph":"res://assets/audio/SFX/garden/phonograph.ogg",
-	&"wakeup": "res://assets/audio/SFX/garden/wakeup.ogg",
-
+	## 家园栽种与战场种袋。只登记路径，动作开始时使用同一个短声缓存。
+	&"home_seed_sow": "res://resources/audio/sfx/home_seed_sow.wav",
+	&"home_can_handle": "res://resources/audio/sfx/home_can_handle.wav",
+	&"home_watering": "res://resources/audio/sfx/home_watering.wav",
+	&"home_harvest_coins": "res://resources/audio/sfx/home_harvest_coins.wav",
+	&"home_harvest_pull": "res://resources/audio/sfx/home_harvest_pull.wav",
+	&"home_harvest_card": "res://resources/audio/sfx/home_harvest_card.wav",
+	&"home_seed_recover": "res://resources/audio/sfx/home_seed_recover.wav",
+	&"home_seed_land": "res://resources/audio/sfx/home_seed_land.wav",
 }
 ## 按 [param option] 播放既有场景或反馈音效；操作、奖励与警告使用基础 SFX 通道。
 func play_other_SFX(option: StringName) -> void:
+	if option in MUSIC_STINGS and (owns_rift_music() or _current_battle_has_cut_music()):
+		return
 	var selected: AudioStream = _select_stream(SFXOtherMap.get(option))
 	if selected != null:
 		var space: SFXSpace = SFXSpace.UI if option in CLEAR_FEEDBACK else SFXSpace.COMBAT # 基础 SFX 也可以被当前场景的全局水下链统一处理。
-		play_sfx_with_pool(selected, 0.0, 1.0, true, space)
+		var pitch: float = 1.0
+		if option in [&"points", &"plant1", &"plant2", &"plant_water", &"coin"]:
+			var fault: Dictionary = _corrupted_sound(selected, pitch)
+			if not fault.is_empty():
+				selected = fault.stream
+				pitch = fault.pitch
+		play_sfx_with_pool(selected, 0.0, pitch, true, space)
 
 
 #endregion

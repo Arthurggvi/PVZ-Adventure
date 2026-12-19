@@ -173,12 +173,12 @@ position = Vector2(37.4278, -35.741)
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("7_57i3y")]([SubResource("Resource_exn8h")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_kf1mc")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_uqyc5")
 advance_expression_base_node = NodePath("..")
@@ -189,8 +189,11 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 2.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("12_wddx6")
+align_dynamic_lane_shots = true
+simulation_release_times = PackedFloat32Array(0.75)
+simulation_release_duration = 1
 attack_bullet_type = 3
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Marker2DBullet")]
 
@@ -199,6 +202,8 @@ script = ExtResource("speed_timer")
 
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1"]
 script = ExtResource("11_57i3y")
+active_scope = 1
+active_reach = 250.0
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)

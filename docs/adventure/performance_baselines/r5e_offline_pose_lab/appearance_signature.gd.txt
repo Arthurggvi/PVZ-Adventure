@@ -1,0 +1,30 @@
+## 实验目录匹配：真实纹理内容+分件顺序/UV/颜色/局部矩形。只在准备阶段计算。
+extends RefCounted
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+var _fixture:=Fixture.new()
+var _atlas_hashes: Dictionary[int,String]={}
+var readbacks: int=0
+
+func identify(actor: Zombie000Base) -> Dictionary:
+	var body: Node2D=actor.get_node("Body")
+	if body.material!=null or body.modulate!=Color.WHITE or not body.visible:
+		return {}
+	var parts: Array[Dictionary]=_fixture.parts(actor)
+	if parts.is_empty():return {}
+	var texture: Texture2D=parts[0].texture
+	var id: int=texture.get_instance_id()
+	if not _atlas_hashes.has(id):
+		var image: Image=texture.get_image()
+		if image==null or image.is_empty():return {}
+		var hash:=HashingContext.new()
+		hash.start(HashingContext.HASH_SHA256)
+		hash.update(image.get_data())
+		_atlas_hashes[id]=hash.finish().hex_encode()
+		readbacks+=1
+	var signature: Array=[int(actor.zombie_type),actor.scene_file_path,str(actor.adventure_tier_id),str(texture.get_size()),_atlas_hashes[id]]
+	for part: Dictionary in parts:
+		if not part.valid or part.texture!=texture or not str(part.path).begins_with("Body/BodyCorrect/"):
+			return {}
+		var sprite: Sprite2D=actor.get_node(NodePath(part.path))
+		signature.append([part.path,str(part.uv),str(part.color),str(sprite.get_rect())])
+	return {"key":JSON.stringify(signature).sha256_text(),"texture":texture,"parts":parts.size()}

@@ -15,6 +15,6 @@ func _on_bullet_attack_cd_timer_timeout() -> void:
 ## 主株确认 [param target] 后，冻结原生瞄准锚点并播放完整的甩篮动作。
 func play_melon_windup(target: Character000Base) -> void:
 	last_target_enemy = target
-	last_target_enemy_global_pos = target.hurt_box_component.global_position
-	_aimed_lane = target.lane if target.lane >= 0 else owner.lane
+	last_target_enemy_global_pos = target.hurt_box_component.global_position if is_instance_valid(target) else owner.global_position
+	_aimed_lane = target.lane if is_instance_valid(target) and target.lane>=0 else owner.lane
 	animation_tree.set(attack_para, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)

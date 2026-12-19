@@ -1154,7 +1154,7 @@ advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_b2o7k"]
 advance_mode = 2
-advance_expression = "is_attack"
+advance_expression = "is_swimming and is_attack"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_edy5o"]
 switch_mode = 2
@@ -1178,6 +1178,7 @@ advance_mode = 2
 advance_expression = "is_swimming"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1xf8j"]
+priority = 0
 advance_mode = 2
 advance_expression = "not is_swimming"
 
@@ -1204,7 +1205,7 @@ states/Zombie_snorkle_uptoeat2/node = SubResource("AnimationNodeAnimation_6sr6g"
 states/Zombie_snorkle_uptoeat2/position = Vector2(1212, 79)
 states/Zombie_snorkle_walk/node = SubResource("AnimationNodeAnimation_qft07")
 states/Zombie_snorkle_walk/position = Vector2(434, 67)
-transitions = ["Zombie_snorkle_uptoeat", "Zombie_snorkle_eat", SubResource("AnimationNodeStateMachineTransition_rsrwk"), "Zombie_snorkle_eat", "Zombie_snorkle_uptoeat2", SubResource("AnimationNodeStateMachineTransition_b8hn6"), "Zombie_snorkle_jumpinpool", "Zombie_snorkle_swim", SubResource("AnimationNodeStateMachineTransition_7s0wi"), "Zombie_snorkle_swim", "Zombie_snorkle_uptoeat", SubResource("AnimationNodeStateMachineTransition_b2o7k"), "Zombie_snorkle_uptoeat2", "Zombie_snorkle_swim", SubResource("AnimationNodeStateMachineTransition_edy5o"), "Start", "Zombie_snorkle_idle", SubResource("AnimationNodeStateMachineTransition_i6o78"), "Start", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_27lus"), "Zombie_snorkle_idle", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_uxctq"), "Zombie_snorkle_walk", "Zombie_snorkle_jumpinpool", SubResource("AnimationNodeStateMachineTransition_so1wx"), "Zombie_snorkle_swim", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_swim", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_eat", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_uptoeat", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_uptoeat2", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4")]
+transitions = ["Zombie_snorkle_uptoeat", "Zombie_snorkle_eat", SubResource("AnimationNodeStateMachineTransition_rsrwk"), "Zombie_snorkle_eat", "Zombie_snorkle_uptoeat2", SubResource("AnimationNodeStateMachineTransition_b8hn6"), "Zombie_snorkle_jumpinpool", "Zombie_snorkle_swim", SubResource("AnimationNodeStateMachineTransition_7s0wi"), "Zombie_snorkle_swim", "Zombie_snorkle_uptoeat", SubResource("AnimationNodeStateMachineTransition_b2o7k"), "Zombie_snorkle_uptoeat2", "Zombie_snorkle_swim", SubResource("AnimationNodeStateMachineTransition_edy5o"), "Start", "Zombie_snorkle_idle", SubResource("AnimationNodeStateMachineTransition_i6o78"), "Start", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_27lus"), "Zombie_snorkle_idle", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_uxctq"), "Zombie_snorkle_walk", "Zombie_snorkle_jumpinpool", SubResource("AnimationNodeStateMachineTransition_so1wx"), "Zombie_snorkle_swim", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_jumpinpool", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_uptoeat", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_eat", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_uptoeat2", "Zombie_snorkle_walk", SubResource("AnimationNodeStateMachineTransition_1xf8j"), "Zombie_snorkle_swim", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_eat", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_uptoeat", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4"), "Zombie_snorkle_uptoeat2", "Zombie_snorkle_death", SubResource("AnimationNodeStateMachineTransition_fxkx4")]
 graph_offset = Vector2(291, 1)
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_5oh13"]
@@ -1451,6 +1452,9 @@ centered = false
 libraries = {
 &"": SubResource("AnimationLibrary_bab66")
 }
+
+[node name="DetectComponent" parent="AttackComponent" index="0"]
+can_attack_zombie_status = 5
 
 [node name="SwimBoxComponent" parent="." index="8" node_paths=PackedStringArray("whitewater")]
 script = ExtResource("39_ly73f")

@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="Battle"]
+[ext_resource type="Script" path="res://scripts/adventure/carnival_battle.gd" id="Entry"]
+[ext_resource type="Script" path="res://scripts/adventure/carnival/director.gd" id="ControlRoom"]
+[ext_resource type="Script" path="res://scripts/adventure/carnival/ticket_bar.gd" id="TicketBar"]
+[ext_resource type="Script" path="res://scripts/adventure/carnival/audition.gd" id="Company"]
+
+[sub_resource type="RectangleShape2D" id="Door"]
+size = Vector2(54, 428)
+
+[sub_resource type="RectangleShape2D" id="Bounds"]
+size = Vector2(1690, 870)
+
+[node name="CarnivalTonight" node_paths=PackedStringArray("phase_presentation") instance=ExtResource("Battle")]
+script = ExtResource("Entry")
+phase_presentation = NodePath("ControlRoom")
+
+[node name="CanvasLayerCardSlot" parent="."]
+battle_layer = 8
+raised_layer = 10
+
+[node name="CardSlotRoot" parent="CanvasLayerCardSlot"]
+offset_left = 18.0
+offset_right = 18.0
+script = ExtResource("TicketBar")
+
+[node name="ZombieManager" parent="Manager" index="1"]
+zombie_range_pos_x = Vector2(-150, 1660)
+
+[node name="ZombieShowInStart" parent="Manager/ZombieManager" index="1"]
+script = ExtResource("Company")
+default_show_zombie_num_range = Vector2i(1, 1)
+
+[node name="DaySunsManager" parent="Manager"]
+sun_x_min = 334.0
+sun_x_max = 1150.0
+sun_y_min = 423.0
+sun_y_max = 745.0
+
+[node name="Background" parent="CanvasLayerBG" index="0"]
+position = Vector2(0, 0)
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Area2DHome" parent="CanvasLayerBG/Background/Home"]
+position = Vector2(0, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome"]
+position = Vector2(129, 597)
+shape = SubResource("Door")
+
+[node name="PanelZombieGoHome" parent="CanvasLayerBG/Background/Home/Door/DoorDown"]
+offset_left = 0.0
+offset_right = 230.0
+offset_bottom = 900.0
+
+[node name="Marker2DZombieGoHome" parent="CanvasLayerBG/Background/Home/Door/DoorDown/PanelZombieGoHome"]
+position = Vector2(134, 623)
+
+[node name="ShowZombiePanel" parent="CanvasLayerBG/Background"]
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 834.0
+offset_top = 498.0
+offset_right = 1400.0
+offset_bottom = 755.0
+
+[node name="ShowZombiePanel2" parent="CanvasLayerBG/Background"]
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 1106.0
+offset_top = 492.0
+offset_right = 1369.0
+offset_bottom = 755.0
+
+[node name="Camera2D" parent="." index="18"]
+position = Vector2(0, 0)
+zoom = Vector2(0.6666667, 0.6666667)
+limit_left = 0
+limit_top = 0
+limit_right = 1601
+limit_bottom = 901
+zombie_preview_position = Vector2(0, 0)
+listen_for_battle_shake = false
+
+[node name="CollisionShape2D" parent="DetectComponentGlobal/Area2D"]
+position = Vector2(795, 482)
+shape = SubResource("Bounds")
+
+[node name="ControlRoom" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 48
+script = ExtResource("ControlRoom")

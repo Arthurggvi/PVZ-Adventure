@@ -23,7 +23,8 @@ var _idle_sound_remaining: float = -1.0
 
 ## 在 [param animation] 播放待机变体，保留原版49:49:2权重；[param dead] 时不覆盖死亡演出。
 func play_idle(animation: AnimationPlayer, dead: bool) -> void:
-	if not is_instance_valid(animation) or dead:
+	# 母株退出时仍在树内，但子播放器已退出；此时 stop() 会重建刚释放的轨道缓存。
+	if dead or not is_instance_valid(animation) or not animation.is_inside_tree():
 		return
 	var draw: int = randi_range(0, 99) # 原版 IdleAnimationWeights 的整数权重。
 	var clip: StringName = &"idle" if draw < 49 else (&"idle2" if draw < 98 else &"idle3") # 三个原版片段。

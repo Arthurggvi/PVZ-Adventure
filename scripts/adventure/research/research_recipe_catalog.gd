@@ -53,10 +53,22 @@ const INGREDIENTS: Dictionary = {
 	46: ["rusted_scrap", "unsaturated_fat", "zombie_thread"],
 	47: ["nut_fragments", "rusted_scrap", "zombie_thread"],
 	48: ["explosive_seed", "rusted_scrap", "rotten_wood_core"],
-	49: ["pea_stem", "pea_pod", "leaf_membrane"],
 	50: ["aquatic_fiber", "charge_crystal"],
 	51: ["plant_fiber", "flower_pollen"],
 	52: ["pea_stem", "pea_pod", "charge_crystal"],
+	53: ["flower_pollen", "thorn_spine", "explosive_seed"],
+	54: ["flower_pollen", "explosive_seed"],
+	55: ["ember_resin", "plant_fiber"],
+	56: ["fruit_pulp", "charge_crystal"], # 柚子果肉和蓄能材料；关卡发放由掉落目录独立决定。
+	57: ["fungal_spores", "leaf_membrane"], # 魔术菇与纸牌材料。
+	58: ["fruit_pulp", "plant_fiber"], # 石榴果肉及纤维，关卡掉落独立配置。
+	59: ["fruit_pulp", "ember_resin"], # 辣椒果肉与火焰材料。
+	60: ["plant_fiber", "fruit_pulp"], # 蓓蕾植物组织；关卡掉落独立配置。
+	61: ["plant_fiber", "fruit_pulp"], # 豆类植物材料，关卡掉落独立配置。
+	62: ["plant_fiber", "ember_resin"], # 松针纤维及树脂材料。
+	63: ["fruit_pulp", "plant_fiber"], # 苹果果肉及炮筒植物纤维。
+	64: ["plant_fiber", "leaf_membrane"], # 秋葵纤维及叶膜。
+	65: ["leaf_membrane", "charge_crystal"], # 百里香叶片与回溯所用的电荷晶核。
 }
 
 static func recipe_id(plant_type: int) -> String:

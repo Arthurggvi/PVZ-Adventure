@@ -17,6 +17,10 @@ uniform float projectile_radius = 16.0;
 uniform vec2 root_origin = vec2(0.0);
 uniform vec2 width_axis = vec2(1.0, 0.0);
 uniform vec2 height_axis = vec2(0.0, -1.0);
+// 静态副本的配色坐标独立于原实体及之后的屏幕位移。
+uniform bool local_basis = false;
+uniform vec3 local_height_axis = vec3(0.0, -1.0, 0.0);
+uniform vec3 local_width_axis = vec3(1.0, 0.0, 0.0);
 uniform float body_height = 84.0;
 
 // 保留受击、动画和界面淡入淡出给出的颜色乘数。
@@ -30,8 +34,8 @@ void vertex() {
 	sprite_tint = COLOR;
 	// 世界坐标通过锚点逆轴换回本体高度，缩放和翻转后仍与根部对齐。
 	vec2 world_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	plant_height = dot(world_position - root_origin, height_axis);
-	effect_width = dot(world_position - root_origin, width_axis);
+	plant_height = local_basis ? dot(vec3(VERTEX, 1.0), local_height_axis) : dot(world_position - root_origin, height_axis);
+	effect_width = local_basis ? dot(vec3(VERTEX, 1.0), local_width_axis) : dot(world_position - root_origin, width_axis);
 }
 
 void fragment() {

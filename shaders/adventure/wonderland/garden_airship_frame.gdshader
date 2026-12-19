@@ -110,6 +110,8 @@ vec4 rotor_pose(vec2 local_pixel, float phase, float side) {
 	return texture(propulsion_atlas, (tile * TILE_SIZE + pixel) / ATLAS_SIZE);
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	float output_x = UV.x * (1.0 / TEXTURE_PIXEL_SIZE.x + EXTRA_WIDTH); // 加宽后的横坐标。
 	float source_y = UV.y / TEXTURE_PIXEL_SIZE.y; // 船体纵向沿用原图像素。
@@ -141,4 +143,6 @@ void fragment() {
 	}
 	COLOR = paint_airship_flags(source_pixel, frame_paint) * sprite_color;
 	COLOR.rgb *= airship_cloud_light(world_point);
+	COLOR.rgb = airship_crimson_bounce(COLOR.rgb, game_uv(SCREEN_UV),
+		0.075 + 0.065 * smoothstep(670.0, 736.0, source_y)); // 下船体与箍件接住稍强的反光。
 }

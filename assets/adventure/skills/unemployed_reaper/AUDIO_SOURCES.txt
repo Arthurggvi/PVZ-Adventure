@@ -1,0 +1,15 @@
+莫伊技能音效来源
+
+音频来自 Freesound 作者发布的公开音源，均标为 CC0 1.0（https://creativecommons.org/publicdomain/zero/1.0/）。
+采用公开高品质音频。每个 Ogg 取自一条对应音源，只做片段裁剪、边缘短淡化、音量匹配和转码。
+冥镰裂地的横斩与纵斩共用 slash_vertical.ogg。slash_horizontal.ogg 为旧版收录的素材。
+下列时间为所用片段在公开音频中的区间，单位为秒。
+
+游戏文件 | 原始标题 | 作者 | 片段 | 来源
+cut_in.ogg | Distorted Whoosh Impactful | SoundEffectsForAll | 0.410–1.520 | https://freesound.org/people/SoundEffectsForAll/sounds/840813/
+slash_vertical.ogg | Explosion_Debris_Short_Stereo.wav | Nox_Sound | 0.000–1.530 | https://freesound.org/people/Nox_Sound/sounds/560510/
+slash_horizontal.ogg | Whoosh to HIT 1.wav | Nic3_one | 0.300–1.640 | https://freesound.org/people/Nic3_one/sounds/434874/
+soul_ferry.ogg | Wind Turbine.wav | DeVern | 3.960–6.840 | https://freesound.org/people/DeVern/sounds/434098/
+ferry_contact.ogg | Swinging staff whoosh (strong) 03.wav | Nightflame | 0.082–0.238 | https://freesound.org/people/Nightflame/sounds/422508/
+ferry_return.ogg | Whoosh - String with wood at the end - Mono | Sadiquecat | 0.287–0.705 | https://freesound.org/people/Sadiquecat/sounds/855723/
+cleave.ogg | Fast Sword Swing Sound | qubodup | 0.063–0.366 | https://freesound.org/people/qubodup/sounds/60004/

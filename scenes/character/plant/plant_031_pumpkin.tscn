@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://ble8u0ri6sy6"]
+[gd_scene load_steps=18 format=3 uid="uid://ble8u0ri6sy6"]
 
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_dvvog"]
 [ext_resource type="Script" uid="uid://br2u6pu5d68b8" path="res://scripts/character/plant/plant_031_pumpkin.gd" id="2_scv1d"]
@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://4o1wtnifn4tq" path="res://scripts/character/components/hp_component/component_hp_stage_change.gd" id="5_ep6lu"]
 [ext_resource type="Script" uid="uid://jl0nl4a234bc" path="res://scripts/resources/resource_body_change.gd" id="6_4j68l"]
 [ext_resource type="Texture2D" uid="uid://pk1kj7t44va0" path="res://assets/reanim/pumpkin_damage1.png" id="7_btwas"]
-[ext_resource type="Texture2D" uid="uid://dgpnvemftf3h1" path="res://assets/reanim/Pumpkin_damage2.png" id="8_scv1d"]
 [ext_resource type="Texture2D" uid="uid://bo1033fu5244l" path="res://assets/reanim/Pumpkin_damage3.png" id="9_3u6d4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_btwas"]
@@ -41,12 +40,6 @@ node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
 script = ExtResource("6_4j68l")
 sprite_change = Array[NodePath]([NodePath("../Body/BodyCorrect/Pumpkin_front")])
 sprite_change_texture = Array[Texture2D]([ExtResource("7_btwas")])
-metadata/_custom_type_script = "uid://jl0nl4a234bc"
-
-[sub_resource type="Resource" id="Resource_hev76"]
-script = ExtResource("6_4j68l")
-sprite_change = Array[NodePath]([NodePath("../Body/BodyCorrect/Pumpkin_front")])
-sprite_change_texture = Array[Texture2D]([ExtResource("8_scv1d")])
 metadata/_custom_type_script = "uid://jl0nl4a234bc"
 
 [sub_resource type="Resource" id="Resource_e83t0"]
@@ -86,19 +79,19 @@ shape = SubResource("RectangleShape2D_btwas")
 [node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxReal" index="0"]
 shape = SubResource("CapsuleShape2D_btwas")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_6x5pj")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_bbrx8")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="HpStageChangeComponent" type="Node2D" parent="." index="10"]
+[node name="HpStageChangeComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("5_ep6lu")
-boundary_value_hp = Array[int]([3000, 2000, 1000, 0])
-body_change = Array[ExtResource("6_4j68l")]([SubResource("Resource_sum7j"), SubResource("Resource_hev76"), SubResource("Resource_e83t0"), null])
+boundary_value_hp = Array[int]([2666, 1333, 0])
+body_change = Array[ExtResource("6_4j68l")]([SubResource("Resource_sum7j"), SubResource("Resource_e83t0"), null])

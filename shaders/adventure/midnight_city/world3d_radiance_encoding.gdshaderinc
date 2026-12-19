@@ -1,0 +1,13 @@
+#ifndef MIDNIGHT_RADIANCE_ENCODING
+#define MIDNIGHT_RADIANCE_ENCODING
+const float MIDNIGHT_RADIANCE_LIMIT=64.0;
+const float MIDNIGHT_RADIANCE_K=3.0;
+vec3 rad_encode(vec3 v){
+    vec3 q=clamp(v,vec3(0),vec3(MIDNIGHT_RADIANCE_LIMIT));
+    return sqrt(q/(q+MIDNIGHT_RADIANCE_K)*(MIDNIGHT_RADIANCE_LIMIT+MIDNIGHT_RADIANCE_K)/MIDNIGHT_RADIANCE_LIMIT);
+}
+vec3 rad_decode(vec3 v){
+    vec3 q=clamp(v*v,vec3(0),vec3(1))*MIDNIGHT_RADIANCE_LIMIT/(MIDNIGHT_RADIANCE_LIMIT+MIDNIGHT_RADIANCE_K);
+    return MIDNIGHT_RADIANCE_K*q/max(vec3(.00001),1.0-q);
+}
+#endif

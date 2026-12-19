@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterSkillDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/skills/character_skill_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/adventure/skills/glass_sea_diver_payload_effect.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/portraits/glass_sea_diver_bubble.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_titles/bubble_dive_supplies_cut_in_v2.svg" id="art_title"]
+[ext_resource type="Texture2D" path="res://assets/adventure/ui/player/skill_previews/bubble_dive_supplies_art.webp" id="art_icon"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("2")
+mode = 1
+
+[resource]
+script = ExtResource("1")
+id = &"bubble_dive_supplies"
+display_name = "巨锚"
+description = "随机瞄准一名在场敌人，对宽5×高3格内敌人造成1800点伤害。"
+cut_in_portrait = ExtResource("3")
+cut_in_accent = Color(0.22, 0.76, 0.89, 1)
+cut_in_title = ExtResource("art_title")
+icon = ExtResource("art_icon")
+cooldown_seconds = 110.0
+max_rank_cooldown_seconds = 80.0
+starts_on_cooldown = true
+effect = SubResource("Effect")

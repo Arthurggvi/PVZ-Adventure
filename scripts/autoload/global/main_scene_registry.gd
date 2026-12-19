@@ -9,15 +9,7 @@ enum MainScenes{
 	MainGameRoof,
 
 	StartMenu = 100,
-	ChooseLevelAdventure,
-	ChooseLevelMiniGame,
-	ChooseLevelPuzzle,
-	ChooseLevelSurvival,
-	ChooseLevelCustom,
 
-	Garden = 200,
-	Almanac,
-	Store,
 
 	Null = 999,
 }
@@ -27,15 +19,7 @@ enum MainScenes{
 	MainScenes.MainGameRoof: "res://scenes/main/MainGame03Roof.tscn",
 
 	MainScenes.StartMenu: "res://scenes/main/01StartMenuCoastal.tscn",
-	MainScenes.ChooseLevelAdventure: "res://scenes/main/02AdventureChooesLevel.tscn",
-	MainScenes.ChooseLevelMiniGame: "res://scenes/main/03MiniGameChooesLevel.tscn",
-	MainScenes.ChooseLevelPuzzle: "res://scenes/main/04PuzzleChooesLevel.tscn",
-	MainScenes.ChooseLevelSurvival: "res://scenes/main/05SurvivalChooesLevel.tscn",
-	MainScenes.ChooseLevelCustom: "res://scenes/main/06CustomChooesLevel.tscn",
 
-	MainScenes.Garden: "res://scenes/main/10Garden.tscn",
-	MainScenes.Almanac: "res://scenes/main/11Almanac.tscn",
-	MainScenes.Store: "res://scenes/main/12Store.tscn",
 }
 
 ## 场景僵尸的行类型

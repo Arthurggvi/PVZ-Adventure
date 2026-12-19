@@ -5,6 +5,8 @@ extends RefCounted
 const AirshipDeck := preload("res://scripts/adventure/garden_airship_deck.gd")
 ## 现有阴影的边界裁切及色调，两种状态共用同一个着色器。
 const CONTACT_SHADER := preload("res://shaders/adventure/wonderland/garden_airship_contact.gdshader")
+## 与飞行导演共用的局内反光数据，不修改角色受击材质。
+const LightField := preload("res://scripts/adventure/garden_airship/sky_duke/air_support_light_field.gd")
 ## 着色器预留的接收平台数，与花园飞艇的八块浮台和长桥一致。
 const MAX_RECEIVERS: int = 9
 ## 可受日照的普通实体弹药。冰、火、发光或特殊表现弹体沿用自身颜色。
@@ -37,6 +39,11 @@ var _passing_cloud := Vector4.ZERO
 var _deck_lights: Array[ShaderMaterial] = []
 ## 已经实际种在甲板上的单位；离树时从本局照明名单清理。
 var _plants: Dictionary[int, Plant000Base] = {}
+## 当前随花田投影的光场和角色脚点到光场 UV 的变换。
+var _support_light: LightField
+var _world_to_light := Transform2D.IDENTITY
+## 平台现有 shader 正在使用的光照纹理。
+var _support_light_texture: Texture2D
 
 ## 为 [param board] 的地块绑定已有种植信号，并用 [param zombies] 跟踪已登记角色的贴地状态。
 ## [param bullets] 提供普通弹体入树信号，[param daylight] 为当前关卡的日照 RGB 乘色。
@@ -66,9 +73,7 @@ func setup(board: BoardRuntime, zombies: ZombieManager, bullets: Node2D, dayligh
 	_zombies.signal_zombie_created.connect(_apply_daylight)
 	for zombie: Zombie000Base in _zombies.all_zombies_1d: # 初始化前已登记的实体也应用一次日照。
 		_apply_daylight(zombie)
-	bullets.child_entered_tree.connect(_on_projectile_entered)
-	for child: Node in bullets.get_children(): # 兼容本局开始前已经入树的实体弹体。
-		_on_projectile_entered(child)
+	ProjectileRuntime.watch_entries(bullets, _on_projectile_entered)
 	refresh()
 
 ## 刷新随动草皮的实际位置。角色材质只在首次登记或贴地状态变化时切换。
@@ -109,7 +114,7 @@ func refresh() -> void:
 
 ## 处理 [param cell] 上已提交的植物和伴生植物。[param _plant_type] 由原种植信号提供。
 func _bind_plants(cell: PlantCell, _plant_type: int = -1) -> void:
-	for plant: Plant000Base in cell.living_plants(): # 读取真实占用，保留原阴影锚点和原动效。
+	for plant: Plant000Base in cell.living_plants(true): # 读取真实占用，保留原阴影锚点和原动效。
 		var plant_id: int = plant.get_instance_id() # 活体可能在不同甲板或承托层之间原地换父节点。
 		if not _plants.has(plant_id):
 			_plants[plant_id] = plant
@@ -138,6 +143,22 @@ func apply_cloud_light(cloud: Vector4) -> void:
 	_passing_cloud = cloud
 	for material: ShaderMaterial in _deck_lights: # 每张甲板取样当前的世界坐标。
 		material.set_shader_parameter(&"passing_cloud", cloud)
+	_refresh_actor_light()
+
+## [param field] 提供本轮派发的共享光场，[param world_to_uv] 将角色脚点转到光场采样位置。
+func apply_air_support_light(field: LightField, world_to_uv: Transform2D) -> void:
+	_support_light = field
+	_world_to_light = world_to_uv
+	var atlas: Texture2D = field.texture if field != null else null # 甲板复用自己的原有材质实例。
+	if _support_light_texture != atlas:
+		_support_light_texture = atlas
+		for material: ShaderMaterial in _deck_lights: # 只在启用、退场或画质切换时绑定一次。
+			material.set_shader_parameter(&"light_field", atlas)
+			material.set_shader_parameter(&"light_field_active", atlas != null)
+	_refresh_actor_light()
+
+## 由现有登记列表重算角色的日照、云影和微弱的甲板反光。
+func _refresh_actor_light() -> void:
 	for plant_id: int in _plants: # 已铲除或死亡后离树的个体在该帧结束时从名单清理。
 		var plant: Variant = _plants[plant_id] # 给已排队释放的个体保留无副作用的安全检查。
 		if is_instance_valid(plant):
@@ -147,13 +168,18 @@ func apply_cloud_light(cloud: Vector4) -> void:
 
 ## [param point] 为角色实际战场位置。与共享云影 Shader 的椭圆和冷日照色一致。
 func _light_at(point: Vector2) -> Color:
-	if _passing_cloud.z <= 0.001:
-		return _daylight
-	var center := Vector2(_passing_cloud.x, _passing_cloud.y) # 云底投影在甲板坐标的中心。
-	var radius := Vector2(maxf(_passing_cloud.w, 1.0), 353.0) # 局部沿两轴的软边范围。
-	var relative: Vector2 = (point - center) / radius # 椭圆归一化坐标。
-	var coverage: float = (1.0 - smoothstep(0.20, 1.0, relative.length_squared())) * _passing_cloud.z # 接收的阴影权重。
-	return _daylight * Color.WHITE.lerp(Color(0.73, 0.79, 0.87), coverage)
+	var tint: Color = _daylight # 无云影和空袭光时沿用原晴日色。
+	if _passing_cloud.z > 0.001:
+		var center := Vector2(_passing_cloud.x, _passing_cloud.y) # 云底投影在甲板坐标的中心。
+		var radius := Vector2(maxf(_passing_cloud.w, 1.0), 353.0) # 局部沿两轴的软边范围。
+		var relative: Vector2 = (point - center) / radius # 椭圆归一化坐标。
+		var coverage: float = (1.0 - smoothstep(0.20, 1.0, relative.length_squared())) * _passing_cloud.z # 接收的阴影权重。
+		tint *= Color.WHITE.lerp(Color(0.73, 0.79, 0.87), coverage)
+	if _support_light != null:
+		var energy: Vector3 = _support_light.sample(_world_to_light * point) # 只给普通实体混入已经散开的天光。
+		var warmth: float = 0.048 * snappedf(clampf(energy.y * 0.9 + energy.z * 0.7, 0.0, 1.0), 0.1) # 弱反光分档减少颜色提交。
+		tint *= Color(1.0 + warmth, 1.0 + warmth * 0.25, 1.0)
+	return tint
 
 ## [param character] 的身体走已有环境色通道，受击峰值和其他状态仍按身体组件原规则合成。
 func _apply_daylight(character: Character000Base) -> void:

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/white_duke/white_duke_config.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+grave_entry_slow_seconds = 2.0
+minimum_grave_column = 3
+grave_crush_chance = 0.5
+grave_health_ratio = 1.0
+fury_speed_multiplier = 2.0
+fury_seconds = 4.0
+immunity_seconds = 1.5
+trial_presence_effect = true
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.white_duke.encounter"
+boss_type = 3
+timing = 5
+max_health_override = 180000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 2
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 5.0
+summon_count = 2
+phase_two_summon_count = 3
+max_alive_periodic_summons = 8
+summon_zombie_weights = Dictionary[int, int]({
+1: 6,
+3: 3,
+5: 2,
+6: 2,
+7: 2,
+9: 1
+})
+summon_tier_weights = Dictionary[StringName, int]({
+&"elite": 1
+})
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "white_duke"
+revision = "1"
+title = "白爵士"
+description = "墓地下游 · 暴雨 · 18 万生命\n满血墓碑避开前 3 列，空地与占植格都可用时各有一半机会。\n援军与复生僵尸均为三阶，复生出土半速 2 秒。\n狂热给予 4 秒双倍移速与 1.5 秒无敌。"
+stage_number = 4
+phase_kind = 2
+use_stage_weather = true
+skill_reinforcement_types = Array[int]([10])
+encounter = SubResource("TrialEncounter")

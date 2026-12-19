@@ -108,8 +108,8 @@ func apply_flight(delta_seconds: float, airflow: float, pressure: float, cloud_p
 ## 用原有随事件变化的风床作为底层，桨轴与近云交给同一个局内空间池。
 func _apply_beds() -> void:
 	var entrance_gain: float = smoothstep(0.0, 1.0, _entrance) # 进关和切幕连续监听。
-	var wind_db: float = -7.65 + 1.5 * _drive + 1.6 * _flight.x + 4.6 * _flight.y - 8.0 * _flight.z \
-		+ 1.2 * _accents.x + 2.7 * _accents.y - maxf(3.0 * _duck, 3.6 * _blast_duck) # 飞越时只降低环境宽风而不压住炮声或用户界面。
+	var wind_db: float = -12.65 + 1.5 * _drive + 1.6 * _flight.x + 4.6 * _flight.y - 8.0 * _flight.z \
+		+ 1.2 * _accents.x + 2.7 * _accents.y - maxf(5.4 * _duck, 5.2 * _blast_duck) # 宽声场底风给掠机和爆点的定位起音让位。
 	_air.volume_db = _with_gain(wind_db, entrance_gain)
 	_air.pitch_scale = 0.942 + 0.18 * _drive + 0.025 * _flight.x + 0.037 * _flight.y - 0.012 * _flight.z + 0.055 * _accents.y
 	if not is_instance_valid(_spatial):
@@ -123,7 +123,8 @@ func _apply_beds() -> void:
 	var gust_mix: float = maxf(maxf(_flight.y, 0.88 * _flight.z), maxf(0.18 * _accents.x, 0.66 * _accents.z)) # 原事件压力声部按需入池，将常态音色给原立体声风床。
 	var pressure_db: float = -2.2 + 2.0 * _flight.z + 3.6 * _accents.z - 1.6 * _accents.y # 减轻风切与空气风床重叠。
 	var viewport: Viewport = get_viewport() # 战斗实际可听画面。
-	var screen: Vector2 = viewport.get_visible_rect().size * Vector2(0.5 + 0.48 * _pan, 0.67) # 与云的实际左右运动一致。
+	var view: Rect2 = viewport.get_visible_rect() # 使用含有效视口原点的当前画幅。
+	var screen: Vector2 = view.position + view.size * Vector2(0.5 + 0.48 * _pan, 0.67) # 与云的实际左右运动一致。
 	var screen_to_world: Transform2D = (viewport.get_global_canvas_transform() * viewport.get_canvas_transform()).affine_inverse() # 回到统一位置映射接受的坐标。
 	_spatial.update_loop(-12, PRESSURE_STREAM, screen_to_world * screen,
 		_with_gain(pressure_db, entrance_gain * gust_mix), 0.982 + 0.038 * _flight.y - 0.021 * _flight.z, 0.75, false, 2)

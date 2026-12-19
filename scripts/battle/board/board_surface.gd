@@ -77,28 +77,40 @@ func downward_travel_room() -> float:
 ## 按余弦往返，端点速度为零；不改变植物局部坐标。
 func _apply_auto() -> void:
 	var amount: float = (1.0 - cos(PI * _elapsed / definition.travel_seconds)) * 0.5 # 当前轨道进度。
+	var old: Vector2 = position # 纵向未跨行的连续移动同样使火焰实际坐标改变。
 	position = definition.origin + definition.travel_offset * amount
-	_sync_combat_lanes()
+	if position != old and is_instance_valid(game) and game.board != null:
+		game.board.invalidate_torchwood_geometry()
+	_sync_combat_lanes(false,not is_equal_approx(old.x,position.x))
 
 ## 从保存的进度计算当前位姿；不积累逐帧差值。
 func _apply_manual() -> void:
 	var amount: float = 1.0 if _duration <= 0.0 else clampf(_move_elapsed / _duration, 0.0, 1.0) # 当前进度。
+	var old: Vector2 = position # 手动移动的每个实际位姿也使火焰几何失效。
 	position = _from.lerp(_target, amount * amount * (3.0 - 2.0 * amount))
-	_sync_combat_lanes()
+	if position != old and is_instance_valid(game) and game.board != null:
+		game.board.invalidate_torchwood_geometry()
+	_sync_combat_lanes(false,not is_equal_approx(old.x,position.x))
 
 ## 运动和读档使用相同的脚点投影。[param reconfigured] 允许阶段交接时恢复默认逻辑行。
-func _sync_combat_lanes(reconfigured: bool = false) -> void:
-	if not is_inside_tree() or not is_instance_valid(game) or game.board == null or game.board.definition == null:
+func _sync_combat_lanes(reconfigured: bool = false, horizontal_changed: bool = false) -> void:
+	if not is_inside_tree() or not is_instance_valid(game) or game.board == null:
 		return
-	var project_lanes: bool = game.board.definition.project_surface_combat_lanes # 普通战场没有逐帧计算。
+	var project_lanes: bool = game.board.uses_projected_combat_lanes() # 普通战场没有逐帧计算。
 	if not project_lanes and not reconfigured:
+		if horizontal_changed:
+			game.board.notify_combat_geometry_changed()
 		return
+	var changed: bool = horizontal_changed
 	for child: Node in get_children(): # 美术和水域也可挂在平台下，只有种植点参与投影。
 		if child is PlantCell:
 			var cell: PlantCell = child # 脚点不含植物待机动画或承托层摇摆。
 			var lane: int = game.board.lane_at_foot_y(game.to_local(cell.get_spawn_global_position()).y) \
 				if project_lanes else cell.row_col.x # 默认布局沿用稳定逻辑行。
+			changed = changed or lane != cell.combat_lane
 			cell.update_combat_lane(lane)
+	if changed and not reconfigured:
+		game.board.notify_combat_geometry_changed()
 
 ## 返回可序列化运动状态，恢复时无需重放全部历史帧。
 func capture_state() -> Dictionary:

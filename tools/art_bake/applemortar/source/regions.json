@@ -1,0 +1,1902 @@
+{
+  "type": "simple",
+  "id": "PlantAppleMortar_1536",
+  "res": "1536",
+  "parent": "PlantAppleMortar",
+  "resources": [
+    {
+      "type": "Image",
+      "slot": 2430,
+      "id": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "path": [
+        "atlases",
+        "PlantAppleMortar_1536_00"
+      ],
+      "atlas": true,
+      "runtime": true,
+      "width": 1024,
+      "height": 1024,
+      "time": "1495754124"
+    },
+    {
+      "type": "Image",
+      "slot": 11294,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_100X48",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_100x48"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 527,
+      "aw": 128,
+      "ah": 62,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11295,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_103X98",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_103x98"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 152,
+      "ay": 328,
+      "aw": 132,
+      "ah": 126,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11296,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_119X116",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_119x116"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 189,
+      "ay": 177,
+      "aw": 153,
+      "ah": 149,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11297,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_145X137",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_145x137"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 1,
+      "aw": 186,
+      "ah": 176,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11298,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_16X25",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_16x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 177,
+      "aw": 21,
+      "ah": 32,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11299,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_17X16",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_17x16"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 211,
+      "aw": 22,
+      "ah": 21,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11300,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_1X1",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_1x1"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1021,
+      "ay": 91,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11301,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_1X1_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_1x1_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 95,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11302,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_23X12",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_23x12"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 934,
+      "ay": 154,
+      "aw": 30,
+      "ah": 16,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11303,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_26X22",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_26x22"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 840,
+      "ay": 436,
+      "aw": 34,
+      "ah": 28,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11304,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_38X30",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_38x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 255,
+      "ay": 726,
+      "aw": 49,
+      "ah": 39,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11305,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_41X45",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_41x45"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 286,
+      "ay": 328,
+      "aw": 53,
+      "ah": 58,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11306,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_42X28",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_42x28"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 404,
+      "ay": 700,
+      "aw": 54,
+      "ah": 36,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11307,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_45X30",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_45x30"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 700,
+      "aw": 58,
+      "ah": 39,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11308,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_45X38",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_45x38"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 533,
+      "ay": 679,
+      "aw": 58,
+      "ah": 49,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11309,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_46X17",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_46x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 170,
+      "ay": 729,
+      "aw": 59,
+      "ah": 22,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11310,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_47X102",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_47x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 131,
+      "ay": 552,
+      "aw": 60,
+      "ah": 131,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11311,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_49X35",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_49x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 806,
+      "ay": 695,
+      "aw": 63,
+      "ah": 45,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11312,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_51X119",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_51x119"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 527,
+      "ay": 524,
+      "aw": 66,
+      "ah": 153,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11313,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_52X34",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_52x34"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 101,
+      "ay": 685,
+      "aw": 67,
+      "ah": 44,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11314,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_53X25",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_53x25"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 334,
+      "ay": 700,
+      "aw": 68,
+      "ah": 32,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11315,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_53X26",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_53x26"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 593,
+      "ay": 696,
+      "aw": 68,
+      "ah": 34,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11316,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_53X36",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_53x36"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 736,
+      "ay": 684,
+      "aw": 68,
+      "ah": 46,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11317,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_54X23",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_54x23"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 663,
+      "ay": 709,
+      "aw": 69,
+      "ah": 30,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11318,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_54X33",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_54x33"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 912,
+      "ay": 693,
+      "aw": 69,
+      "ah": 42,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11319,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_57X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_57x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 919,
+      "ay": 623,
+      "aw": 73,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11320,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_57X53_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_57x53_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 392,
+      "ay": 630,
+      "aw": 73,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11321,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_57X118",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_57x118"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 934,
+      "ay": 1,
+      "aw": 73,
+      "ah": 151,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11322,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_57X137",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_57x137"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 765,
+      "ay": 436,
+      "aw": 73,
+      "ah": 176,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11323,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_65X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_65x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 170,
+      "ay": 692,
+      "aw": 83,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11324,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_82X154",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_82x154"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 910,
+      "ay": 176,
+      "aw": 105,
+      "ah": 197,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11325,
+      "id": "IMAGE_PLANT_APPLEMORTAR_APPLEMORTAR_98X98",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "plant",
+        "applemortar",
+        "applemortar_98x98"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 447,
+      "ay": 369,
+      "aw": 126,
+      "ah": 126,
+      "aflags": 15,
+      "time": "1495753794"
+    },
+    {
+      "type": "Image",
+      "slot": 11326,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_10X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_10x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 1,
+      "aw": 13,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11327,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_115X111",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_115x111"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 344,
+      "ay": 177,
+      "aw": 147,
+      "ah": 142,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11328,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_116X101",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_116x101"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 179,
+      "aw": 149,
+      "ah": 130,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11329,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_116X101_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_116x101_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 311,
+      "aw": 149,
+      "ah": 130,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11330,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_122X83",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_122x83"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 328,
+      "aw": 156,
+      "ah": 106,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11331,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_123X117",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_123x117"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 750,
+      "ay": 176,
+      "aw": 158,
+      "ah": 150,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11332,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_12X11",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_12x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 255,
+      "aw": 16,
+      "ah": 14,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11333,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_142X135",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_142x135"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 750,
+      "ay": 1,
+      "aw": 182,
+      "ah": 173,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11334,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_144X54",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_144x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 456,
+      "aw": 185,
+      "ah": 69,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11335,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_144X136",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_144x136"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 189,
+      "ay": 1,
+      "aw": 185,
+      "ah": 174,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11336,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_147X54",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_147x54"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 575,
+      "ay": 453,
+      "aw": 188,
+      "ah": 69,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11337,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_14X15",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_14x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 989,
+      "ay": 154,
+      "aw": 18,
+      "ah": 19,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11338,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_14X15_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_14x15_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 234,
+      "aw": 18,
+      "ah": 19,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11339,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_16X15",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_16x15"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 966,
+      "ay": 154,
+      "aw": 21,
+      "ah": 19,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11340,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_19X17",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_19x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 882,
+      "ay": 328,
+      "aw": 25,
+      "ah": 22,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11341,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_1X1",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_1x1"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 91,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11342,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_1X1_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_1x1_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1013,
+      "ay": 91,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11343,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_1X1_3",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_1x1_3"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1017,
+      "ay": 91,
+      "aw": 2,
+      "ah": 2,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11344,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_21X17",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_21x17"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 312,
+      "ay": 445,
+      "aw": 27,
+      "ah": 22,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11345,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_21X29",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_21x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 152,
+      "ay": 263,
+      "aw": 27,
+      "ah": 37,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11346,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_24X18",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_24x18"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 152,
+      "ay": 302,
+      "aw": 31,
+      "ah": 23,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11347,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_25X64",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_25x64"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 152,
+      "ay": 179,
+      "aw": 32,
+      "ah": 82,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11348,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_32X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_32x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 447,
+      "ay": 321,
+      "aw": 41,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11349,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_33X43",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_33x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 286,
+      "ay": 388,
+      "aw": 42,
+      "ah": 55,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11350,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_38X35",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_38x35"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 467,
+      "ay": 630,
+      "aw": 49,
+      "ah": 45,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11351,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_50X39",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_50x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 670,
+      "ay": 657,
+      "aw": 64,
+      "ah": 50,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11352,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_57X50",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_57x50"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 595,
+      "ay": 630,
+      "aw": 73,
+      "ah": 64,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11353,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_60X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_60x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 193,
+      "ay": 552,
+      "aw": 77,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11354,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_61X81",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_61x81"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 595,
+      "ay": 524,
+      "aw": 78,
+      "ah": 104,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11355,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_76X29",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_76x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 268,
+      "ay": 635,
+      "aw": 98,
+      "ah": 37,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11356,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_79X140",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_79x140"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 344,
+      "ay": 321,
+      "aw": 101,
+      "ah": 179,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11357,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_81X148",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_81x148"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 493,
+      "ay": 177,
+      "aw": 104,
+      "ah": 190,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11358,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_92X88",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_92x88"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 882,
+      "ay": 375,
+      "aw": 118,
+      "ah": 113,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11359,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_95X73",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_95x73"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 188,
+      "ay": 456,
+      "aw": 122,
+      "ah": 94,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11360,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_95X73_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_95x73_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 840,
+      "ay": 490,
+      "aw": 122,
+      "ah": 94,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11361,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_95X91",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_95x91"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 599,
+      "ay": 334,
+      "aw": 122,
+      "ah": 117,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11362,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_EXPLOSION_T_APPLEMORTAR_EXPLOSION_9X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_explosion",
+        "T_applemortar_explosion_9x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 46,
+      "aw": 12,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11363,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_PROJECTILE_T_APPLEMORTAR_PROJECTILE_47X102",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_projectile",
+        "T_applemortar_projectile_47x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 964,
+      "ay": 490,
+      "aw": 60,
+      "ah": 131,
+      "aflags": 13,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11364,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_PROJECTILE_T_APPLEMORTAR_PROJECTILE_57X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_projectile",
+        "T_applemortar_projectile_57x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 737,
+      "ay": 614,
+      "aw": 73,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11365,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_PROJECTILE_T_APPLEMORTAR_PROJECTILE_61X102",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_projectile",
+        "T_applemortar_projectile_61x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 447,
+      "ay": 497,
+      "aw": 78,
+      "ah": 131,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11366,
+      "id": "IMAGE_EFFECTS_T_APPLEMORTAR_PROJECTILE_T_APPLEMORTAR_PROJECTILE_61X102_2",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "T_applemortar_projectile",
+        "T_applemortar_projectile_61x102_2"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 312,
+      "ay": 502,
+      "aw": 78,
+      "ah": 131,
+      "aflags": 15,
+      "time": "1495753777"
+    },
+    {
+      "type": "Image",
+      "slot": 11367,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_10X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_10x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 16,
+      "aw": 13,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11368,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_12X11",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_12x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 271,
+      "aw": 16,
+      "ah": 14,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11369,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_144X136",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_144x136"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 376,
+      "ay": 1,
+      "aw": 185,
+      "ah": 174,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11370,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_31X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_31x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 919,
+      "ay": 586,
+      "aw": 40,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11371,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_33X43",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_33x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 392,
+      "ay": 502,
+      "aw": 42,
+      "ah": 55,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11372,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_50X39",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_50x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 268,
+      "ay": 674,
+      "aw": 64,
+      "ah": 50,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11373,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_60X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_60x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 840,
+      "ay": 586,
+      "aw": 77,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11374,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_76X29",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_76x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 812,
+      "ay": 656,
+      "aw": 98,
+      "ah": 37,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11375,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_EXPLOSION_APPLEMORTAR_EXPLOSION_9X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_explosion",
+        "applemortar_explosion_9x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 61,
+      "aw": 12,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11376,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_10X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_10x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 31,
+      "aw": 13,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11377,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_12X11",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_12x11"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 724,
+      "ay": 287,
+      "aw": 16,
+      "ah": 14,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11378,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_144X136",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_144x136"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 563,
+      "ay": 1,
+      "aw": 185,
+      "ah": 174,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11379,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_31X27",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_31x27"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 80,
+      "ay": 591,
+      "aw": 40,
+      "ah": 35,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11380,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_33X43",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_33x43"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 392,
+      "ay": 559,
+      "aw": 42,
+      "ah": 55,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11381,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_50X39",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_50x39"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 467,
+      "ay": 679,
+      "aw": 64,
+      "ah": 50,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11382,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_60X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_60x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 591,
+      "aw": 77,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11383,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_76X29",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_76x29"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1,
+      "ay": 661,
+      "aw": 98,
+      "ah": 37,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11384,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PF_EXPLOSION_APPLEMORTAR_PF_EXPLOSION_9X10",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_pf_explosion",
+        "applemortar_pf_explosion_9x10"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 1009,
+      "ay": 76,
+      "aw": 12,
+      "ah": 13,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11385,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PLANTFOOD_PROJECTILE_APPLEMORTAR_PLANTFOOD_PROJECTILE_96X121",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_plantfood_projectile",
+        "applemortar_plantfood_projectile_96x121"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 599,
+      "ay": 177,
+      "aw": 123,
+      "ah": 155,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11386,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PROJECTILE_APPLEMORTAR_PROJECTILE_47X102",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_projectile",
+        "applemortar_projectile_47x102"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 675,
+      "ay": 524,
+      "aw": 60,
+      "ah": 131,
+      "aflags": 15,
+      "time": "1495753751"
+    },
+    {
+      "type": "Image",
+      "slot": 11387,
+      "id": "IMAGE_EFFECTS_APPLEMORTAR_PROJECTILE_APPLEMORTAR_PROJECTILE_57X53",
+      "path": [
+        "images",
+        "1536",
+        "initial",
+        "effects",
+        "applemortar_projectile",
+        "applemortar_projectile_57x53"
+      ],
+      "parent": "ATLASIMAGE_ATLAS_PLANTAPPLEMORTAR_1536_00",
+      "ax": 193,
+      "ay": 622,
+      "aw": 73,
+      "ah": 68,
+      "aflags": 15,
+      "time": "1495753751"
+    }
+  ]
+}

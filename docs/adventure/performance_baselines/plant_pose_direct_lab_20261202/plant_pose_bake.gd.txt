@@ -1,0 +1,40 @@
+## 只在隔离开发机生成姿态曲线与逻辑库，保持原动作名及其他共享片段。
+extends Node
+
+const SPECS: Array[Array]=[
+	["res://scenes/character/plant/plant_002_sun_flower.tscn","SunFlower_idle","res://animation/character/plant/002_sun_flower/SunFlower_idle_compiled_candidate.tres"],
+	["res://scenes/character/plant/plant_029_split_pea.tscn","SplitPea_idle","res://animation/character/plant/029_split_pea/SplitPea_idle_compiled_candidate.tres"]
+]
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	var output: Array[Dictionary]=[]
+	for spec: Array in SPECS:
+		var scene: Node=load(spec[0]).instantiate()
+		var player: AnimationPlayer=scene.get_node(^"AnimationPlayer")
+		var original: AnimationLibrary=player.get_animation_library(&"")
+		var compiled: Animation=load(spec[2])
+		var pose: Animation=compiled.duplicate()
+		var logic: Animation=compiled.duplicate()
+		for i: int in range(compiled.get_track_count()-1,-1,-1):
+			var path: NodePath=compiled.track_get_path(i)
+			var is_pose: bool=compiled.track_get_type(i)==Animation.TYPE_VALUE and path.get_subname_count()==1 and path.get_subname(0)==&"transform"
+			if is_pose: logic.remove_track(i)
+			else: pose.remove_track(i)
+		var path_base: String=String(spec[2]).trim_suffix("_compiled_candidate.tres")
+		var pose_path: String=path_base+"_visual_pose.tres"
+		var logic_path: String=path_base+"_logic_clip.tres"
+		var library_path: String=path_base+"_logic_library.tres"
+		assert(ResourceSaver.save(pose,pose_path)==OK)
+		assert(ResourceSaver.save(logic,logic_path)==OK)
+		var library:=AnimationLibrary.new()
+		for name_: StringName in original.get_animation_list():
+			library.add_animation(name_,load(logic_path) if name_==StringName(spec[1]) else original.get_animation(name_))
+		assert(ResourceSaver.save(library,library_path)==OK)
+		output.append({"scene":spec[0],"original_tracks":original.get_animation(spec[1]).get_track_count(),"logic_tracks":logic.get_track_count(),"pose_tracks":pose.get_track_count(),"pose":pose_path,"logic":logic_path,"library":library_path})
+		scene.free()
+	print("POSE_BAKE_PASS ",JSON.stringify(output))
+	get_tree().quit()

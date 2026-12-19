@@ -1,0 +1,91 @@
+[
+  {
+    "objclass": "SapflingProps",
+    "aliases": [
+      "SapflingDefault"
+    ],
+    "objdata": {
+      "Cost": 75,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 5.0,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "PlantFoodActivationSound": "Play_Plant_CabbagePult_Nitro",
+      "PlantfoodPineconeCount": 20,
+      "AmountToAimLeftOfZombie": 0.33,
+      "ArtCenter": {
+        "x": 108,
+        "y": 118
+      },
+      "NormalLaunchProps": {
+        "LobHeight": 350,
+        "LobHeightVariance": 0.1,
+        "TimeOfFlight": 1.2,
+        "TimeOfFlightVariance": 0.1
+      },
+      "PlantfoodLaunchProps": {
+        "LobHeight": 350,
+        "LobHeightVariance": 1.0,
+        "TimeOfFlight": 1.2,
+        "TimeOfFlightVariance": 0.15
+      },
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(SapflingDefault@ProjectileTypes)",
+          "InitialMinCooldownTime": 1.0,
+          "CooldownTimeMin": 2.85,
+          "CooldownTimeMax": 3.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -95.0
+          }
+        },
+        {
+          "Type": "special",
+          "Projectile": "RTID(SapflingPlantFood@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 0.0,
+            "y": -40.0
+          }
+        }
+      ],
+      "PlantStats": [
+        {
+          "Type": "area",
+          "Value": "square"
+        },
+        {
+          "Type": "range",
+          "Value": "lobbed"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge4"
+        }
+      ],
+      "ZenGardenSproutWeight": 50,
+      "ZenGardenBoostCost": 12,
+      "ZenGardenSmallDurationOverrideSeconds": 3600,
+      "ZenGardenPlantDurationOverrideSeconds": 14400,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "TargetableZombieTypes": {
+        "ListType": "blacklist",
+        "List": [
+          "cannon"
+        ]
+      },
+      "SuggestionAlts": [
+        "wintermelon",
+        "kernelpult",
+        "cabbagepult"
+      ]
+    }
+  }
+]

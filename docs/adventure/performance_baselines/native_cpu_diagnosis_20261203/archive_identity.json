@@ -1,0 +1,183 @@
+{
+  "raw": {
+    "path": "D:\\Dev\\PvZ\\PVZ-Adventure\\docs\\adventure\\performance_baselines\\native_cpu_diagnosis_20261203\\raw_evidence.zip",
+    "sha256": "3dd6b4670f50e68f3ec8b9701bc44081261472e1b4fc6363c5a20e6df584194c",
+    "bytes": 23549980
+  },
+  "diagnostic_sources": {
+    "path": "D:\\Dev\\PvZ\\PVZ-Adventure\\docs\\adventure\\performance_baselines\\native_cpu_diagnosis_20261203\\diagnostic_sources.zip",
+    "sha256": "054028e7f67744b0651e3a65e3cfbb86bf7ef5ca8aad28ae2ce09b103a8e6820",
+    "bytes": 120888,
+    "files": {
+      "installers/native_diagnosis_instrument_20261203.py": {
+        "sha256": "6ba43caac26a2347609d7ec0fb1a12a9adc2bf37b61a4e13ec939051d31252ec",
+        "bytes": 4805
+      },
+      "installers/native_diagnosis_setup_20261203.py": {
+        "sha256": "6e0f1e0f0f85f6e35aac577f29fc90d95ec51aa08b8f21531b92808ef7f762cc",
+        "bytes": 3704
+      },
+      "native_sampler/native_sampler.py": {
+        "sha256": "ee7c16f21c2c9dac1994a37f2b7ae8486fed317da05f92567ac7fe235e2a2495",
+        "bytes": 29861
+      },
+      "native_sampler/native_sampler_review.json": {
+        "sha256": "44ab341a1ec0b3bde37cb5ac846fc28a2a3de17b0d3b7dd71840763b9c7c645c",
+        "bytes": 4805
+      },
+      "native_sampler/selfcheck_native_sampler.json": {
+        "sha256": "cf96b2dc200bed6a570051d60f060e5f946de9dd2027db837994b405d7f693dc",
+        "bytes": 105464
+      },
+      "native_sampler/selfcheck_native_sampler.py": {
+        "sha256": "cdad47cde97cf1d9d6a2a7459b9aa34a34db9548ccfc4a208bd95d254109fae8",
+        "bytes": 5910
+      },
+      "native_sampler/win64_native_api.py": {
+        "sha256": "4d471d31acd7fb30336ebcabd2ff45243ea1b359b0d0fd5dec19402dc858f699",
+        "bytes": 8645
+      },
+      "overlay/scripts/adventure/research/cactus_effect_layer.gd": {
+        "sha256": "ebed1b3c5b8d9dfa5fcc8434390e697d9cbc6e810913fb1e690e1786c4ef4362",
+        "bytes": 5740
+      },
+      "overlay/scripts/adventure/research/torchwood_pass_visual.gd": {
+        "sha256": "064582dada9c7ad7bfb08fe8ec8c8c29f0703592e03e553e96dc0163a5fb3142",
+        "bytes": 6427
+      },
+      "overlay/tools/performance/diagnostic_actor_ablation.gd": {
+        "sha256": "e300a284f3a25b69fe217503018736ebbe46a985e2cb929ea446c893d2e55188",
+        "bytes": 5193
+      },
+      "overlay/tools/performance/diagnostic_barrage_probe.gd": {
+        "sha256": "84a9c421fd02534fe506fae6acd9b749bb7bc679c28d6ca84e6cc07e9ffc712d",
+        "bytes": 9785
+      },
+      "overlay/tools/performance/diagnostic_barrage_probe.tscn": {
+        "sha256": "d302086bd57b47ba9ff676399406acd345849fdf0c56763fc3029ce8faf32d8c",
+        "bytes": 211
+      },
+      "overlay/tools/performance/diagnostic_draw_counts.gd": {
+        "sha256": "ce9c88531c7a6bade308cf9fa699f1466499ee8e117b6c7126fbb9f17016b4a0",
+        "bytes": 2462
+      },
+      "overlay/tools/performance/diagnostic_draw_timer.gd": {
+        "sha256": "66a494aff63bd008003a8c63f0e4777c7ced77a5aebae6a2ba8739fe6f4fc21f",
+        "bytes": 2420
+      },
+      "overlay/tools/performance/diagnostic_inventory.gd": {
+        "sha256": "9fadf3d65cbc32a0bfcb1d1145e44d4aa4b672df889abb8c7cad5db1740e32e9",
+        "bytes": 1232
+      },
+      "overlay/tools/performance/diagnostic_phase_meter.gd": {
+        "sha256": "66941ed628798c75d1dd2d39ea95525939232d641ecdf18e54f7b165f2d837e8",
+        "bytes": 2429
+      },
+      "runner/analyze_native_attribution.py": {
+        "sha256": "33bf6b270ff81bac59b12066db5f636d525abca520e146b0dde5133af98a9eec",
+        "bytes": 35381
+      },
+      "runner/apply_draw_timer.py": {
+        "sha256": "1da65d15d86f706946ca7fbe6db7bc6c7d8c825baecceec988596b196d87e594",
+        "bytes": 2350
+      },
+      "runner/archive_diagnosis.py": {
+        "sha256": "bab8d9390721171556681bf44a584a1377e665b9d01cfdeda81ad327d6f01288",
+        "bytes": 6467
+      },
+      "runner/build_symbol_engine.py": {
+        "sha256": "92456f091f0900c6fdbbe1c5aea89755f7f562db99a3e61fa48b326db955c622",
+        "bytes": 4269
+      },
+      "runner/cleanup_diagnosis.py": {
+        "sha256": "0504f9bfadb8db4db3fe8c0601a4aaf780407787afc0614ea5e5a314ff0462b0",
+        "bytes": 6396
+      },
+      "runner/fingerprint_runtime.py": {
+        "sha256": "4d6bc242e81028e0def10f3a0eb4b0659c5cc673c35d53f409119b91b303bab5",
+        "bytes": 2635
+      },
+      "runner/godot_remote_profiler.py": {
+        "sha256": "0f82b0f3bee951dd98d90dc48d5b3a9fec38611324c689dd9aeb4d0335494f3c",
+        "bytes": 28610
+      },
+      "runner/inspect_native_captures.py": {
+        "sha256": "fd712ff6bbfee3d3a2774598a7735c642edd9a6a92d00b336c5afcfd4648b1d1",
+        "bytes": 571
+      },
+      "runner/inspect_storage_provenance.py": {
+        "sha256": "151a623d41843ebabb638a981a28b7cad26c49daf755219daec0d9e11744bb08",
+        "bytes": 1749
+      },
+      "runner/inspect_symbolized.py": {
+        "sha256": "1ca71da4ccf4d4e33afa4a1ff8034983763d23eb6a1091e6a81c6fe936144123",
+        "bytes": 722
+      },
+      "runner/instrument_ablation.py": {
+        "sha256": "228750c9fcca315003733ed1d70f8417843da8ea86a0a5cf142d6d59a7e55525",
+        "bytes": 3856
+      },
+      "runner/merge_native_attribution.py": {
+        "sha256": "21702a7e1d777590a03f39ba9052fa9f73b6d59862e22f3bf38d2a79dfdaf0f8",
+        "bytes": 22950
+      },
+      "runner/repair_snapshot.py": {
+        "sha256": "8482f1bcd7a1abf8fb962f01e1b4aefd7068ef47a6b3d5167f407d0db8fae7a8",
+        "bytes": 2199
+      },
+      "runner/resume_build_parallel.py": {
+        "sha256": "7d5aaa8d1ee6a931548b8a317bcd40d38fd0770319ce0ddd00a401c6d4da9ddc",
+        "bytes": 2127
+      },
+      "runner/resume_symbol_engine.py": {
+        "sha256": "cc9d94b2ec0c86c74481341eb43b45bc96daaf30791e313113d1f8abd1f7961c",
+        "bytes": 2560
+      },
+      "runner/run_diagnosis.py": {
+        "sha256": "577c0f6c791b29781fa2c5e8fa387ae08f7eedbb27aa045fed76a7dee6d2e7b2",
+        "bytes": 10428
+      },
+      "runner/run_diagnosis_v3_cpu.py": {
+        "sha256": "38caccecb3c38207e49839ae72d88c8b9fe62859fc1b5d1c13f55a46e6ca51cb",
+        "bytes": 6603
+      },
+      "runner/run_diagnosis_v4_captured.py": {
+        "sha256": "3149d41b7785670564a1fddeba8945d9c076b2b3040f4ed4b7b1559618131255",
+        "bytes": 10064
+      },
+      "runner/run_final_capture_stage.py": {
+        "sha256": "45fb1606942c2a5c763aeda0c8c899846a7b7c2cea895b8455c1781429ffbab9",
+        "bytes": 1492
+      },
+      "runner/run_repeat_capture_stage.py": {
+        "sha256": "92757908a9b2e3c144fcb539d0da27a7b13676aded586a233703f13accbd9cfa",
+        "bytes": 1089
+      },
+      "runner/run_symbolization_repeat.py": {
+        "sha256": "08af3436351778a41e83bc0824c0b02b9435be6aa6fe87b24d48fc0344b59c98",
+        "bytes": 827
+      },
+      "runner/run_symbolization_stage.py": {
+        "sha256": "3e3107c6de45929435753344fd90f8e9469f59b3ff810b082ea5c18c22665515",
+        "bytes": 893
+      },
+      "runner/symbolize_native.py": {
+        "sha256": "cb5e6ec34703b9f9e920340ce2a9468062c253f801b72bd901526a00c2ba7182",
+        "bytes": 7714
+      },
+      "runner/thread_cpu.py": {
+        "sha256": "796e408502bb47856531885362106008ff5dadcc1c4e21aaa70d6b76bbe23c39",
+        "bytes": 4736
+      },
+      "runner/verify_symbol_engine.py": {
+        "sha256": "ea3ccb6adaf1aede2541299f84933145e2458a1e0d6592b4c1874a0d31f7b1d2",
+        "bytes": 1596
+      }
+    }
+  },
+  "untracked_inputs": {
+    "path": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\untracked_inputs_58670f11.zip",
+    "sha256": "f72a9cf1946a5490d09dec1146a9b260186a33aa37667b6862e9248ff5ee4e2a",
+    "bytes": 156420785
+  }
+}

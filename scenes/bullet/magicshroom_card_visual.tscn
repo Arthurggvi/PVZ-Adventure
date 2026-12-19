@@ -1,0 +1,348 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/adventure/plants/magicshroom/atlas.png" id="ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00"]
+
+[sub_resource type="AtlasTexture" id="Texture_000"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(269, 1277, 100, 102)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_001"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(881, 1264, 103, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_002"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(914, 1027, 105, 122)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_003"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(914, 1151, 109, 111)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_004"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(561, 1227, 110, 107)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_005"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(769, 1223, 110, 109)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_006"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(1, 1183, 111, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_007"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(625, 1080, 142, 145)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_008"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(279, 1136, 143, 139)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_009"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(769, 1080, 143, 141)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_010"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(479, 1062, 144, 146)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_011"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(132, 1015, 145, 147)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_012"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(572, 915, 149, 145)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_013"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(762, 1426, 78, 77)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_014"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(332, 686, 78, 78)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_015"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(484, 1403, 78, 79)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_016"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(681, 1401, 79, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_017"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(403, 1403, 79, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_018"]
+atlas = ExtResource("ATLASIMAGE_ATLAS_PLANTMAGICSHROOM_1200_00")
+region = Rect2(598, 1401, 81, 79)
+filter_clip = true
+
+[sub_resource type="Animation" id="Animation_projectile"]
+resource_name = "projectile"
+length = 0.5
+step = 0.03333333
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rig/Layer00:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Rig/Layer00:texture")
+tracks/1/interp = 0
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_005"), SubResource("Texture_000"), SubResource("Texture_001"), SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_005"), SubResource("Texture_001"), SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_005")]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Rig/Layer00:transform")
+tracks/2/interp = 0
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.59224026, -3.56366287), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.68939922, -3.53960037), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.4851844, -3.19457005), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.55761757, -3.4570575), Transform2D(-0.48152616, -0.07425372, -0.26153246, 0.14595388, 37.76410652, -3.78039253), Transform2D(-0.48128123, -0.07421595, -0.26139943, 0.14587964, 38.37363396, -3.55719971), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.59224026, -3.56366287), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.68939922, -3.53960037), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.4851844, -3.19457005), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.55761757, -3.4570575), Transform2D(-0.48128123, -0.07421595, -0.26139943, 0.14587964, 38.37363396, -3.55719971), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.59224026, -3.56366287), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.68939922, -3.53960037), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.4851844, -3.19457005), Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.55761757, -3.4570575)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Rig/Layer00:self_modulate")
+tracks/3/interp = 0
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Rig/Layer01:visible")
+tracks/4/interp = 0
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Rig/Layer01:texture")
+tracks/5/interp = 0
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_005"), SubResource("Texture_011"), SubResource("Texture_012"), SubResource("Texture_007"), SubResource("Texture_010"), SubResource("Texture_008"), SubResource("Texture_009"), SubResource("Texture_001"), SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_005")]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Rig/Layer01:transform")
+tracks/6/interp = 0
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(-0.45324864, -0.06989735, -0.24739185, 0.13719511, 38.46324642, -3.85379448), Transform2D(-0.48663523, -0.07503823, -0.2656822, 0.14729036, 41.45299549, -4.15155804), Transform2D(-0.52001017, -0.08019077, -0.28400752, 0.15737395, 44.06421841, -4.03408432), Transform2D(-0.55339676, -0.08533165, -0.30195981, 0.16752749, 47.01607529, -4.65105331), Transform2D(-0.41986383, -0.06474458, -0.22803237, 0.12726205, 47.11908005, -4.73401009), Transform2D(-0.41964944, -0.06471409, -0.22897549, 0.12703538, 48.08385406, -4.43028671), Transform2D(-0.41964944, -0.06471409, -0.22897549, 0.12703538, 46.05438705, -4.63019356), Transform2D(-0.41964944, -0.06471409, -0.22897549, 0.12703538, 46.18144684, -4.60502502), Transform2D(-0.41964944, -0.06471409, -0.22897549, 0.12703538, 45.92191673, -4.1064267), Transform2D(-0.41986383, -0.06474458, -0.22803237, 0.12726205, 45.89543655, -4.48183289), Transform2D(-0.48128123, -0.07421595, -0.26139943, 0.14587964, 38.30363396, -3.53969971), Transform2D(-0.45324864, -0.06989735, -0.24739185, 0.13719511, 38.46324642, -3.85379448), Transform2D(-0.48663523, -0.07503823, -0.2656822, 0.14729036, 41.45299549, -4.15155804), Transform2D(-0.52001017, -0.08019077, -0.28400752, 0.15737395, 44.06421841, -4.03408432), Transform2D(-0.55339676, -0.08533165, -0.30195981, 0.16752749, 47.01607529, -4.65105331)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Rig/Layer01:self_modulate")
+tracks/7/interp = 0
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("Rig/Layer02:visible")
+tracks/8/interp = 0
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("Rig/Layer02:texture")
+tracks/9/interp = 0
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("Texture_016"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_017"), SubResource("Texture_018"), SubResource("Texture_015"), SubResource("Texture_016"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_018"), SubResource("Texture_015"), SubResource("Texture_016"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_017")]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("Rig/Layer02:transform")
+tracks/10/interp = 0
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.25491928, -2.68968212), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.11882698, -2.46036366), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.15021862, -2.64452621), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.68651848, -2.74741589), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 26.08068851, -2.63751297), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.16945992, -2.71609688), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.25491928, -2.68968212), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.11882698, -2.46036366), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.15021862, -2.64452621), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 26.08068851, -2.63751297), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.16945992, -2.71609688), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.25491928, -2.68968212), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.11882698, -2.46036366), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.15021862, -2.64452621), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.68651848, -2.74741589)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("Rig/Layer02:self_modulate")
+tracks/11/interp = 0
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath("Rig/Layer03:visible")
+tracks/12/interp = 0
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath("Rig/Layer03:texture")
+tracks/13/interp = 0
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("Texture_016"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_000"), SubResource("Texture_001"), SubResource("Texture_003"), SubResource("Texture_006"), SubResource("Texture_004"), SubResource("Texture_002"), SubResource("Texture_018"), SubResource("Texture_015"), SubResource("Texture_016"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_000")]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath("Rig/Layer03:transform")
+tracks/14/interp = 0
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(-0.48661952, -0.07503701, -0.26571249, 0.14729003, 29.36727535, -3.14202091), Transform2D(-0.52000875, -0.08017526, -0.28400463, 0.15736099, 31.2963916, -3.08683754), Transform2D(-0.55339798, -0.08533218, -0.30197914, 0.16752536, 33.39387085, -3.50363346), Transform2D(-0.41985305, -0.06474807, -0.22805545, 0.12725007, 32.37688309, -3.45966743), Transform2D(-0.41963949, -0.06471513, -0.2289951, 0.12701163, 32.95139664, -3.25403175), Transform2D(-0.36608678, -0.05645645, -0.19977166, 0.11080292, 30.53835716, -3.27301884), Transform2D(-0.36608678, -0.05645645, -0.19977166, 0.11080292, 30.62048454, -3.26272327), Transform2D(-0.36608678, -0.05645645, -0.19977166, 0.11080292, 30.42417805, -2.94032551), Transform2D(-0.42813349, -0.05959936, 0.20501828, -0.12445989, 8.71125492, 10.5431863), Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 26.02818851, -2.62001297), Transform2D(-0.45324897, -0.06989877, -0.24740167, 0.1372004, 27.25202133, -2.91198708), Transform2D(-0.48661952, -0.07503701, -0.26571249, 0.14729003, 29.36727535, -3.14202091), Transform2D(-0.52000875, -0.08017526, -0.28400463, 0.15736099, 31.2963916, -3.08683754), Transform2D(-0.55339798, -0.08533218, -0.30197914, 0.16752536, 33.39387085, -3.50363346), Transform2D(-0.41985305, -0.06474807, -0.22805545, 0.12725007, 32.37688309, -3.45966743)]
+}
+tracks/15/type = "value"
+tracks/15/path = NodePath("Rig/Layer03:self_modulate")
+tracks/15/interp = 0
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.80392157), Color(1, 1, 1, 0.60392157), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.2), Color(1, 1, 1, 1)]
+}
+tracks/16/type = "value"
+tracks/16/path = NodePath("Rig/Layer04:visible")
+tracks/16/interp = 0
+tracks/16/loop_wrap = false
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.26666667, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/17/type = "value"
+tracks/17/path = NodePath("Rig/Layer04:texture")
+tracks/17/interp = 0
+tracks/17/loop_wrap = false
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 0.26666667, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [SubResource("Texture_002"), null, SubResource("Texture_002")]
+}
+tracks/18/type = "value"
+tracks/18/path = NodePath("Rig/Layer04:transform")
+tracks/18/interp = 0
+tracks/18/loop_wrap = false
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(0.47529816, 0, 0, 0.13817068, -24.98007267, -8.50688843), Transform2D(0.42813349, 0.05959936, -0.20501828, 0.12445989, -10.07625492, -10.7181863), Transform2D(0.2959933, 0.10782136, -0.37090586, 0.08604745, 6.78715294, -10.84267834), Transform2D(0.10511603, 0.13464682, -0.46318067, 0.03055531, 22.16766972, -8.83261765), Transform2D(-0.10511603, 0.13464682, -0.46318067, -0.03055531, 32.91487911, -5.10886032), Transform2D(-0.2959933, 0.10782136, -0.37090586, -0.08604745, 37.04991982, -0.35612804), Transform2D(-0.42813349, 0.05959936, -0.20501828, -0.12445989, 33.69670902, 4.44966526), Transform2D(-0.47529816, 0, 0, -0.13817068, 23.61507267, 8.33188843), Transform2D(1, 0, 0, 1, 0, 0), Transform2D(-0.2959933, -0.10782136, 0.37090586, -0.08604745, -8.15215294, 10.66767834), Transform2D(-0.10511603, -0.13464682, 0.46318067, -0.03055531, -23.53266972, 8.65761765), Transform2D(0.10511603, -0.13464682, 0.46318067, 0.03055531, -34.27987911, 4.93386032), Transform2D(0.2959933, -0.10782136, 0.37090586, 0.08604745, -38.41491982, 0.18112804), Transform2D(0.42813349, -0.05959936, 0.20501828, 0.12445989, -35.06170902, -4.62466526), Transform2D(0.47529816, 0, 0, 0.13817068, -24.98007267, -8.50688843)]
+}
+tracks/19/type = "value"
+tracks/19/path = NodePath("Rig/Layer04:self_modulate")
+tracks/19/interp = 0
+tracks/19/loop_wrap = false
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"projectile": SubResource("Animation_projectile")
+}
+
+[node name="MagicCardVisual" type="Node2D"]
+
+[node name="Rig" type="Node2D" parent="."]
+scale = Vector2(1, 1)
+
+[node name="Layer00" type="Sprite2D" parent="Rig"]
+centered = false
+texture = SubResource("Texture_003")
+transform = Transform2D(-0.41986205, -0.06474481, -0.22804068, 0.12726307, 35.59224026, -3.56366287)
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="Layer01" type="Sprite2D" parent="Rig"]
+centered = false
+texture = SubResource("Texture_003")
+transform = Transform2D(-0.45324864, -0.06989735, -0.24739185, 0.13719511, 38.46324642, -3.85379448)
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="Layer02" type="Sprite2D" parent="Rig"]
+centered = false
+texture = SubResource("Texture_016")
+transform = Transform2D(-0.41985975, -0.06474185, -0.22806319, 0.12726023, 25.25491928, -2.68968212)
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="Layer03" type="Sprite2D" parent="Rig"]
+centered = false
+texture = SubResource("Texture_016")
+transform = Transform2D(-0.48661952, -0.07503701, -0.26571249, 0.14729003, 29.36727535, -3.14202091)
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="Layer04" type="Sprite2D" parent="Rig"]
+centered = false
+texture = SubResource("Texture_002")
+transform = Transform2D(0.47529816, 0, 0, 0.13817068, -24.98007267, -8.50688843)
+self_modulate = Color(1, 1, 1, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("library")}
+autoplay = "projectile"

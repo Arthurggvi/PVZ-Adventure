@@ -105,7 +105,7 @@ func _hit_and_bounce(enemy: Character000Base) -> void:
 ## [param enemy] 基类确认的命中目标；僵王使用独立伤害，普通僵尸仍使用原有正面与侧面保龄球规则。
 func _attack_enemy(enemy: Character000Base):
 	if enemy is ZB000Base or enemy is EnemyStructureBase:
-		enemy.be_attacked_bullet(boss_attack_value, BulletRegistry.AttackMode.Penetration, true, trigger_be_attack_sfx)
+		enemy.be_attacked_bullet(scale_payload_damage(boss_attack_value), BulletRegistry.AttackMode.Penetration, true, trigger_be_attack_sfx, 0, -1, _impact_receipt(), hit_scope)
 	else:
 		super(enemy)
 
@@ -114,3 +114,12 @@ func _attack_enemy(enemy: Character000Base):
 func _on_area_2d_attack_area_exited(area: Area2D) -> void:
 	if curr_enemy == area.owner:
 		curr_enemy = null
+
+## 保龄球特殊伤害由真实承伤者决定基础值，离手倍率通过同一生命路由传递。
+func _attack_zombie(zombie: Zombie000Base) -> void:
+	if not is_equal_approx(payload_damage_multiplier, 1.0):
+		if hit_scope == null:
+			hit_scope = CombatHitScope.for_plant_attack(null) # 不引入原版未声明的跨目标去重。
+		hit_scope.special_damage_multiplier = payload_damage_multiplier
+	# 特殊保龄球模式不依赖普通直射背击的改写。
+	_hit_zombie(zombie, bullet_mode)

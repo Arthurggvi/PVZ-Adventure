@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/rift/test_ammo_blast.gd" id="1"]
+
+[node name="RiftBlastTest" type="Node"]
+script = ExtResource("1")

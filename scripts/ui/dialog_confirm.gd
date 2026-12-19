@@ -12,6 +12,12 @@ signal cancelled
 @onready var button_cancel: BaseButton = $Panel/cancel
 
 func _ready() -> void:
+	# 仅英文启动时绑定场景自带的固定文案，原版场景与动态状态保持不变。
+	if Global.localization.get_locale() != "zh_CN":
+		if get_node_or_null("Panel/cancel/Label") != null and get_node("Panel/cancel/Label").text == "取消":
+			get_node("Panel/cancel/Label").text = Global.localization.revision_text("scene.ui.dialog_confirm.Panel.cancel.Label.text", "取消")
+		if get_node_or_null("Panel/confirm/Label") != null and get_node("Panel/confirm/Label").text == "确认":
+			get_node("Panel/confirm/Label").text = Global.localization.revision_text("scene.ui.dialog_confirm.Panel.confirm.Label.text", "确认")
 	button_confirm.pressed.connect(_on_confirm_pressed)
 	button_cancel.pressed.connect(_on_cancel_pressed)
 

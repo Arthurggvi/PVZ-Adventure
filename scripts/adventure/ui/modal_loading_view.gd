@@ -7,6 +7,8 @@ signal closed
 const Presentation = preload("res://scripts/ui/transitions/loading_presentation.gd")
 ## 延迟展开时间，单位真实秒；完成更快的请求不会被人为延长。
 const CONTENT_DELAY := 0.45
+## 需要保持场景自然光线的入口可关闭遮光，进度和取消操作继续可用。
+var shade_strength := 0.12
 ## 轻量遮罩缓慢淡入，避免立即压暗整个场景。
 var _shade: ColorRect
 ## 无标题、插画或阶段说明的小提示，仅超过短请求阈值后展开。
@@ -28,6 +30,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_shade = ColorRect.new()
 	_shade.color = Color(0.025, 0.06, 0.04, 0.0)
+	_shade.visible = shade_strength > 0.0
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -43,7 +46,7 @@ func _process(_delta: float) -> void:
 	if _finishing:
 		return
 	var elapsed: float = float(Time.get_ticks_usec() - _started_usec) / 1_000_000.0 # 不受倍速影响。
-	_shade.color.a = 0.12 * smoothstep(CONTENT_DELAY, CONTENT_DELAY + 0.16, elapsed)
+	_shade.color.a = shade_strength * smoothstep(CONTENT_DELAY, CONTENT_DELAY + 0.16, elapsed)
 	if elapsed >= CONTENT_DELAY or _failed:
 		_presentation.set_content_visible(true)
 

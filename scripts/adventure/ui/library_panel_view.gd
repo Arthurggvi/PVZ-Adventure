@@ -1,6 +1,9 @@
 ## 图书馆纯表现层；只接收展示快照并派发意图，不保存或扣除任何资产。
 extends Control
 
+## 技能书只在展示边界解析语言，规则目录仍保持原样。
+const PromotionText = preload("res://scripts/localization/promotion_text.gd")
+
 ## [param action] 是交互名称，[param data] 仅携带选择 ID、索引或货架版本。
 signal action_requested(action: String, data: Variant)
 ## 共用木框、羊皮纸与按钮素材。
@@ -61,20 +64,30 @@ func _ready() -> void:
 	_visual_queue = VisualQueue.new()
 	add_child(_visual_queue)
 	size = DESIGN
-	theme = Theme.new()
-	theme.default_font = FONT
+	if not Global.mobile.enabled:
+		theme = Theme.new()
+		theme.default_font = FONT
 	Art.panel(self, "panels/wood_ninepatch.png", Vector2.ZERO, DESIGN, 35)
 	Art.panel(self, "panels/outer_frame_ninepatch.png", Vector2.ZERO, DESIGN, 42)
 	Art.image(self, "res://assets/adventure/ui/bottom_bar/icons/icon_deck.png", Vector2(42, 29), Vector2(60, 60))
-	Art.label(self, "图书馆", Vector2(115, 27), Vector2(320, 62), 40, Color("ffe8b0"))
+	Art.label(self, Global.localization.revision_text("ui.adventure.ui.library_panel_view._ready", "图书馆"), Vector2(115, 27), Vector2(320, 62), 40, Color("ffe8b0"))
 	_coins = Art.label(self, "", Vector2(1020, 34), Vector2(270, 48), 25, Color("ffe8b0"))
 	_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Art.button(self, "controls/close", Vector2(1336, 27), Vector2(62, 62), _emit.bind("close", null))
+	var close := Art.button(self, "controls/close", Vector2(1336, 27), Vector2(62, 62), _emit.bind("close", null)) # 顶栏共用关闭入口。
+	if Global.mobile.enabled:
+		close.position = Vector2(1330, 20)
+		close.size = Vector2(76, 76)
+		_coins.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 26, 30))
 	var modes: Array[String] = ["today", "convert", "synthesize"] # 固定分页顺序与交互 ID。
 	var captions: Array[String] = ["今日书籍", "书籍转换", "书籍合成"] # 简短页签避免大段规则占位。
 	for index: int in modes.size(): # 每页沿用素材按钮，当前页使用绿金色强调。
 		_tabs[modes[index]] = Art.action_button(self, captions[index], "buttons/action_neutral",
 			Vector2(46 + index * 236, 108), Vector2(222, 60), _emit.bind("mode", modes[index]))
+		if Global.mobile.enabled:
+			var tab: Button = _tabs[modes[index]] # 页签避免侵入下方书架。
+			tab.position.y = 100
+			tab.size.y = 74
+			tab.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 27, 34))
 		_tabs[modes[index]].toggle_mode = true
 		_tabs[modes[index]].button_group = _tab_group
 	_body = Control.new()
@@ -89,7 +102,7 @@ func tab_control(mode: String) -> Control:
 ## 用 [param model] 的只读快照更新书卡、材料槽与结果；不接收可写玩家状态。
 func render(model: Dictionary) -> void:
 	dismiss_plant_picker()
-	_coins.text = "金币  %s" % money(int(model.coins))
+	_coins.text = Global.localization.revision_text("ui.adventure.ui.library_panel_view.render", "金币  %s") % money(int(model.coins))
 	var previous_focus: Control = get_viewport().gui_get_focus_owner() # 重绘前记录输入身份，避免连续键盘选择中断。
 	var focus_key: String = str(previous_focus.get_meta("library_focus", "")) if is_instance_valid(previous_focus) else "" # 不恢复外部或页签焦点。
 	_focus_targets.clear()
@@ -114,16 +127,29 @@ func render(model: Dictionary) -> void:
 
 ## 绘制 [param model] 中的五个独立货位，按钮携带当前货架版本。
 func _today(model: Dictionary) -> void:
-	Art.label(_body, "每日甄选", Vector2(54, 5), Vector2(300, 42), 28, Color("ffe8b0"))
-	var period: Label = Art.label(_body, "每日 00:00 更新 · 换一批每日限 1 次", Vector2(54, 48), Vector2(450, 32), 20, Color("d7bc8c")) # 概率放入悬停，不占主要阅读空间。
+	Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._today", "每日甄选"), Vector2(54, 5), Vector2(300, 42), 28, Color("ffe8b0"))
+	var period: Label = Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._today", "每日 00:00 更新 · 换一批每日限 1 次"), Vector2(54, 48), Vector2(450, 32), 20, Color("d7bc8c")) # 概率放入悬停，不占主要阅读空间。
 	period.mouse_filter = Control.MOUSE_FILTER_STOP
 	var percentages: Array = Rules.WEIGHTS.map(func(weight: int) -> float: return weight / 10.0) # 将抽取权重从千分位换算为百分比。
-	period.tooltip_text = "一阶 %.1f%% · 二阶 %.1f%% · 三阶 %.1f%% · 四阶 %.1f%%" % percentages
+	period.tooltip_text = Global.localization.revision_text("ui.adventure.ui.library_panel_view._today", "一阶 %.1f%% · 二阶 %.1f%% · 三阶 %.1f%% · 四阶 %.1f%%") % percentages
+	if Global.mobile.enabled:
+		period.size.x = 775
+		period.add_theme_font_size_override("font_size", Global.mobile.font_size(20, 22, 26))
+		period.add_theme_color_override("font_color", Color("ffe5af"))
+		var weights := period.tooltip_text # 复用当前书架规则给出的稀有度分布。
+		period.tooltip_text = ""
+		var odds := Art.action_button(_body, "概率", "buttons/action_neutral", Vector2(921, 6), Vector2(152, 69),
+			func() -> void: Global.mobile.reading.show_text(self, "每日甄选", weights)) # 点击可查全部阶级。
+		odds.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 25, 31))
 	var is_current_day: bool = model.shelf.day == model.today # 只有当天生成的货架可手动换书。
 	var refresh_used: bool = is_current_day and model.shelf.refresh_used # 已用状态只对应本机今天。
 	var refresh_caption: String = "今日已换一批" if refresh_used else "换一批 · %s" % money(Rules.REFRESH_COST) # 显示当日用量或金币费用。
 	var refresh_button: Button = Art.action_button(_body, refresh_caption, "buttons/action_neutral",
 		Vector2(1090, 9), Vector2(290, 62), _emit.bind("refresh", int(model.shelf.revision))) # 提交货架版本以拦截过期操作。
+	if Global.mobile.enabled:
+		refresh_button.position.y = 6
+		refresh_button.size.y = 69
+		refresh_button.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 25, 27))
 	refresh_button.disabled = not is_current_day or refresh_used or int(model.coins) < Rules.REFRESH_COST or model.shelf.offers.is_empty()
 	if model.shelf.offers.is_empty():
 		_centered(_body, "书架暂未就绪", Vector2(300, 220), Vector2(840, 80), 28)
@@ -131,7 +157,7 @@ func _today(model: Dictionary) -> void:
 		return
 	for index: int in model.shelf.offers.size(): # 同书重复货位仍分别呈现已售出状态。
 		var offer: Dictionary = model.shelf.offers[index] # 持久化货位快照。
-		var book: Dictionary = Rules.Books.definition(str(offer.id)) # 技能及阶级始终读取唯一目录。
+		var book: Dictionary = PromotionText.definition(str(offer.id)) # 技能及阶级始终读取唯一目录。
 		var origin := Vector2(52 + index * 268, 100) # 五本书等间距排布。
 		var card := Control.new() # 单张书卡承载美术、标题和购买按钮。
 		card.position = origin
@@ -146,7 +172,19 @@ func _today(model: Dictionary) -> void:
 		var purchase: Button = Art.action_button(card, "已售出" if offer.sold else "%s 金币" % money(price), "buttons/action_confirm",
 			Vector2(20, 348), Vector2(208, 60), _emit.bind("buy", {"revision": model.shelf.revision, "slot": index})) # 点击只提交货位身份。
 		purchase.disabled = bool(offer.sold) or int(model.coins) < price
-		card.tooltip_text = tooltip(str(offer.id))
+		if Global.mobile.enabled:
+			purchase.position.y = 342
+			purchase.size.y = 71
+			purchase.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 25, 27))
+			var read := Button.new() # 封面和书名为独立的说明入口，下方保留购买按钮。
+			read.flat = true
+			read.position = Vector2(15, 15)
+			read.size = Vector2(218, 320)
+			read.accessibility_name = str(book.title)
+			read.pressed.connect(_read_book.bind(card, str(offer.id)))
+			card.add_child(read)
+		else:
+			card.tooltip_text = tooltip(str(offer.id))
 		if offer.sold:
 			card.modulate = Color(0.8, 0.76, 0.68)
 
@@ -154,12 +192,15 @@ func _today(model: Dictionary) -> void:
 func _workbench(model: Dictionary) -> void:
 	Art.panel(_body, "panels/parchment_ninepatch.png", Vector2(36, 0), Vector2(800, 590), 28)
 	Art.panel(_body, "panels/parchment_ninepatch.png", Vector2(852, 0), Vector2(552, 590), 28)
-	Art.label(_body, "我的技能书", Vector2(65, 18), Vector2(250, 42), 28)
+	Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._workbench", "我的技能书"), Vector2(65, 18), Vector2(250, 42), 28)
 	var tiers: int = 4 if model.mode == "convert" else 3 # 合成页不提供四阶筛选。
 	for tier: int in range(0, tiers + 1): # 零表示全部，其余按阶筛选库存。
 		var filter_button: Button = Art.action_button(_body, "全部" if tier == 0 else "%d阶" % tier, "buttons/action_neutral",
 			Vector2(320 + tier * 94, 19), Vector2(88, 43), _emit.bind("tier", tier)) # 使用紧凑短文案。
-		filter_button.add_theme_font_size_override("font_size", 20)
+		filter_button.add_theme_font_size_override("font_size", Global.mobile.font_size(20, 21, 25))
+		if Global.mobile.enabled:
+			filter_button.position.y = 13
+			filter_button.size.y = 60
 		filter_button.modulate = Color.WHITE if int(model.tier) == tier else Color("b8a78c")
 	_scroll = ContentScroll.new()
 	_scroll.position = Vector2(59, 82)
@@ -180,12 +221,12 @@ func _workbench(model: Dictionary) -> void:
 		Art.count_badge(tile, "×%d" % int(entry.count), Vector2(154, 118))
 	if model.available.is_empty():
 		_centered(_body, "暂无符合条件的技能书", Vector2(110, 245), Vector2(650, 70), 25, Color("887353"))
-	Art.label(_body, "投入书籍  %d / %d" % [model.selected.size(), required], Vector2(880, 17), Vector2(330, 45), 27)
-	Art.action_button(_body, "清空", "buttons/action_neutral", Vector2(1260, 20), Vector2(112, 44), _emit.bind("clear", null))
+	Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._workbench", "投入书籍  %d / %d") % [model.selected.size(), required], Vector2(880, 17), Vector2(330, 45), 27)
+	Art.action_button(_body, "清空", "buttons/action_neutral", Vector2(1260, 10 if Global.mobile.enabled else 20), Vector2(112, 60 if Global.mobile.enabled else 44), _emit.bind("clear", null))
 	if converting:
 		_conversion_controls(target, model.target_plants)
 	else:
-		Art.label(_body, "同物种同阶三本 → 高一阶", Vector2(882, 66), Vector2(486, 38), 22, Color("806442"))
+		Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._workbench", "同物种同阶三本 → 高一阶"), Vector2(882, 66), Vector2(486, 38), 22, Color("806442"))
 	var slot_size := Vector2(150, 150) if converting else Vector2(152, 160) # 转换材料为上方设置行让出空间。
 	var first_x: float = 1128.0 - ((required - 1) * 166 + slot_size.x) * 0.5 # 两槽和三槽共用同一中心。
 	for slot: int in required: # 已选槽可点击移除，未选槽只提示可添加。
@@ -206,6 +247,9 @@ func _workbench(model: Dictionary) -> void:
 		_synthesis_result(model)
 	_submit = Art.action_button(_body, "转换书籍" if converting else "合成书籍", "buttons/action_confirm",
 		Vector2(953, 482), Vector2(350, 68), _emit.bind("combine", null))
+	if Global.mobile.enabled:
+		_submit.add_theme_font_size_override("font_size", Global.mobile.font_size(25, 27, 34))
+		_submit.size.y = 75
 	_submit.disabled = not bool(model.quote.ready)
 	_submit.tooltip_text = str(model.quote.get("message", ""))
 	_track_focus(_submit, "combine")
@@ -218,7 +262,7 @@ func _conversion_controls(target: int, plants: Array[int]) -> void:
 	toggle.toggle_mode = true
 	toggle.set_pressed_no_signal(directed)
 	toggle.toggled.connect(func(enabled: bool): _emit("directed", enabled))
-	toggle.tooltip_text = "投入三本同阶技能书，指定产出植物"
+	toggle.tooltip_text = Global.localization.revision_text("ui.adventure.ui.library_panel_view._conversion_controls", "投入三本同阶技能书，指定产出植物")
 	_track_focus(toggle, "directed")
 	var checkbox := Panel.new() # 手绘纸面上的勾选框不拦截按钮输入。
 	checkbox.position = Vector2(14, 15)
@@ -234,7 +278,7 @@ func _conversion_controls(target: int, plants: Array[int]) -> void:
 		checkmark.default_color = Color("fff5d0")
 		checkmark.antialiased = true
 		checkbox.add_child(checkmark)
-	Art.label(toggle, "+1 本", Vector2(145, 0), Vector2(48, 53), 17, Color("607036") if directed else Color("815a31"))
+	Art.label(toggle, Global.localization.revision_text("ui.adventure.ui.library_panel_view._conversion_controls", "+1 本"), Vector2(145, 0), Vector2(48, 53), 17, Color("607036") if directed else Color("815a31"))
 	var caption: String = "选择目标植物" if directed else "不限植物" # 关闭时显示当前产出范围。
 	if target > 0:
 		caption = Names.plant_name(target)
@@ -242,7 +286,7 @@ func _conversion_controls(target: int, plants: Array[int]) -> void:
 		Vector2(54 if target > 0 else 15, 0)) # 有目标时在名称前留出头像。
 	field.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	field.disabled = not directed or plants.is_empty()
-	field.accessibility_name = "目标植物：%s" % caption
+	field.accessibility_name = Global.localization.revision_text("ui.adventure.ui.library_panel_view._conversion_controls", "目标植物：%s") % caption
 	field.pressed.connect(_open_plant_picker.bind(plants, target))
 	_track_focus(field, "target")
 	if directed:
@@ -261,9 +305,9 @@ func _conversion_result(model: Dictionary, target: int) -> void:
 	_body.add_child(card)
 	var result_id: String = str(model.result) # 只有实际入库的书才显示在结果卡上。
 	if not result_id.is_empty():
-		var book: Dictionary = Rules.Books.definition(result_id) # 物种、书名和等阶都取自实际产出的书。
+		var book: Dictionary = PromotionText.definition(result_id) # 物种、书名和等阶都取自实际产出的书。
 		_queue_book(card, result_id, Rect2(18, 9, 96, 96))
-		Art.label(card, "已获得", Vector2(132, 11), Vector2(335, 24), 18, Color("507b43"))
+		Art.label(card, Global.localization.revision_text("ui.adventure.ui.library_panel_view._conversion_result", "已获得"), Vector2(132, 11), Vector2(335, 24), 18, Color("507b43"))
 		Art.label(card, str(book.title), Vector2(132, 35), Vector2(335, 35), 26)
 		Art.label(card, "%s · %s" % [Names.plant_name(int(book.plant_type)), tier_name(int(book.tier))],
 			Vector2(132, 73), Vector2(335, 28), 20, Color("806442"))
@@ -300,8 +344,8 @@ func _synthesis_result(model: Dictionary) -> void:
 		result_visual.size = Vector2(140, 140)
 		_body.add_child(result_visual)
 		_queue_book(result_visual, result_id, Rect2(Vector2.ZERO, result_visual.size))
-		Art.label(_body, "已获得", Vector2(1056, 314), Vector2(300, 32), 20, Color("507b43"))
-		Art.label(_body, str(Rules.Books.definition(result_id).title), Vector2(1056, 351), Vector2(310, 44), 28)
+		Art.label(_body, Global.localization.revision_text("ui.adventure.ui.library_panel_view._synthesis_result", "已获得"), Vector2(1056, 314), Vector2(300, 32), 20, Color("507b43"))
+		Art.label(_body, str(PromotionText.definition(result_id).title), Vector2(1056, 351), Vector2(310, 44), 28)
 		Art.label(_body, "%s · %s" % [Names.plant_name(int(Rules.Books.definition(result_id).plant_type)), tier_name(int(Rules.Books.definition(result_id).tier))],
 			Vector2(1056, 399), Vector2(310, 32), 20, Color("806442"))
 
@@ -345,12 +389,15 @@ func _book_tile(parent: Node, id: String, dimensions: Vector2, action: String, d
 		var style: StyleBoxTexture = Art.texture_style("slots/item_slot_%s.png" % ("hover" if state in ["hover", "focus"] else "normal"), 15) # 保留物品格边缘。
 		tile.add_theme_stylebox_override(state, style)
 	parent.add_child(tile)
-	var book: Dictionary = Rules.Books.definition(id) # 标题与说明直接读取技能目录。
-	var image_size: float = dimensions.y - 57 # 为技能名、等阶预留底部空间。
+	var book: Dictionary = PromotionText.definition(id) # 标题与说明直接读取技能目录。
+	var image_size: float = dimensions.y - (70 if Global.mobile.enabled else 57) # 为技能名、等阶预留底部空间。
 	_queue_book(tile, id, Rect2((dimensions.x - image_size) * 0.5, 5, image_size, image_size))
-	_centered(tile, str(book.title), Vector2(7, dimensions.y - 51), Vector2(dimensions.x - 14, 29), 20)
-	_centered(tile, tier_name(int(book.tier)), Vector2(7, dimensions.y - 26), Vector2(dimensions.x - 14, 22), 16, TIER_COLORS[int(book.tier) - 1])
-	tile.tooltip_text = tooltip(id)
+	_centered(tile, str(book.title), Vector2(7, dimensions.y - (66 if Global.mobile.enabled else 51)), Vector2(dimensions.x - 14, 29), Global.mobile.font_size(20, 20, 23))
+	_centered(tile, tier_name(int(book.tier)), Vector2(7, dimensions.y - (39 if Global.mobile.enabled else 26)), Vector2(dimensions.x - 14, 22), Global.mobile.font_size(16, 16, 18), TIER_COLORS[int(book.tier) - 1])
+	if Global.mobile.enabled:
+		Global.mobile.reading.watch(tile, _read_book.bind(tile, id))
+	else:
+		tile.tooltip_text = tooltip(id)
 	tile.pressed.connect(_emit.bind(action, data))
 	var focus_key: String = "%s:%s" % [action, str(data)] # 区分候选书 ID 和投入槽索引。
 	_track_focus(tile, focus_key)
@@ -374,10 +421,24 @@ func _restore_focus(key: String) -> void:
 				candidate.grab_focus()
 				break
 
+## 从 [param source] 打开 [param id] 的完整说明，不占用书架上的交易按钮。
+func _read_book(source: Control, id: String) -> void:
+	var book: Dictionary = PromotionText.definition(id) # 标题、效果和适用物种均来自当前语言。
+	var heading := "%s · %s" % [Names.plant_name(int(book.plant_type)), tier_name(int(book.tier))] # 与货架上的阶级同步。
+	Global.mobile.reading.show_text(source, heading, "%s\n%s" % [book.title, book.summary])
+
 ## 绘制居中文字 [param caption] 到 [param parent]；[param pos]、[param dimensions] 为布局，[param font_size]、[param color] 控制样式。
 func _centered(parent: Node, caption: String, pos: Vector2, dimensions: Vector2, font_size: int, color: Color = Color("382719")) -> Label:
+	if Global.mobile.enabled and dimensions.x >= 200 and font_size <= 28:
+		font_size = Global.mobile.font_size(font_size, font_size + 1, mini(font_size + 5, int(dimensions.y * 0.78)))
 	var label: Label = Art.label(parent, caption, pos, dimensions, font_size, color) # 标题文字裁剪，完整书名在悬停中可读。
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if Global.mobile.enabled:
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if dimensions.x < 180 and caption.length() >= 6:
+			label.position.x += 9
+			dimensions.x -= 18
+		label.size = dimensions # 等字体和裁剪生效后恢复预定宽度，超长书名通过点封面查看。
 	return label
 
 ## 发送 [param action] 和 [param data]，所有输入由宿主重新校验。
@@ -386,11 +447,12 @@ func _emit(action: String, data: Variant) -> void:
 
 ## [param tier] 为一至四阶，返回短标签。
 static func tier_name(tier: int) -> String:
-	return ["一阶", "二阶", "三阶", "四阶"][clampi(tier - 1, 0, 3)]
+	var index: int = clampi(tier - 1, 0, 3)
+	return Global.localization.text("promotion.book_tier.%d" % (index + 1), ["一阶", "二阶", "三阶", "四阶"][index])
 
 ## 返回 [param id] 的植物、技能、等阶及简短效果，详情只在悬停展示。
 static func tooltip(id: String) -> String:
-	var book: Dictionary = Rules.Books.definition(id) # 未知书目不生成误导提示。
+	var book: Dictionary = PromotionText.definition(id) # 未知书目不生成误导提示。
 	if book.is_empty():
 		return ""
 	return "%s · %s\n%s\n%s" % [Names.plant_name(int(book.plant_type)), tier_name(int(book.tier)), book.title, book.summary]

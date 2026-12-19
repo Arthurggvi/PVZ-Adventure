@@ -113,6 +113,13 @@ class SplashNeighborhood:
 		return result
 
 
+## 已承诺的放电可以脱离植株；仅相位载荷使用这份原战场及数值快照。
+var _detached: RepeaterShotContext
+var _origin_snapshot: Vector2
+var _bolt_snapshot: Vector2
+var _size_snapshot: Vector2
+var _damage_snapshot := PackedInt32Array()
+
 ## 当前出战植株，离场后中止尚未结算的攻击。
 var _plant: Plant000Base
 ## 每次放电重新读取的首段发射点。
@@ -172,8 +179,38 @@ func configure(events: Array[Dictionary]) -> void:
 				_max_bounces = MAX_BOUNCES + int(event.extra_bounces)
 
 
+## 冻结原生折射参数和每层最终攻击值，不持有源株或任何候选。
+func detached_snapshot() -> RefCounted:
+	var shot: RepeaterShotContext = RepeaterShotContext.from_plant(_plant)
+	if shot == null:
+		return null
+	var copy = get_script().new(null, null)
+	copy._detached = shot
+	copy._origin_snapshot = _plant.global_position
+	copy._bolt_snapshot = _bolt_origin.global_position
+	copy._size_snapshot = _plant.plant_cell.size
+	copy._followup_delay = _followup_delay
+	copy._overload_step = _overload_step
+	copy._overload_cap = _overload_cap
+	copy._splash_fraction = _splash_fraction
+	copy._splash_radius_squared = _splash_radius_squared
+	copy._stun_duration = _stun_duration
+	copy._initial_targets = _initial_targets
+	copy._warp = _warp
+	copy._branches = _branches
+	copy._max_bounces = _max_bounces
+	for hop: int in range(_max_bounces + 1):
+		var factor: float = 1.0 + minf(_overload_step * hop, _overload_cap)
+		copy._damage_snapshot.append(_plant.battle_damage(roundi(float(BASE_DAMAGE) * factor)))
+	return copy
+
+func has_active_discharges() -> bool:
+	return not _active.is_empty()
+
 ## 检查 [param game] 仍是植株所在且正在出战的关卡。
 func can_fight(game: MainGameManager) -> bool:
+	if _detached != null:
+		return _detached.game == game and _detached.is_active() and game.zombie_manager.is_lane_open(_detached.lane)
 	return is_instance_valid(_plant) and not _plant.is_death and not _plant.is_queued_for_deletion() \
 		and _plant.is_inside_tree() and _plant.can_process() and is_instance_valid(game) \
 		and not game.is_queued_for_deletion() and game.is_ancestor_of(_plant) \
@@ -182,8 +219,10 @@ func can_fight(game: MainGameManager) -> bool:
 
 ## 返回 [param game] 中是否有能让植株起手的首击目标。
 func has_target(game: MainGameManager) -> bool:
-	# 同一物理步共享碰撞身份，只有通过方向和行筛选的候选才检查实时受击资格。
-	return _find_target(game, ElectricPeaFlightQuery.raw_targets(game),
+	# 起手与放电使用同一战场名册及技能状态位。
+	if not is_instance_valid(_plant) or not _plant.phase_allows_aim() or not can_fight(game):
+		return false
+	return _find_target(game, game.plant_target_query.field(game),
 		_plant.global_position, _plant.lane, true, EMPTY_VISITED, [], true) != null
 
 
@@ -233,14 +272,15 @@ func _strike_wave(game: MainGameManager, shot: Discharge) -> bool:
 	var sources: Array[Impact] = shot.impacts
 	var bolts_per_source: int = _branches
 	if first_hit:
-		sources = [Impact.new(_bolt_origin.global_position, _plant.lane)]
+		var bolt: Vector2 = _bolt_snapshot if _detached != null else _bolt_origin.global_position
+		var row: int = _detached.lane if _detached != null else _plant.lane
+		sources = [Impact.new(bolt, row)]
 		bolts_per_source = _initial_targets
-	var detect: DetectComponent = game.detect_component_global # 沿用全局检测器的阵营和攻击状态。
 	var candidates: Array[Character000Base] = [] # 本层开始时冻结原检测顺序与入选资格。
 	var points: Array[Node2D] = [] # 多道弧共享受击节点引用，坐标仍随本次查询读取。
 	var reuse_points: bool = sources.size() * bolts_per_source > 1 # 单道弧直接查找一次。
-	for reference: Variant in ElectricPeaFlightQuery.raw_targets(game): # 碰撞身份可跨本物理步的查询复用。
-		if not is_instance_valid(reference) or not detect._judge_enemy_is_can_be_attack(reference):
+	for reference: Variant in game.plant_target_query.field(game): # 全场名册不依赖全局碰撞掩码。
+		if not is_instance_valid(reference) or not _can_hit(reference):
 			continue
 		candidates.append(reference)
 		if reuse_points:
@@ -248,7 +288,7 @@ func _strike_wave(game: MainGameManager, shot: Discharge) -> bool:
 	shot.impacts = []
 	# 先计算折射加成，再经过星级、光环和通用攻击修正，只结算一次。
 	var damage_factor: float = 1.0 + minf(_overload_step * shot.hop, _overload_cap)
-	var damage: int = _plant.battle_damage(roundi(float(BASE_DAMAGE) * damage_factor))
+	var damage: int = _damage_snapshot[shot.hop] if _detached != null else _plant.battle_damage(roundi(float(BASE_DAMAGE) * damage_factor))
 	# 每个上一层落点分别发出下一段电弧。
 	for source: Impact in sources:
 		# 同一落点发出的每道闪电各取一个未命中的目标。
@@ -256,7 +296,8 @@ func _strike_wave(game: MainGameManager, shot: Discharge) -> bool:
 			if not can_fight(game):
 				return false
 			# 首击朝向以种植原点判断，折射距离则以实际命中点判断。
-			var search_origin: Vector2 = _plant.global_position if first_hit else source.position
+			var source_position: Vector2 = _origin_snapshot if _detached != null else _plant.global_position
+			var search_origin: Vector2 = source_position if first_hit else source.position
 			var target: Character000Base = _find_target(game, candidates,
 				search_origin, source.lane, first_hit, shot.visited, points)
 			if target == null:
@@ -270,10 +311,11 @@ func _strike_wave(game: MainGameManager, shot: Discharge) -> bool:
 			shot.visited[impact.target_id] = true
 			shot.impacts.append(impact)
 			struck.emit(game, source.position, impact.position, first_hit)
-			target.be_attacked_bullet(damage, BulletRegistry.AttackMode.Real, true, false)
-			if _stun_duration > 0.0 and is_instance_valid(target):
-				AdventurePlantNegativeEffects.apply(target, AdventurePlantNegativeEffects.Kind.STUN,
-					0, _stun_duration)
+			var receipt: Variant = {} if _stun_duration > 0.0 else null # 折射保留触点，眩晕跟随本次直击承伤者。
+			target.be_attacked_bullet(damage, BulletRegistry.AttackMode.Real, true, false, 0, -1, receipt)
+			if _stun_duration > 0.0:
+				AdventurePlantNegativeEffects.apply(HpComponent.hit_recipient(receipt),
+					AdventurePlantNegativeEffects.Kind.STUN, 0, _stun_duration)
 	if _splash_fraction > 0.0:
 		# 先完成同层直击，再处理溅射，避免激荡提前杀死电压击穿的另一目标。
 		var splash_damage: int = roundi(float(damage) * _splash_fraction)
@@ -339,7 +381,7 @@ func _splash_live(candidates: Array[Character000Base], impact: Impact, damage: i
 ## [param game] 提供场地行；在 [param candidates] 中选择最接近 [param origin] 和 [param origin_lane] 的敌人。
 ## [param first_hit] 决定使用首击或折射范围。[param visited] 已命中的目标会被跳过。
 ## [param points] 可以提供与候选同序的受击节点，空值实时解析。没有目标时返回 null。
-## [param stop_at_first] 用于起手探测，候选为原始重叠身份，另行核对全局检测器的当前资格。
+## [param stop_at_first] 用于起手探测；两种查询均按本株状态复核共享名册。
 func _find_target(game: MainGameManager, candidates: Array[Character000Base], origin: Vector2,
 		origin_lane: int, first_hit: bool, visited: Dictionary[int, bool],
 		points: Array[Node2D], stop_at_first: bool = false) -> Character000Base:
@@ -350,10 +392,9 @@ func _find_target(game: MainGameManager, candidates: Array[Character000Base], or
 	var nearest_distance: float = INF
 	# 跃迁扩大首击范围，折射仍以相邻一格为限。
 	var full_field: bool = first_hit and _warp
-	var cell_size: Vector2 = _plant.plant_cell.size # 当前植株所在棋格的真实宽高。
+	var cell_size: Vector2 = _size_snapshot if _detached != null else _plant.plant_cell.size # 原地格几何或离手快照。
 	var has_points: bool = not points.is_empty() # 缓存只包含节点引用，命中回调仍能改变其位置。
 	var has_visited: bool = not visited.is_empty() # 无命中记录时跳过实例编号查找。
-	var detect: DetectComponent = game.detect_component_global if stop_at_first else null # 起手探测惰性检查全局资格。
 	for index: int in candidates.size(): # 严格按检测器顺序比较，等距时保留先出现的候选。
 		var reference: Variant = candidates[index] # 同层先前伤害可能已释放目标。
 		if not is_instance_valid(reference):
@@ -362,8 +403,16 @@ func _find_target(game: MainGameManager, candidates: Array[Character000Base], or
 		var target_lane: int = target.lane # 先用登记行筛掉无关目标。
 		var infer_lane: bool = target_lane < 0 and target is ZB000Base # 无固定行的僵王需要实际受击点推断所在行。
 		var row_offset: int = target_lane - origin_lane # 逻辑行决定折射纵向范围。
-		if not infer_lane and (target_lane < 0 or (not full_field and absi(row_offset) > 1)):
+		if not infer_lane and target_lane < 0:
 			continue
+		if not infer_lane and not full_field and absi(row_offset) > 1:
+			# 大型载具按实际可受击行，而非中心行裁剪；普通敌人仍然快速退出。
+			if not target is Zombie000Base:
+				continue
+			var edge_lane: int = origin_lane + signi(row_offset)
+			if not game.zombie_manager.is_lane_open(edge_lane) or not target.covers_attack_lane(edge_lane):
+				continue
+			row_offset = edge_lane - origin_lane
 		if has_visited and visited.has(target.get_instance_id()):
 			continue
 		var point: Variant = points[index] if has_points else null # 可复用的实际受击节点。
@@ -380,7 +429,7 @@ func _find_target(game: MainGameManager, candidates: Array[Character000Base], or
 		# 用与原版相同的格高把行差换算为像素。
 		var distance: float = Vector2(offset_x, row_offset * cell_size.y).length_squared()
 		if distance < nearest_distance:
-			if not _can_hit(target) or (detect != null and not detect._judge_enemy_is_can_be_attack(target)):
+			if not _can_hit(target):
 				continue
 			if stop_at_first:
 				return target
@@ -391,16 +440,10 @@ func _find_target(game: MainGameManager, candidates: Array[Character000Base], or
 
 ## 返回已通过实例有效性检查的 [param target] 当前是否可受击。
 func _can_hit(target: Character000Base) -> bool:
-	if target.is_death or target.is_hypno or target.is_queued_for_deletion() or not target.is_inside_tree() \
-			or not is_instance_valid(target.hurt_box_component) or not target.hurt_box_component.is_enabling:
-		return false
-	if target is Zombie000Base:
-		# 全局检测也会提供气球等空中目标，跃迁才允许电弧命中它们。
-		var allowed: int = Zombie000Base.E_BeAttackStatusZombie.IsNorm
-		if _warp:
-			allowed |= Zombie000Base.E_BeAttackStatusZombie.IsSky
-		return (target.curr_be_attack_status & allowed) != 0
-	return target is ZB000Base or target is EnemyStructureBase
+	var allowed: int = Zombie000Base.E_BeAttackStatusZombie.IsNorm
+	if _warp:
+		allowed |= Zombie000Base.E_BeAttackStatusZombie.IsSky
+	return DetectComponent.ActiveQuery.eligible(target, allowed)
 
 
 ## [param target] 的电弧落点取实际受击形状的世界坐标。

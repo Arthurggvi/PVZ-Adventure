@@ -1,0 +1,9 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PVZ-Adventure\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "test.phase5.catalog"
+msgstr "Test round %d"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://bgl0byfju0ywy"]
+[gd_scene load_steps=23 format=3 uid="uid://bgl0byfju0ywy"]
 
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_kuurk"]
 [ext_resource type="Script" uid="uid://ct2atsslxclte" path="res://scripts/character/plant/plant_038_umbrella_leaf.gd" id="2_7nhj0"]
@@ -30,9 +30,7 @@ animation = &"Umbrellaleaf_idle"
 advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_f4cmm"]
-xfade_time = 0.2
-advance_mode = 2
-advance_expression = "is_activate_umbrella"
+advance_mode = 0
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_xi1k3"]
 switch_mode = 2
@@ -56,14 +54,11 @@ nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_gg6xg")
 nodes/TimeScale/position = Vector2(420, 140)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"StateMachine"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_kuurk"]
-size = Vector2(240, 180)
-
 [node name="Plant038UmbrellaLeaf" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("1_kuurk")]
 script = ExtResource("2_7nhj0")
 is_activate_umbrella = false
 plant_type = 38
-node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection"), NodePath("Area2DUmbrella")]
+node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection")]
 
 [node name="BodyCorrect" parent="Body" index="0"]
 position = Vector2(-40, -66)
@@ -130,23 +125,13 @@ scale = Vector2(0.8231998, 0.8389998)
 texture = ExtResource("10_dwrju")
 centered = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_rg7sp")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_2w244")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
-
-[node name="Area2DUmbrella" type="Area2D" parent="." index="10"]
-collision_layer = 0
-collision_mask = 4
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2DUmbrella" index="0"]
-position = Vector2(0, -30)
-shape = SubResource("RectangleShape2D_kuurk")
-
-[connection signal="area_entered" from="Area2DUmbrella" to="." method="_on_area_2d_umbrella_area_entered"]

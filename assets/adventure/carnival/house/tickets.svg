@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="140" viewBox="0 0 300 140">
+<linearGradient id="ticket0" x2="0" y2="1">
+<stop stop-color="#fceac3"/><stop offset="1" stop-color="#ebb67f"/></linearGradient>
+<g transform="translate(0 0)">
+ <path fill="#183643" stroke="#e7ad5a" stroke-width="2" d="M10 3H90L96 9V96Q83 102 96 108V132L91 137H9L4 132V108Q16 102 4 96V9Z"/>
+ <path fill="url(#ticket0)" d="M17 13H83Q83 19 90 20V87Q83 87 83 94H17Q17 87 10 87V20Q17 20 17 13Z"/>
+ <path stroke="#fff1bd" stroke-width="1.4" fill="none" d="M18 17H82L86 22V82L81 90H18L14 86V21ZM14 8H33M67 8H86M14 101H86M13 130H87"/>
+ <path fill="#ffdb83" d="M49 2L56 8L49 13L42 8Z M81 108L83 112L88 112L86 117L88 121L83 122L81 126L78 122L73 121L75 117L73 112L78 112Z"/>
+ <circle cx="81" cy="117" r="5" fill="#fff1a2"/>
+ <path stroke="#183643" stroke-width="1" opacity=".25" d="M50 20L50 86M25 23L75 81M25 81L75 23M11 54H88"/>
+</g>
+<linearGradient id="ticket1" x2="0" y2="1">
+<stop stop-color="#ffe0dd"/><stop offset="1" stop-color="#bb84cb"/></linearGradient>
+<g transform="translate(100 0)">
+ <path fill="#652053" stroke="#e7ad5a" stroke-width="2" d="M10 3H90L96 9V96Q83 102 96 108V132L91 137H9L4 132V108Q16 102 4 96V9Z"/>
+ <path fill="url(#ticket1)" d="M17 13H83Q83 19 90 20V87Q83 87 83 94H17Q17 87 10 87V20Q17 20 17 13Z"/>
+ <path stroke="#fff1bd" stroke-width="1.4" fill="none" d="M18 17H82L86 22V82L81 90H18L14 86V21ZM14 8H33M67 8H86M14 101H86M13 130H87"/>
+ <path fill="#ffdb83" d="M49 2L56 8L49 13L42 8Z M81 108L83 112L88 112L86 117L88 121L83 122L81 126L78 122L73 121L75 117L73 112L78 112Z"/>
+ <circle cx="81" cy="117" r="5" fill="#fff1a2"/>
+ <path stroke="#652053" stroke-width="1" opacity=".25" d="M50 20L50 86M25 23L75 81M25 81L75 23M11 54H88"/>
+</g>
+<linearGradient id="ticket2" x2="0" y2="1">
+<stop stop-color="#e1d6cb"/><stop offset="1" stop-color="#958fa1"/></linearGradient>
+<g transform="translate(200 0)">
+ <path fill="#433b52" stroke="#e7ad5a" stroke-width="2" d="M10 3H90L96 9V96Q83 102 96 108V132L91 137H9L4 132V108Q16 102 4 96V9Z"/>
+ <path fill="url(#ticket2)" d="M17 13H83Q83 19 90 20V87Q83 87 83 94H17Q17 87 10 87V20Q17 20 17 13Z"/>
+ <path stroke="#fff1bd" stroke-width="1.4" fill="none" d="M18 17H82L86 22V82L81 90H18L14 86V21ZM14 8H33M67 8H86M14 101H86M13 130H87"/>
+ <path fill="#ffdb83" d="M49 2L56 8L49 13L42 8Z M81 108L83 112L88 112L86 117L88 121L83 122L81 126L78 122L73 121L75 117L73 112L78 112Z"/>
+ <circle cx="81" cy="117" r="5" fill="#fff1a2"/>
+ <path stroke="#433b52" stroke-width="1" opacity=".25" d="M50 20L50 86M25 23L75 81M25 81L75 23M11 54H88"/>
+</g>
+</svg>

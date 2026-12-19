@@ -107,7 +107,7 @@ func _configure_floor(board: BoardRuntime) -> void:
 	_geometry.configure(maxf(1.0, width_sum / maxi(1, cells.size())), _floor)
 	var tops := PackedVector4Array() # 每行依次保存顶底 Y 和顶沿的左右 X。
 	var bottoms := PackedVector2Array() # 各行底沿的左右 X，控制透视斜边。
-	for row: Array in board.rows(): # 教堂每行边界与可交互地块同源。
+	for row: Array in board.logical_rows(): # 教堂每行边界与可交互地块同源。
 		var corners: PackedVector2Array = _row_corners(row) # 几何面积外的墙和装饰不能留痕。
 		if corners.is_empty():
 			continue

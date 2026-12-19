@@ -28,25 +28,37 @@ func to_dict() -> Dictionary:
 		"glove_unlocked": glove_unlocked, "revision": revision}
 
 ## 校验 [param data] 并返回独立状态；旧档缺失域使用六槽，损坏域拒绝加载。
-static func from_dict(data: Variant) -> RefCounted:
+static func validate_snapshot(data: Variant) -> bool:
 	if not data is Dictionary:
-		return null
-	var result := new() # 反序列化不修改外部字典。
+		return false
 	if data.is_empty():
-		return result
+		return true
 	if not data.get("day") is String or not valid_day(data.day) \
 			or not data.get("daily_purchases") is Dictionary \
 			or not data.get("glove_unlocked", false) is bool \
 			or not PlantCardInstance.is_nonnegative_integer(data.get("revision")) \
 			or not PlantCardInstance.is_nonnegative_integer(data.get("card_slots")) \
 			or data.card_slots < Catalog.BASE_SLOTS or data.card_slots > Catalog.MAX_SLOTS:
-		return null
+		return false
 	for id: Variant in data.daily_purchases: # 只保存目录中有限购的商品；数量不得超过配置。
 		if not id is String or not PlantCardInstance.is_positive_integer(data.daily_purchases[id]):
-			return null
+			return false
 		var limit: int = Catalog.daily_limit(id) # 校验数量不需要构造带装备资源的商品详情。
 		if data.daily_purchases[id] > limit or data.day.is_empty():
-			return null
+			return false
+	return true
+
+static func from_dict(data: Variant) -> RefCounted:
+	if not validate_snapshot(data):
+		return null
+	return _restore_validated(data)
+
+## 内部恢复入口：仅由同一协议校验成功后调用，不重复扫描已核准的字段。
+static func _restore_validated(data: Dictionary) -> RefCounted:
+	var result := new()
+	if data.is_empty():
+		return result
+	for id: String in data.daily_purchases:
 		result.daily_purchases[id] = int(data.daily_purchases[id])
 	result.day = data.day
 	result.card_slots = int(data.card_slots)
@@ -56,19 +68,4 @@ static func from_dict(data: Variant) -> RefCounted:
 
 ## [param value] 为空或规范公历 YYYY-MM-DD 时返回 true，保证日期可直接排序。
 static func valid_day(value: String) -> bool:
-	if value.is_empty():
-		return true
-	var parts: PackedStringArray = value.split("-") # 拒绝非规范日期与无效月份。
-	if parts.size() != 3 or value.length() != 10:
-		return false
-	for part: String in parts: # 三个分量均须是十进制整数。
-		if not part.is_valid_int():
-			return false
-	var year: int = int(parts[0]) # 公历年，拒绝零年。
-	var month: int = int(parts[1]) # 公历月，范围 1..12。
-	var date: int = int(parts[2]) # 月内日期，按闰年上限校验。
-	if year < 1 or month < 1 or month > 12 or value != "%04d-%02d-%02d" % [year, month, date]:
-		return false
-	var leap: bool = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) # 公历闰年规则。
-	var days: Array[int] = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] # 各月天数。
-	return date >= 1 and date <= days[month - 1]
+	return preload("res://scripts/time/calendar_date.gd").valid_day(value)

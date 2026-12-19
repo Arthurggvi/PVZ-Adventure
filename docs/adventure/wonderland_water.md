@@ -83,3 +83,7 @@
 历史记录：提交 `9d3c05c7` 的宽光带版本曾做 0/16.8 秒像素一致性对照及 60 FPS 限制下的绘制调用采样。那些结果只适用于旧版本；新图集的近周期性、纹理成本及光学采样已经改变，不能沿用旧版“首尾像素完全一致”或性能结论。
 
 瀑布、特殊区域、天气及正式关卡入口仍属于后续阶段。
+
+### Release atlas storage (v1.2.0)
+
+The EXR is retained as the authoring source. Runtime map declarations use `water_state_atlas.res` (Godot ImageTexture, ResourceSaver.FLAG_COMPRESS). Rebuild it with Godot 4.7.2 using `--headless --path <project> --script res://tools/art/pack_wonderland_water_atlas.gd`; the shallow-water bake calls this step automatically via `--godot`. The packer checks dimensions, format and every decoded pixel byte before replacing the runtime resource. Both export presets exclude the authoring EXR; the original RGBA half data, sampling and mipmap settings are unchanged. The imported source measured 72,310,836 bytes, the compressed runtime resource 12,523,094 bytes. Disk/package savings do not imply lower GPU texture memory.

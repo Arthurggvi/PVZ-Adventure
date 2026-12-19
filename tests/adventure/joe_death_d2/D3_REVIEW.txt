@@ -1,0 +1,10 @@
+D3 choreography review only. Actual scene movie maker capture; 30fps.
+Phase2: 26.4s death + 1.2s native idle; first launch 12.65s, final blast 19.20s.
+Phase1: 15.4s death + 1.2s native idle; first launch 6.95s, final blast 10.40s.
+One source state controls body, compression fissures, 3D column growth, two distinct
+audio/optical peaks, camera, and blackout. Real phase-two restored-live authority.
+2.5D stage relief uses original art and actor transforms, not full 3D stage geometry.
+The raymarched volume is physically inspired, not a numerical plasma simulation.
+No AI image generation, no production death hookup, no HP/trophy changes.
+Mobile performance and subjective audio/visual approval not established.
+Prior D2 notes and rejected renderers are historical. Actual active entry preview.tscn.

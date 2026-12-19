@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/tutorial/teleporter_prop.gd" id="prop"]
+
+[node name="Teleporter" type="Node2D"]
+position = Vector2(71, -12)
+script = ExtResource("prop")

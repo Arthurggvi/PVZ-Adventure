@@ -2,6 +2,9 @@
 extends Node
 class_name AdventureSquashAttack
 
+## 共享静态视觉快照入口，不复制角色行为。
+const VisualSnapshot = preload("res://scripts/adventure/plant_art/visual_snapshot.gd")
+
 ## 无氧训练归属于实际出战卡及 UID，更换卡面身份不会沿用旧值。
 const TRAINING_STATE: StringName = &"squash_training_state"
 ## 抛飞可作用于原生受击位中的各类敌人，实际免控由角色组件决定。
@@ -43,7 +46,7 @@ var _credited: Dictionary[int, bool] = {}
 var _boss_hit: bool = false
 ## 有界结算还在继续时，普通窝瓜可能已完成原生退场。
 var _native_consumed: bool = false
-## 本轮震撼按受效者记录剩余可叠加时长。
+## 本轮震撼实际续上的截止时间，仅用于限制地震能继承的份额，不能重新施加旧控制。
 var _shock_until: Dictionary[int, float] = {}
 ## 本轮经过的活动战斗秒数，菜单暂停不累积。
 var _elapsed: float = 0.0
@@ -90,13 +93,15 @@ static func land(plant: Plant018Squash, battle: RepeaterShotContext, rules: Dict
 		plant.area_2d_squash_attack.get_overlapping_areas(), lane, 0, attack._statuses)
 	var source: WeakRef = weakref(plant) # 分帧后原株可能已完成落水或死亡。
 	battle.game.bombs.add_child(attack)
+	if is_instance_valid(battle.game.battle_phase_policy):
+		battle.game.battle_phase_policy.register_execution_participant(attack)
 	plant.signal_character_death.connect(attack._record_native_removal.bind(source), CONNECT_ONE_SHOT)
 	attack._run_native(source, targets, cell, at, lane)
 
 ## 原株 [param source] 的正常退场可交给已排队的攻击，铲除时不复制。
 func _record_native_removal(source: WeakRef) -> void:
 	var plant := source.get_ref() as Plant018Squash # 不借引用延长场上实体寿命。
-	_native_consumed = is_instance_valid(plant) and plant.is_can_death_language
+	_native_consumed = is_instance_valid(plant) and plant.can_trigger_death_reward()
 
 ## 完成源自 [param source] 的 [param targets] 单次落地和 [param cell]、[param at]、[param lane] 的后续效果。
 func _run_native(source: WeakRef, targets: Array[Character000Base], cell: PlantCell, at: Vector2, lane: int) -> void:
@@ -116,11 +121,13 @@ static func start_king(plant: Plant018Squash, battle: RepeaterShotContext,
 	var attack := AdventureSquashAttack.new() # 母株消耗后，结算由当前战场保留。
 	attack._capture(plant, battle, rules)
 	var source := plant.body.get_node(^"BodyCorrect") as Node2D # 只取窝瓜原有姿态和贴图，不复制受击组件。
-	attack._body_template = source.duplicate(0) as Node2D
+	attack._body_template = VisualSnapshot.capture(source)
 	attack._body_template.transform = plant.global_transform.affine_inverse() * source.global_transform
 	attack._body_template.hide()
 	attack._shadow_texture = plant.shadow.texture
 	battle.game.bombs.add_child(attack)
+	if is_instance_valid(battle.game.battle_phase_policy):
+		battle.game.battle_phase_policy.register_execution_participant(attack)
 	attack.add_child(attack._body_template)
 	attack._run_king.call_deferred()
 
@@ -148,6 +155,9 @@ func _physics_process(delta: float) -> void:
 
 ## 窝瓜王等待每一次真实落地后再选下一格；整轮结束只施放一次四转效果。
 func _run_king() -> void:
+	if not await PhaseExecutionClock.wait_open(self, _battle):
+		queue_free()
+		return
 	var rule: Dictionary = _rules["squash_king"] # 每次半伤，Boss 的固定上限源自原始压砸。
 	var cap: int = floori(_base_damage * float(rule["boss_cap"])) # 每枚落地独立封顶。
 	var fraction: float = rule["fraction"] # 一次小窝瓜与原始整次攻击的比例。
@@ -161,7 +171,7 @@ func _run_king() -> void:
 		if cell == null:
 			break
 		await _show_fall(cell, index).finished
-		if not _battle.is_active():
+		if not await PhaseExecutionClock.wait_open(self, _battle):
 			queue_free()
 			return
 		if is_instance_valid(cell) and _battle.board.cell_by_id(cell.cell_id) == cell:
@@ -175,13 +185,16 @@ func _run_king() -> void:
 			_fall_root.queue_free()
 			_fall_root = null
 			_fall_cell = null
-		await get_tree().create_timer(DROP_GAP, false, true).timeout
+		await PhaseExecutionClock.wait_seconds(self, _battle, DROP_GAP)
+		if not await PhaseExecutionClock.wait_open(self, _battle):
+			queue_free()
+			return
 	var home: PlantCell = _battle.board.cell_by_id(_home_id) if _battle.is_active() else null # 四转以母株的召唤中心为准。
 	if home != null:
 		await _after_attack(home, home.get_spawn_global_position(), home.combat_lane)
 		if _needs_retry():
 			enqueue_retry(_battle, _home_id, _profile, _imitater_material)
-	await get_tree().create_timer(0.19, false, true).timeout # 保留最后一次回弹和消散。
+	await PhaseExecutionClock.wait_seconds(self, _battle, 0.19) # 保留最后一次回弹和消散。
 	queue_free()
 
 ## 从 [param choices] 优先挑选有敌人的格，重复命中仅在没有其他合适目标时发生。
@@ -270,10 +283,12 @@ func _land(targets: Array[Character000Base], cell: PlantCell, at: Vector2, lane:
 
 ## 在 [param cell] 或 [param at] 对应的 [param lane] 完成整轮攻击后的四转效果。
 func _after_attack(cell: PlantCell, at: Vector2, lane: int) -> void:
-	if not _battle.is_active():
+	if not await PhaseExecutionClock.wait_open(self, _battle):
 		return
 	if _rules.has("squash_quake"):
 		await _apply_control(cell, at, lane, _rules["squash_quake"], true)
+	if not await PhaseExecutionClock.wait_open(self, _battle):
+		return
 	if _rules.has("squash_leader"):
 		var rule: Dictionary = _rules["squash_leader"] # 排名伤害可提高普通爆炸，Boss 封顶基于原始 1000。
 		var cells: Array[PlantCell] = _square(cell, at, lane, int(rule["radius"]))
@@ -284,6 +299,8 @@ func _after_attack(cell: PlantCell, at: Vector2, lane: int) -> void:
 ## 对 [param targets] 启动 [param damage] 点压砸或 [param blast] 爆炸，[param boss_cap] 为 -1 时保留原版伤害。
 ## 返回普通僵尸受击或 Boss 有效受击是否发生；真实死者另外由生命路由记账。
 func _damage_targets(targets: Array[Character000Base], damage: int, boss_cap: int, blast: bool) -> bool:
+	if not await PhaseExecutionClock.wait_open(self, _battle):
+		return false
 	var scope := CombatHitScope.new() # 一次压砸可命中多个目标，转伤保护者只结算一次。
 	scope.before_death = _remember_death
 	var context: PlantAttackContext = _battle.attack_context # 出战卡属性先于派生伤害的 Boss 限制。
@@ -316,6 +333,8 @@ func _damage_targets(targets: Array[Character000Base], damage: int, boss_cap: in
 				amount = mini(amount, boss_cap)
 			if blast:
 				amount = target.ash_damage_received(amount)
+			else:
+				amount=target.encounter_ash_cap(amount)
 			target.be_attacked_bullet(amount, BulletRegistry.AttackMode.Penetration, false, false, 0, -1, receipt, scope)
 			var hit: bool = int(receipt.get("actual_loss", 0)) > 0 # 压砸接触无敌窗口不会误判成功。
 			contacted = contacted or hit
@@ -340,12 +359,16 @@ func _credit(casualty: Character000Base) -> void:
 	if _credited.has(id):
 		return
 	_credited[id] = true
+	if casualty is Zombie000Base and not casualty.allows_loot_drops:
+		return
 	if _rules.has("squash_cheap") and _battle.is_same_battle():
 		var at: Vector2 = _death_point if _death_point.is_finite() else casualty.global_position # 原生位移不会移动击杀掉落。
 		BattleSunDrop.spawn(_battle.game, at, int(_rules["squash_cheap"]["sun"]))
 
 ## [param rule] 在 [param cell]、[param at] 与 [param lane] 定位范围。[param quake] 为真时叠加本轮剩余震撼。
 func _apply_control(cell: PlantCell, at: Vector2, lane: int, rule: Dictionary, quake: bool) -> void:
+	if not await PhaseExecutionClock.wait_open(self, _battle):
+		return
 	var cells: Array[PlantCell] = _square(cell, at, lane, int(rule["radius"])) # 震撼和地震各自读取真实棋盘范围。
 	var started: int = Time.get_ticks_usec() # 眩晕计时器和位移也按相同预算分批启动。
 	var processed: int = 0 # 消费本批目标数，进入后续物理帧时重置。
@@ -363,22 +386,26 @@ func _apply_control(cell: PlantCell, at: Vector2, lane: int, rule: Dictionary, q
 		if zombie == null or zombie.is_death or zombie.retiring_from_battle \
 				or zombie.curr_be_attack_status == Zombie000Base.E_BeAttackStatusZombie.IsDraggedUnder:
 			continue
-		var id: int = zombie.get_instance_id() # 记录本轮的震撼，不改动其他来源的计时器。
-		var duration: float = rule["stun"] # 独立效果的持续秒数。
-		var remaining: float = maxf(0.0, float(_shock_until.get(id, 0.0)) - _elapsed) if quake else 0.0 # 只附加本轮仍有效的震撼秒数。
-		if not AdventurePlantNegativeEffects.apply(zombie, AdventurePlantNegativeEffects.Kind.STUN, 0, duration + remaining):
+		if zombie.is_hypno or zombie.is_queued_for_deletion():
 			continue
-		var pitch: Vector2 = _battle.pitch_at(zombie.global_position, zombie.lane) # 按目标的位置换算横向格宽。
-		zombie.move_component.apply_forced_displacement(Vector2(pitch.x * float(rule["distance"]), 0.0),
-			0.37, maxf(18.0, pitch.y * 0.44))
-		if not quake:
-			_shock_until[id] = _elapsed + duration
+		var id: int = zombie.get_instance_id() # 组合只继承本轮震撼，不叠加外部眩晕。
+		if quake:
+			var carry: float = maxf(0.0, float(_shock_until.get(id, 0.0)) - _elapsed) # 继承量还会受目标当前余量约束。
+			AdventurePlantNegativeEffects.stun(zombie, rule["stun"],
+				Character000Base.ControlSettlement.Stack.EXTEND, INF, carry)
+		else:
+			var applied: float = AdventurePlantNegativeEffects.stun(zombie, rule["stun"]) # 已完成目标韧性结算。
+			if applied > 0.0:
+				_shock_until[id] = _elapsed + applied
+		if is_instance_valid(zombie) and is_instance_valid(zombie.move_component):
+			var pitch: Vector2 = _battle.pitch_at(zombie.global_position, zombie.lane) # 位移独立核验自身资格。
+			zombie.move_component.apply_forced_displacement(Vector2(pitch.x * float(rule["distance"]), 0.0),
+				0.37, maxf(18.0, pitch.y * 0.44))
 
 ## 等到下一物理步。菜单暂停时用会随战场暂停的时钟等待，避免续批在暂停中扣血。
 func _next_work_frame() -> void:
 	await get_tree().physics_frame
-	if get_tree().paused and _battle.is_active():
-		await get_tree().create_timer(0.001, false, true).timeout
+	await PhaseExecutionClock.wait_open(self, _battle)
 
 ## [param started] 为本段起点（微秒），[param processed] 为当前已处理项；首项总能执行。
 static func _work_spent(started: int, processed: int) -> bool:

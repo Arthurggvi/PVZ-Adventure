@@ -97,12 +97,8 @@ func _clear() -> void:
 static func _set_attack_source(plant: Plant000Base, source: int, bonus: float) -> void:
 	if not is_instance_valid(plant):
 		return
-	var attack: AttackComponentBulletBase = plant.get_node_or_null(^"AttackComponent") as AttackComponentBulletBase # 原生射击和喷射共用攻击时钟。
-	var magnet: MagnetComponent = plant.get_node_or_null(^"MagnetComponent") as MagnetComponent # 磁力攻击使用自己的时钟。
-	if attack != null:
-		attack.set_attack_rate_source(source, bonus)
-	if magnet != null:
-		magnet.set_attack_rate_source(source, bonus)
+	# 既有植物攻击来源账本同时负责普通组件和独立武器时钟。
+	plant.apply_character_skill_attack_bonus(source, bonus)
 
 ## 延后区分同帧承托重挂与真正离场，保留前者的原始剩余时间和攻击周期。
 func _exit_tree() -> void:

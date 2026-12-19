@@ -15,16 +15,6 @@
 [ext_resource type="Resource" path="res://resources/adventure/drops/nightmare_consumables/fertilizer_lv2.tres" id="fertilizer_lv2"]
 [ext_resource type="Resource" path="res://resources/adventure/drops/nightmare_consumables/growth_agent_lv1.tres" id="growth_agent_lv1"]
 
-[sub_resource type="Resource" id="recipe_p001"]
-script = ExtResource("Entry")
-entry_id = &"zombie_island.fallen_camp.nightmare.drops.recipe_p001"
-rule = 2
-asset_kind = 1
-asset_id = &"recipe_p001"
-quantity_min = 1
-quantity_max = 1
-weight = 1
-
 [sub_resource type="Resource" id="recipe_p002"]
 script = ExtResource("Entry")
 entry_id = &"zombie_island.fallen_camp.nightmare.drops.recipe_p002"
@@ -49,7 +39,6 @@ weight = 1
 script = ExtResource("Table")
 table_id = &"zombie_island.fallen_camp.nightmare.drops"
 entries = Array[ExtResource("Entry")]([
-SubResource("recipe_p001"),
 SubResource("recipe_p002"),
 SubResource("recipe_p003"),
 ExtResource("pea_stem"),

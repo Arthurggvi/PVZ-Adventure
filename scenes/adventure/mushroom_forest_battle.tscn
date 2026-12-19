@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="battle"]
+[ext_resource type="Script" path="res://scripts/adventure/mushroom_forest_battle.gd" id="entry"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/board.webp" id="board"]
+[ext_resource type="Script" path="res://scripts/adventure/mushroom_forest/environment.gd" id="environment"]
+[ext_resource type="Shader" path="res://shaders/adventure/wonderland/mushroom_forest_edge.gdshader" id="edge"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/fungus_0.webp" id="fungus0"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/fungus_1.webp" id="fungus1"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/fungus_2.webp" id="fungus2"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/mushroom_forest/fungus_3.webp" id="fungus3"]
+
+[sub_resource type="ShaderMaterial" id="ForestEdge"]
+resource_local_to_scene = true
+shader = ExtResource("edge")
+
+[sub_resource type="RectangleShape2D" id="ForestDefeat"]
+size = Vector2(150, 750)
+
+[sub_resource type="RectangleShape2D" id="ForestDetect"]
+size = Vector2(1500, 750)
+
+[node name="MushroomForestBattle" instance=ExtResource("battle")]
+script = ExtResource("entry")
+
+[node name="BackgroundManager" parent="Manager" node_paths=PackedStringArray("background")]
+background = NodePath("../../CanvasLayerBG/BoardArt")
+
+[node name="ZombieManager" parent="Manager" index="1"]
+zombie_range_pos_x = Vector2(-300, 1330)
+
+[node name="Background" parent="CanvasLayerBG" index="0"]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome"]
+position = Vector2(-28.93, 367)
+shape = SubResource("ForestDefeat")
+
+[node name="BoardArt" type="Sprite2D" parent="CanvasLayerBG"]
+z_index = -1
+position = Vector2(-150, 0)
+scale = Vector2(0.80826, 0.80819)
+texture = ExtResource("board")
+centered = false
+material = SubResource("ForestEdge")
+
+[node name="ForestEnvironment" type="Node2D" parent="." node_paths=PackedStringArray("board_art", "zombie_rows")]
+process_mode = 1
+position = Vector2(-150, 0)
+scale = Vector2(0.80826, 0.80819)
+script = ExtResource("environment")
+fungus_textures = Array[Texture2D]([ExtResource("fungus0"), ExtResource("fungus1"), ExtResource("fungus2"), ExtResource("fungus3")])
+board_art = NodePath("../CanvasLayerBG/BoardArt")
+zombie_rows = NodePath("../ZombiesRoot")
+
+[node name="Camera2D" parent="." index="18"]
+zoom = Vector2(0.8, 0.8)
+limit_left = -150
+limit_top = 0
+limit_right = 1220
+limit_bottom = 750
+zombie_preview_position = Vector2(-112, 0)
+listen_for_battle_shake = false
+
+[node name="CollisionShape2D" parent="DetectComponentGlobal/Area2D"]
+position = Vector2(555, 375)
+shape = SubResource("ForestDetect")

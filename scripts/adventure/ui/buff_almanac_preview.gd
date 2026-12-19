@@ -26,6 +26,12 @@ static func required_resource_paths(entry: Dictionary) -> PackedStringArray:
 	for effect_path: String in Effects.required_resource_paths(entry): # 原生特效仅随当前条目读取。
 		if not result.has(effect_path):
 			result.append(effect_path)
+	if entry.get("preview_id", &"") == &"fungal_mutation":
+		result.append(Actor.SCENES["fungal"])
+	if entry.get("preview_id", &"") in [&"concealment", &"damage_reflection"] and not result.has(Actor.SCENES["zombie"]):
+		result.append(Actor.SCENES["zombie"])
+	if entry.get("preview_id", &"") == &"school_mist" and not result.has(Actor.SCENES["plant"]):
+		result.append(Actor.SCENES["plant"])
 	if entry.get("preview_id", &"") == &"damage_transfer" and not result.has(Actor.SCENES["zombie"]):
 		result.append(Actor.SCENES["zombie"])
 	return result

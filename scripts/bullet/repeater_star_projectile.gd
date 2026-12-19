@@ -4,6 +4,7 @@ class_name RepeaterStarProjectile
 
 ## 平滑加速段长度，单位战斗秒。
 const RISE_SECONDS: float = 0.18
+const Payload = preload("res://scripts/bullet/repeater_star_payload.gd")
 ## 有限寿命兜底；正常情况下先由原生射程或命中回收。
 const MAX_SECONDS: float = 8.0
 ## 派生时继承的同一次战斗来源。
@@ -29,7 +30,7 @@ func attach_to_battle() -> void:
 			or shot.game.bullets.is_queued_for_deletion():
 		queue_free()
 		return
-	shot.game.bullets.add_child(self)
+	ProjectileRuntime.attach(shot.game.bullets, self)
 
 ## 原生阳桃旋转仍有效；私有命中表阻止出生源目标的重叠重入。
 func _ready() -> void:
@@ -62,10 +63,7 @@ func _physics_process(delta: float) -> void:
 
 ## 返回 [param age] 下归一化速度曲线的积分；起速为七成，平滑到原生速度且首尾导数连续。
 func _distance_units(age: float) -> float:
-	var unit: float = clampf(age / RISE_SECONDS, 0.0, 1.0) # 有限加速段的归一化时刻。
-	var integral: float = unit * unit * unit - 0.5 * unit * unit * unit * unit # smoothstep 的解析积分。
-	return 0.7 * minf(age, RISE_SECONDS) + 0.3 * RISE_SECONDS * integral \
-		+ maxf(0.0, age - RISE_SECONDS)
+	return Payload.distance_units(age)
 
 ## [param target] 为原生实际命中者；[param position] 为世界命中点，空目标只播放消散。
 func _on_impact(target: Character000Base, position: Vector2) -> void:

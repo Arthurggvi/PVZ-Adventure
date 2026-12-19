@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://dvnxvwhphhgnu"]
+[gd_scene load_steps=29 format=3 uid="uid://dvnxvwhphhgnu"]
 
 [ext_resource type="PackedScene" uid="uid://c5cke4cm02um7" path="res://scenes/character/plant/plant_000_base.tscn" id="1_p7g2d"]
 [ext_resource type="Script" uid="uid://03mx6f3myi6t" path="res://scripts/character/plant/plant_047_spike_rock.gd" id="2_4en4w"]
@@ -24,6 +24,13 @@ _data = {
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r7ija"]
 animation = &"SpikeRock_attack"
 
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_spike_attack"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_spike_attack"]
+nodes/Animation/node = SubResource("AnimationNodeAnimation_r7ija")
+nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_spike_attack")
+node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dcpc6"]
 animation = &"SpikeRock_idle"
 
@@ -43,7 +50,7 @@ advance_mode = 2
 advance_expression = "not is_attack"
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_g434o"]
-states/SpikeRock_attack/node = SubResource("AnimationNodeAnimation_r7ija")
+states/SpikeRock_attack/node = SubResource("AnimationNodeBlendTree_spike_attack")
 states/SpikeRock_attack/position = Vector2(563, 100)
 states/SpikeRock_idle/node = SubResource("AnimationNodeAnimation_dcpc6")
 states/SpikeRock_idle/position = Vector2(352, 100)
@@ -205,18 +212,19 @@ centered = false
 [node name="HpComponent" parent="." index="3"]
 max_hp = 450
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_5iw31")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_r7ija")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
+parameters/StateMachine/SpikeRock_attack/TimeScale/scale = 1.16667
 parameters/TimeScale/scale = 1.0
 
-[node name="DetectComponent" type="Node2D" parent="." index="10"]
+[node name="DetectComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("11_dcpc6")
 plant_enemy_collision_lay = 20
 
@@ -228,7 +236,7 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectComponent/Area2D" index="0"]
 shape = SubResource("RectangleShape2D_4en4w")
 
-[node name="HpStageChangeComponent" type="Node2D" parent="." index="11"]
+[node name="HpStageChangeComponent" type="Node2D" parent="." index="10"]
 script = ExtResource("13_4ao8q")
 boundary_value_hp = Array[int]([300, 150, 0])
 body_change = Array[ExtResource("14_g434o")]([SubResource("Resource_dwrbp"), SubResource("Resource_4n7d8"), null])

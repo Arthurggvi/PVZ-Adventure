@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_000_base.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/character/zombie/zombie_034_fighter.gd" id="2_fighter"]
@@ -11,6 +11,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/adventure/zombies/fighter/muzzle_frames.tres" id="10_muzzle"]
 [ext_resource type="Texture2D" path="res://assets/reanim/Zombie_balloon_propeller.png" id="11_rotor"]
 [ext_resource type="AudioStream" path="res://assets/adventure/zombies/transport_airship/audio/fighter_launch.ogg" id="12_launch"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/arbiter_x/arbiter_x_impact.tscn" id="13_blast"]
 
 [sub_resource type="CapsuleShape2D" id="FighterHitbox"]
 radius = 31.0
@@ -20,7 +21,7 @@ height = 112.0
 script = ExtResource("2_fighter")
 zombie_type = 34
 iron_type = 0
-random_speed_range = Vector2(1, 1)
+random_speed_range = Vector2(0.5, 1.5)
 
 [node name="Shadow" parent="." index="0"]
 scale = Vector2(1.6, 0.85)
@@ -117,6 +118,7 @@ shape = SubResource("FighterHitbox")
 
 [node name="FighterPresentation" type="Node" parent="." index="11"]
 script = ExtResource("7_visual")
+ground_blast_scene = ExtResource("13_blast")
 
 [node name="FireTimer" type="Timer" parent="FighterPresentation" index="0"]
 one_shot = true

@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/adventure/plants/sapfling/splat.png" id="SPLAT_ATLAS"]
+
+[sub_resource type="AtlasTexture" id="Texture_000"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(1, 1, 44, 23)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_001"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(47, 1, 82, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_002"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(131, 1, 88, 59)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_003"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(221, 1, 91, 77)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_004"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(314, 1, 109, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_005"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(425, 1, 121, 88)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_006"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(548, 1, 121, 98)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_007"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(671, 1, 123, 106)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_008"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(796, 1, 123, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_009"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(1, 113, 125, 111)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_010"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(128, 113, 126, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_011"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(256, 113, 128, 113)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_012"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(386, 113, 129, 114)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_013"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(517, 113, 130, 114)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_014"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(649, 113, 132, 114)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_015"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(783, 113, 134, 113)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_016"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(1, 229, 136, 111)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_017"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(139, 229, 138, 107)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_018"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(279, 229, 141, 102)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_019"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(422, 229, 143, 98)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_020"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(567, 229, 146, 94)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_021"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(715, 229, 149, 90)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Texture_022"]
+atlas = ExtResource("SPLAT_ATLAS")
+region = Rect2(866, 229, 151, 86)
+filter_clip = true
+
+[sub_resource type="Animation" id="Animation_impact"]
+resource_name = "impact"
+length = 0.83333333
+step = 0.03333333
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rig/Layer00:visible")
+tracks/0/interp = 0
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Rig/Layer00:texture")
+tracks/1/interp = 0
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.46666667, 0.5, 0.53333333, 0.56666667, 0.6, 0.63333333, 0.66666667, 0.7, 0.73333333, 0.76666667, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [null, SubResource("Texture_000"), SubResource("Texture_001"), SubResource("Texture_002"), SubResource("Texture_003"), SubResource("Texture_004"), SubResource("Texture_005"), SubResource("Texture_006"), SubResource("Texture_007"), SubResource("Texture_008"), SubResource("Texture_009"), SubResource("Texture_010"), SubResource("Texture_011"), SubResource("Texture_012"), SubResource("Texture_013"), SubResource("Texture_014"), SubResource("Texture_015"), SubResource("Texture_016"), SubResource("Texture_017"), SubResource("Texture_018"), SubResource("Texture_019"), SubResource("Texture_020"), SubResource("Texture_021"), SubResource("Texture_022"), null]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Rig/Layer00:transform")
+tracks/2/interp = 0
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.03333333, 0.06666667, 0.1, 0.13333333, 0.16666667, 0.2, 0.23333333, 0.26666667, 0.3, 0.33333333, 0.36666667, 0.4, 0.43333333, 0.5, 0.53333333, 0.56666667, 0.6, 0.63333333, 0.66666667, 0.7, 0.73333333, 0.76666667, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Transform2D(1, 0, 0, 1, 0, 0), Transform2D(1, 0, 0, 1, -33, -28), Transform2D(1, 0, 0, 1, -41, -33), Transform2D(1, 0, 0, 1, -44, -56), Transform2D(1, 0, 0, 1, -45, -74), Transform2D(1, 0, 0, 1, -59, -79), Transform2D(1, 0, 0, 1, -65, -88), Transform2D(1, 0, 0, 1, -65, -97), Transform2D(1, 0, 0, 1, -66, -105), Transform2D(1, 0, 0, 1, -66, -109), Transform2D(1, 0, 0, 1, -67, -110), Transform2D(1, 0, 0, 1, -67, -111), Transform2D(1, 0, 0, 1, -68, -111), Transform2D(1, 0, 0, 1, -69, -112), Transform2D(1, 0, 0, 1, -70, -112), Transform2D(1, 0, 0, 1, -71, -111), Transform2D(1, 0, 0, 1, -72, -109), Transform2D(1, 0, 0, 1, -73, -105), Transform2D(1, 0, 0, 1, -74, -100), Transform2D(1, 0, 0, 1, -75, -96), Transform2D(1, 0, 0, 1, -77, -92), Transform2D(1, 0, 0, 1, -78, -88), Transform2D(1, 0, 0, 1, -79, -83), Transform2D(1, 0, 0, 1, 0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Rig/Layer00:self_modulate")
+tracks/3/interp = 0
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"impact": SubResource("Animation_impact")
+}
+
+[node name="SapImpactVisual" type="Node2D"]
+
+[node name="Rig" type="Node2D" parent="."]
+scale = Vector2(1, 1)
+
+[node name="Layer00" type="Sprite2D" parent="Rig"]
+centered = false
+visible = false
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("library")}

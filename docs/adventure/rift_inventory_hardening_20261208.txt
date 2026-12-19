@@ -1,0 +1,46 @@
+时空乱流局内背包第二轮重构与对抗验收 2026-12-08
+
+范围：仅局内背包、装配交互、对应视图版本接纳和只读排序。
+不改掉落概率、奖励数量、库存编码、正式交易、存档协议及战斗逻辑。
+基线：45b77135e2f34e9e34bcfc1f55cf65ceb0c4e64c + 两轮背包工作区改动。
+因并发弹体重构的全工程类缓存问题，运行测试使用既有独立审计快照，
+同步本轮相关生产脚本与测试，不引入并发未完成源码。
+
+架构：
+1. rift_view_revision.gd 是宿主与背包共用的唯一版本接纳协议。
+   同一 Run 禁止回退；同修订不同对象需完整内容相等；仅显式导航允许换局。
+   RiftRunView 和 RiftProgressView 必须在销毁任何 UI 或赋值前接纳版本。
+2. rift_assembly_gesture.gd 持有每次拖拽唯一临时令牌和弹药 UID。
+   跨视图/旧令牌/重复 drop 拒绝；刷新、分页、排序、换局及离树撤销手势。
+   目标预览清理与原生取消分离，成功 drop 在提交前结束手势，不重入原生取消。
+   被移出输入树的旧行、旧弹槽不再接收迟到回调。
+3. 无基座时清除立绘详情元数据、图像和品质状态；同一品质重新进入也重建正确光色。
+4. rift_assembly_order.gd 只保存当前分类的只读身份及排序键。
+   快照或类别变化重建；排序切换仅重排；翻页复用同一排序数组。
+   页面仅创建可见行；保留当前分类总数及四种顺序；不新增资产账本。
+   使用同一 owner_map，移除无实际用途的 hover 状态及重复全局槽位计算。
+
+测试（Godot 4.7.2 headless，隔离 user://）：
+test_inventory_adversarial: 197 PASS / 0 FAIL（原149项全部保留，新增48项）
+test_inventory_snapshot: 212 PASS / 0 FAIL
+test_event_rework: 132 PASS / 0 FAIL
+test_event_edges: 44 PASS / 0 FAIL
+test_checkpoint_recovery: 56 PASS / 0 FAIL
+test_inventory_gesture_commit: 17 PASS / 0 FAIL
+test_tutorial_visual: 30页，0 FAIL
+合计658项断言，另30页教程检查，所有进程退出0。
+对抗场景包括594件最大批量购买、真实主档写入/重载/故障回滚、1080页完整枚举，
+同修订合法重读/冲突拒绝，宿主保留与非保留乱序，旧令牌、同 UID 新手势、
+跨视图令牌、旧行迟到点击、原生 Viewport 拖拽取消、实际弹槽提交和重复 drop。
+弹槽提交测试使用生产 RiftRunFlow.equip，回调模拟仓库成功发布，不是原生触屏实战；
+真实 SaveService 交易由原对抗测试独立验证。
+
+性能：全部24组分页矩阵断言直接验证翻页期间复用相同排序数组。
+24轮同帧切换压力耗时，旧审计约822/741ms（桌面/紧凑），本轮最终测试约555/467ms；
+最终批次与其他测试并行，仅为桌面 headless 观察，不作为严格性能基准或安卓帧率证明。
+
+日志：
+D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/.audit-final-0011e925b0c1481b9c8c0a29794d4f05/
+D:/Dev/PvZ/_review/pvz-rift-inventory-adversarial-snapshot-20261208/.audit-gesture-15a83dd541b049fb97e026632275cc63/
+已知限制：尚未在当前并发工作区完成整合引擎扫描或安卓真机触控与性能验收。
+未提交 Git，未改正式玩家存档。

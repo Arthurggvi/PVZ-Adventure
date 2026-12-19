@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/machine.gd" id="machine"]
+
+[sub_resource type="RectangleShape2D" id="carapace"]
+resource_local_to_scene = true
+size = Vector2(138, 136)
+
+[node name="ZombieLoom" instance=ExtResource("base")]
+script = ExtResource("machine")
+zombie_type = 65
+is_ignore_ladder = true
+random_speed_range = Vector2(1, 1)
+is_can_death_language = false
+
+[node name="HurtBoxComponent" parent="." index="10"]
+x_correct_on_attack = 0.0
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetection" index="0"]
+shape = SubResource("carapace")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxReal" index="0"]
+shape = SubResource("carapace")
+
+[node name="MoveComponent" parent="." index="7"]
+move_mode = 1
+ori_speed = 46.5375
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([0])
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 9000
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

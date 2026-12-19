@@ -10,8 +10,8 @@ const PROTECTED_MATERIAL_PLANTS: Dictionary[int, String] = {
 	CharacterRegistry.PlantType.P002SunFlower: "请至少保留一个向日葵",
 	CharacterRegistry.PlantType.P017LilyPad: "请至少保留一片荷叶",
 }
-const FERTILIZERS := ["fertilizer_lv1", "fertilizer_lv2", "fertilizer_lv3",
-	"fertilizer_lv4", "fertilizer_lv5"]
+## 肥料与实验台使用同一份升序道具目录。
+const FERTILIZERS := ItemRegistry.FERTILIZER_IDS
 ## 生长剂等级由道具注册表统一维护，不参与肥料倍率计算。
 const GROWTH_AGENTS := ItemRegistry.GROWTH_AGENT_IDS
 const BASE_RATE := 0.08
@@ -85,7 +85,7 @@ static func validate(state: AdventureState, main_uid: String, material_uids: Arr
 		if not GROWTH_AGENTS.has(growth_agent_id):
 			return "生长剂种类无效。"
 		if not growth_agent_matches(main.stars, growth_agent_id):
-			return "当前主卡为%d星，生长剂仅适用于对应的0至4星主卡。" % main.stars
+			return "当前主卡为%d星，生长剂仅适用于对应的0至%d星主卡。" % [main.stars, GROWTH_AGENTS.size() - 1]
 		if int(state.items.get(growth_agent_id, 0)) < 1:
 			return "生长剂不足。"
 	return ""
@@ -154,11 +154,13 @@ static func material_bonus(main_star: int, total_weight: float) -> float:
 	var penalty: float = exp(-HIGH_STAR_PENALTY * pow(excess, BASE_EXPONENT)) # 高星主卡获得较少的耗材加成。
 	return FODDER_RATE * penalty * pow(total_weight / MAX_MATERIAL_CARDS, FODDER_EXPONENT)
 
-## Invalid fertilizer IDs are rejected, rather than silently treated as no fertilizer.
+## 返回 [param fertilizer_id] 对成功率的倍率。空值不加成，非法身份为零，S 级单独按两倍计算。
 static func fertilizer_multiplier(fertilizer_id: String) -> float:
 	if fertilizer_id.is_empty():
 		return 1.0
-	var index := FERTILIZERS.find(fertilizer_id)
+	if fertilizer_id == ItemRegistry.S_FERTILIZER:
+		return 2.0
+	var index := FERTILIZERS.find(fertilizer_id) # 一至五级按每档 0.1 递增。
 	return 0.0 if index < 0 else 1.1 + 0.1 * float(index)
 
 static func result_star(before: int, success: bool, protected: bool) -> int:

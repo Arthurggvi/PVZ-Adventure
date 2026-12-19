@@ -39,7 +39,8 @@ static func can_revive(cell: PlantCell, expected: PlantDeathRecord = null) -> bo
 		and condition.judge_revival_allowed(origin, record.species as CharacterRegistry.PlantType)
 
 ## 在 [param cell] 触发复生，正常配方最终上限乘 [param ratio] 并满血；仅成功消费 [param expected]。
-static func revive(cell: PlantCell, ratio: float = 0.5, expected: PlantDeathRecord = null) -> Plant000Base:
+## [param keep_max_health] 为 true 时保留正常上限，只恢复该比例的当前生命，原有咖啡豆默认行为不变。
+static func revive(cell: PlantCell, ratio: float = 0.5, expected: PlantDeathRecord = null, keep_max_health: bool = false) -> Plant000Base:
 	var record: PlantDeathRecord = expected if expected != null else snapshot_record(cell) # 同次使用不得临时换成新死者。
 	if not is_finite(ratio) or ratio <= 0.0 or ratio > 1.0 or not can_revive(cell, record):
 		return null
@@ -55,9 +56,9 @@ static func revive(cell: PlantCell, ratio: float = 0.5, expected: PlantDeathReco
 	var health: HpComponent = plan.plant.get_node_or_null("HpComponent") as HpComponent # 离树组件尚未写当前生命。
 	if health == null or health.max_hp <= 0:
 		return null
-	state["revival_health_scale"] = ratio
+	state["revival_health_scale"] = 1.0 if keep_max_health else ratio
 	state.erase("revival_max_health") # 忽略死者旧上限，当前复生总是重新应用正常配方后折半。
-	state["curr_hp"] = maxi(1, roundi(float(health.max_hp) * ratio)) # 离树恢复统一设置新上限，再按该上限满血入树。
+	state["curr_hp"] = maxi(1, roundi(float(health.max_hp) * ratio)) # 离树恢复按原生保存状态协议应用实际生命比例。
 	if not plan.prepare_saved_state(state) or not _current_record(cell, record) \
 			or game != Global.main_game or game.curr_game_round != round_index:
 		return null

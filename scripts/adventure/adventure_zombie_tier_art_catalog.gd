@@ -3,13 +3,36 @@
 extends RefCounted
 class_name AdventureZombieTierArtCatalog
 
-## 唯一美术映射文件；所有键和值均为 res:// PNG 路径。
+## 通用等阶映射表，原生 PNG 分件沿用已有路径。
 const MANIFEST_PATH := "res://assets/adventure/zombies/tier_art_map.json"
+## 钟楼的身份分件跨等阶共用，第一次遇到对应物种时才读取路径。纹理由本局准备和实例持有。
+const CLOCK_PARTS := "res://assets/adventure/zombies/clock_tower/parts.json"
+## 只读路径表，以物种编号索引原生骨架的换图轨道。
+static var _clock_parts: Dictionary = {}
 
 ## 解析后的只读目录；每次游戏运行最多解析一次。
 static var _manifest: Dictionary = {}
 ## 是否已完成首次目录读取，避免每个出生实例访问磁盘。
 static var _loaded := false
+
+## Variant identity art is independent of tier. Shared original resources stay immutable.
+const VARIANT_MANIFEST := "res://assets/adventure/zombies/urban/urban_art_map.json"
+static var _variant_manifest: Dictionary = {}
+static var _variants_loaded := false
+
+static func _variant_paths(zombie_type: int) -> Dictionary:
+	if not _variants_loaded:
+		_variants_loaded = true
+		if FileAccess.file_exists(VARIANT_MANIFEST):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VARIANT_MANIFEST))
+			if parsed is Dictionary:
+				_variant_manifest = parsed
+	var paths: Variant = _variant_manifest.get(str(zombie_type), {})
+	return paths if paths is Dictionary else {}
+
+static func has_variant(zombie_type: int) -> bool:
+	return not _variant_paths(zombie_type).is_empty()
+
 
 ## [param zombie_type] CharacterRegistry 中的原版僵尸类型整数。
 ## [param tier_id] AdventureZombieTierCatalog 的等阶 ID。
@@ -37,7 +60,18 @@ static func resource_paths(zombie_type: int, tier_id: StringName) -> PackedStrin
 
 ## 校验并解析 [param zombie_type]、[param tier_id] 的原图到替代路径映射，不读取 Texture2D。
 static func _source_paths(zombie_type: int, tier_id: StringName) -> Dictionary:
-	if tier_id == &"base":
+	if uses_clock_costume(zombie_type):
+		if _clock_parts.is_empty():
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(CLOCK_PARTS)) # 仅包含路径字符串。
+			if not data is Dictionary:
+				push_warning("钟楼分件目录格式无效")
+				return {}
+			_clock_parts = data
+		return _clock_parts.get(str(zombie_type), {})
+	var variant: Dictionary = _variant_paths(zombie_type)
+	if not variant.is_empty():
+		return variant
+	if tier_id == &"base" or tier_id == &"":
 		return {}
 	_load_once()
 	if _manifest.is_empty():
@@ -112,7 +146,11 @@ static func _species_mapping(
 	return {"ok": true, "paths": paths}
 
 
-## 在首次冒险僵尸出生或图鉴预览时读取唯一 manifest。
+## [param zombie_type] 为登记的物种编号。只处理钟楼的六套人形分件，独立机体走其模型。
+static func uses_clock_costume(zombie_type: int) -> bool:
+	return zombie_type>=CharacterRegistry.ZombieType.Z059ClockBucket and zombie_type<=CharacterRegistry.ZombieType.Z064Regulator
+
+## 在首次需要通用等阶美术时读取路径表。
 static func _load_once() -> void:
 	if _loaded:
 		return

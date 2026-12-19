@@ -11,9 +11,10 @@
     ]
   },
   "frozen_tundra": {
+    "stage_number": 108,
     "name": "冻土",
     "boss": false,
-    "description": "冻结的土地上散落着墓碑，寒风卷着细雪贴地而过。",
+    "description": "寒风掠过孤寂冻土，废弃车站旁的铁轨一直延伸至天际。",
     "icon_crop_world": [
       925,
       18,
@@ -31,6 +32,7 @@
     ]
   },
   "mushroom_forest": {
+    "stage_number": 106,
     "name": "蘑菇森林",
     "boss": false,
     "description": "几十层楼高的巨大蘑菇遮天蔽日，孢子在林间缓缓漂浮。",
@@ -74,6 +76,7 @@
     ]
   },
   "abandoned_school": {
+    "stage_number": 107,
     "name": "废弃学校",
     "boss": false,
     "description": "校园已经废弃，操场上只剩杂草与被风吹动的枯叶。",
@@ -95,6 +98,7 @@
     ]
   },
   "badlands": {
+    "stage_number": 110,
     "name": "恶地",
     "boss": false,
     "description": "一片荒凉的乱葬岗。尘土掠过散落的墓碑与枯木。",
@@ -105,6 +109,7 @@
     ]
   },
   "john_furnace": {
+    "stage_number": 109,
     "name": "约翰兄弟熔炉",
     "boss": true,
     "description": "把僵尸丢进去当燃料的工厂。熔炉中心是一枚吞噬光线的黑洞。",

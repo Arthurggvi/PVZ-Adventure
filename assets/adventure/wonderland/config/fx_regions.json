@@ -10,7 +10,7 @@
       "kind": "water",
       "mask": "masks/water/runtime/ocean_mask.png",
       "flow": "masks/water/runtime/water_flow_field_rgba.png",
-      "surface_state": "masks/water/runtime/water_state_atlas.exr",
+      "surface_state": "masks/water/runtime/water_state_atlas.res",
       "surface_state_info": {
         "frame_size": [
           384,
@@ -76,7 +76,7 @@
       "kind": "water",
       "mask": "masks/water/runtime/river_mask.png",
       "flow": "masks/water/runtime/water_flow_field_rgba.png",
-      "surface_state": "masks/water/runtime/water_state_atlas.exr",
+      "surface_state": "masks/water/runtime/water_state_atlas.res",
       "surface_state_info": {
         "frame_size": [
           384,

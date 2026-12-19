@@ -13,7 +13,7 @@ func bind_shell(shell: PlantIceShell) -> void:
 
 ## 补齐原生生命组件契约，但隐藏代理面板，避免同株出现两份冰壳数字。
 func _ready() -> void:
-	max_hp = PlantIceShell.MAX_HP
+	max_hp = _shell.capacity() if _shell != null else PlantIceShell.MAX_HP
 	is_can_look_hp = false
 	hide()
 	super()
@@ -31,7 +31,7 @@ func get_all_hp() -> int:
 
 ## 只报告冰壳自身的剩余比例，不使用植物本体或额外护甲。
 func living_health_fraction() -> float:
-	return float(get_all_hp()) / float(PlantIceShell.MAX_HP)
+	return float(get_all_hp()) / float(maxi(1, max_hp))
 
 ## [param amount] 为待结算伤害；返回当前冰壳是否会被击破。
 func would_die_from_damage(amount: int) -> bool:
@@ -55,7 +55,7 @@ func Hp_loss(attack_value: int, _bullet_mode: BulletRegistry.AttackMode = Bullet
 	var actual_owner: Character000Base = owner_character.combat_hit_owner() # 同一击不能同时扣宿主和代理这两个身份。
 	if actual_owner == null:
 		return false
-	if hit_scope != null and not hit_scope.try_claim(actual_owner):
+	if hit_scope != null and (not hit_scope.permits_target(owner_character) or not hit_scope.try_claim(actual_owner, false)):
 		if receipt is Dictionary:
 			receipt["duplicate_hit"] = true
 		return false

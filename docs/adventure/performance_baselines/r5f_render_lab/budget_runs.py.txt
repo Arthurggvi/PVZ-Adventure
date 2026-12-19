@@ -1,0 +1,8 @@
+from run_probe import *
+out={}
+for mode in ("sync","budget"):
+ name=f"r5f-budget-{mode}"
+ out[name]=run(name,"tools/performance/r5_proxy_lab/admission_budget_f.tscn",True,"R5F_BUDGET_COMPLETE",100,[str(w/name/"result.json"),mode])
+ (w/"budget-status.json").write_text(json.dumps(out,indent=2))
+ if not out[name]["ok"]:raise RuntimeError(name)
+print("BUDGET_RUNS_DONE",flush=True)

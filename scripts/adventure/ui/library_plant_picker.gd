@@ -11,7 +11,7 @@ const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
 ## 中文植物名与图鉴一致。
 const Names = preload("res://scripts/adventure/ui/inventory_data.gd")
 ## 使用图鉴按实际可见范围居中的静态头像。
-const Portrait = preload("res://scripts/adventure/ui/almanac_preview.gd")
+const Portrait = preload("res://scripts/adventure/ui/character_static_preview.gd")
 ## 按可见范围准备书本和植物头像。
 const VisualQueue = preload("res://scripts/adventure/ui/prepared_visual_queue.gd")
 ## 设计尺寸，目录在图书馆内部等比缩放。
@@ -29,10 +29,13 @@ func open(plants: Array[int], current: int) -> void:
 	sheet.size = SHEET_SIZE
 	add_child(sheet)
 	Art.panel(sheet, "panels/parchment_ninepatch.png", Vector2.ZERO, SHEET_SIZE, 28)
-	Art.label(sheet, "选择目标植物", Vector2(32, 20), Vector2(500, 52), 29)
+	Art.label(sheet, Global.localization.revision_text("ui.adventure.ui.library_plant_picker.open", "选择目标植物"), Vector2(32, 20), Vector2(500, 52), 29)
 	var close: TextureButton = Art.button(sheet, "controls/close", Vector2(702, 22), Vector2(46, 46),
 		func(): finished.emit(0)) # 与主窗口同样的关闭操作。
-	close.accessibility_name = "关闭植物选择"
+	if Global.mobile.enabled:
+		close.position = Vector2(690, 14)
+		close.size = Vector2(64, 64)
+	close.accessibility_name = Global.localization.revision_text("ui.adventure.ui.library_plant_picker.open", "关闭植物选择")
 	var scroll := ContentScroll.new() # 名录增长时保持固定窗口高度。
 	scroll.position = Vector2(32, 88)
 	scroll.size = Vector2(716, 412)
@@ -54,7 +57,7 @@ func open(plants: Array[int], current: int) -> void:
 		if plant == current or initial_focus == close:
 			initial_focus = tile
 	if plants.is_empty():
-		Art.label(sheet, "这个等阶暂无可选植物", Vector2(34, 110), Vector2(600, 45), 23, Color("806442"))
+		Art.label(sheet, Global.localization.revision_text("ui.adventure.ui.library_plant_picker.open", "这个等阶暂无可选植物"), Vector2(34, 110), Vector2(600, 45), 23, Color("806442"))
 	initial_focus.grab_focus()
 
 ## 左键点击纸页之外时收起目录并拦截 [param event]。
@@ -76,7 +79,7 @@ static func field_button(parent: Node, caption: String, bounds: Rect2, active: b
 	button.text = caption
 	button.clip_text = true
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", Global.mobile.font_size(22, 22, 24))
 	var ink := Color("394820") if active else Color("50361f") # 草绿色选中态与纸面使用不同墨色。
 	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: # 鼠标和键盘状态均保留高对比度。
 		button.add_theme_color_override(state, ink)

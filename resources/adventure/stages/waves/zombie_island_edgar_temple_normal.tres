@@ -281,7 +281,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FourthFlagGargantuarRow3"]
@@ -292,7 +292,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FourthFlagGargantuarRow5"]
@@ -303,7 +303,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="Flag50"]
@@ -324,7 +324,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FinalFlagGargantuarRow2"]
@@ -335,7 +335,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FinalFlagGargantuarRow3"]
@@ -346,7 +346,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FinalFlagGargantuarRow4"]
@@ -357,7 +357,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [sub_resource type="Resource" id="FinalFlagGargantuarRow5"]
@@ -368,7 +368,7 @@ zombie_weights = Dictionary[int, int]({
 24: 1
 })
 tier_weights = Dictionary[StringName, int]({
-&"veteran": 1
+&"base": 1
 })
 
 [resource]

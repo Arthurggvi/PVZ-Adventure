@@ -1,0 +1,128 @@
+## 真实原生 AnimationTree 对照：共享原生场景，仅替换被编译的原生 Animation。
+extends Node
+
+const SUN = preload("res://scenes/character/plant/plant_002_sun_flower.tscn")
+const SPLIT = preload("res://scenes/character/plant/plant_029_split_pea.tscn")
+const ART = preload("res://scripts/adventure/plant_art/adventure_sunflower_promotion_art.gd")
+const SUN_POSE = preload("res://animation/character/plant/002_sun_flower/SunFlower_idle_compiled_candidate.tres")
+const SPLIT_POSE = preload("res://animation/character/plant/029_split_pea/SplitPea_idle_compiled_candidate.tres")
+const LIMIT:=0.00015
+var _bad:=0
+var _max_local:=0.0
+var _max_global:=0.0
+var _max_marker:=0.0
+var _count:=0
+var _samples: Array[Dictionary]=[]
+var _images:=0
+
+func _ready() -> void:
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+func _view() -> SubViewport:
+	var v:=SubViewport.new()
+	v.size=Vector2i(220,220)
+	v.transparent_bg=true
+	v.disable_3d=true
+	v.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	add_child(v)
+	return v
+
+func _plant(parent: Node, species: int, compiled: bool) -> Plant000Base:
+	var plant: Plant000Base = (SUN if species==2 else SPLIT).instantiate()
+	plant.character_init_type=Character000Base.E_CharacterInitType.IsShow
+	plant.is_show=true
+	plant.is_idle=true
+	plant.position=Vector2(110,165)
+	var tree: AnimationTree=plant.get_node(^"AnimationTree")
+	tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if compiled:
+		var player: AnimationPlayer=plant.get_node(^"AnimationPlayer")
+		var old: AnimationLibrary=player.get_animation_library(&"")
+		var replacement:=AnimationLibrary.new()
+		for name_: StringName in old.get_animation_list():
+			var clip: Animation=old.get_animation(name_)
+			if name_==&"SunFlower_idle": clip=SUN_POSE
+			elif name_==&"SplitPea_idle": clip=SPLIT_POSE
+			replacement.add_animation(name_,clip)
+		player.remove_animation_library(&"")
+		player.add_animation_library(&"",replacement)
+	parent.add_child(plant)
+	plant.blink_component.disable_component(ComponentNormBase.E_IsEnableFactor.InitType)
+	return plant
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for species: int in [2,29]:
+		var a: SubViewport=_view()
+		var b: SubViewport=_view()
+		var old: Plant000Base=_plant(a,species,false)
+		var candidate: Plant000Base=_plant(b,species,true)
+		var ta: AnimationTree=old.get_node(^"AnimationTree")
+		var tb: AnimationTree=candidate.get_node(^"AnimationTree")
+		for scenario: int in 5:
+			if species==2:
+				assert(ART.apply_to_body(old.body.get_node(^"BodyCorrect"),scenario))
+				assert(ART.apply_to_body(candidate.body.get_node(^"BodyCorrect"),scenario))
+			else:
+				ta.set(&"parameters/RearMode/blend_amount",float(scenario%2))
+				tb.set(&"parameters/RearMode/blend_amount",float(scenario%2))
+			for tick: int in 180:
+				var speed: float=[1.0,1.2,0.0,2.37,0.4][int(tick/36)]
+				for tree: AnimationTree in [ta,tb]:
+					tree.set(&"parameters/TimeScale/scale",speed)
+					if species==29:
+						if tick%29==1: tree.set(&"parameters/OneShot/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+						if tick%37==2: tree.set(&"parameters/OneShot 2/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+						if tick%53==19: tree.set(&"parameters/OneShot/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+						if tick%71==25: tree.set(&"parameters/OneShot 2/request",AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+				var dt: float=[1.0/60.0,0.013,0.027,0.005,0.041][tick%5]
+				ta.advance(dt)
+				tb.advance(dt)
+				_compare(old,candidate,species,scenario,tick)
+				if tick%20==0:
+					await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					var ai: Image=a.get_texture().get_image()
+					var bi: Image=b.get_texture().get_image()
+					ai.save_png("user://pose_a_%03d.png"%_images)
+					bi.save_png("user://pose_b_%03d.png"%_images)
+					_images+=1
+			# Reuse the original trees across speed, tier and rear-mode transitions.
+		a.queue_free()
+		b.queue_free()
+		await get_tree().process_frame
+	var output: Dictionary={"checks":_count,"mismatches":_bad,"max_local":_max_local,"max_world":_max_global,"max_marker":_max_marker,"pairs":_images,"examples":_samples}
+	var f:=FileAccess.open("user://tree_pose_report.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify(output))
+	f.close()
+	print("POSE_TREE_RESULT ",JSON.stringify(output))
+	get_tree().quit(0 if _bad==0 else 2)
+
+func _error(a: Transform2D,b: Transform2D) -> float:
+	return maxf(maxf((a.x-b.x).length(),(a.y-b.y).length()),(a.origin-b.origin).length())
+
+func _compare(a: Plant000Base,b: Plant000Base,species: int,scenario: int,tick: int) -> void:
+	for node: Node in a.body.find_children("*","Node2D",true,false):
+		var x:=node as Node2D
+		var y:=b.get_node_or_null(a.get_path_to(x)) as Node2D
+		if y==null:
+			_fail(species,scenario,tick,str(a.get_path_to(x)),0.0,"missing")
+			continue
+		_count+=1
+		var local: float=_error(x.transform,y.transform)
+		var world: float=_error(x.global_transform,y.global_transform)
+		_max_local=maxf(_max_local,local)
+		_max_global=maxf(_max_global,world)
+		if x is Marker2D: _max_marker=maxf(_max_marker,world)
+		if local>LIMIT or world>LIMIT or x.visible!=y.visible:
+			_fail(species,scenario,tick,str(a.get_path_to(x)),maxf(local,world),"pose/visibility")
+		if x is Sprite2D and (x.texture!=y.texture or x.self_modulate!=y.self_modulate or x.offset!=y.offset):
+			_fail(species,scenario,tick,str(a.get_path_to(x)),0.0,"texture/color/offset")
+
+func _fail(species: int,scenario: int,tick: int,path: String,error: float,reason: String) -> void:
+	_bad+=1
+	if _samples.size()<12: _samples.append({"species":species,"scenario":scenario,"tick":tick,"path":path,"error":error,"reason":reason})

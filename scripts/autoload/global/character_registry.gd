@@ -29,6 +29,49 @@ func retain_prepared_battle(owner: Node, resources: Array) -> void:
 		if paths.has(resource.resource_path):
 			_battle_scope.retain(owner, resource)
 
+## 离线外观经过战场调度器额度接纳后，仍由现有战斗租约持有待用资源。
+func retain_prepared_appearance(owner: Node, resource: Resource) -> void:
+	if resource != null and resource.resource_path.begins_with("res://resources/adventure/baked_zombie_appearance/"):
+		_battle_scope.retain(owner,resource)
+
+## 首个真实演员已接纳外观，或回退时撤销一次性预热租约。
+func release_prepared_appearance(owner: Node, path: String) -> void:
+	if path.begins_with("res://resources/adventure/baked_zombie_appearance/"):
+		_battle_scope.release_paths(owner,PackedStringArray([path]))
+
+## [param owner] 已完成备战的目标战场，[param retained_species] 开战后仍可能使用的植物物种集合。
+## 只释放不再需要的植物场景预热租约；种植条件、敌人及 Boss 仍按原生命周期保留。
+func release_unused_plant_scenes(owner: Node, retained_species: Dictionary) -> void:
+	var retained: Dictionary = {} # 多个注册物种可使用同一场景路径，先保护共享路径。
+	var unused := PackedStringArray() # 只撤销植物场景的强引用，不干涉其它资源。
+	for species: int in PlantInfo: # 仅查询注册元数据，不触发读盘。
+		var path: String = PlantInfo[species].get(PlantInfoAttribute.PlantScenes, "") # 正式工厂使用的路径。
+		if path.is_empty(): continue
+		if retained_species.has(species): retained[path] = true
+		elif not unused.has(path): unused.append(path)
+	var releasable := PackedStringArray() # 同路径只要有任何保留物种就不能释放。
+	for path: String in unused: # 避免释放仍可用于本场的共享资源。
+		if not retained.has(path): releasable.append(path)
+	_battle_scope.release_paths(owner, releasable)
+
+## [param owner] 当前战斗，[param retired] 已完成阶段不再需要的原生普通僵尸根。
+## 只撤销租约，不强制销毁共享资源、活体或待完成图集。
+func release_completed_enemy_roots(owner: Node, retired: PackedStringArray) -> void:
+	var allowed: Dictionary = {} # 仅权威普通僵尸路径可被阶段回收。
+	for info: Dictionary in ZombieInfo.values():
+		allowed[info.get(ZombieInfoAttribute.ZombieScenes, "")] = true
+	var paths := PackedStringArray()
+	for path: String in retired:
+		if allowed.has(path) and not path.is_empty():
+			paths.append(path)
+	# 旧阶段未消费的预热包与独占原生根一起撤约；已交付纹理由实际演员/缓存继续持有。
+	for path: String in _battle_scope._resources:
+		if path.begins_with("res://resources/adventure/baked_zombie_appearance/"):
+			var bundle: Resource = _battle_scope._resources[path]
+			if retired.has(str(bundle.get_meta("scene",""))):
+				paths.append(path)
+	_battle_scope.release_paths(owner, paths)
+
 func _attribute(entry: Dictionary, key: int, resource_keys: Array[int]) -> Variant:
 	var value: Variant = entry.get(key)
 	if key not in resource_keys:
@@ -47,6 +90,7 @@ enum PlantInfoAttribute{
 	SunCost,		## 阳光消耗
 	PlantScenes,	## 植物场景预加载
 	PlantConditionResource,	## 植物种植条件资源预加载
+	StartingCoolTime,	## 可选的开局卡牌冷却，单位为秒。
 }
 
 ## 植物类型
@@ -106,8 +150,7 @@ enum PlantType {
 	P047SpikeRock,
 	P048CobCannon,
 
-	P049PeaShooterDoubleReverse,
-	## 闪电芦苇，保留现有植物的存档编号。
+	## 49 已停用，闪电芦苇及后续植物沿用原存档编号。
 	P050LightningReed = 50,
 
 	## 回旋镖射手的存档编号。
@@ -116,14 +159,49 @@ enum PlantType {
 	## 电能豌豆的稳定存档编号，不改变已有植物身份。
 	P052ElectricPeashooter = 52,
 
+	## 石楠花导弹的稳定存档编号。
+	P053HeathSeeker = 53,
+
+	## 蒲公英的稳定存档编号。
+	P054Dandelion = 54,
+
+	## 火龙草的稳定存档编号。
+	P055Snapdragon = 55,
+
+	## 充能柚子的稳定存档编号。
+	P056Citron = 56,
+
+	## 魔术菇的稳定存档编号。
+	P057MagicShroom = 57,
+
+	## 机枪石榴的稳定存档编号。
+	P058Pamegranate = 58,
+
+	## 辣椒投手的稳定存档编号。
+	P059PepperPult = 59,
+
+	## 阳光蓓蕾的稳定存档编号。
+	P060GoldBloom = 60,
+
+	## 火鸡投手稳定存档编号。
+	P061TurkeyPult = 61,
+
+	## 树脂投手稳定存档编号。
+	P062Sapfling = 62,
+
+	## 苹果迫击炮稳定存档编号。
+	P063AppleMortar = 63,
+
+	## 尖刺秋葵稳定存档编号。
+	P064Pokra = 64,
+
+	## 逆时草的稳定存档编号。
+	P065ThymeWarp = 65,
+
 	## 模仿者
 	P999Imitater = 999,
-	## 发芽
-	P1000Sprout = 1000,
 	## 保龄球
 	P1001WallNutBowling = 1001,
-	P1002WallNutBowlingBomb,
-	P1003WallNutBowlingBig,
 	}
 
 
@@ -195,6 +273,59 @@ enum ZombieType {
 	Z040TransportAirship = 40,
 	## 火箭小鬼独立于普通小鬼的稳定物种编号。
 	Z041RocketImp = 41,
+	## 火箭僵尸使用独立场景和稳定编号。
+	Z042RocketZombie = 42,
+	Z043Mushroom = 43,
+	Z044FungalBody = 44,
+	## 植物召唤的友方实体，不进入选卡或自然出怪池。
+	Z045TofuTurkey = 45,
+	## Variant IDs remain independent of tier IDs and their original species.
+	Z046UrbanJackson = 46,
+	Z047UrbanDancer = 47,
+	Z048UrbanPole = 48,
+	Z049UrbanPaper = 49,
+	Z050UrbanBalloon = 50,
+	Z051UrbanGargantuar = 51,
+	## 今夜嘉年华的惊喜盒僵尸。
+	Z052CarnivalParcel = 52,
+	## 今夜嘉年华的独轮车僵尸。
+	Z053CarnivalUnicycle = 53,
+	## 今夜嘉年华的空中飞人僵尸。
+	Z054CarnivalTrapeze = 54,
+	## 今夜嘉年华的飞刀靶僵尸。
+	Z055CarnivalBullseye = 55,
+	## 今夜嘉年华的大力士僵尸。
+	Z056CarnivalStrongman = 56,
+	## 今夜嘉年华的人间大炮僵尸。
+	Z057CarnivalCannon = 57,
+	## 今夜嘉年华的摄影师僵尸。
+	Z058CarnivalPhotographer = 58,
+	## 钟楼铁桶。护具受击减伤并逐秒提速。
+	Z059ClockBucket = 59,
+	## 钟楼铁门。门板掩护同一行身后的同伴。
+	Z060ClockDoor = 60,
+	## 钟楼的发条僵尸。
+	Z061Mainspring = 61,
+	## 钟楼的怀表僵尸。
+	Z062Pocketwatch = 62,
+	## 钟楼的修表匠僵尸。
+	Z063Restorer = 63,
+	## 钟楼的调表师僵尸。
+	Z064Regulator = 64,
+	## 钟楼的织布机。
+	Z065Loom = 65,
+	## 钟楼的报时座钟。只由修表匠放下。
+	Z066StandingClock = 66,
+	## 浮光的垂钓僵尸，仅由水路编队召入。
+	Z067Angler = 67,
+	## 浮光的撑篙僵尸，仅由水路编队召入。
+	Z068Punter = 68,
+	## 浮光的荷叶伞僵尸，仅由水路编队召入。
+	Z069LotusImp = 69,
+	## 浮光的捕萤僵尸，仅由水路编队召入。
+	Z070FireflyCatcher = 70,
+	## 浮光的漂流瓶僵尸，仅由水路编队召入。
+	Z071BottleDrifter = 71,
 
 	Z1001BobsledSingle=1001,	## 单个雪橇车僵尸
 	}
@@ -320,7 +451,7 @@ const PlantInfo = {
 		},
 	PlantType.P013HypnoShroom: {
 		PlantInfoAttribute.PlantName: "HypnoShroom",
-		PlantInfoAttribute.CoolTime: 30.0,
+		PlantInfoAttribute.CoolTime: 60.0,
 		PlantInfoAttribute.SunCost: 75,
 		PlantInfoAttribute.PlantConditionResource : "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_013_hypno_shroom.tscn"
@@ -384,7 +515,7 @@ const PlantInfo = {
 	PlantType.P022Caltrop: {
 		PlantInfoAttribute.PlantName: "Caltrop",
 		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 125,
+		PlantInfoAttribute.SunCost: 100,
 		PlantInfoAttribute.PlantConditionResource : "res://resources/character_resource/plant_condition/022_caltrop.tres",
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_022_caltrop.tscn"
 		},
@@ -426,22 +557,22 @@ const PlantInfo = {
 		},
 	PlantType.P028Blover: {
 		PlantInfoAttribute.PlantName: "Blover",
-		PlantInfoAttribute.CoolTime: 7.5,
+		PlantInfoAttribute.CoolTime: 10.5,
 		PlantInfoAttribute.SunCost: 100,
 		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_028_blover.tscn"
 		},
 	PlantType.P029SplitPea: {
 		PlantInfoAttribute.PlantName: "SplitPea",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 125,
+		PlantInfoAttribute.CoolTime: 11.25,
+		PlantInfoAttribute.SunCost: 150,
 		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_029_split_pea.tscn"
 		},
 	PlantType.P030StarFruit: {
 		PlantInfoAttribute.PlantName: "StarFruit",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 125,
+		PlantInfoAttribute.CoolTime: 10.5,
+		PlantInfoAttribute.SunCost: 225,
 		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_030_star_fruit.tscn"
 		},
@@ -581,14 +712,6 @@ const PlantInfo = {
 		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_048_cob_cannon.tscn"
 		},
 
-	PlantType.P049PeaShooterDoubleReverse: {
-		PlantInfoAttribute.PlantName: "PeaShooterDoubleReverse",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 200,
-		PlantInfoAttribute.PlantConditionResource : "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
-		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_049_pea_shooter_double_reverse.tscn"
-		},
-
 	PlantType.P050LightningReed: {
 		PlantInfoAttribute.PlantName: "LightningReed",
 		PlantInfoAttribute.CoolTime: 5.0,
@@ -613,6 +736,114 @@ const PlantInfo = {
 		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_052_electric_peashooter.tscn",
 		},
 
+	PlantType.P053HeathSeeker: {
+		PlantInfoAttribute.PlantName: "HeathSeeker",
+		PlantInfoAttribute.CoolTime: 40.0,
+		PlantInfoAttribute.StartingCoolTime: 10.0,
+		PlantInfoAttribute.SunCost: 175,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_053_heath_seeker.tscn",
+		},
+
+	PlantType.P054Dandelion: {
+		PlantInfoAttribute.PlantName: "Dandelion",
+		PlantInfoAttribute.CoolTime: 20.0,
+		PlantInfoAttribute.SunCost: 275,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_054_dandelion.tscn",
+		},
+
+	PlantType.P055Snapdragon: {
+		PlantInfoAttribute.PlantName: "Snapdragon",
+		PlantInfoAttribute.CoolTime: 5.0,
+		PlantInfoAttribute.SunCost: 150,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_055_snapdragon.tscn",
+		},
+
+	PlantType.P056Citron: {
+		PlantInfoAttribute.PlantName: "Citron",
+		PlantInfoAttribute.CoolTime: 5.0,
+		PlantInfoAttribute.SunCost: 350,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_056_citron.tscn",
+		},
+
+	PlantType.P057MagicShroom: {
+		PlantInfoAttribute.PlantName: "MagicShroom",
+		PlantInfoAttribute.CoolTime: 30.0,
+		PlantInfoAttribute.SunCost: 325,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_057_magicshroom.tscn",
+		},
+
+	PlantType.P058Pamegranate: {
+		PlantInfoAttribute.PlantName: "Pamegranate",
+		PlantInfoAttribute.CoolTime: 10.0,
+		PlantInfoAttribute.SunCost: 325,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_058_pamegranate.tscn",
+		},
+
+	PlantType.P059PepperPult: {
+		PlantInfoAttribute.PlantName: "PepperPult",
+		PlantInfoAttribute.CoolTime: 20.0,
+		PlantInfoAttribute.SunCost: 200,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_059_pepperpult.tscn",
+		},
+
+	PlantType.P060GoldBloom: {
+		PlantInfoAttribute.PlantName: "GoldBloom",
+		PlantInfoAttribute.CoolTime: 75.0,
+		PlantInfoAttribute.StartingCoolTime: 6.0,
+		PlantInfoAttribute.SunCost: 0,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_060_goldbloom.tscn",
+		},
+
+	PlantType.P061TurkeyPult: {
+		PlantInfoAttribute.PlantName: "TurkeyPult",
+		PlantInfoAttribute.CoolTime: 10.0,
+		PlantInfoAttribute.SunCost: 150,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_061_turkeypult.tscn",
+		},
+
+	PlantType.P062Sapfling: {
+		PlantInfoAttribute.PlantName: "Sapfling",
+		PlantInfoAttribute.CoolTime: 5.0,
+		PlantInfoAttribute.SunCost: 75,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_062_sapfling.tscn",
+		},
+
+	PlantType.P063AppleMortar: {
+		PlantInfoAttribute.PlantName: "AppleMortar",
+		PlantInfoAttribute.CoolTime: 8.0,
+		PlantInfoAttribute.StartingCoolTime: 10.0,
+		PlantInfoAttribute.SunCost: 325,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_063_applemortar.tscn",
+		},
+
+	PlantType.P064Pokra: {
+		PlantInfoAttribute.PlantName: "Pokra",
+		PlantInfoAttribute.CoolTime: 7.0,
+		PlantInfoAttribute.StartingCoolTime: 7.0,
+		PlantInfoAttribute.SunCost: 225,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_064_pokra.tscn",
+		},
+
+	PlantType.P065ThymeWarp: {
+		PlantInfoAttribute.PlantName: "ThymeWarp",
+		PlantInfoAttribute.CoolTime: 60.0,
+		PlantInfoAttribute.SunCost: 75,
+		PlantInfoAttribute.PlantConditionResource: "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
+		PlantInfoAttribute.PlantScenes: "res://scenes/character/plant/plant_065_thymewarp.tscn",
+		},
+
 	## 模仿者
 	PlantType.P999Imitater:{
 		PlantInfoAttribute.PlantName: "Imitater",
@@ -623,14 +854,6 @@ const PlantInfo = {
 		},
 
 
-	## 发芽
-	PlantType.P1000Sprout:{
-		PlantInfoAttribute.PlantName: "Sprout",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 50,
-		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
-		PlantInfoAttribute.PlantScenes :  "res://scenes/character/plant/plant_1000_sprout.tscn"
-		},
 
 	## 保龄球
 	PlantType.P1001WallNutBowling: {
@@ -639,20 +862,6 @@ const PlantInfo = {
 		PlantInfoAttribute.SunCost: 50,
 		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
 		PlantInfoAttribute.PlantScenes :  "res://scenes/character/plant/plant_1001_wall_nut_bowling.tscn"
-		},
-	PlantType.P1002WallNutBowlingBomb: {
-		PlantInfoAttribute.PlantName: "WallNutBowlingBomb",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 50,
-		PlantInfoAttribute.PlantConditionResource :  "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
-		PlantInfoAttribute.PlantScenes :  "res://scenes/character/plant/plant_1002_wall_nut_bowling.tscn"
-		},
-	PlantType.P1003WallNutBowlingBig: {
-		PlantInfoAttribute.PlantName: "WallNutBowlingBig",
-		PlantInfoAttribute.CoolTime: 7.5,
-		PlantInfoAttribute.SunCost: 50,
-		PlantInfoAttribute.PlantConditionResource : "res://resources/character_resource/plant_condition/000_common_plant_land.tres",
-		PlantInfoAttribute.PlantScenes : "res://scenes/character/plant/plant_1003_wall_nut_bowling.tscn"
 		},
 }
 
@@ -959,6 +1168,36 @@ const ZombieInfo = {
 		ZombieInfoAttribute.ZombieScenes:"res://scenes/character/zombie/zombie_041_rocket_imp.tscn",
 		ZombieInfoAttribute.ZombieRowType:CharacterRegistry.ZombieRowType.Land
 	},
+	## 火箭僵尸通过现有注册表惰性加载。
+	ZombieType.Z042RocketZombie:{
+		ZombieInfoAttribute.ZombieName: "ZombieRocket",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 50,
+		ZombieInfoAttribute.ZombieScenes:"res://scenes/character/zombie/zombie_042_rocket_zombie.tscn",
+		ZombieInfoAttribute.ZombieRowType:CharacterRegistry.ZombieRowType.Land
+	},
+	## 蘑菇僵尸自然入场，菌体仅通过死亡转换生成。
+	ZombieType.Z043Mushroom:{
+		ZombieInfoAttribute.ZombieName: "ZombieMushroom",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/zombie_043_mushroom.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z044FungalBody:{
+		ZombieInfoAttribute.ZombieName: "ZombieFungalBody",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/zombie_044_fungal_body.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Both
+	},
+	ZombieType.Z045TofuTurkey:{
+		ZombieInfoAttribute.ZombieName: "TofuTurkey",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 0,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/tofu_turkey.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Both
+	},
 	## 单独雪橇僵尸
 	ZombieType.Z1001BobsledSingle:{
 		ZombieInfoAttribute.ZombieName: "ZombieBobsledSingle",
@@ -966,6 +1205,188 @@ const ZombieInfo = {
 		ZombieInfoAttribute.SunCost: 50,
 		ZombieInfoAttribute.ZombieScenes:"res://scenes/character/zombie/zombie_1001_bobsled_signle.tscn",
 		ZombieInfoAttribute.ZombieRowType:CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z046UrbanJackson: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanJackson",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 300,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_jackson.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z047UrbanDancer: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanDancer",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 50,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_dancer.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z048UrbanPole: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanPole",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 75,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_pole.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z049UrbanPaper: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanPaper",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 125,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_paper.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z050UrbanBalloon: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanBalloon",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 75,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_balloon.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z051UrbanGargantuar: {
+		ZombieInfoAttribute.ZombieName: "ZombieUrbanGargantuar",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 300,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/urban/urban_gargantuar.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z052CarnivalParcel: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalParcel",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/parcel.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z053CarnivalUnicycle: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalUnicycle",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/coaster.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z054CarnivalTrapeze: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalTrapeze",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/flyer.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z055CarnivalBullseye: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalBullseye",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/bull.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z056CarnivalStrongman: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalStrongman",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 325,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/atlas.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z057CarnivalCannon: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalCannon",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 250,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/punch.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z058CarnivalPhotographer: {
+		ZombieInfoAttribute.ZombieName: "ZombieCarnivalPhotographer",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 175,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/carnival/paparazzo.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z059ClockBucket: {
+		ZombieInfoAttribute.ZombieName: "ZombieClockBucket",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 200,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/bucket.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z060ClockDoor: {
+		ZombieInfoAttribute.ZombieName: "ZombieClockDoor",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 200,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/door.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z061Mainspring: {
+		ZombieInfoAttribute.ZombieName: "ZombieMainspring",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 150,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/spring.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z062Pocketwatch: {
+		ZombieInfoAttribute.ZombieName: "ZombiePocketwatch",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 200,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/watch.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z063Restorer: {
+		ZombieInfoAttribute.ZombieName: "ZombieRestorer",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 275,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/restorer.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z064Regulator: {
+		ZombieInfoAttribute.ZombieName: "ZombieRegulator",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 225,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/regulator.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z065Loom: {
+		ZombieInfoAttribute.ZombieName: "ZombieLoom",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 550,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/loom.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z066StandingClock: {
+		ZombieInfoAttribute.ZombieName: "ZombieStandingClock",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 0,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/clock_tower/case.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Land
+	},
+	ZombieType.Z067Angler: {
+		ZombieInfoAttribute.ZombieName: "ZombieAngler",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 100,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/sunlit_stream/angler.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Pool
+	},
+	ZombieType.Z068Punter: {
+		ZombieInfoAttribute.ZombieName: "ZombiePunter",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 100,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/sunlit_stream/punter.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Pool
+	},
+	ZombieType.Z069LotusImp: {
+		ZombieInfoAttribute.ZombieName: "ZombieLotusImp",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 75,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/sunlit_stream/lotus_imp.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Pool
+	},
+	ZombieType.Z070FireflyCatcher: {
+		ZombieInfoAttribute.ZombieName: "ZombieFireflyCatcher",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 75,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/sunlit_stream/firefly.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Pool
+	},
+	ZombieType.Z071BottleDrifter: {
+		ZombieInfoAttribute.ZombieName: "ZombieBottleDrifter",
+		ZombieInfoAttribute.CoolTime: 0.0,
+		ZombieInfoAttribute.SunCost: 50,
+		ZombieInfoAttribute.ZombieScenes: "res://scenes/character/zombie/sunlit_stream/drifter.tscn",
+		ZombieInfoAttribute.ZombieRowType: CharacterRegistry.ZombieRowType.Pool
 	},
 }
 
@@ -1011,7 +1432,36 @@ const ZombieSpawnPower: Dictionary[ZombieType, int] = {
 	ZombieType.Z034Fighter: 7,	# 连发机枪和死亡自爆共享一份波次预算。
 	ZombieType.Z038ArbiterX: 14,	# 三行碾压及后方90%减伤，共享单个敌人预算。
 	ZombieType.Z039CannonTurret: 10,	# 炮车生命、四格爆炸和可拦截导弹的整项战力。
+	ZombieType.Z041RocketImp: 2,
+	ZombieType.Z042RocketZombie: 4,
+	ZombieType.Z043Mushroom: 14,
 	ZombieType.Z040TransportAirship: 14,	# 运输舰本体与持续放飞的综合战力，后代不计入自然波次。
+	ZombieType.Z046UrbanJackson: 10,
+	ZombieType.Z047UrbanDancer: 3,
+	ZombieType.Z048UrbanPole: 5,
+	ZombieType.Z049UrbanPaper: 4,
+	ZombieType.Z050UrbanBalloon: 4,
+	ZombieType.Z051UrbanGargantuar: 18,
+	ZombieType.Z052CarnivalParcel: 5,
+	ZombieType.Z053CarnivalUnicycle: 6,
+	ZombieType.Z054CarnivalTrapeze: 5,
+	ZombieType.Z055CarnivalBullseye: 6,
+	ZombieType.Z056CarnivalStrongman: 14,
+	ZombieType.Z057CarnivalCannon: 10,
+	ZombieType.Z058CarnivalPhotographer: 6,
+	ZombieType.Z059ClockBucket: 9,
+	ZombieType.Z060ClockDoor: 8,
+	ZombieType.Z061Mainspring: 5,
+	ZombieType.Z062Pocketwatch: 7,
+	ZombieType.Z063Restorer: 11,
+	ZombieType.Z064Regulator: 8,
+	ZombieType.Z065Loom: 30,
+	ZombieType.Z066StandingClock: 6,
+	ZombieType.Z067Angler: 3,
+	ZombieType.Z068Punter: 3,
+	ZombieType.Z069LotusImp: 2,
+	ZombieType.Z070FireflyCatcher: 2,
+	ZombieType.Z071BottleDrifter: 1,
 }
 
 ## 僵尸初始出怪权重；各出怪系统复制后独立调整，不修改公共基础数据。[br]
@@ -1042,6 +1492,31 @@ const ZombieSpawnWeights: Dictionary[ZombieType, int] = {
 	ZombieType.Z022Ladder: 1000,		# 扶梯
 	ZombieType.Z023Catapult: 1500,	# 投篮
 	ZombieType.Z024Gargantuar: 1500,	# 伽刚特尔
+	ZombieType.Z046UrbanJackson: 1000,
+	ZombieType.Z047UrbanDancer: 1000,
+	ZombieType.Z048UrbanPole: 1000,
+	ZombieType.Z049UrbanPaper: 1000,
+	ZombieType.Z050UrbanBalloon: 1000,
+	ZombieType.Z051UrbanGargantuar: 1000,
+	ZombieType.Z052CarnivalParcel: 1000,
+	ZombieType.Z053CarnivalUnicycle: 1000,
+	ZombieType.Z054CarnivalTrapeze: 1000,
+	ZombieType.Z055CarnivalBullseye: 1000,
+	ZombieType.Z056CarnivalStrongman: 1000,
+	ZombieType.Z057CarnivalCannon: 1000,
+	ZombieType.Z058CarnivalPhotographer: 1000,
+	ZombieType.Z059ClockBucket: 1000,
+	ZombieType.Z060ClockDoor: 1000,
+	ZombieType.Z061Mainspring: 1000,
+	ZombieType.Z062Pocketwatch: 1000,
+	ZombieType.Z063Restorer: 1000,
+	ZombieType.Z064Regulator: 1000,
+	ZombieType.Z065Loom: 1000,
+	ZombieType.Z067Angler: 1000,
+	ZombieType.Z068Punter: 1000,
+	ZombieType.Z069LotusImp: 1000,
+	ZombieType.Z070FireflyCatcher: 1000,
+	ZombieType.Z071BottleDrifter: 1000,
 }
 
 
@@ -1068,6 +1543,14 @@ enum ZombieBossType {
 	ZB006Cailleach = 6,
 	## 苍穹公爵的稳定 Boss 编号。
 	ZB007SkyDuke = 7,
+	## 约翰的稳定身份（当前仅表现）。
+	ZB008John = 8,
+	## 乔的稳定身份，正式战斗与四招表现沿同一动作时钟驱动。
+	ZB009Joe = 9,
+	## 深夜场散场后亲自下台的主持人。
+	ZB010ChouXiaoli = 10,
+	## 钟楼星仪后的六翼司时者。
+	ZB011TimeLord = 11,
 }
 
 ## 注册表只保存公共定义，血量和死亡状态由每局生成的僵王实例维护。
@@ -1120,6 +1603,30 @@ const ZombieBossInfo = {
 	ZombieBossType.ZB007SkyDuke: {
 		ZombieBossInfoAttribute.BossName: "ZB007SkyDuke",
 		ZombieBossInfoAttribute.BossScenes: "res://scenes/character/zombie_boss/zombie_boss_007_sky_duke.tscn",
+		ZombieBossInfoAttribute.SunCost: 10000,
+		ZombieBossInfoAttribute.CoolTime: 0,
+	},
+	ZombieBossType.ZB008John: {
+		ZombieBossInfoAttribute.BossName: "ZB008John",
+		ZombieBossInfoAttribute.BossScenes: "res://scenes/character/zombie_boss/zombie_boss_008_john.tscn",
+		ZombieBossInfoAttribute.SunCost: 10000,
+		ZombieBossInfoAttribute.CoolTime: 0,
+	},
+	ZombieBossType.ZB009Joe: {
+		ZombieBossInfoAttribute.BossName: "ZB009Joe",
+		ZombieBossInfoAttribute.BossScenes: "res://scenes/character/zombie_boss/zombie_boss_009_joe.tscn",
+		ZombieBossInfoAttribute.SunCost: 10000,
+		ZombieBossInfoAttribute.CoolTime: 0,
+	},
+	ZombieBossType.ZB010ChouXiaoli: {
+		ZombieBossInfoAttribute.BossName: "ZB010ChouXiaoli",
+		ZombieBossInfoAttribute.BossScenes: "res://scenes/character/zombie_boss/zombie_boss_010_chou_xiaoli.tscn",
+		ZombieBossInfoAttribute.SunCost: 10000,
+		ZombieBossInfoAttribute.CoolTime: 0,
+	},
+	ZombieBossType.ZB011TimeLord: {
+		ZombieBossInfoAttribute.BossName: "ZB011TimeLord",
+		ZombieBossInfoAttribute.BossScenes: "res://scenes/character/zombie_boss/zombie_boss_011_time_lord.tscn",
 		ZombieBossInfoAttribute.SunCost: 10000,
 		ZombieBossInfoAttribute.CoolTime: 0,
 	},

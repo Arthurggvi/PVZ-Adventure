@@ -1,0 +1,286 @@
+{
+  "source_head": "124b2aa65852f04e664d6cab0336168458ab2f40",
+  "live_head_at_close": "e550ca2fb990ae77a0eb31db26025caa6cfdf314",
+  "source_scope": "actual copy of then-current working tree, included pending changes; only affected paths hashed",
+  "runs": {
+    "baseline01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2539,
+        "p50": 2454.0,
+        "p95": 2513.0,
+        "p99": 2529.0
+      },
+      "fire": 787,
+      "frame_ms": {
+        "max": 142.806,
+        "p50": 36.115,
+        "p95": 51.29,
+        "p99": 62.26
+      },
+      "frames": 360,
+      "hits": 7780,
+      "peak": {
+        "buffer_bytes": 109459660.0,
+        "collision_pairs": 584.0,
+        "nodes": 14387.0,
+        "objects": 22977.0,
+        "resources": 2333.0,
+        "static_bytes": 460330195.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 203347712.0
+      },
+      "peak_bullets_children": 503,
+      "physics_ms": {
+        "max": 125.33,
+        "p50": 19.348,
+        "p95": 125.33,
+        "p99": 125.33
+      },
+      "process_ms": {
+        "max": 67.654,
+        "p50": 40.81,
+        "p95": 67.654,
+        "p99": 67.654
+      },
+      "shots": 1568,
+      "script_errors": 0,
+      "exit_marker": true
+    },
+    "refactor_native01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2342,
+        "p50": 2242.0,
+        "p95": 2314.0,
+        "p99": 2332.0
+      },
+      "fire": 787,
+      "frame_ms": {
+        "max": 85.686,
+        "p50": 46.58,
+        "p95": 67.061,
+        "p99": 79.866
+      },
+      "frames": 360,
+      "hits": 5504,
+      "peak": {
+        "buffer_bytes": 100672424.0,
+        "collision_pairs": 579.0,
+        "nodes": 14228.0,
+        "objects": 22386.0,
+        "resources": 2287.0,
+        "static_bytes": 459602439.0,
+        "texture_bytes": 90587428.0,
+        "video_bytes": 191259096.0
+      },
+      "peak_bullets_children": 444,
+      "physics_ms": {
+        "max": 53.16,
+        "p50": 44.59,
+        "p95": 53.16,
+        "p99": 53.16
+      },
+      "process_ms": {
+        "max": 48.209,
+        "p50": 36.552,
+        "p95": 48.209,
+        "p99": 48.209
+      },
+      "shots": 1569,
+      "trace_sha256": "c25a1779957f3a0c602a72b12e74fcc43c6fdc7abfdc5d901128dc6c99b2bf8f",
+      "script_errors": 689,
+      "exit_marker": true
+    },
+    "refactor_native02": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2536,
+        "p50": 2453.0,
+        "p95": 2512.0,
+        "p99": 2531.0
+      },
+      "fire": 788,
+      "frame_ms": {
+        "max": 61.8,
+        "p50": 35.396,
+        "p95": 42.579,
+        "p99": 45.951
+      },
+      "frames": 360,
+      "hits": 7796,
+      "peak": {
+        "buffer_bytes": 109457420.0,
+        "collision_pairs": 584.0,
+        "nodes": 14396.0,
+        "objects": 22998.0,
+        "resources": 2336.0,
+        "static_bytes": 462267418.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 203345472.0
+      },
+      "peak_bullets_children": 505,
+      "physics_ms": {
+        "max": 42.813,
+        "p50": 16.293,
+        "p95": 42.813,
+        "p99": 42.813
+      },
+      "process_ms": {
+        "max": 36.965,
+        "p50": 32.543,
+        "p95": 36.965,
+        "p99": 36.965
+      },
+      "shots": 1569,
+      "trace_sha256": "3b06dfd698ee29778e4ea4d2f00170f897bc1689873804913ba6715fe518c388",
+      "script_errors": 0,
+      "exit_marker": true
+    },
+    "compact01": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 1869,
+        "p50": 1754.0,
+        "p95": 1809.0,
+        "p99": 1841.0
+      },
+      "fire": 787,
+      "frame_ms": {
+        "max": 54.287,
+        "p50": 31.463,
+        "p95": 39.955,
+        "p99": 42.607
+      },
+      "frames": 360,
+      "hits": 7802,
+      "kernel_converted": 857,
+      "kernel_emitted": 1029,
+      "kernel_live": 335,
+      "peak": {
+        "buffer_bytes": 105269256.0,
+        "collision_pairs": 584.0,
+        "nodes": 10292.0,
+        "objects": 19283.0,
+        "resources": 2342.0,
+        "static_bytes": 449619058.0,
+        "texture_bytes": 94062816.0,
+        "video_bytes": 199332072.0
+      },
+      "peak_bullets_children": 662,
+      "physics_ms": {
+        "max": 36.315,
+        "p50": 16.122,
+        "p95": 36.315,
+        "p99": 36.315
+      },
+      "process_ms": {
+        "max": 40.427,
+        "p50": 28.474,
+        "p95": 40.427,
+        "p99": 40.427
+      },
+      "shots": 1567,
+      "trace_sha256": "73565cbfedf62804d0c76cc1d747f02cff6a07fa016c7ec97224b67c995cdbe0",
+      "script_errors": 0,
+      "exit_marker": true
+    },
+    "refactor_native03": {
+      "actors": {
+        "plants": 35,
+        "zombies": 48
+      },
+      "draw_calls": {
+        "max": 2535,
+        "p50": 2452.0,
+        "p95": 2516.0,
+        "p99": 2529.0
+      },
+      "fire": 783,
+      "frame_ms": {
+        "max": 62.53,
+        "p50": 36.201,
+        "p95": 43.398,
+        "p99": 48.153
+      },
+      "frames": 360,
+      "hits": 7785,
+      "peak": {
+        "buffer_bytes": 122241968.0,
+        "collision_pairs": 584.0,
+        "nodes": 14399.0,
+        "objects": 22999.0,
+        "resources": 2336.0,
+        "static_bytes": 462154638.0,
+        "texture_bytes": 93888052.0,
+        "video_bytes": 216130020.0
+      },
+      "peak_bullets_children": 503,
+      "physics_ms": {
+        "max": 42.374,
+        "p50": 16.901,
+        "p95": 42.374,
+        "p99": 42.374
+      },
+      "process_ms": {
+        "max": 32.12,
+        "p50": 30.343,
+        "p95": 32.12,
+        "p99": 32.12
+      },
+      "shots": 1568,
+      "trace_sha256": "ae0b87a639db560b335a750e613809d318bbd1b0ff3d443f9f1c2ce683bf395f",
+      "script_errors": 0,
+      "exit_marker": true
+    }
+  },
+  "native_regressions": {
+    "torch_regression": {
+      "result": "TORCHWOOD_PROMOTION_RESULT=PASS failures=0",
+      "script_errors": 0
+    },
+    "umbrella_regression": {
+      "result": "UMBRELLA_PROMOTION_RESULT=PASS failures=0",
+      "script_errors": 0
+    },
+    "split_regression": {
+      "result": "SPLIT_RESULT=PASS failures=0",
+      "script_errors": 0
+    }
+  },
+  "trace_summary": {
+    "native_vs_compact": {
+      "first_global_index": 94,
+      "first_frame_multiset_diff": 290,
+      "first_same_target_order_diff": 64,
+      "equal_multiset_before_frame_275": true
+    },
+    "native_vs_native": {
+      "first_global_index": 5779,
+      "first_frame_multiset_diff": 275
+    },
+    "raw_received_attack_sum": {
+      "refactor_native02": 486855,
+      "compact01": 484965,
+      "refactor_native03": 484660
+    }
+  },
+  "native_median_p95": 42.9885,
+  "native_median_p99": 47.052,
+  "candidate_p95": 39.955,
+  "candidate_files": 24,
+  "current_worktree_mismatches": [],
+  "admission": "REJECTED: performance below target; ordering and visual equivalence not proved"
+}

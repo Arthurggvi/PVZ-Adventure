@@ -125,7 +125,7 @@ def main():
         entry = data["regions"][name]
         entry.update({"enabled":True,"mask":f"masks/water/runtime/{name}_mask.png",
                       "flow":"masks/water/runtime/water_flow_field_rgba.png",
-                      "surface_state":"masks/water/runtime/water_state_atlas.exr",
+                      "surface_state":"masks/water/runtime/water_state_atlas.res",
                       "surface_state_info":{"frame_size":[384,360],"atlas_grid":[8,8],
                                             "frame_count":64,"padding":2,"origin_world":[0,168],
                                             "extent_world":[768,720],"slope_range":.45,"height_range":1.5},

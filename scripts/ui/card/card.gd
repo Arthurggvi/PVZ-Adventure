@@ -22,6 +22,7 @@ var card_context: CardContext = CardContext.Catalog:
 			return
 		card_context = value
 		if is_node_ready():
+			_sync_cooling_process()
 			_sync_selection_promotion()
 ## The profile is the sole source for card UI and any spawned plant.
 var _plant_spawn_profile: PlantSpawnProfile = null
@@ -31,6 +32,8 @@ var _registry_sun_cost: int = -1
 var _registry_cooldown: float = 0.0
 ## Runtime field additions are separate from permanent star/promotion modifiers.
 var _sun_surcharge: int = 0
+## 单场独立价格覆写，支持带符号偏移；不会覆盖地形加价或临时优惠。
+var _battle_price_offsets: Dictionary[int, int] = {}
 ## 持续减费按家族与来源实例独立保存；同家族取最大值，不写入永久资料。
 var _battle_discount_sources: Dictionary[StringName, Dictionary] = {}
 ## 各减费家族最大值之和；成功用卡不消费，由实际来源退出时撤销。
@@ -40,8 +43,9 @@ var _battle_discount_total: int = 0
 var _next_planting_discount: int = 0
 ## 本卡下次成功种植是否为减免续种；独立于普通减免，阻止续种再次发放自身奖励。
 var _next_planting_followup: bool = false
-## 协同按场上同种植物数量刷新，仅影响本局费用和后续冷却。
-var _pea_synergy_count: int = 0
+## 由合法冻结书目投影的协同减费与后续冷却缩短；两个效果均不改变永久配方。
+var _pea_synergy_discount: int = 0
+var _pea_synergy_reduction: float = 0.0
 var _resonance_next_free: bool = false
 var _star_badge: Control = null
 const StarBadge = preload("res://scripts/adventure/ui/star_badge_view.gd")
@@ -49,14 +53,8 @@ const StarBadge = preload("res://scripts/adventure/ui/star_badge_view.gd")
 const SelectionPromotion = preload("res://scripts/ui/card/card_selection_promotion.gd")
 ## 当前实例的转职标注，随真实卡片移入及移出出战栏。
 var _selection_promotion: SelectionPromotion
-## 豌豆射手的转职配件和配色。
-const PeaArt = preload("res://scripts/adventure/plant_art/adventure_peashooter_promotion_art.gd")
-## 向日葵转职的分层卡面资源。
-const SunflowerArt = preload("res://scripts/adventure/plant_art/adventure_sunflower_promotion_art.gd")
-## 闪电芦苇转职的统一配色。
-const ReedArt = preload("res://scripts/adventure/plant_art/adventure_lightning_reed_promotion_art.gd")
-## 电能豌豆复用闪电芦苇色表，卡面与出战特效按同一转职次数换色。
-const ElectricPeaArt = preload("res://scripts/adventure/plant_art/adventure_electric_peashooter_promotion_art.gd")
+## 共用外观身份目录，静态卡与动态图鉴使用同一适配器。
+const PromotionCatalog = preload("res://scripts/adventure/plant_art/promotion_art_catalog.gd")
 
 var battle_card_data: Dictionary:
 	get:
@@ -89,16 +87,8 @@ func promotion_tier() -> int:
 
 ## 在 [param preview] 上应用 [param plant_type] 的 [param rank] 转卡面。其余物种直接使用原图。
 static func apply_promotion_appearance(preview: Node2D, plant_type: int, rank: int) -> bool:
-	match plant_type:
-		PeaArt.PLANT_TYPE:
-			return PeaArt.apply_to_preview(preview, rank)
-		SunflowerArt.SUNFLOWER_TYPE:
-			return SunflowerArt.apply_to_preview(preview, rank)
-		ReedArt.PLANT_TYPE:
-			return ReedArt.apply_to_preview(preview, rank)
-		ElectricPeaArt.PLANT_TYPE:
-			return ElectricPeaArt.apply_to_preview(preview, rank)
-	return true
+	return PromotionCatalog.apply_preview(preview, plant_type, rank)
+
 
 ## 更新这张卡的独立静态图案。换回无转职快照时恢复原图。
 func _sync_promotion_appearance() -> void:
@@ -150,13 +140,27 @@ func _apply_profile_card_stats() -> void:
 		return
 	_refresh_battle_sun_cost()
 	_fixed_cooldown_seconds = float(stats.cooldown) if bool(stats.get("cooldown_fixed", false)) else -1.0
-	var factor: float = (1.0 - 0.1 * _pea_synergy_count) * (1.0 - _battle_cooldown_reduction) # 本局常驻的后续冷却倍率。
+	var factor: float = (1.0 - _pea_synergy_reduction) * (1.0 - _battle_cooldown_reduction) # 本局常驻的后续冷却倍率。
 	cool_time = _fixed_cooldown_seconds if _fixed_cooldown_seconds >= 0.0 else maxf(0.0, float(stats.cooldown) * factor)
 
 ## Dynamic board costs are added after permanent card modifiers.
 func set_sun_surcharge(amount: int) -> void:
 	_sun_surcharge = maxi(0, amount)
 	_refresh_battle_sun_cost()
+
+## [param source_id] 为本场独立价格来源，[param amount] 为带符号偏移；0 撤销。
+func set_battle_price_offset_source(source_id: int, amount: int) -> void:
+	if source_id <= 0:
+		return
+	if amount == 0:
+		_battle_price_offsets.erase(source_id)
+	else:
+		_battle_price_offsets[source_id] = amount
+	_refresh_battle_sun_cost()
+	if is_instance_valid(Global.main_game) and is_instance_valid(Global.main_game.card_manager):
+		var slot: CardSlotBattle = Global.main_game.card_manager.card_slot_battle # 同步当前费用资格。
+		if is_instance_valid(slot) and slot.curr_cards.has(self):
+			judge_sun_enough(slot.sun_value)
 
 ## [param family] 为独立技能家族；[param source_id] 为正来源实例 ID；[param amount] 为减免阳光数。
 ## 同家族只取最大来源，各家族相加；非正数撤销该来源，成功用卡不会消费此持续收益。
@@ -196,24 +200,25 @@ func _refresh_battle_sun_cost() -> void:
 	var stats: Dictionary = _resolved_card_stats() # 每次从注册基础值与冻结配方重新取永久费用。
 	if stats.is_empty():
 		return
+	var offset: int = 0 # 来源独立合成，移除错乱来源后保留其他动态价格。
+	for value: int in _battle_price_offsets.values():
+		offset += value
 	sun_cost = 0 if is_free_temporary or _resonance_next_free else maxi(0,
-		int(stats.sun_cost) + _sun_surcharge - _next_planting_discount - 10 * _pea_synergy_count - _battle_discount_total)
+		int(stats.sun_cost) + _sun_surcharge + offset - _next_planting_discount - _pea_synergy_discount - _battle_discount_total)
 
-## [param count] 场上同物种存活株数；仅协同卡牌由战斗运行时调用，最多五株。
-## 变动即时刷新价格；当前已经开始的冷却不追溯修改。
-func set_pea_synergy_count(count: int) -> void:
-	var next_count: int = clampi(count, 0, 5)
-	if next_count == _pea_synergy_count:
+## [param discount] 与 [param reduction] 为协同目录按实际株数投影的减费与缩短比例。
+## 当前已经开始的冷却不追溯修改；其他光环来源继续独立合成。
+func set_pea_synergy_modifiers(discount: int, reduction: float) -> void:
+	var next_discount: int = maxi(0, discount) # 不允许负减费。
+	var next_reduction: float = clampf(reduction, 0.0, 1.0) # 保留合法的后续冷却倍率。
+	if next_discount == _pea_synergy_discount and next_reduction == _pea_synergy_reduction:
 		return
-	_pea_synergy_count = next_count
+	_pea_synergy_discount = next_discount
+	_pea_synergy_reduction = next_reduction
 	_apply_profile_card_stats()
 	if is_instance_valid(Global.main_game) and is_instance_valid(Global.main_game.card_manager) \
 			and is_instance_valid(Global.main_game.card_manager.card_slot_battle):
 		judge_sun_enough(Global.main_game.card_manager.card_slot_battle.sun_value)
-
-## 将花田的 [param amount] 阳光减免交给共用的下次种植费用结算。
-func add_flower_field_discount(amount: int) -> void:
-	add_next_planting_discount(amount)
 
 ## 累加 [param amount] 点费用减免，在成功使用本卡后清空，实际费用最低为 0。
 func add_next_planting_discount(amount: int) -> void:
@@ -234,17 +239,16 @@ func arm_resonance_next_free() -> void:
 	_resonance_next_free = true
 	_refresh_battle_sun_cost()
 
-## 卡槽按当前费用完成成功种植扣费后调用一次，并清空本卡的一次性费用收益。[br]
-## 返回本次是否消费免费或减免续种；普通花田等减免不阻止发放新的续种奖励。
-func consume_adventure_cost_effects() -> bool:
-	var consumed_followup: bool = _resonance_next_free or _next_planting_followup # 本次已使用的续种奖励。
-	_resonance_next_free = false
-	_next_planting_followup = false
-	_next_planting_discount = 0
-	_refresh_battle_sun_cost()
-	return consumed_followup
+## 成功使用时读取本次真正消费的续种资格，不清空种植过程中新增的优惠。
+func placement_consumed_followup() -> bool:
+	return _placement_quote != null and (_placement_quote.followup or _placement_quote.free_followup)
+
 ## 是否处于冷却中。
-var _is_cooling: bool = false
+var _is_cooling: bool = false:
+	set(value):
+		_is_cooling = value
+		if is_node_ready() and card_context != CardContext.Battle:
+			_sync_cooling_process()
 ## 当前费用是否已被卡槽判定为足够。
 var is_sun_enough: bool = true
 ## 由普通出战卡槽设置，开启时战斗中的本卡始终满足阳光费用。
@@ -261,6 +265,32 @@ var _battle_cooldown_reduction: float = 0.0
 var _fixed_cooldown_seconds: float = -1.0
 ## 仅在同步成功使用通知期间存在的额外冷却，避免残留到下一次使用。
 var _placement_cooldown_bonus: float = 0.0
+## One queued multiplier is consumed per successful placement, never by previews or cooldown resets.
+var _next_placement_cooldown_multipliers: Array[float] = []
+var _placement_cooldown_multiplier: float = 1.0
+
+func queue_next_placement_cooldown_multiplier(factor: float) -> void:
+	if card_context == CardContext.Battle and is_finite(factor) and factor > 1.0:
+		_next_placement_cooldown_multipliers.append(factor)
+## 一次放置的冻结支付凭据；同步创建产生的新优惠保留给下一次操作。
+class PlacementQuote:
+	## 本次验证的显示费用。
+	var cost: int
+	## 预扣金额（无限阳光为0）；非阳光卡槽没有此凭据。
+	var paid_sun: int = -1
+	## 实际预扣费用的普通卡槽，回滚不得把金额写到下一场。
+	var slots: WeakRef
+	## 本次已经持有的一次性减免。
+	var discount: int
+	## 本次已持有的减免续种资格。
+	var followup: bool
+	## 本次已持有的免费续种资格。
+	var free_followup: bool
+	## 放置前冻结的下一轮基础冷却秒数。
+	var cooldown: float
+
+## 未完成的单次放置；禁止同步回调再次开启同一张卡的支付。
+var _placement_quote: PlacementQuote
 ## 防止同次使用通知的监听器重入，再次扣费和开始冷却。
 var _placement_commit_in_progress: bool = false
 
@@ -282,15 +312,78 @@ func set_battle_cooldown_reduction_source(source_id: int, reduction: float) -> v
 		_battle_cooldown_reduction = highest
 		_apply_profile_card_stats()
 
+## 通过本卡的真实战斗归属冻结价格、冷却和待消费收益。
+## 普通阳光卡槽先预扣，失败只撤销这一笔；种植同步事件无法更改已经承诺的价格。
+func begin_placement() -> bool:
+	if _placement_quote != null or _placement_commit_in_progress:
+		return false
+	var quote := PlacementQuote.new() # 本次操作唯一的支付凭据。
+	quote.cost = maxi(0, sun_cost)
+	quote.discount = _next_planting_discount
+	quote.followup = _next_planting_followup
+	quote.free_followup = _resonance_next_free
+	quote.cooldown = _fixed_cooldown_seconds if _fixed_cooldown_seconds >= 0.0 else cool_time * adventure_cooldown_multiplier
+	_placement_quote = quote
+	# 将旧优惠移入本次凭据；种植期间收到的全新优惠不会被本次消费。
+	_next_planting_discount = 0
+	_next_planting_followup = false
+	_resonance_next_free = false
+	var game: MainGameManager = Global.main_game # 传送带、临时卡、金币卡槽继续使用各自的支付规则。
+	if is_instance_valid(game) and is_instance_valid(game.card_manager):
+		var slots: CardSlotBattle = game.card_manager.card_slot_battle # 仅向本卡的实际阳光卡槽预扣。
+		if is_instance_valid(slots) and slots.curr_cards.has(self):
+			quote.slots = weakref(slots)
+			quote.paid_sun = slots.try_spend_sun(quote.cost)
+			if quote.paid_sun < 0:
+				cancel_placement()
+				return false
+	if quote.discount > 0 or quote.followup or quote.free_followup:
+		_refresh_battle_sun_cost()
+	return true
+
+## 撤销尚未成功放置的凭据；只退本次实际预扣金额、归还旧优惠，保留其他同期增收。
+func cancel_placement() -> void:
+	if _placement_quote == null or _placement_commit_in_progress:
+		return
+	var quote: PlacementQuote = _placement_quote # 先清空以避免费用通知重入。
+	_placement_quote = null
+	_next_planting_discount += quote.discount
+	_next_planting_followup = _next_planting_followup or quote.followup
+	_resonance_next_free = _resonance_next_free or quote.free_followup
+	if quote.discount > 0 or quote.followup or quote.free_followup:
+		_refresh_battle_sun_cost()
+	var slots: CardSlotBattle = quote.slots.get_ref() as CardSlotBattle if quote.slots != null else null # 不把退款写进后来战局。
+	if is_instance_valid(slots):
+		slots.sun_value += maxi(0, quote.paid_sun)
+
+## 供非阳光卡槽读取本次冻结的费用；非提交期间保留现有显示价格。
+func placement_quoted_cost() -> int:
+	return _placement_quote.cost if _placement_quote != null else sun_cost
+
+## [param slots] 必须是预扣所属卡槽；成功通知中仅认领一次真实支付。
+func claim_placement_payment(slots: CardSlotBattle) -> int:
+	if not _placement_commit_in_progress or _placement_quote == null or _placement_quote.slots == null \
+			or _placement_quote.slots.get_ref() != slots:
+		return -1
+	var paid: int = _placement_quote.paid_sun # 同一次成功用卡的唯一扣款记录。
+	_placement_quote.paid_sun = -1
+	return paid
+
 ## 结算一次成功放置，[param extra_cooldown] 由实际施效结果提供，单位为秒。
 ## 沿用原有单参数信号；无冷却模式跳过计时后，附加值也会立即清空。
 func complete_placement(extra_cooldown: float = 0.0) -> void:
 	if _placement_commit_in_progress:
 		return
+	# 保留直接提交入口，独立调用者也经过同一凭据，不重复预扣。
+	if _placement_quote == null and not begin_placement():
+		return
 	_placement_commit_in_progress = true
 	_placement_cooldown_bonus = maxf(0.0, extra_cooldown)
+	_placement_cooldown_multiplier = 1.0 if _next_placement_cooldown_multipliers.is_empty() else _next_placement_cooldown_multipliers.pop_front()
 	signal_card_use_end.emit(self)
 	_placement_cooldown_bonus = 0.0
+	_placement_cooldown_multiplier = 1.0
+	_placement_quote = null
 	_placement_commit_in_progress = false
 
 func adventure_adjust_remaining_cooldown(seconds: float) -> void:
@@ -301,6 +394,14 @@ func adventure_adjust_remaining_cooldown(seconds: float) -> void:
 	if _cool_timer <= 0:
 		_is_cooling = false
 		judge_card_ready()
+
+## 跨场景战斗只保存有效剩余秒数，不修改卡牌的基础冷却。
+func battle_remaining_cooldown() -> float:
+	return maxf(0.0, _cool_timer) if _is_cooling else 0.0
+
+func restore_battle_remaining_cooldown(seconds: float) -> void:
+	set_card_cool_end()
+	add_cooldown_penalty(seconds)
 
 ## 为当前卡牌追加 [param seconds] 秒冷却；已就绪时从零开始。基础冷却和未来的用卡倍率不变。
 func add_cooldown_penalty(seconds: float) -> void:
@@ -342,6 +443,9 @@ signal signal_card_use_end(card: Card)
 ## 初始化参数与模仿外观；僵王的选卡和战斗实例显示费用，目录及图鉴实例只保留外观。
 func _ready() -> void:
 	super()
+	_sync_cooling_process()
+	if Global.mobile.enabled and card_context in [CardContext.Selection, CardContext.Battle]:
+		preload("res://scripts/ui/mobile/mobile_card_chooser.gd").fit_cost(cost)
 	_registry_sun_cost = sun_cost
 	_registry_cooldown = cool_time
 	_apply_profile_card_stats()
@@ -391,10 +495,14 @@ func card_init_conveyor_belt() -> void:
 	sun_cost = 0
 
 
+## 候选页与图鉴卡没有冷却时不需要逐帧更新。转入出战即恢复原有处理顺序，不影响拖动和点击。
+func _sync_cooling_process() -> void:
+	set_process(card_context == CardContext.Battle or _is_cooling)
+
 ## 按 [param delta] 游戏秒推进已有冷却，树暂停时不执行。
 func _process(delta: float) -> void:
 	if _is_cooling:
-		_cool_timer -= delta
+		_cool_timer -= delta * CharacterSkillRuntime.card_recovery_scale_for(self)
 		_cool_mask.value = _cool_timer
 		if _cool_timer <= 0:
 			_is_cooling = false
@@ -412,7 +520,7 @@ func judge_card_ready() -> void:
 	if not AllCards.is_battle_card(card_reference):
 		is_can_click = false
 		return
-	if not is_sun_enough or _is_cooling:
+	if not is_sun_enough or (_is_cooling and not CharacterSkillRuntime.can_borrow_card_cooldown(self)):
 		card_not_can_click()
 		return
 	if card_context == CardContext.Battle and card_reference.card_type == ResourceCardReference.CardType.ZombieBoss:
@@ -452,10 +560,12 @@ func card_not_can_click() -> void:
 
 ## 开始当前实例的冷却，在成功使用后的结算处调用。
 func card_cool() -> void:
+	# 只有实际用卡提交时，按这张卡尚未恢复的冷却兑现一次借用债务。
+	var debt: float = CharacterSkillRuntime.consume_card_cooldown_debt(self, _cool_timer) if _placement_commit_in_progress and _is_cooling else 0.0
 	_is_cooling = true
 	_cool_mask.show()
-	var duration: float = _fixed_cooldown_seconds if _fixed_cooldown_seconds >= 0.0 else cool_time * adventure_cooldown_multiplier # 固定技能先确定最终基础时长。
-	_cool_timer = maxf(0.0, duration + _placement_cooldown_bonus)
+	var duration: float = _placement_quote.cooldown if _placement_quote != null else (_fixed_cooldown_seconds if _fixed_cooldown_seconds >= 0.0 else cool_time * adventure_cooldown_multiplier) # 成功提交使用冻结的基础时长。
+	_cool_timer = maxf(0.0, duration * _placement_cooldown_multiplier + _placement_cooldown_bonus + debt)
 	_cool_mask.max_value = maxf(0.001, _cool_timer)
 	_cool_mask.value = _cool_timer
 	is_can_click = false

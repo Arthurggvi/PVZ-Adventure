@@ -10,6 +10,8 @@ var is_call := false
 var is_call_be_hypno:bool = false
 ## A replacement summon occupies no fixed slot in the original dance group.
 var is_independent_reinforcement := false
+## 入树前保存舞团传入的当前节拍与原始随机倍率，随本体就绪一次性消费。
+var _summon_speed: Vector2
 
 func init_independent_reinforcement() -> void:
 	is_independent_reinforcement = true
@@ -21,7 +23,8 @@ func init_dancer_be_call(curr_dancer_id, curr_animation_origin_speed, animation_
 	self.jackson_manager = curr_jackson_manager
 	## 如果舞王被魅惑
 	is_call_be_hypno = is_hypnotized
-	call_deferred(&"init_anim_speed_dance", curr_animation_origin_speed, animation_curr_speed, jackson_init_random_speed)
+	animation_origin_speed = curr_animation_origin_speed
+	_summon_speed = Vector2(animation_curr_speed, jackson_init_random_speed)
 
 ## 重写舞王初始方法，ready调用
 func _init_dance():
@@ -29,7 +32,8 @@ func _init_dance():
 		jackson_manager = SceneRegistry.JACKSON_MANAGER.instantiate()
 		add_child(jackson_manager)
 		dancer_id = 0
-		jackson_manager.zombie_dancers[0] = self
+		jackson_manager.curr_master_id = dancer_id
+		jackson_manager.zombie_dancers[dancer_id] = self
 		state_machine.jackson_manager = jackson_manager
 		if is_independent_reinforcement:
 			state_machine.init_state(JacksonStateMachine.E_JacksonStatus.Enter)
@@ -51,8 +55,6 @@ func _init_dance():
 		state_machine.change_jackson_anim_status(
 				JacksonStateMachine.E_JacksonStatus.Enter, state_machine.judge_curr_status())
 
-	if is_call_be_hypno:
-		be_hypno()
 
 ## 召唤伴舞初始化时重置动画播放速度, 舞王管理器调用
 func init_anim_speed_dance(curr_animation_origin_speed, curr_speed, jackson_init_random_speed):
@@ -66,6 +68,8 @@ func init_anim_speed_dance(curr_animation_origin_speed, curr_speed, jackson_init
 ## 随机初始化角色速度,继承重写
 func init_random_speed():
 	if is_call:
+		if not influence_speed_factors.has(E_Influence_Speed_Factor.InitRandomSpeed):
+			init_anim_speed_dance(animation_origin_speed, _summon_speed.x, _summon_speed.y)
 		return
 	super()
 
@@ -91,9 +95,13 @@ func jackson_be_hypno():
 	jackson_manager = SceneRegistry.JACKSON_MANAGER.instantiate()
 	state_machine.jackson_manager = jackson_manager
 	add_child(jackson_manager)
-	jackson_manager.zombie_dancers[0] = self
+	# The new solo formation owns slot zero, regardless of the former slot.
+	dancer_id = 0
+	jackson_manager.curr_master_id = dancer_id
+	jackson_manager.zombie_dancers[dancer_id] = self
 
 	jackson_manager.start_anim()
 	jackson_manager.init_anim_speed(animation_origin_speed, influence_speed_factors[E_Influence_Speed_Factor.InitRandomSpeed])
 	jackson_manager.is_hypnotized = true
+	sync_dance_movement()
 	#print("舞王或伴舞被魅惑")

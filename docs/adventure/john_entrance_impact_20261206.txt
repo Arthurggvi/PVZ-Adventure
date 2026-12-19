@@ -1,0 +1,24 @@
+John reused gravity landing, 2026-12-06 follow-up
+
+User scope: leave the four-skill deck gravity selection and damage unchanged; fix the missing attack on the entrance and reused active landing animations.
+
+Audit:
+- Factory invokes play_spawn_entrance only for count_as_new. Restored bosses do not replay an entrance.
+- JohnPresentation sampled the original gravity clip at source time 8.94..13.50 but omitted action_started/finished/cancelled; Legacy suppressed stomp_impact when entrance was true. Both facts independently prevented the combat adapter from applying a hit.
+- Phase-two four deliberate gravity strikes already invoke transition_combat.strike -> Gravity.impact. Regular phase-two echo strikes already use the same impact resolver. Do not add second receipts.
+- Phase-two earthbreaker contact is already routed by the previous round.
+- Death airborne landing and posthumous blast are distinct death presentation/terminal cleanup paths; no new attacks by dead bosses. Pure almanac/show actor retains visuals only.
+
+Implementation:
+- Reverted previous gravity choose priority block completely; original choose and impact bodies unchanged.
+- Entrance joins the common action lifecycle and emits its own entrance_impact at the original source-time 9.70 (entrance elapsed .76), using the existing generation/cancel guards.
+- The combat adapter freezes the standard battle context and resolves the exact current root ground cell at landing. No random selection or relocation. Reuses native center crush, 3x3 damage, 5x5 stun and defensive rules.
+- Shared scheduler excludes entrance from four-skill counts and leaves original cooldown behavior unchanged. Asset-preparation failures report the real action rather than its resource alias.
+- No second timer, no additional VFX, no hit during flight, no forced nearest-cell fallback.
+
+Tests:
+- Native isolated formal Furnace board via the original factory and actual animation clock, fixed 60 Hz simulation, headless (not visual certification).
+- 14 assertions passed: no pre-impact damage, starts at zero, native cue, central native crush, adjacent 4000->2000 HP, outside unaffected, single lifecycle, no repeated damage, no teleport, no skill count, context release, cancel safe, cancel context release, show-only no damage.
+- Log C:/Dev/PvZ/review/john-ground-20261206/entrance-impact.log, errors=[], exit 0.
+- Isolation uses the previous test-only shadow project with a separate writer port and new APPDATA; production save gate and running game untouched.
+- Phase-two full cinematic inspected in source but not replayed in this follow-up. No Android visual/performance validation. No commit or package.

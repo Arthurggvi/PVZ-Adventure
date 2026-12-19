@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "head": "5f79f07091a8df84081fab3f1e643f49d9228dec",
+  "menu_fingerprint": "25a3d8e3b9da47095aee9fed57d7054e17fb3e0d23059326f2a18e49ebfe65ec",
+  "crowd_fingerprint": "da7fe0c54b742c8508993cf499a724579bf4561f78dfef44fed495416bad4d4e",
+  "summary": {
+    "menu": {
+      "repeats": 3,
+      "frame_ms": {
+        "p50": 0.684,
+        "p95": 1.375,
+        "p99": 1.988,
+        "max": 3.466
+      },
+      "process_ms": {
+        "p50": 2.602,
+        "p95": 178.855,
+        "p99": 184.771,
+        "max": 184.771
+      },
+      "physics_ms": {
+        "p50": 0.06,
+        "p95": 1.287,
+        "p99": 1.287,
+        "max": 1.287
+      },
+      "draw_calls": {
+        "p50": 42.0,
+        "p95": 42.0,
+        "p99": 42.0,
+        "max": 42
+      },
+      "peak_max": {
+        "buffer_bytes": 51219272.0,
+        "collision_pairs": 0.0,
+        "nodes": 231.0,
+        "objects": 3934.0,
+        "resources": 1511.0,
+        "static_bytes": 309553602.0,
+        "texture_bytes": 120997289.0,
+        "video_bytes": 172216561.0
+      }
+    },
+    "crowd_150": {
+      "repeats": 3,
+      "frame_ms": {
+        "p50": 18.703,
+        "p95": 20.532,
+        "p99": 22.336,
+        "max": 24.826
+      },
+      "process_ms": {
+        "p50": 20.241,
+        "p95": 43.002,
+        "p99": 43.002,
+        "max": 43.002
+      },
+      "physics_ms": {
+        "p50": 2.011,
+        "p95": 2.875,
+        "p99": 2.875,
+        "max": 2.875
+      },
+      "draw_calls": {
+        "p50": 288.0,
+        "p95": 288.0,
+        "p99": 288.0,
+        "max": 288
+      },
+      "peak_max": {
+        "buffer_bytes": 74663040.0,
+        "collision_pairs": 150.0,
+        "nodes": 21319.0,
+        "objects": 33663.0,
+        "resources": 2581.0,
+        "static_bytes": 430045052.0,
+        "texture_bytes": 90394827.0,
+        "video_bytes": 165057867.0
+      }
+    },
+    "crowd_300": {
+      "repeats": 3,
+      "frame_ms": {
+        "p50": 39.963,
+        "p95": 46.565,
+        "p99": 47.999,
+        "max": 48.126
+      },
+      "process_ms": {
+        "p50": 41.426,
+        "p95": 75.972,
+        "p99": 75.972,
+        "max": 75.972
+      },
+      "physics_ms": {
+        "p50": 4.105,
+        "p95": 4.232,
+        "p99": 4.232,
+        "max": 4.232
+      },
+      "draw_calls": {
+        "p50": 438.0,
+        "p95": 438.0,
+        "p99": 438.0,
+        "max": 438
+      },
+      "peak_max": {
+        "buffer_bytes": 74663040.0,
+        "collision_pairs": 300.0,
+        "nodes": 36881.0,
+        "objects": 55135.0,
+        "resources": 2581.0,
+        "static_bytes": 518715984.0,
+        "texture_bytes": 90394827.0,
+        "video_bytes": 165057867.0
+      }
+    },
+    "crowd_60": {
+      "repeats": 3,
+      "frame_ms": {
+        "p50": 7.12,
+        "p95": 9.091,
+        "p99": 9.792,
+        "max": 10.287
+      },
+      "process_ms": {
+        "p50": 9.562,
+        "p95": 486.3,
+        "p99": 519.759,
+        "max": 519.759
+      },
+      "physics_ms": {
+        "p50": 0.866,
+        "p95": 1.068,
+        "p99": 1.068,
+        "max": 1.068
+      },
+      "draw_calls": {
+        "p50": 198.0,
+        "p95": 198.0,
+        "p99": 198.0,
+        "max": 198
+      },
+      "peak_max": {
+        "buffer_bytes": 74663040.0,
+        "collision_pairs": 60.0,
+        "nodes": 11963.0,
+        "objects": 21175.0,
+        "resources": 2581.0,
+        "static_bytes": 377105564.0,
+        "texture_bytes": 90394827.0,
+        "video_bytes": 165057867.0
+      }
+    },
+    "empty": {
+      "repeats": 3,
+      "frame_ms": {
+        "p50": 0.967,
+        "p95": 1.571,
+        "p99": 2.065,
+        "max": 7.503
+      },
+      "process_ms": {
+        "p50": 2.377,
+        "p95": 12.76,
+        "p99": 12.76,
+        "max": 12.76
+      },
+      "physics_ms": {
+        "p50": 0.061,
+        "p95": 0.13,
+        "p99": 0.13,
+        "max": 0.13
+      },
+      "draw_calls": {
+        "p50": 138.0,
+        "p95": 138.0,
+        "p99": 138.0,
+        "max": 138
+      },
+      "peak_max": {
+        "buffer_bytes": 74663040.0,
+        "collision_pairs": 0.0,
+        "nodes": 5680.0,
+        "objects": 12581.0,
+        "resources": 2358.0,
+        "static_bytes": 325180023.0,
+        "texture_bytes": 85245585.0,
+        "video_bytes": 159908625.0
+      }
+    }
+  },
+  "environment": {
+    "adapter": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "engine": {
+      "build": "official",
+      "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (official)",
+      "timestamp": 0
+    },
+    "physics_hz": 60,
+    "renderer": "gl_compatibility",
+    "seed": 20261124,
+    "viewport": "(1066, 600)",
+    "window_seconds": 5.0
+  },
+  "runs": [
+    {
+      "mode": "menu",
+      "repeat": 1,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "menu": {
+          "max": 2.409,
+          "p50": 0.67,
+          "p95": 1.114,
+          "p99": 1.719
+        }
+      },
+      "released": {
+        "nodes": 59.0,
+        "video_bytes": 77594604,
+        "static_bytes": 267378675.0
+      }
+    },
+    {
+      "mode": "menu",
+      "repeat": 2,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "menu": {
+          "max": 3.908,
+          "p50": 0.684,
+          "p95": 1.375,
+          "p99": 1.988
+        }
+      },
+      "released": {
+        "nodes": 59.0,
+        "video_bytes": 79724796,
+        "static_bytes": 267378787.0
+      }
+    },
+    {
+      "mode": "menu",
+      "repeat": 3,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "menu": {
+          "max": 3.466,
+          "p50": 0.751,
+          "p95": 1.535,
+          "p99": 2.251
+        }
+      },
+      "released": {
+        "nodes": 59.0,
+        "video_bytes": 79724796,
+        "static_bytes": 267769655.0
+      }
+    },
+    {
+      "mode": "crowd",
+      "repeat": 1,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "crowd_150": {
+          "max": 21.725,
+          "p50": 18.809,
+          "p95": 20.532,
+          "p99": 21.585
+        },
+        "crowd_300": {
+          "max": 48.126,
+          "p50": 41.553,
+          "p95": 46.565,
+          "p99": 47.999
+        },
+        "crowd_60": {
+          "max": 10.287,
+          "p50": 7.795,
+          "p95": 9.091,
+          "p99": 9.792
+        },
+        "empty": {
+          "max": 7.743,
+          "p50": 0.923,
+          "p95": 1.571,
+          "p99": 1.933
+        }
+      },
+      "released": {
+        "nodes": 30.0,
+        "video_bytes": 97361018,
+        "static_bytes": 276027592.0
+      }
+    },
+    {
+      "mode": "crowd",
+      "repeat": 2,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "crowd_150": {
+          "max": 36.306,
+          "p50": 18.703,
+          "p95": 22.66,
+          "p99": 32.147
+        },
+        "crowd_300": {
+          "max": 57.108,
+          "p50": 39.678,
+          "p95": 51.854,
+          "p99": 55.934
+        },
+        "crowd_60": {
+          "max": 19.39,
+          "p50": 7.12,
+          "p95": 11.058,
+          "p99": 17.009
+        },
+        "empty": {
+          "max": 7.503,
+          "p50": 0.993,
+          "p95": 1.785,
+          "p99": 2.728
+        }
+      },
+      "released": {
+        "nodes": 30.0,
+        "video_bytes": 86710058,
+        "static_bytes": 276027032.0
+      }
+    },
+    {
+      "mode": "crowd",
+      "repeat": 3,
+      "exit": 0,
+      "ok": true,
+      "frame_ms": {
+        "crowd_150": {
+          "max": 24.826,
+          "p50": 18.696,
+          "p95": 20.506,
+          "p99": 22.336
+        },
+        "crowd_300": {
+          "max": 44.453,
+          "p50": 39.963,
+          "p95": 42.211,
+          "p99": 43.845
+        },
+        "crowd_60": {
+          "max": 9.796,
+          "p50": 7.048,
+          "p95": 8.427,
+          "p99": 9.337
+        },
+        "empty": {
+          "max": 3.265,
+          "p50": 0.967,
+          "p95": 1.556,
+          "p99": 2.065
+        }
+      },
+      "released": {
+        "nodes": 30.0,
+        "video_bytes": 82449674,
+        "static_bytes": 276026176.0
+      }
+    }
+  ]
+}

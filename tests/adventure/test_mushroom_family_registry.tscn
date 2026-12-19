@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/test_mushroom_family_registry.gd" id="1"]
+
+[node name="MushroomFamilyRegistryTest" type="Node"]
+script = ExtResource("1")

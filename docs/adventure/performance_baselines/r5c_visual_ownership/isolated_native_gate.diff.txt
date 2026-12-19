@@ -1,0 +1,118 @@
+--- a/scripts/character/character_000_base.gd
++++ b/scripts/character/character_000_base.gd
+@@ -80 +80,5 @@
+-var is_hypno:bool = false
++var is_hypno:bool = false:
++	set(value):
++		if value != is_hypno:
++			require_native_visual(&"hypno")
++		is_hypno = value
+@@ -153 +157,5 @@
+-@export var is_death:=false
++@export var is_death:=false:
++	set(value):
++		if value != is_death:
++			require_native_visual(&"death")
++		is_death = value
+@@ -155 +163,5 @@
+-@export var is_idle := true
++@export var is_idle := true:
++	set(value):
++		if value != is_idle:
++			require_native_visual(&"idle")
++		is_idle = value
+@@ -160,0 +173,7 @@
++## R5-C 隔离验证：视觉所有权必须在原生状态修改前同步交还。
++signal native_visual_required(reason: StringName)
++
++func require_native_visual(reason: StringName) -> void:
++	if native_visual_required.has_connections():
++		native_visual_required.emit(reason)
++
+@@ -170,0 +190,2 @@
++	if direction_x != direction_x_root:
++		require_native_visual(&"direction")
+@@ -177,0 +199,2 @@
++	if direction_x != direction_x_body:
++		require_native_visual(&"body_direction")
+@@ -267,0 +291,2 @@
++	if value <= 0.0:
++		require_native_visual(&"hard_control")
+@@ -421,0 +447 @@
++	require_native_visual(&"bullet_hit")
+--- a/scripts/character/zombie/zombie_000_base.gd
++++ b/scripts/character/zombie/zombie_000_base.gd
+@@ -155,0 +156,2 @@
++		if value != curr_be_attack_status:
++			require_native_visual(&"attack_status")
+@@ -160 +162,5 @@
+-var curr_zombie_row_type:CharacterRegistry.ZombieRowType=CharacterRegistry.ZombieRowType.Land
++var curr_zombie_row_type:CharacterRegistry.ZombieRowType=CharacterRegistry.ZombieRowType.Land:
++	set(value):
++		if value != curr_zombie_row_type:
++			require_native_visual(&"row_type")
++		curr_zombie_row_type = value
+@@ -201,0 +208,2 @@
++		if value != is_attack:
++			require_native_visual(&"attack")
+@@ -204 +212,5 @@
+-@export var is_swimming := false
++@export var is_swimming := false:
++	set(value):
++		if value != is_swimming:
++			require_native_visual(&"swimming")
++		is_swimming = value
+@@ -212,0 +225,2 @@
++		if value != is_bomb_death:
++			require_native_visual(&"bomb_death")
+@@ -499,0 +514 @@
++	require_native_visual(&"death_capture")
+@@ -518,0 +534 @@
++	require_native_visual(&"death_capture")
+@@ -797,0 +814 @@
++		require_native_visual(&"butter_head") # before reading live head position
+--- a/scripts/character/components/hp_component/component_hp.gd
++++ b/scripts/character/components/hp_component/component_hp.gd
+@@ -202,0 +203,2 @@
++		if value != curr_hp and is_instance_valid(owner_character):
++			owner_character.require_native_visual(&"body_hp")
+--- a/scripts/character/components/hp_component/component_hp_zombie.gd
++++ b/scripts/character/components/hp_component/component_hp_zombie.gd
+@@ -150,0 +151,2 @@
++		if value != curr_hp_armor1 and is_instance_valid(owner_character):
++			owner_character.require_native_visual(&"armor_hp")
+@@ -165,0 +168,2 @@
++		if value != curr_hp_armor2 and is_instance_valid(owner_character):
++			owner_character.require_native_visual(&"armor_hp")
+@@ -337,0 +342,2 @@
++	if raw_damage > 0 and not is_death:
++		owner_character.require_native_visual(&"resolved_hit")
+--- a/scripts/character/components/body_character.gd
++++ b/scripts/character/components/body_character.gd
+@@ -11,0 +12,6 @@
++## R5-C 隔离验证：所有涉及原生视觉副本/身体偏移/材质的操作先交还姿态。
++func _require_original_pose(reason: StringName) -> void:
++	var actor: Character000Base=get_parent() as Character000Base
++	if is_instance_valid(actor):
++		actor.require_native_visual(reason)
++
+@@ -38,0 +45 @@
++	_require_original_pose(&"relocation")
+@@ -45,0 +53 @@
++	_require_original_pose(&"lift")
+@@ -91,0 +100 @@
++	_require_original_pose(&"revival")
+@@ -171,0 +181 @@
++	_require_original_pose(&"tint")
+@@ -179,0 +190 @@
++	_require_original_pose(&"environment")
+@@ -259,0 +271 @@
++	_require_original_pose(&"material")
+@@ -286,0 +299 @@
++	_require_original_pose(&"mask")
+@@ -307,0 +321 @@
++	_require_original_pose(&"flatten")
+--- a/scripts/character/components/component_move.gd
++++ b/scripts/character/components/component_move.gd
+@@ -299,0 +300 @@
++	owner_zombie.require_native_visual(&"forced_motion")

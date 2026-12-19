@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/adventure/carnival_battle.tscn" id="Battle"]
+[ext_resource type="Script" path="res://scripts/adventure/carnival/encore.gd" id="Rehearsal"]
+
+[node name="CarnivalEncore" instance=ExtResource("Battle")]
+script = ExtResource("Rehearsal")

@@ -18,11 +18,14 @@ var _travel: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2
 var _direction: Array[Vector2] = [Vector2.DOWN, Vector2.DOWN, Vector2.DOWN, Vector2.DOWN]
 ## 贴地风的归一化循环距离。
 var _drift: float = 0.0
+## 仅用于落雪覆盖率的表现增益；不向物理通道回写。
+var _visual_snow_gain := 1.0
 ## 每层雪花每个方向的哈希周期格数，须与着色器一致。
 const GRID_PERIOD: float = 128.0
 
 ## 以 [param game] 的实际棋盘及 [param backdrop] 的世界范围装配；[param profile] 只提供颜色。
 func configure(game: MainGameManager, backdrop: Sprite2D, profile: SnowVisualProfile) -> void:
+	_visual_snow_gain = profile.visual_snow_gain
 	var bounds: Rect2 = (backdrop.get_global_transform() * backdrop.get_rect()).grow(18.0) # 扩到地板上缘和右侧预览画幅。
 	var last_lane: Array[PlantCell] = game.board.row_cells(game.board.extent.x - 1) # 最下行现有交互几何。
 	var first_lane: Array[PlantCell] = game.board.row_cells(0) # 顶边用于将远景雾限制在雪线附近。
@@ -45,6 +48,11 @@ func configure(game: MainGameManager, backdrop: Sprite2D, profile: SnowVisualPro
 	var shader := load("res://shaders/weather/snow_atmosphere.gdshader") as Shader # 只在雪山打开时载入。
 	_air = _plane(-9, shader, bounds, false)
 	_near = _plane(4, shader, bounds, true)
+	var foot_rows := PackedFloat32Array() # 平原雪带的脚部纵深基线，取自实际攻击行。
+	for lane: BoardLaneDefinition in game.board.lanes:
+		foot_rows.append(lane.spawn_position.y)
+	while foot_rows.size() < 8:
+		foot_rows.append(-2000.0)
 	for plane: ColorRect in [_air, _near]: # 两个实例的材质各自持有参数。
 		var material := plane.material as ShaderMaterial # 供本场气候更新的可变材质。
 		material.set_shader_parameter("bottom_band", band)
@@ -52,6 +60,11 @@ func configure(game: MainGameManager, backdrop: Sprite2D, profile: SnowVisualPro
 		material.set_shader_parameter("slope_heights", heights)
 		material.set_shader_parameter("ridge_y", top_cell.get_global_rect().position.y)
 		material.set_shader_parameter("haze_color", profile.haze_color)
+		material.set_shader_parameter("open_ground_drift",profile.open_ground_drift)
+		material.set_shader_parameter("foot_rows_a",Vector4(foot_rows[0],foot_rows[1],foot_rows[2],foot_rows[3]))
+		material.set_shader_parameter("foot_rows_b",Vector4(foot_rows[4],foot_rows[5],foot_rows[6],foot_rows[7]))
+		material.set_shader_parameter("horizon_haze",profile.horizon_haze)
+		material.set_shader_parameter("horizon_y",bounds.position.y+18.0+(bounds.size.y-36.0)*profile.horizon_uv_y)
 
 ## 创建世界跟随的半透明面；[param order] 为现有背景与卡槽之间的层号。
 ## [param shader] 为共享程序，[param bounds] 为世界范围，[param near_layer] 选择稀疏近雪。
@@ -109,7 +122,8 @@ func _upload(plane: ColorRect, channels: Vector3, weather: Vector4, first: int, 
 	var dir_b: Vector2 = _direction[first + 1] # 第二层的实际运动轴。
 	material.set_shader_parameter("flake_travel", Vector4(a.x, a.y, b.x, b.y))
 	material.set_shader_parameter("flake_direction", Vector4(dir_a.x, dir_a.y, dir_b.x, dir_b.y))
-	material.set_shader_parameter("snow_sample", channels)
+	var visual := Vector3(clampf(channels.x*_visual_snow_gain,0.0,1.0),channels.y,channels.z) # 与积雪模拟独立。
+	material.set_shader_parameter("snow_sample", visual)
 	material.set_shader_parameter("storm_weather", weather)
 	material.set_shader_parameter("fine_world_snow", high_quality)
 	material.set_shader_parameter("drift_phase", _drift)

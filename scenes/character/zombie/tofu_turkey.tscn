@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_000_base.tscn" id="Base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/tofu_turkey.gd" id="Actor"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/tofu_turkey_visual.tscn" id="Visual"]
+[ext_resource type="Script" path="res://scripts/character/components/anim_component/component_anim_player.gd" id="Animator"]
+[ext_resource type="Script" path="res://scripts/character/components/attack_behavior_component/component_attack_tofu_turkey.gd" id="Attack"]
+[ext_resource type="Script" path="res://scripts/resources/resource_body_change.gd" id="Change"]
+[ext_resource type="Script" path="res://scripts/character/components/charred_component/component_charred.gd" id="Charred"]
+
+[sub_resource type="CapsuleShape2D" id="Hitbox"]
+radius = 17.0
+height = 48.0
+
+[sub_resource type="RectangleShape2D" id="BiteReach"]
+size = Vector2(18, 8)
+
+[node name="TofuTurkey" instance=ExtResource("Base")]
+script = ExtResource("Actor")
+zombie_type = 45
+random_speed_range = Vector2(1, 1)
+
+[node name="TofuTurkeyVisual" parent="Body/BodyCorrect" index="0" instance=ExtResource("Visual")]
+scale = Vector2(-1, 1)
+
+[node name="HeadAnchor" type="Marker2D" parent="Body/BodyCorrect" index="1"]
+position = Vector2(-18, -35)
+
+[node name="AnimComponent" parent="." index="2"]
+script = ExtResource("Animator")
+animation_player_path = NodePath("../Body/BodyCorrect/TofuTurkeyVisual/AnimationPlayer")
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([0])
+body_change = Array[ExtResource("Change")]([null])
+
+[node name="HpComponent" parent="." index="4"]
+position = Vector2(0, -44)
+max_hp = 110
+
+[node name="CharredComponent" parent="." index="5"]
+script = ExtResource("Charred")
+
+[node name="AttackComponent" parent="." index="6"]
+script = ExtResource("Attack")
+init_attack_value_per_min = 120
+
+[node name="Area2d" parent="AttackComponent/DetectComponent" index="0"]
+position = Vector2(0, -25)
+
+[node name="CollisionShape2D" parent="AttackComponent/DetectComponent/Area2d" index="0"]
+position = Vector2(-12, 0)
+shape = SubResource("BiteReach")
+
+[node name="MoveComponent" parent="." index="7"]
+move_mode = 1
+ori_speed = 105.0
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetection" index="0"]
+position = Vector2(0, -24)
+shape = SubResource("Hitbox")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxReal" index="0"]
+position = Vector2(0, -24)
+shape = SubResource("Hitbox")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetectionOnAttack" index="0"]
+position = Vector2(0, -24)
+shape = SubResource("Hitbox")

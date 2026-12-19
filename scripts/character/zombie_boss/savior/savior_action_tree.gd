@@ -186,6 +186,7 @@ func _can_start(actor: Member) -> bool:
 func _is_alive(actor: Member) -> bool:
 	return is_instance_valid(actor) and actor.is_inside_tree() and not actor.is_death and not actor.is_queued_for_deletion()
 
-## [param actor] 的阶段由真实半血分裂和存活分身决定。
+## [param actor] 提供当前的阶段和本遭遇的间隔减量。
 func _interval(actor: Member) -> float:
-	return PRAYER_SECONDS.y if actor.boss_phase >= 2 else PRAYER_SECONDS.x
+	var seconds: float = PRAYER_SECONDS.y if actor.boss_phase >= 2 else PRAYER_SECONDS.x # 当前阶段的基础间隔。
+	return seconds - actor.skill_float("prayer_interval_reduction", 0.0)

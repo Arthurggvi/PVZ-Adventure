@@ -1,8 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://ba2vcncmrkykj"]
+[gd_scene load_steps=10 format=3 uid="uid://ba2vcncmrkykj"]
 
-[ext_resource type="PackedScene" uid="uid://cit8bsc5op7f0" path="res://scenes/bullet/bullet_000_linear_base.tscn" id="1_db74q"]
-[ext_resource type="Script" uid="uid://c7bv1alkdp20n" path="res://scripts/bullet/bullet_008_star.gd" id="2_cyj1w"]
-[ext_resource type="Texture2D" uid="uid://dreggrqvdh5x6" path="res://assets/image/projectile/Projectile_star.png" id="2_iiikx"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_008_star_flight.tscn" id="1_db74q"]
+[ext_resource type="Script" uid="uid://cvceclk845gf4" path="res://scripts/bullet/component/movement/bullet_movement_linear.gd" id="2_move"]
 [ext_resource type="Texture2D" uid="uid://bmqp4pihrelkm" path="res://assets/image/particles/bullet/Star_splats.png" id="3_hbw56"]
 [ext_resource type="Script" uid="uid://b8deeas2k62vb" path="res://scripts/fx/bullet_effect/bullet_effect_001_norm.gd" id="3_oss8m"]
 [ext_resource type="Texture2D" uid="uid://d3dop6rp8kn7b" path="res://assets/image/particles/bullet/Star_particles.png" id="4_oss8m"]
@@ -30,19 +29,16 @@ scale_curve = SubResource("CurveTexture_pddgq")
 anim_offset_max = 1.0
 
 [node name="Bullet008Star" instance=ExtResource("1_db74q")]
-script = ExtResource("2_cyj1w")
-bullet_type = 8
-is_rotate = true
 
-[node name="BulletBody" parent="Body" index="0"]
-texture = ExtResource("2_iiikx")
-
-[node name="BulletEffect" parent="." index="2"]
+[node name="BulletEffect" type="Node2D" parent="." index="2"]
+visible = false
 script = ExtResource("3_oss8m")
 
 [node name="Splats" type="Sprite2D" parent="BulletEffect" index="0"]
 texture = ExtResource("3_hbw56")
 hframes = 4
+
+[node name="AllParticles2D" type="Node2D" parent="BulletEffect" index="1"]
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="BulletEffect/AllParticles2D" index="0"]
 material = SubResource("CanvasItemMaterial_cyj1w")
@@ -52,3 +48,6 @@ texture = ExtResource("4_oss8m")
 one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_oyxs8")
+
+[node name="MovementComponent" type="Node2D" parent="." index="4"]
+script = ExtResource("2_move")

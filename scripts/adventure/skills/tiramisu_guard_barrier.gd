@@ -2,10 +2,8 @@
 extends FriendlyBattleBarrier
 class_name TiramisuGuardBarrier
 
-## 屏障在未破裂时持续的游戏秒数。
-const DURATION: float = 20.0
-## 植物生命组件的独立百分比减伤来源。
-const PLANT_REDUCTION: float = 0.70
+## 本次施放冻结的全场减伤比例，按原有来源登记。
+var _plant_reduction: float = 0.30
 ## 实际屏障横截面宽度，单位为世界像素。
 const WALL_WIDTH: float = 84.0
 ## 命中音最短间隔，杂兵在多行同时啃咬时只发出一声清晰撞击。
@@ -28,7 +26,7 @@ var _plants: Dictionary[int, Plant000Base] = {}
 ## 仍在订阅种植事件的棋盘格。
 var _cells: Array[PlantCell] = []
 ## 剩余保护时间，单位为游戏秒。
-var _remaining: float = DURATION
+var _remaining: float = 10.0
 ## 下一个撞击音可以播放前的游戏秒数。
 var _impact_wait: float = 0.0
 ## 待消费的命中纵坐标；未知时使用屏障中央。
@@ -36,9 +34,13 @@ var _contact_y: float = INF
 ## 实际扣血与视觉演出的单向边界。
 var _visual: Visual
 
-## 入树前绑定 [param battle]，在 [param world_x] 立盾并依据 [param bounds] 覆盖全部行。
-func prepare(battle: RepeaterShotContext, world_x: float, bounds: Rect2) -> void:
+## 入树前绑定 [param battle]、实际范围 [param bounds] 及按等级冻结的 [param health]、[param duration]、[param reduction]。
+func prepare(battle: RepeaterShotContext, world_x: float, bounds: Rect2, health: int, duration: float, reduction: float) -> void:
 	_battle = battle
+	_remaining = duration
+	_plant_reduction = reduction
+	var hp: HpComponent = get_node("HpComponent") as HpComponent # 真实生命池只在入树前配置一次。
+	hp.set_spawn_max_health(health)
 	_wall = Rect2(world_x - WALL_WIDTH * 0.5, bounds.position.y - 45.0, WALL_WIDTH, bounds.size.y + 57.0)
 	process_mode = Node.PROCESS_MODE_ALWAYS # 暂停仍可释放已结算战斗，时钟在暂停期间冻结。
 
@@ -110,7 +112,7 @@ func _protect_cell(cell: PlantCell) -> void:
 		var id: int = plant.get_instance_id() # 使用实例 ID 区分同格新旧植物。
 		if not _plants.has(id):
 			_plants[id] = plant
-			plant.hp_component.damage_reduction.set_source(get_instance_id(), PLANT_REDUCTION)
+			plant.hp_component.damage_reduction.set_uncapped_source(get_instance_id(), _plant_reduction)
 
 ## 停止监听新植物，撤销本次施放留在生命组件上的减伤。
 func _release_protection() -> void:
@@ -120,7 +122,7 @@ func _release_protection() -> void:
 	_cells.clear()
 	for plant: Plant000Base in _plants.values(): # 已经释放的植物没有需要撤销的组件。
 		if is_instance_valid(plant) and is_instance_valid(plant.hp_component):
-			plant.hp_component.damage_reduction.set_source(get_instance_id(), 0.0)
+			plant.hp_component.damage_reduction.set_uncapped_source(get_instance_id(), 0.0)
 	_plants.clear()
 
 ## [param amount] 是实际生命损失。受击音受总频率限制，涟漪保留每行碰撞信息。

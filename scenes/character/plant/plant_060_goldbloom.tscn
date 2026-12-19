@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/plant/plant_000_base.tscn" id="Plant"]
+[ext_resource type="Script" path="res://scripts/character/plant/plant_060_goldbloom.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/character/plant/goldbloom_visual.tscn" id="Visual"]
+[ext_resource type="Script" path="res://scripts/character/components/anim_component/component_anim_player.gd" id="Animator"]
+[ext_resource type="Script" path="res://scripts/character/components/goldbloom_sun_component.gd" id="Producer"]
+[ext_resource type="Script" path="res://scripts/util/speed_timer.gd" id="Timer"]
+
+[node name="Plant060GoldBloom" node_paths=PackedStringArray("node2d_detect_in_slope") instance=ExtResource("Plant")]
+script = ExtResource("Behavior")
+plant_type = 60
+random_speed_range = Vector2(1, 1)
+node2d_detect_in_slope = [NodePath("HurtBoxComponent/HurtBoxDetection")]
+
+[node name="GoldBloomVisual" parent="Body/BodyCorrect" index="0" instance=ExtResource("Visual")]
+
+[node name="SunOrigin" type="Marker2D" parent="Body/BodyCorrect" index="1"]
+position = Vector2(0, -60)
+
+[node name="AnimComponent" parent="." index="2"]
+script = ExtResource("Animator")
+animation_player_path = NodePath("../Body/BodyCorrect/GoldBloomVisual/AnimationPlayer")
+
+[node name="HpComponent" parent="." index="3"]
+max_hp = 100
+
+[node name="CreateSunComponent" type="Node2D" parent="." node_paths=PackedStringArray("marker_2d_create_sun")]
+script = ExtResource("Producer")
+sun_value = 75
+marker_2d_create_sun = NodePath("../Body/BodyCorrect/SunOrigin")
+remaining_sun_on_zombie_mode = 0
+
+[node name="CreateSunTimer" type="Timer" parent="CreateSunComponent"]
+script = ExtResource("Timer")
+one_shot = true

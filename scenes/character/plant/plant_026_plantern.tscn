@@ -139,19 +139,19 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("10_4prwg")]([SubResource("Resource_v0wv6")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_q37s8")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_at01j")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 1.0
 
-[node name="FogClearerComponent" type="Node2D" parent="." index="10"]
+[node name="FogClearerComponent" type="Node2D" parent="." index="9"]
 unique_name_in_owner = true
 script = ExtResource("13_r1rn4")
 

@@ -31,6 +31,7 @@ func add_card(plant_type: Variant, stars: Variant = 0) -> String:
 	_state.cards[card_uid] = card
 	_state.card_order_uids.append(card_uid)
 	_state.next_card_id += 1
+	notify_cards_changed()
 	_state.discover_character("plant", card.plant_type)
 	return card_uid
 
@@ -41,11 +42,20 @@ func remove_card(uid: String) -> bool:
 	_state.card_order_uids.erase(uid)
 	while _state.selected_card_uids.has(uid):
 		_state.selected_card_uids.erase(uid)
+	notify_cards_changed()
 	return true
+
+## 直接修改真实卡片星级或转职的事务在正式提交后调用；回滚不会降低修订号。
+func notify_cards_changed() -> void:
+	_state.card_revision += 1
 
 ## 返回 [param uid] 的数据副本；不存在时返回空字典。
 func get_card(uid: String) -> Dictionary:
 	return _state.cards[uid].to_dict() if _state.cards.has(uid) else {}
+
+## 与 list_cards 共用顺序表，仅检查是否存在候选卡时不为整份背包生成副本。
+func has_cards() -> bool:
+	return not _state.card_order_uids.is_empty()
 
 ## 返回所有卡的独立字典列表，不向外暴露可写卡对象。
 func list_cards() -> Array[Dictionary]:
@@ -67,7 +77,9 @@ func set_card_order(uids: Array[String]) -> bool:
 		if not _state.cards.has(uid) or seen.has(uid):
 			return false
 		seen[uid] = true
-	_state.card_order_uids = uids.duplicate()
+	if _state.card_order_uids != uids:
+		_state.card_order_uids = uids.duplicate()
+		notify_cards_changed()
 	return true
 
 ## 背包拖拽将单卡插入目标序位，其他卡平移；仅移动引用，不改变出战历史。

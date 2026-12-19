@@ -62,7 +62,7 @@ func _on_smash(target: Character000Base) -> void:
         # 优先以仍有效的下砸目标定位爆炸，否则使用巨人前方的原生偏移。
         var origin: Vector2 = (
             target.global_position if is_instance_valid(target)
-            else _giant.global_position + Vector2(-65, 0))
+            else _giant.global_position + Vector2(-65 * _giant.direction_x_root, 0))
         queue_tier_explosion(origin, _giant.lane, _blast, _profile)
     _giant.throw_smash_imps(_each_smash_imps)
 
@@ -72,14 +72,26 @@ func _on_death() -> void:
         return
     if not is_instance_valid(_giant) or not is_instance_valid(Global.main_game):
         return
-    var grid: Array[Array] = Global.main_game.plant_cell_manager.all_plant_cells # 当前战场的种植格。
-    var lane: int = _giant.lane # 只处理巨人所在行。
-    if lane < 0 or lane >= grid.size():
+    var board: BoardRuntime = Global.main_game.board
+    var lane: int = _giant.lane
+    if board == null:
+        return
+    if _giant.is_hypno:
+        var width: float = board.cell_width_at(_giant.global_position, lane)
+        if width <= 0.0:
+            return
+        var scope: CombatHitScope = CombatHitScope.for_plant_attack(_giant, CombatHitScope.PlantImpact.CRUSH)
+        for target: Zombie000Base in Global.main_game.zombie_manager.all_zombies_2d[lane].duplicate():
+            if not is_instance_valid(target) or target.is_death or not scope.permits_target(target):
+                continue
+            var forward: float = (target.global_position.x - _giant.global_position.x) * -_giant.direction_x_root
+            if forward >= -width * 0.5 and forward <= width * 1.8:
+                target.be_attacked_bullet(1800, BulletRegistry.AttackMode.Penetration, true, true, 0, -1, null, scope)
         return
     var seen: Dictionary[int, bool] = {} # 记录已压扁植物，避免多格占位重复处理。
     var crush: CombatHitScope = CombatHitScope.for_plant_attack(_giant, CombatHitScope.PlantImpact.CRUSH) # 亡语仍按原生区域碾压处理。
-    for cell: PlantCell in grid[lane]: # 逐格判断原有的身下及前方覆盖范围。
-        if not is_instance_valid(cell):
+    for cell: PlantCell in board.row_cells(lane):
+        if not board.contains_cell(cell):
             continue
         var span: float = cell.size.x # 使用实际格宽换算压扁距离。
         var behind: bool = cell.global_position.x <= _giant.global_position.x + span * 0.5 # 后侧半格边界。

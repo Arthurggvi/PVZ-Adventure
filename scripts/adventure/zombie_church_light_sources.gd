@@ -57,17 +57,22 @@ static func sample_plantern_lights(board: BoardRuntime) -> Array[Light]:
 		for plant: Plant000Base in cell.living_plants(): # 包含叠种，排除已死亡的灯。
 			if not plant is Plant026Plantern or plant.plant_cell != cell:
 				continue
-			var light := Light.new() # 灯罩位置与实际暖光衰减一致。
-			light.anchor = plant.lantern_face
-			light.id = light.anchor.get_instance_id()
-			light.offset = LANTERN_GLASS_CENTER
-			light.radius = radius
-			light.reach = radius * Light.EDGE_MARGIN
-			light.tone = LightField.Tone.WARM
-			light.seed = float(light.id % 997) / 997.0
+			var light: Light = make_plantern_light(plant.lantern_face, radius) # 与转职光环共用真实暖光。
 			if light.refresh_center():
 				lights.append(light)
 	return lights
+
+## [param anchor] 为实际灯罩，[param radius] 为本战场世界半径；教堂及转职共享同一光场标定。
+static func make_plantern_light(anchor: Node2D, radius: float) -> Light:
+	var light := Light.new() # 保留原生玻璃中心、衰减及固定光缘扰动。
+	light.anchor = anchor
+	light.id = anchor.get_instance_id()
+	light.offset = LANTERN_GLASS_CENTER
+	light.radius = radius
+	light.reach = radius * Light.EDGE_MARGIN
+	light.tone = LightField.Tone.WARM
+	light.seed = float(light.id % 997) / 997.0
+	return light
 
 ## 返回 [param cells] 的平均格宽，兼容不同形状的棋盘。
 static func _cell_span(cells: Array[PlantCell]) -> float:

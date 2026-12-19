@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RiftProgressionRules" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/run/rift_progression_rules.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_progression_profile.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_difficulty_profile.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_growth_profile.gd" id="4"]
+
+[sub_resource type="Resource" id="Difficulty"]
+script = ExtResource("3")
+body_factor = 1.0
+armor_factor = 1.0
+boss_factor = 1.0
+spawn_time_factor = 1.0
+
+[sub_resource type="Resource" id="Growth"]
+script = ExtResource("4")
+clear_sun = 100
+xp_factor = 1.0
+
+[sub_resource type="Resource" id="Baseline"]
+script = ExtResource("2")
+difficulty = SubResource("Difficulty")
+growth = SubResource("Growth")
+
+[resource]
+script = ExtResource("1")
+experience_thresholds = Array[int]([20, 45, 80, 120, 170, 230])
+baseline = SubResource("Baseline")

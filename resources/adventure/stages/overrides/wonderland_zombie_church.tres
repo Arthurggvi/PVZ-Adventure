@@ -9,9 +9,11 @@
 [ext_resource type="AudioStream" path="res://resources/adventure/audio/zombie_church_boss.mp3" id="boss"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="encounter"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/stage_event_definition.gd" id="event"]
-[ext_resource type="Resource" path="res://resources/adventure/drops/zombie_island/fallen_camp/boss.tres" id="reward"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/zombie_church/boss.tres" id="reward"]
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_zombie_church_normal.tres" id="normal_waves"]
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_zombie_church_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/zombie_church/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/zombie_church/nightmare.tres" id="MainlineNightmareDrops"]
 
 [sub_resource type="Resource" id="ChurchEnvironment"]
 script = ExtResource("environment")
@@ -27,7 +29,7 @@ script = ExtResource("encounter")
 encounter_id = &"wonderland.zombie_church.nightmare.savior"
 boss_type = 5
 timing = 4
-wave = 100
+wave = 50
 require_defeat = true
 natural_waves = 1
 summon_rule = 2
@@ -35,10 +37,10 @@ wait_for_death_presentation = true
 summon_while_paused = 1
 summon_end = 1
 summon_interval_seconds = 22.0
-summon_count = 18
-max_alive_periodic_summons = 30
+summon_count = 6
+max_alive_periodic_summons = 12
 summon_zombie_weights = Dictionary[int, int]({1: 1})
-summon_tier_weights = Dictionary[StringName, int]({&"tier4": 1})
+summon_tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
 [sub_resource type="Resource" id="NormalRelight"]
 script = ExtResource("event")
@@ -46,10 +48,14 @@ event_id = &"wonderland.zombie_church.normal.relight_statues"
 trigger = 11
 order = 0
 repeat_rule = 2
+relight_pause_at_final_flag = true
 action = 3
 action_zombie_type = 28
-action_tier_id = &"elite"
-action_count = 5
+action_tier_id = &"veteran"
+action_count = 3
+action_statue_live_cap = 5
+action_statue_lane_cap = 2
+relight_after_first_wave = true
 
 [sub_resource type="Resource" id="NightmareRelight"]
 script = ExtResource("event")
@@ -57,21 +63,14 @@ event_id = &"wonderland.zombie_church.nightmare.relight_statues"
 trigger = 11
 order = 1
 repeat_rule = 2
+relight_pause_at_final_flag = true
 action = 3
 action_zombie_type = 28
-action_tier_id = &"tier4"
-action_count = 5
-
-[sub_resource type="Resource" id="SaviorReward"]
-script = ExtResource("event")
-event_id = &"wonderland.zombie_church.nightmare.savior.defeat_drops"
-trigger = 9
-order = 0
-repeat_rule = 1
-encounter_id = &"wonderland.zombie_church.nightmare.savior"
-boss_exit_reason = 2
-action = 5
-action_drop_table = ExtResource("reward")
+action_tier_id = &"elite"
+action_count = 4
+action_statue_live_cap = 7
+action_statue_lane_cap = 2
+relight_after_first_wave = true
 
 [resource]
 script = ExtResource("override")
@@ -86,4 +85,6 @@ additional_normal_events = Array[ExtResource("event")]([SubResource("NormalRelig
 replace_nightmare_bosses = true
 nightmare_bosses = Array[ExtResource("encounter")]([SubResource("SaviorEncounter")])
 replace_nightmare_events = true
-nightmare_events = Array[ExtResource("event")]([SubResource("NightmareRelight"), SubResource("SaviorReward")])
+nightmare_events = Array[ExtResource("event")]([SubResource("NightmareRelight"), ExtResource("reward")])
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

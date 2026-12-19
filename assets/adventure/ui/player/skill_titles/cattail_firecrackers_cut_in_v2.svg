@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="776" height="340" viewBox="0 0 388 170">
+  <title>新春爆竹</title>
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="12" y1="14" x2="30" y2="112">
+      <stop stop-color="#fff8cc"/>
+      <stop offset=".44" stop-color="#ffd49f"/>
+      <stop offset=".63" stop-color="#ff825b"/>
+      <stop offset="1" stop-color="#e74c6e"/>
+    </linearGradient>
+    <g id="strokes" fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+      <path transform="translate(13 18) skewX(-8)" d="M14 34.5L38 31.8 M22 23L27.6 31 M18 39.8L21.2 51.2 M37.2 37.1L32.4 50.3 M11.6 53.8L42 51.2 M10 72.3L42 68.8 M26.8 57.4L27.6 101.4L22 104.9L18 101.4 M23.6 75.8L12.4 93.4 M31.6 76.7L39.6 89 M72.4 25.7L51.6 35.4L50 60L46 84.6L38 100.5 M50 59.1L80.4 55.6 M64.4 60L63.6 104"/>
+      <path transform="translate(104 18) skewX(-8)" d="M16.4 30.1L69.2 27.4 M19.6 43.3L64.4 40.6 M11.6 58.2L74.8 53.8 M48.4 21.3L41.2 43.3L29.2 60.9L10 75.8 M50 48.6L62.8 63.5L79.6 72.3 M25.2 71.4L59.6 68.8L59.6 101.4L25.2 103.1L25.2 71.4 M26.8 85.5L58 83.8"/>
+      <path transform="translate(195 18) skewX(-8)" d="M7.6 47.7L12.4 60 M25.2 45.9L20.4 59.1 M17.2 30.1L16.4 66.2L12.4 87.3L6 101.4 M18 67.9L27.6 89 M36.4 25.7L74.8 23.9L74 45.9L36.4 46.8L36.4 25.7 M38 36.2L73.2 35.4 M36.4 57.4L74.8 54.7 M43.6 47.7L43.6 65.3 M65.2 46.8L65.2 64.4 M29.2 67L80.4 63.5 M45.2 67L39.6 79.4L30 86.4 M64.4 66.2L71.6 76.7L81.2 83.8 M56.4 71.4L56.4 99.6L50.8 105.8L46 102.2 M43.6 82L48.4 89 M68.4 80.2L63.6 87.3 M40.4 91.7L33.2 99.6 M65.2 93.4L77.2 99.6"/>
+      <path transform="translate(286 18) skewX(-8)" d="M27.6 23.9L19.6 41.5L8.4 53.8 M20.4 40.6L41.2 37.1 M30 38L28.4 85.5L23.6 100.5 M62.8 22.2L54 39.8L46 51.2 M54.8 40.6L78 37.1 M69.2 39.8L67.6 94.3L63.6 101.4L54 100.5"/>
+    </g>
+  </defs>
+  <path d="M17 51 33 25 25 47Z M104 134 114 140 99 150Z M207 31 220 19 216 37Z M350 139 373 127 366 138Z" fill="#ffd099"/>
+  <path d="M7 84 18 79 M367 43 381 38 M278 145 288 141" stroke="#fff1b6" stroke-width="2.2" stroke-linecap="round"/>
+  <use xlink:href="#strokes" x="1.7" y="6" stroke="#32122e" stroke-width="16"/>
+  <use xlink:href="#strokes" y="2.6" stroke="#9a3452" stroke-width="14"/>
+  <use xlink:href="#strokes" stroke="#32122e" stroke-width="12"/>
+  <use xlink:href="#strokes" stroke="#ffefd8" stroke-width="9.2"/>
+  <use xlink:href="#strokes" stroke="url(#face)" stroke-width="7.6"/>
+</svg>

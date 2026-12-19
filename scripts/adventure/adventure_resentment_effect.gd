@@ -20,6 +20,10 @@ static func apply_to(target: Character000Base, on_kill: Callable = Callable()) -
 func _tick_seconds() -> float:
 	return 1.0
 
+## [param max_hp] 为最大本体生命；缠怨固定上限，不随巨人血量无限膨胀。
+func _base_tick_damage(max_hp: int) -> int:
+	return mini(15, roundi(float(max_hp) * 0.002))
+
 ## 初次激活只重置视觉相位，纯视觉不改变攻击节拍。
 func _on_effect_started() -> void:
 	_visual_time = 0.0
@@ -27,7 +31,7 @@ func _on_effect_started() -> void:
 ## [param delta] 为可暂停的战斗秒数；先让统一父类结算生命周期和伤害，再更新明度。
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if not is_effect_active() or not is_instance_valid(_target.body):
+	if not is_effect_active() or not is_instance_valid(_target.body) or not _target.phase_allows_hit():
 		return
 	_visual_time += delta
 	var wave: float = 0.5 - 0.5 * cos(_visual_time * TAU / PULSE_SECONDS) # 正弦曲线平滑连接黑与白。

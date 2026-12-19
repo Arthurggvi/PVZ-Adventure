@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RiftEnemyAffixCatalog" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/battle/rift_enemy_affix_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+definitions = {
+"blink": {"name":"闪现","description":"登场时向植物方向传送4格；备战显示实际落点。","effect":"entry_shift","value":4},
+"sanctuary": {"name":"庇护","description":"登场后5秒伤害无敌，仍可被合法控制。","effect":"entry_immunity","value":5},
+"vanguard": {"name":"先锋","description":"登场后前5秒移速+100%。","effect":"entry_haste","value":2},
+"breakthrough": {"name":"破阵","description":"首次实际啃咬尝试的伤害×5。","effect":"first_bite","value":5},
+"arrival_freeze": {"name":"降临","description":"登场时冻结周围3×3区域植物3秒。","effect":"entry_freeze","value":3},
+"zeal": {"name":"狂热","description":"每次登场后真实敌方友军阵亡，移速累计+20%。","effect":"death_move","value":0.2},
+"martyr": {"name":"殉爆","description":"真实死亡时3×3范围爆炸，对植物造成3000点伤害。","effect":"death_blast","value":3000},
+"bequest": {"name":"遗赠","description":"死亡时附近两格内友军恢复20%最大生命。","effect":"death_heal","value":0.2},
+"split": {"name":"分裂","description":"死亡时在原攻防行、原位置生成两只一阶普通僵尸，不继承词条。","effect":"death_spawn","value":2},
+"blood_rage": {"name":"血怒","description":"每次登场后真实友军阵亡，啃咬伤害累计+25%。","effect":"death_bite","value":0.25},
+"hardened": {"name":"硬化","description":"单次本体实际承伤不超过最大生命10%，不限制防具损失。","effect":"body_cap","value":0.1},
+"barrier": {"name":"屏障","description":"前五次有效伤害各降至1点，之后消失。","effect":"hit_barrier","value":5},
+"blast_resist": {"name":"抗爆","description":"实际范围及溅射伤害降低75%，直击不受该减伤。","effect":"area_reduction","value":0.75},
+"purge": {"name":"净化","description":"每5秒清除自身可解除负面状态。","effect":"purge_interval","value":5},
+"regen": {"name":"再生","description":"每秒通过原生治疗恢复最大生命3%。","effect":"regen_fraction","value":0.03},
+"leech": {"name":"嗜血","description":"实际啃咬造成的真实血池损失的50%转化为自身治疗。","effect":"bite_leech","value":0.5},
+"legion": {"name":"军团","description":"两格内每名其他活友军提供10%减伤，最多60%。","effect":"legion_reduction","value":0.1},
+"commander": {"name":"指挥官","description":"两格内其他活友军的移动及攻击行动速度+30%，同种光环不叠加。","effect":"command_rate","value":1.3},
+"medic": {"name":"医疗兵","description":"每3秒为两格内其他活友军治疗其最大生命10%。","effect":"medic_heal","value":0.1},
+"suppression": {"name":"压制","description":"一格内植物实际攻击冷却及攻击动作速度×0.5，同种光环不叠加。","effect":"suppress_rate","value":0.5}
+}

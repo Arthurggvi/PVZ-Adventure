@@ -1,0 +1,40 @@
+## 有限Windows开发候选；正式/无头/安卓默认无路径、无资源、无控制器。
+extends RefCounted
+const R4=preload("res://scripts/adventure/zombie_baked_catalog.gd")
+const ROOT: String="res://tools/performance/r5_proxy_lab/verified_pose/"
+
+static func enabled() -> bool:
+	return OS.get_name()=="Windows" and not OS.has_feature("template") \
+		and DisplayServer.get_name()!="headless" and OS.get_cmdline_user_args().has("--r5g-proxy")
+
+## [param r4_paths] 已由原阶段规划核准的R4路径；只附加可证明来源的配方包。
+static func paths(r4_paths: PackedStringArray) -> PackedStringArray:
+	var out:=PackedStringArray()
+	if not enabled():return out
+	var entries: Dictionary=verified_entries()
+	for identity: String in entries:
+		var row: Dictionary=entries[identity]
+		if r4_paths.has(row.source_path):out.append(row.path)
+	return out
+
+## 仅在加载准备边界校验；不在出生/重入调用，不缓存资源对象。
+static func verified_entries() -> Dictionary:
+	if not enabled():return {}
+	var parser:=JSON.new()
+	if not FileAccess.file_exists(ROOT+"manifest.json") or parser.parse(FileAccess.get_file_as_string(ROOT+"manifest.json"))!=OK:return {}
+	var data: Variant=parser.data
+	if not data is Dictionary or data.get("schema")!=1 or not data.get("sources") is Dictionary or not data.get("entries") is Dictionary:return {}
+	for source: Variant in data.sources:
+		if not source is String or not source.begins_with("res://") or not FileAccess.file_exists(source) or FileAccess.get_sha256(source)!=data.sources[source]:return {}
+	var out: Dictionary={}
+	for identity: String in data.entries:
+		if identity not in ["1","3","5","7","8"]:continue
+		var row: Variant=data.entries[identity]
+		if not row is Dictionary or row.get("path")!=ROOT+identity+"_tier5.res" or not row.get("bytes") is float:continue
+		if row.bytes<=0 or row.bytes>2*1024*1024 or not FileAccess.file_exists(row.path) or FileAccess.get_sha256(row.path)!=row.get("sha256"):continue
+		var species: int=int(identity)
+		var scene: String=CharacterRegistry.ZombieInfo[species][CharacterRegistry.ZombieInfoAttribute.ZombieScenes]
+		var source: Dictionary=R4.entry(species,&"tier5",scene)
+		if source.is_empty() or source.path!=row.get("source_path") or source.sha256!=row.get("source_sha"):continue
+		out[identity]=row
+	return out

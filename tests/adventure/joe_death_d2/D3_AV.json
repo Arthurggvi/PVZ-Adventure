@@ -1,0 +1,50 @@
+{
+  "final": {
+    "duration": 27.6,
+    "frames": 828,
+    "launch": 13.85,
+    "main": 20.4,
+    "peak_dbfs": -7.314925670623779,
+    "clipped_samples": 0,
+    "rms_dbfs": {
+      "prelaunch": -59.22999954223633,
+      "launch": -20.209999084472656,
+      "premain": -60.810001373291016,
+      "main": -16.040000915527344
+    },
+    "files": {
+      "Joe_D3_Choreography_Phase2_Full.mp4": {
+        "bytes": 23866785,
+        "sha256": "db06ec591b552c22b0b69ad1c0bfca96aa2fa1541620795eb221e136bd37e60b"
+      },
+      "Joe_D3_Choreography_Phase2_Mobile.mp4": {
+        "bytes": 2742556,
+        "sha256": "29f25a9b7eccf56952811894f2a9cce7f9c2a4ca9b9774dda61c8d5a607ef1fa"
+      }
+    }
+  },
+  "local": {
+    "duration": 16.6,
+    "frames": 498,
+    "launch": 8.15,
+    "main": 11.6,
+    "peak_dbfs": -7.048079490661621,
+    "clipped_samples": 0,
+    "rms_dbfs": {
+      "prelaunch": -57.459999084472656,
+      "launch": -21.34000015258789,
+      "premain": -58.209999084472656,
+      "main": -16.280000686645508
+    },
+    "files": {
+      "Joe_D3_Choreography_Phase1_Full.mp4": {
+        "bytes": 15692349,
+        "sha256": "a537cd4e60c24e3b9470d851fd413dac7b6ec850f595fd99759d3473cedb999f"
+      },
+      "Joe_D3_Choreography_Phase1_Mobile.mp4": {
+        "bytes": 1779355,
+        "sha256": "0748679427ea7cd164b5d8b6ae19f00d60623b49d6d5ea43de31ca350fc4f4e0"
+      }
+    }
+  }
+}

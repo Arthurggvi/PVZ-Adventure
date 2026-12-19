@@ -11,8 +11,7 @@ func _initialize() -> void:
 ## [param name] 保存实际合成画面；[param small] 仅在视频帧写出前等比缩放。
 func capture(name: String, small: bool=false) -> void:
 	await process_frame
-	for pass_index in range(4): # 主线程显式推进已有四层真实GPU合成，避免等候桌面自动交换缓冲。
-		RenderingServer.force_draw(false,0.0)
+	await RenderingServer.frame_post_draw # 等待该帧路由重绑、依赖绘制及完成世代。
 	var image: Image=host.output_view.get_texture().get_image()
 	if small:
 		image.resize(1066,600,Image.INTERPOLATE_LANCZOS)
@@ -35,7 +34,6 @@ func _run() -> void:
 	display.texture=host.output_view.get_texture()
 	display.size=Vector2(1066,600)
 	root.add_child(display)
-	RenderingServer.render_loop_enabled=false
 	evidence.api=host.effects.describe()
 	var neutral: Dictionary=host.effects.snapshot() # 官方默认，后续案例只改内存。
 	# 1. 高亮切换不改变当前入口/锁定信息，hover控制器不复制业务。

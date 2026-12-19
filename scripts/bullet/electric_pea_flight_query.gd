@@ -9,8 +9,6 @@ const CONTACT_STEPS: int = 16
 ## 原版 ground_zombies 与 off_ground_zombies 对应正常、跳跃及空中状态。
 const TARGET_STATES: int = Zombie000Base.E_BeAttackStatusZombie.IsNorm \
 	| Zombie000Base.E_BeAttackStatusZombie.IsJump | Zombie000Base.E_BeAttackStatusZombie.IsSky
-## 战场节点独占的原始候选缓存；仅复用同一检测器、同一物理帧的重叠身份。
-const RAW_TARGET_CACHE_META: StringName = &"_electric_pea_raw_target_cache"
 ## 粗筛包围盒的世界像素余量；接触边缘仍交给原精确碰撞决定。
 const CONTACT_BOUNDS_EPSILON: float = 0.001
 ## 连续电球回调共用的查询数据，随战场释放。
@@ -21,12 +19,20 @@ const HIT_DEPTH_META: StringName = &"_electric_pea_hit_depth"
 const UNKNOWN_BOUNDS := Rect2(0.0, 0.0, -1.0, -1.0)
 ## 空间粗筛的桶宽，单位为世界像素。
 const BUCKET_SIZE: float = 80.0
+## 目标入桶时扩展的半径，仅供短距离扫掠用中心单桶查询。实际相交仍核对未扩展的原边界。
+const SHORT_PADDING: float = 24.0
 ## 超大形状、长扫掠及非常规坐标直接走顺序粗筛，避免创建大量格桶。
 const BUCKET_SPAN_LIMIT: int = 8
 ## 紧凑世界范围最多开这些复用桶，防止稀疏战场按空白区域分配内存。
 const DENSE_BUCKET_LIMIT: int = 256
+## 受击候选较少时，按原登记顺序检查已有包围盒，免除建桶、跨桶去重和排序。
+const DIRECT_SCAN_LIMIT: int = 32
 ## 单枚电球独占的原版方形碰撞框。
 var _probe := RectangleShape2D.new()
+
+## 只读共享本球已经配置的真实碰撞形状，火炬与受击几何一致。
+func probe_shape() -> Shape2D:
+	return _probe
 ## 当前扫掠的候选下标，结算前同步消费，下次粗筛时复用。
 var _nearby: Array[int] = []
 ## 是否已为某段轨迹计算纯数值扫掠包围盒；首次查询必须建立缓存。
@@ -67,6 +73,10 @@ class FlightCohort:
 	var targets: Array[Character000Base] = []
 	## 是否已对当前候选读取世界包围盒。
 	var sampled: bool = false
+	## 仅供同段连续放电使用的真实落点。命中资格、行覆盖和随机顺序均不在这里缓存。
+	var _bolt_positions := PackedVector2Array()
+	## 放电未发生时无需查找具名受击形状，尤其是没有目标靠近的弹幕。
+	var _bolt_sampled: bool = false
 	## 同一批次有第二次局部扫掠才构建桶，避免只用一次就被伤害回调使其失效。
 	var _queried_locally: bool = false
 	## 当前包围盒是否已登记到粗筛桶。
@@ -98,6 +108,22 @@ class FlightCohort:
 	func invalidate() -> void:
 		geometry_generation += 1
 		sampled = false
+		_bolt_sampled = false
+
+	## 返回与 [member targets] 一一对应的受击中心。读不到中心的目标用无穷表示。
+	## 换步、树序变化或同步回调都会使整批失效，不能持有到下一轮命中。
+	func bolt_positions() -> PackedVector2Array:
+		if not _bolt_sampled:
+			_bolt_positions.resize(targets.size())
+			for index: int in targets.size(): # 沿名册原序读取，保留僵王机甲与根节点的偏移。
+				var target: Variant = targets[index] # 角色可能已离场或还没有挂载受击盒。
+				if is_instance_valid(target) and is_instance_valid(target.hurt_box_component) \
+						and is_instance_valid(target.hurt_box_component.hurt_box_real):
+					_bolt_positions[index] = ElectricPeaFlightQuery.target_position(target)
+				else:
+					_bolt_positions[index] = Vector2.INF
+			_bolt_sampled = true
+		return _bolt_positions
 
 	## 对 [param bounds] 求包含其两端的世界桶范围；过长或异常的范围返回空矩形。
 	static func bucket_range(bounds: Rect2) -> Rect2i:
@@ -168,9 +194,9 @@ class FlightCohort:
 		var stride: int = _dense_cells.size.x # 零表示当前范围走稀疏桶。
 		var base: Vector2i = _dense_cells.position # 紧凑表的左上桶坐标。
 		for index: int in range(_bounds.size()): # 直接使用本批次的最新世界范围。
-			var world: Rect2 = _bounds[index] # 有限单形状按实际覆盖的桶登记。
-			var cells: Rect2i = bucket_range(world) # 有限单形状按实际覆盖的桶登记。
-			if not cells.has_area():
+			var world: Rect2 = _bounds[index] # 精确复核时使用原始边界。
+			var cells: Rect2i = bucket_range(world.grow(SHORT_PADDING)) # 短扫掠半径已经计入入桶范围。
+			if world.size.x < 0.0 or not cells.has_area() or (stride > 0 and not _dense_cells.encloses(cells)):
 				_overflow.append(index)
 				continue
 			for y: int in range(cells.position.y, cells.end.y): # 逐行登记世界受击范围。
@@ -192,8 +218,8 @@ class FlightCohort:
 		_dense_cells = Rect2i()
 		if not _bounded:
 			return
-		var first: Vector2 = (_minimum / BUCKET_SIZE).floor() # 与单目标桶范围保持相同取整。
-		var last: Vector2 = (_maximum / BUCKET_SIZE).floor() # 包含所有有限目标的最后一个桶。
+		var first: Vector2 = ((_minimum - Vector2.ONE * SHORT_PADDING) / BUCKET_SIZE).floor() # 与单目标桶范围保持相同取整。
+		var last: Vector2 = ((_maximum + Vector2.ONE * SHORT_PADDING) / BUCKET_SIZE).floor() # 包含所有有限目标的最后一个桶。
 		var extent: Vector2 = last - first + Vector2.ONE # 转换为整数桶之前先限制范围。
 		if maxf(absf(first.x), absf(first.y)) > 1000000000.0 \
 				or maxf(absf(last.x), absf(last.y)) > 1000000000.0 \
@@ -209,6 +235,18 @@ class FlightCohort:
 		for slot: int in range(mini(previous, count)): # 不读取未使用的槽位或此前的索引。
 			_dense_buckets[slot].clear()
 
+	## 在 [param start] 与 [param finish] 两端足够远时提前排除整段。
+	## [param query] 提供当前矩形探针大小，额外一像素覆盖边界容差和棋盘坐标的浮点舍入。
+	func outside_segment(start: Vector2, finish: Vector2, query: ElectricPeaFlightQuery) -> bool:
+		if not sampled or not _bounded:
+			return false
+		var size: Vector2 = query._probe.size # 兼容形状在发射后被更新的情况。
+		var margin: float = maxf(size.x, size.y) * 0.5 + 1.0 # 仅在常规棋盘尺度使用快速排除。
+		return (maxf(start.x, finish.x) + margin < _minimum.x or minf(start.x, finish.x) - margin > _maximum.x \
+			or maxf(start.y, finish.y) + margin < _minimum.y or minf(start.y, finish.y) - margin > _maximum.y) \
+			and start.abs().max(finish.abs()).length_squared() < 1.0e12 and margin <= 1000000.0
+
+
 	## 将可能接触 [param bounds] 的有序角色下标写入 [param nearby]；未知几何始终保留。
 	func collect_overlaps(bounds: Rect2, nearby: Array[int]) -> void:
 		if not sampled:
@@ -219,7 +257,14 @@ class FlightCohort:
 			var end: Vector2 = bounds.end # 严格分离才排除，贴着范围边界仍继续检查。
 			if end.x < _minimum.x or end.y < _minimum.y or bounds.position.x > _maximum.x or bounds.position.y > _maximum.y:
 				return
-		var cells: Rect2i = bucket_range(bounds) # 矩形较大时顺序访问现有几何。
+		var cells := Rect2i() # 小批次与超大扫掠直接顺序检查。
+		if _bounds.size() > DIRECT_SCAN_LIMIT:
+			var center: Vector2 = bounds.get_center() # 两个半径均留一像素浮点误差，超常尺寸沿用整段覆盖。
+			if maxf(bounds.size.x, bounds.size.y) <= (SHORT_PADDING - 1.0) * 2.0 \
+					and maxf(absf(center.x), absf(center.y)) <= 1000000.0:
+				cells = Rect2i(Vector2i((center / BUCKET_SIZE).floor()), Vector2i.ONE)
+			else:
+				cells = bucket_range(bounds)
 		if not cells.has_area() or not _queried_locally:
 			_queried_locally = _queried_locally or cells.has_area()
 			for index: int in range(_bounds.size()): # 不因大扫掠漏掉任何已登记目标。
@@ -265,7 +310,7 @@ func _init(size_multiplier: float = 1.0) -> void:
 	_probe.size = Vector2.ONE * HALF_SIZE * 2.0 * size_multiplier
 
 
-## 从 [param game] 的原始全局重叠区域取敌人，避开全局检测器默认不含跳跃状态的预筛选。
+## 从 [param game] 的战场名册取敌人，使用本弹实际状态掩码。
 ## 同物理帧只缓存原始身份；每次调用仍由 [method can_hit] 生成独立资格快照，命中回调不会扩充本轮候选。
 static func all_targets(game: MainGameManager) -> Array[Character000Base]:
 	var result: Array[Character000Base] = [] # 当前查询独占候选列表。
@@ -275,52 +320,13 @@ static func all_targets(game: MainGameManager) -> Array[Character000Base]:
 	return result
 
 
-## 返回 [param game] 本物理步只读共享的原始身份。资格与几何由使用者即时核对。
+## 战场原始身份由同一名册提供；电球保留自己的连续碰撞和几何批次。
 static func raw_targets(game: MainGameManager) -> Array[Character000Base]:
-	if not is_instance_valid(game) or not is_instance_valid(game.detect_component_global):
-		return []
-	var detect: DetectComponent = game.detect_component_global # 缓存按当前检测器身份隔离，替换后立即重建。
-	if Engine.is_in_physics_frame():
-		var frame: int = Engine.get_physics_frames() # 重叠列表随物理步刷新，不跨物理帧复用。
-		var detector_id: int = detect.get_instance_id() # 同场景内替换检测器时使旧缓存失效。
-		var cache: Dictionary = game.get_meta(RAW_TARGET_CACHE_META, {}) # 缓存随原战场节点一起释放。
-		if int(cache.get("frame", -1)) == frame and int(cache.get("detector_id", 0)) == detector_id:
-			return cache["targets"]
-		var candidates: Array[Character000Base] = _raw_targets(detect) # 刷新当前检测器的原始身份。
-		game.set_meta(RAW_TARGET_CACHE_META, {"frame": frame, "detector_id": detector_id, "targets": candidates})
-		return candidates
-	# 非物理调用不假定重叠刷新阶段，直接读取当前列表。
-	return _raw_targets(detect)
+	return game.plant_target_query.field(game) if is_instance_valid(game) else []
 
-
-## 从 [param detect] 读取去重的原始角色身份，不冻结存活、魅惑或受击状态；返回数组仅供内部只读共享。
-static func _raw_targets(detect: DetectComponent) -> Array[Character000Base]:
-	var result: Array[Character000Base] = [] # 当前物理步检测器提供的原始角色集合。
-	var seen: Dictionary[int, bool] = {} # 同一僵王或角色的多个区域只登记一次。
-	for ray: Area2D in detect.all_ray_area: # 使用全局原始阵营层，不改共享状态掩码。
-		if not is_instance_valid(ray):
-			continue
-		for area: Area2D in ray.get_overlapping_areas(): # 全局区域已经覆盖当前战场。
-			if not is_instance_valid(area) or not is_instance_valid(area.owner):
-				continue
-			var target: Character000Base = area.owner as Character000Base # 梯子等非角色对象不进入电击候选。
-			if not is_instance_valid(target) or seen.has(target.get_instance_id()):
-				continue
-			seen[target.get_instance_id()] = true
-			result.append(target)
-	return result
-
-
-## 返回 [param target] 是否仍为原版电球可攻击的敌方目标，排除水下、地下和魅惑对象。
+## 当前真实受击资格仍需逐次核对；黑白相位与退场不能借用旧重叠结果。
 static func can_hit(target: Character000Base) -> bool:
-	if not is_instance_valid(target) or target.is_death or target.is_hypno \
-			or target.is_queued_for_deletion() or not target.is_inside_tree() \
-			or not is_instance_valid(target.hurt_box_component) or not target.hurt_box_component.is_enabling:
-		return false
-	if target is Zombie000Base:
-		return (target.curr_be_attack_status & TARGET_STATES) != 0
-	return (target is ZB000Base or target is EnemyStructureBase) \
-		and target.character_init_type == Character000Base.E_CharacterInitType.IsNorm
+	return DetectComponent.ActiveQuery.eligible(target,TARGET_STATES)
 
 
 ## 返回 [param target] 的真实受击中心，兼容根节点远离机甲的僵王。
@@ -346,7 +352,7 @@ func begin_projectile_candidates(game: MainGameManager, source: Node2D,
 	if cohort == null or cohort.container_id != container.get_instance_id():
 		cohort = FlightCohort.new()
 		cohort.container_id = container.get_instance_id()
-		container.child_order_changed.connect(cohort.invalidate)
+		ProjectileRuntime.watch_order(container, cohort.invalidate)
 		game.set_meta(COHORT_META, cohort)
 	var frame: int = Engine.get_physics_frames() # 新物理步允许敌人及棋盘完成新位移。
 	var source_index: int = source.get_index() # 当前直接兄弟下标，容器变化后必须重新采样。
@@ -358,10 +364,8 @@ func begin_projectile_candidates(game: MainGameManager, source: Node2D,
 	cohort.frame = frame
 	cohort.priority = source.process_physics_priority
 	cohort.next_index = source_index + 1
-	cohort.next_id = 0
 	cohort.source_id = source.get_instance_id()
-	if cohort.next_index < container.get_child_count():
-		cohort.next_id = container.get_child(cohort.next_index).get_instance_id()
+	cohort.next_id = ProjectileRuntime.native_id_at(container, cohort.next_index)
 	return cohort
 
 
@@ -536,6 +540,8 @@ func _shape_fraction(shape: Shape2D, transform: Transform2D) -> float:
 
 ## [param plant] 使用 [param detect] 查询同行前方可见敌人；僵王由真实重叠定位。
 static func has_forward_target(plant: Plant000Base, detect: DetectComponent) -> bool:
+	if detect.uses_active_scope():
+		return not detect.active_candidates(true).is_empty()
 	var screen: Rect2 = plant.get_canvas_transform().affine_inverse() * plant.get_viewport_rect() # 镜头移动时仍按实际可见战场索敌。
 	for target: Character000Base in detect.get_all_enemy_can_be_attacked(): # 组件已完成同行与状态筛选。
 		if not ElectricPeaFlightQuery.can_hit(target):

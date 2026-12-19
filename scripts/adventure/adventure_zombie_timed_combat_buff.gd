@@ -2,6 +2,8 @@
 extends Node
 class_name AdventureZombieTimedCombatBuff
 
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
+
 const NODE_NAME := "AdventureTimedCombatBuff"
 var _zombie: Character000Base
 var _bite: Array[Dictionary] = []
@@ -18,18 +20,26 @@ static func _for(target: Character000Base) -> AdventureZombieTimedCombatBuff:
     return current
 
 ## [param target] 获得 [param multiplier] 倍、持续 [param duration] 秒的啃咬增益；[param tier_owned] 显式标记自身等阶来源。
-static func grant_bite(target: Character000Base, multiplier: float, duration: float, tier_owned: bool = false) -> void:
-    if not is_instance_valid(target) or target.is_death or target.is_hypno \
+static func grant_bite(target: Character000Base, multiplier: float, duration: float, tier_owned: bool = false,
+        source: Character000Base = null) -> void:
+    if not is_instance_valid(target) or target.is_death \
             or multiplier <= 1.0 or duration <= 0.0:
+        return
+    if is_instance_valid(source):
+        if not FactionRules.are_allies(source, target):
+            return
+    elif target.is_hypno:
         return
     _for(target)._add_bite(multiplier, duration, tier_owned)
 
 ## 为 [param target] 授予 [param duration] 秒免疫；[param retain_on_hypno] 独立控制换阵营后的保留。
 ## [param tier_owned] 明确标记目标自身的等阶能力，沉默时遮蔽免疫并暂停剩余时间。
 static func grant_immunity(target: Character000Base, duration: float,
-        retain_on_hypno: bool = false, tier_owned: bool = false) -> void:
+        retain_on_hypno: bool = false, tier_owned: bool = false, source: Character000Base = null) -> void:
     if not is_instance_valid(target) or target.is_death or duration <= 0.0 \
-            or (target.is_hypno and not retain_on_hypno):
+            or (target.is_hypno and not retain_on_hypno and not is_instance_valid(source)):
+        return
+    if is_instance_valid(source) and not FactionRules.are_allies(source, target):
         return
     _for(target)._add_immunity(duration, retain_on_hypno, tier_owned)
 
@@ -124,12 +134,14 @@ func _on_tier_changed(_active: bool) -> void:
     _sync()
 
 func _on_hypno() -> void:
-    _bite.clear()
+    for i in range(_bite.size() - 1, -1, -1):
+        if not bool(_bite[i].get("tier_owned", false)):
+            _bite.remove_at(i)
     for i in range(_immunity.size() - 1, -1, -1):
         if not bool(_immunity[i].get("retain", false)):
             _immunity.remove_at(i)
     _sync()
-    set_process(not _immunity.is_empty())
+    set_process(not _bite.is_empty() or not _immunity.is_empty())
 
 ## 捕获 [param source] 在此刻的全部计时战斗增益，记录与旧个体互不共享。
 static func capture(source: Zombie000Base) -> Dictionary:

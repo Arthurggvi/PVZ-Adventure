@@ -65,7 +65,7 @@ func corn_at(address: Vector2i, choices: Array[int]) -> Plant035CornPult:
 	var profile := PlantSpawnProfile.create(card.to_dict(), AdventureResearchBattleEffects.new()) # 应用数值与转职事件。
 	var plant := game.board.cell_at(address).create_plant(CORN, false, false, false, false, profile) as Plant035CornPult # 正常占位。
 	if check(is_instance_valid(plant), "create corn on live board"):
-		plant.attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+		plant.attack_component.bullet_attack_cd_timer.manual_paused = true
 	return plant
 
 ## 从 [param plant] 的真正离手入口向 [param target] 发起 [param butter] 指示的这一次原生投掷。
@@ -89,43 +89,45 @@ func clear_corn(runtime: Node) -> void:
 ## PopCap+绿色食品共七枚，空袭每枚六跳，真实邻格与毒层分别验证。
 func _green_air() -> void:
 	seed(325)
-	var plant: Plant035CornPult = corn_at(Vector2i(4, 2), [0, 2, 4, 6]) # 帽子、七粒与中毒叠加。
+	var plant: Plant035CornPult = corn_at(Vector2i(4, 2), [0, 2, 4, 6]) # PopCap、绿色食品与中毒叠加。
 	var primary: Zombie000Base = spawn(Vector2i(4, 5)) # 单次空袭中心。
 	var near: Zombie000Base = spawn(Vector2i(5, 6)) # 3×3的实际斜对角。
 	var far: Zombie000Base = spawn(Vector2i(4, 7)) # 离中心两列，不参与这一场雨。
 	await wait_frames(4)
 	var runtime: Node = CornBattle.for_battle(game) # 读取完整弹幕而非只看可见粒子。
-	check(is_instance_valid(plant._popcap_hat) and plant._popcap_hat.get_parent().name == &"Anim_face",
-		"transparent hat is mounted to the animated head")
-	if is_instance_valid(plant._popcap_hat):
-		check((plant._popcap_hat.texture as AtlasTexture).atlas.get_width() <= 384, "hat limits imported texture size, with full-resolution source retained")
+	var hat := plant.get_node_or_null(^"Body/BodyCorrect/Anim_face/CornDetectiveHat") as Sprite2D # 四转的侦探帽覆盖 PopCap 帽的原有位置。
+	check(hat != null and not plant.has_node(^"Body/BodyCorrect/Anim_face/PopCapHat"),
+		"rank four mounts only the detective hat to the animated head")
+	if hat != null:
+		check(hat.texture.get_width() <= 384, "detective hat uses the compact promotion accessory atlas")
 	check(plant.attack_component.p_butter == 0.0, "green removes butter from the animation lottery")
 	fire_corn(plant, primary, true)
 	var shot: RepeaterShotContext = RepeaterShotContext.from_plant(plant) # 这张卡固定的原生伤害倍率。
 	check(runtime._heap.size() == 7 and runtime._heap.all(func(item: CornBattle.Drop) -> bool:
-		return item.kind == CornBattle.Kind.RAID and item.damage == shot.scaled_damage(40) and item.poison),
+		return item.kind == CornBattle.Kind.RAID and item.damage in [shot.scaled_damage(5), shot.scaled_damage(1)] and item.poison),
 		"green and PopCap produce seven strengthened air strikes and no butter")
 	var lock_set: Dictionary[int, bool] = {} # 数量足够时应该尽量锁不同活敌。
 	for item: CornBattle.Drop in runtime._heap: # 读取实际锁定资格。
-		if is_instance_valid(item.target):
-			lock_set[item.target.get_instance_id()] = true
+		if item.target_id != 0:
+			lock_set[item.target_id] = true
 	check(lock_set.size() == 3, "extra locks sample all available enemies before reusing a target")
 	clear_corn(runtime)
 	await wait_frames(2)
 	runtime.raid_locks(1)
-	var lock: int = runtime._raid_targets.find(primary) # 从真实候选中定位验证对象。
+	var primary_id: int = primary.get_instance_id() # 从实际缓存中定位验证目标的落点。
+	var lock := CornBattle.RaidLock.new(primary_id, runtime._raid_candidate_cells.get(primary_id, 0)) # 单次固定锁。
 	var point: Vector2 = primary.hurt_box_component.global_position # 保持与实际离手调用相同的参数。
 	var origin: Vector2 = plant.attack_component.markers_2d_bullet[0].global_position # 原生动画弹口。
-	runtime.launch(shot, CornBattle.Kind.RAID, primary, origin, point, primary.lane, 0.0, 25, true, false, 0.0, lock)
+	runtime.launch(shot, CornBattle.Kind.RAID, 0, origin, point, primary.lane, 0.0, 25, true, false, 0.0, lock)
 	await wait_frames(87)
 	var poison := primary.get_node_or_null(^"CornPoison") as CornPoison # 只为该目标创建一个节拍。
 	check(primary.hp_component.curr_hp == 30000 - 6 * 25 and near.hp_component.curr_hp == 30000 - 6 * 25 \
 		and far.hp_component.curr_hp == 30000, "one lock deals exactly six 3x3 kernel hits")
-	check(poison != null and poison.stacks == 6 and primary.body.change_color.has(BodyCharacter.E_ChangeColors.CornPoison),
-		"all six impacts stack one-percent poison and tint the target violet")
+	check(poison != null and poison.stacks == 5 and primary.body.change_color.has(BodyCharacter.E_ChangeColors.CornPoison),
+		"six impacts respect the five-stack 0.05 percent poison cap and tint the target violet")
 	plant.character_death_disappear()
 	await wait_frames(23)
-	check(primary.hp_component.curr_hp == 30000 - 6 * 25 - 1800, "poison ticks for six percent after the source leaves")
+	check(primary.hp_component.curr_hp == 30000 - 6 * 25 - 75, "five stacks tick once for 0.25 percent after the source leaves")
 	for target: Zombie000Base in [primary, near, far]: # 下一段使用相同棋盘但独立演员。
 		target.retire_from_battle()
 	clear_corn(runtime)
@@ -139,17 +141,17 @@ func _butter_and_gambler() -> void:
 	var outside: Zombie000Base = spawn(Vector2i(4, 5)) # 两种效果都不能越出范围。
 	side.global_position.x = plant.global_position.x - 145.0
 	await wait_frames(4)
-	check(plant._three_lane_target() == target, "butter-day automatically reaches the adjacent lane")
+	check(plant.attack_component.choose_detected_pult_target() == target, "butter-day automatically reaches the adjacent lane")
 	var runtime: Node = CornBattle.for_battle(game) # 实战单例。
 	var started: int = runtime._serial # 真正的原生时钟必须能在空本行启动。
 	var appearances: Array[Character000Base] = [] # 不使用手动离手判断自动索敌。
 	plant.attack_component.signal_shoot_bullet.connect(func() -> void: appearances.append(plant.attack_component.last_target_enemy))
-	plant.attack_component.enable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	plant.attack_component.bullet_attack_cd_timer.manual_paused = false
 	for _frame: int in range(138): # 最多等待一轮原生动画。
 		await wait_frames(1)
 		if runtime._serial > started:
 			break
-	plant.attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	plant.attack_component.bullet_attack_cd_timer.manual_paused = true
 	check(runtime._serial > started and appearances.size() == 1 and appearances[0] == target, "native cooldown actually fires at the adjacent lane")
 	clear_corn(runtime)
 	await wait_frames(64)
@@ -160,16 +162,16 @@ func _butter_and_gambler() -> void:
 	fire_corn(plant, target, false)
 	var events: Array[CornBattle.Drop] = runtime._heap.duplicate() # 记录出手顺序与成长基数。
 	events.sort_custom(func(a: CornBattle.Drop, b: CornBattle.Drop) -> bool: return a.serial < b.serial)
-	check(events.size() == 5 and events[0].damage == shot.scaled_damage(30) \
-		and events[4].damage == shot.scaled_damage(78) and plant.gambler_stacks == 5 \
+	check(events.size() == 5 and events[0].damage == shot.scaled_damage(23) \
+		and events[4].damage == shot.scaled_damage(5) and plant.gambler_stacks == 5 \
 		and is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate],
-			plant._fixed_attack_rate + 2.0), "each non-butter kernel boosts subsequent damage and attack rate by 40 percent")
+			plant._fixed_attack_rate), "kernel damage grows by 8 percent per stack without attack speed stacking")
 	clear_corn(runtime)
 	seed(_seed_for_butter(false))
 	fire_corn(plant, target, true)
 	var butter: CornBattle.Drop = runtime._heap[0] # 一次普通主投。
-	check(butter.kind == CornBattle.Kind.BUTTER and butter.butter_seconds == 5.5 and butter.damage == shot.scaled_damage(120) \
-		and plant.gambler_stacks == 0, "butter gets existing damage, resets the stacks and lasts 5.5 seconds")
+	check(butter.kind == CornBattle.Kind.BUTTER and butter.butter_seconds == 4.0 and butter.damage == shot.scaled_damage(40) \
+		and plant.gambler_stacks == 0, "butter keeps base damage and duration and resets stacks")
 	await wait_frames(86)
 	check(target.all_timer[Character000Base.E_TimerType.Butter] != null and side.all_timer[Character000Base.E_TimerType.Butter] != null \
 		and outside.all_timer[Character000Base.E_TimerType.Butter] == null and side.hp_component.curr_hp == 30000,
@@ -177,14 +179,14 @@ func _butter_and_gambler() -> void:
 	var before: int = target.hp_component.curr_hp # 爆炸前剩余生命。
 	seed(_seed_for_butter(true))
 	fire_corn(plant, target, true)
-	check(runtime._heap.size() == 1 and runtime._heap[0].kind == CornBattle.Kind.COB and runtime._heap[0].damage == 1200,
-		"butter independently converts to a fixed 1200 cob")
+	check(runtime._heap.size() == 1 and runtime._heap[0].kind == CornBattle.Kind.COB and runtime._heap[0].damage == 800,
+		"butter independently converts to a fixed 800 cob")
 	await wait_frames(61)
-	check(target.hp_component.curr_hp == before - 1200 and side.hp_component.curr_hp == 30000 - 1200 \
+	check(target.hp_component.curr_hp == before - 800 and side.hp_component.curr_hp == 30000 - 800 \
 		and outside.hp_component.curr_hp == 30000, "cob explosion lands once within the 3x3")
 	plant.character_death_disappear()
 	var slippery: Plant035CornPult = corn_at(Vector2i(1, 2), [1]) # 只有一转小心地滑，方便测试额外概率。
-	seed(_seed_for_butter(true))
+	seed(_seed_for_butter(true, 0.15))
 	fire_corn(slippery, target, true)
 	check(runtime._heap.size() == 2 and runtime._heap.all(func(item: CornBattle.Drop) -> bool:
 		return item.kind == CornBattle.Kind.BUTTER), "slippery can add butter even to a native butter throw")
@@ -220,7 +222,7 @@ func _native_fast_throw() -> void:
 	var cooling: Array[int] = [0] # 记录真正的原生冷却次数，与动画批次分开验算。
 	component.bullet_attack_cd_timer.timeout.connect(func() -> void: cooling[0] += 1)
 	component.signal_shoot_bullet.connect(func() -> void: marker.append(Engine.get_process_frames()))
-	component.enable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	component.bullet_attack_cd_timer.manual_paused = false
 	for _frame: int in range(168): # 足以观察第一轮真实装填、摆臂和回收。
 		await get_tree().process_frame
 		if first_release < 0:
@@ -264,17 +266,17 @@ func _native_fast_throw() -> void:
 		if marker.size() > frozen_count:
 			break
 	check(marker.size() > frozen_count, "the same loaded swing resumes after thaw")
-	component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	component.bullet_attack_cd_timer.manual_paused = true
 	clear_corn(runtime)
 	target.retire_from_battle()
 	plant.character_death_disappear()
 	await wait_frames(4)
 
 ## 选择原生全局随机下一次是否落在 [param proc] 的30%区间。
-func _seed_for_butter(proc: bool) -> int:
+func _seed_for_butter(proc: bool, chance: float = 0.30) -> int:
 	for value: int in range(256): # 固定范围内两种结果都存在。
 		seed(value)
-		if (randf() < 0.30) == proc:
+		if (randf() < chance) == proc:
 			return value
 	return 0
 
@@ -289,18 +291,19 @@ func _stress_corn() -> void:
 	await wait_frames(5)
 	var runtime: Node = CornBattle.for_battle(game) # 使用正式时钟和队列。
 	var shot: RepeaterShotContext = RepeaterShotContext.from_plant(plant) # 工作量不依赖角色伤害增长。
-	var lock: int = -1 # 让所有空袭共享同一真实覆盖中心。
+	var lock: CornBattle.RaidLock # 让所有空袭共享同一真实覆盖中心。
 	runtime.raid_locks(1)
-	for index: int in range(runtime._raid_cells.size()): # 在对应行中央选择最密落点。
-		if runtime._raid_cells[index].row_col == Vector2i(4, 5):
-			lock = index
+	for target_id: int in runtime._raid_candidate_ids: # 同一顺序选取最密落点。
+		var cell := instance_from_id(runtime._raid_candidate_cells[target_id]) as PlantCell # 取样所在的格子。
+		if cell != null and cell.row_col == Vector2i(4, 5):
+			lock = CornBattle.RaidLock.new(target_id, cell.get_instance_id())
 			break
-	if not check(lock >= 0, "stress center lock"):
+	if not check(lock != null, "stress center lock"):
 		return
-	var target: Zombie000Base = runtime._raid_targets[lock] # 实际锁定者不会走动。
+	var target := instance_from_id(lock.target_id) as Zombie000Base # 实际锁定者不会走动。
 	var point: Vector2 = target.hurt_box_component.global_position # 原生受击中心。
 	for _index: int in range(96): # 同帧最多96次飞行。
-		runtime.launch(shot, CornBattle.Kind.RAID, target, plant.global_position, point, target.lane, 0.0, 20, false, false, 0.0, lock)
+		runtime.launch(shot, CornBattle.Kind.RAID, 0, plant.global_position, point, target.lane, 0.0, 20, false, false, 0.0, lock)
 	check(runtime._heap.size() == 96 and runtime._visual._flights.size() <= 96 and runtime.get_child_count() == 1,
 		"no per-projectile nodes or timers")
 	var peak: float = 0.0 # 观察最重一帧的事件和受击逻辑。

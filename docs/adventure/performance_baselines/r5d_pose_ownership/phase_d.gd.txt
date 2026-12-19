@@ -1,0 +1,15 @@
+## R5-D：保持原生动作时钟，不对未知混合状态进行推测。
+extends "res://tools/performance/r5_proxy_lab/native_phase.gd"
+
+func current(actor: Zombie000Base) -> Dictionary:
+	var row: Dictionary=super.current(actor)
+	if int(actor.zombie_type)==1 and row.state==&"eat":
+		row.clip=&"Zombie_eat"
+	return row
+
+func admits(actor: Zombie000Base,phase: Dictionary) -> bool:
+	return not actor.is_death and not actor.is_swimming and not actor.is_hypno and not actor.is_show \
+		and not actor.is_idle and actor.curr_zombie_row_type==CharacterRegistry.ZombieRowType.Land \
+		and actor.curr_be_attack_status==Zombie000Base.E_BeAttackStatusZombie.IsNorm \
+		and phase.fading==&"" and phase.clip in [&"Zombie_walk",&"Zombie_walk2",&"Zombie_football_walk",&"Zombie_eat",&"Zombie_football_eat"] \
+		and actor.is_attack==String(phase.clip).contains("eat")

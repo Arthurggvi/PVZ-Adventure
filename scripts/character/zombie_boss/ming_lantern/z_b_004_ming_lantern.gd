@@ -6,6 +6,26 @@ class_name ZB004MingLantern
 @onready var presentation: MingLanternPresentation = $Body/MingLanternPresentation
 ## 每个实战实例独立计时和抽取技能。
 var _behavior := MingLanternBehaviorTree.new()
+## 只覆盖部分原生技能参数的遭遇资源。
+const EncounterRules = preload("res://scripts/character/zombie_boss/ming_lantern/ming_lantern_encounter_rules.gd")
+## 本场遭遇配置的副本。没有配置时保留角色原生参数。
+var _encounter_rules: Resource
+
+## 接纳 [param configuration] 中的原生参数覆盖，其他类型仍走共用技能配置入口。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if configuration is EncounterRules:
+		if not configuration.is_valid():
+			return false
+		_encounter_rules = configuration.duplicate(true)
+		return true
+	return super.install_skill_configuration(configuration)
+
+## 当 [param key] 为灯条生命时优先使用本遭遇的覆盖值，否则按原生规则读取并回退到 [param fallback]。
+func skill_int(key: String, fallback: int) -> int:
+	if key == "rod_hp" and _encounter_rules != null and _encounter_rules.rod_hp > 0:
+		return _encounter_rules.rod_hp
+	return super.skill_int(key, fallback)
+
 ## 二阶段本轮的第二个普通技能，当前技能结束后释放。
 var _next_skill: StringName = &""
 ## 当前战场的落点和推移结算。
@@ -68,6 +88,15 @@ func _begin_battle() -> void:
 	_combat = MingLanternCombat.new()
 	_combat.game = ancestor as MainGameManager
 	_combat.caster = self
+	_behavior.tuning=encounter_tuning
+	if _encounter_rules != null:
+		_behavior.interval_override = _encounter_rules.action_interval
+		_combat.pierce_zombies = _encounter_rules.pierce_zombies
+		_combat.friendly_damage_ratio = _encounter_rules.friendly_damage_ratio
+		_combat.wave_zombie_push_cells = _encounter_rules.wave_zombie_push_cells
+		_combat.plant_freeze_seconds = _encounter_rules.plant_freeze_seconds
+		_combat.tide_return_wave = _encounter_rules.tide_return_wave
+	_behavior.restart_wait()
 	if not _combat.active():
 		return
 	presentation.configure(_combat.game.board, _combat)

@@ -45,14 +45,19 @@ func init_zombie_wave_create_manager(game_para:ResourceLevelData):
 	zombie_choose_row_system.init_zombie_choose_row_system(zombie_manager.all_zombie_rows)
 	begin_adventure_phase(AdventureSession.get_active_wave_profile(game_para))
 
-## 更新可以刷新的僵尸列表
-## 阶段连续战斗切换时替换自然波次配置，不重建选行系统或战场。
+## 替换自然波次配置 [param profile]，不重建选行系统或战场。阶段没有自然波次时取消预热。
 func begin_adventure_phase(profile: WaveProfile) -> void:
 	adventure_wave_profile = profile
 	_opening_regular_spawn_floor = -1
 	_adventure_rng.randomize()
 	update_zombie_refresh_types()
+	_schedule_appearance(1) # 首次真正展开会等到正式战斗，选卡期间不装配。
 
+## 独立战斗可在初始化后提供固定楼层种子 [param value]，主线保留原随机化行为。
+func set_adventure_seed(value: int) -> void:
+	_adventure_rng.seed = value
+
+## 更新可以刷新的僵尸列表。
 func update_zombie_refresh_types():
 	if adventure_wave_profile != null:
 		zombie_choose_random_pool = null
@@ -70,15 +75,44 @@ func update_zombie_refresh_types():
 
 ## 为当前冒险阶段编排第 [param wave_number] 波，开场三波只记录已减量的常规出怪项数。
 func _plan_adventure_wave(wave_number: int) -> Array[Dictionary]:
-	var profile: WaveProfile = adventure_wave_profile # 调用时已确认当前处于自然出怪阶段。
-	var budget: int = AdventureWavePlanner.wave_budget(profile, wave_number, zombie_multy) # 与入口校验共用预算。
-	var capacity: int = profile.resolve_capacity(max_zombies_per_wave) # 已配置的阶段可提高默认单波容量。
-	var plan: Array[Dictionary] = AdventureWavePlanner.build_plan(profile, wave_number, budget, capacity,
-		AdventureStageCatalog.tier_threat_costs(), _adventure_rng, maxi(0, _opening_regular_spawn_floor)) # 后段下限沿用本阶段的开场记录。
+	var profile: WaveProfile = adventure_wave_profile # 只有真实计划更新开场记录。
+	var plan := _build_wave(wave_number, _adventure_rng) # 保持原始出怪、选行和装备判定。
 	if profile.late_spawn_count_start_wave > 0 and wave_number <= WaveProfile.OPENING_WAVE_COUNT:
 		var count: int = AdventureWavePlanner.regular_spawn_count(plan) # 不计旗帜、固定行及独立滑雪配额。
 		_opening_regular_spawn_floor = count if _opening_regular_spawn_floor < 0 else mini(_opening_regular_spawn_floor, count)
+	_schedule_appearance(wave_number + 1)
 	return plan
+
+
+## [param wave_number] 是从 1 开始的波号。只读阶段规则，用 [param rng] 抽取原生出生项。
+func _build_wave(wave_number: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var profile: WaveProfile = adventure_wave_profile # 调用时已确认当前处于自然出怪阶段。
+	var budget: int = AdventureWavePlanner.wave_budget(profile, wave_number, zombie_multy) # 与入口校验共用预算。
+	var capacity: int = profile.resolve_capacity(max_zombies_per_wave) # 已配置的阶段可提高默认单波容量。
+	return AdventureWavePlanner.build_plan(profile, wave_number, budget, capacity,
+		AdventureStageCatalog.tier_threat_costs(), rng, maxi(0, _opening_regular_spawn_floor)) # 后段下限沿用本阶段的开场记录。
+
+
+## [param wave_number] 是潜在的下一波，只提交准备请求。任务不会在编排本波的调用栈上重复计算。
+func _schedule_appearance(wave_number: int) -> void:
+	if DisplayServer.get_name() == "headless" or not is_instance_valid(zombie_manager) \
+			or not is_instance_valid(zombie_manager.periodic_updates):
+		return
+	var profile: WaveProfile = adventure_wave_profile # 过期阶段、波号越界时撤销上一批未完成工作。
+	if profile == null or wave_number < 1 or wave_number > profile.wave_count:
+		zombie_manager.periodic_updates.cancel_wave_appearance()
+		return
+	zombie_manager.periodic_updates.prepare_wave_appearance(_predict_appearance.bind(profile, wave_number))
+
+
+## [param profile] 已切换时放弃 [param wave_number]。复制完整随机状态，不选行、不更新前几波计数。
+func _predict_appearance(profile: WaveProfile, wave_number: int) -> Array[Dictionary]:
+	if adventure_wave_profile != profile or not is_inside_tree() or is_queued_for_deletion():
+		return []
+	var preview := RandomNumberGenerator.new() # 仅限外观预热，不返回给实际出怪路径。
+	preview.seed = _adventure_rng.seed
+	preview.state = _adventure_rng.state
+	return _build_wave(wave_number, preview)
 
 
 #region 创建当前波次僵尸
@@ -155,6 +189,7 @@ func create_curr_wave_all_zombies(wave: int, is_big_wave: bool,
 				"zombie_type":zombie_type,
 				"lane":lane,
 				"tier_id":spawn["tier_id"],
+				"rocket_armor":spawn.get("rocket_armor", -1),
 			}
 		)
 	var base_count: int = curr_wave_zombie_date.size() # 模板已选行的原始名额，仍可在救主死亡后按原配置生成。
@@ -193,7 +228,10 @@ func create_curr_wave_all_zombies(wave: int, is_big_wave: bool,
 		var modifier: ZombieSpawnModifier = null # 无冒险阶段时保留原版生成行为。
 		if adventure_wave_profile != null:
 			modifier = AdventureZombieTierBinding.new(&"tier4" if empowered else entry["tier_id"])
-		var zombie: Zombie000Base = wave_create_zombie(kind, lane, wave, Callable(), true, modifier) # 沿用自然波次归属和生成预算。
+		var parameters: Dictionary = {}
+		if kind == CharacterRegistry.ZombieType.Z042RocketZombie and int(entry.get("rocket_armor", -1)) >= 0:
+			parameters[Zombie042RocketZombie.SPAWN_ARMOR_OVERRIDE] = entry["rocket_armor"]
+		var zombie: Zombie000Base = wave_create_zombie(kind, lane, wave, Callable(), true, modifier, parameters) # 沿用自然波次归属和生成预算。
 		if is_instance_valid(zombie):
 			wave_all_zombies.append(zombie)
 
@@ -214,18 +252,35 @@ func _bobsled_ice_weights(mower_weights: Array[float]) -> Array[float]:
 
 ## 生成波次僵尸
 ## [param zombie_type] 和 [param tier_id] 指定援军或事件生成的敌人，满场时返回 null。
+## [param initial_parameters] 提供可选的物种出生参数。[param target_lane] 为指定行，-1 沿用正常选行。
 ## 支援单位计入场上敌人，不参与自然波次残血或清空刷新。
-func spawn_stage_support(zombie_type: CharacterRegistry.ZombieType, tier_id: StringName) -> Zombie000Base:
+func spawn_stage_support(zombie_type: CharacterRegistry.ZombieType, tier_id: StringName,
+		initial_parameters: Dictionary = {}, target_lane: int = -1) -> Zombie000Base:
 	if not zombie_manager.is_game_running() or zombie_manager.available_zombie_slots(1) == 0 \
 			or not Global.character_registry.ZombieInfo.has(zombie_type):
 		return null
-	var row_type: CharacterRegistry.ZombieRowType = Global.character_registry.ZombieInfo[zombie_type][CharacterRegistry.ZombieInfoAttribute.ZombieRowType]
-	var lane: int = _select_cannon_turret_lane([]) if zombie_type == CharacterRegistry.ZombieType.Z039CannonTurret \
-		else zombie_choose_row_system.select_spawn_row(row_type) # 炮塔援军也只从有余位的行选取。
+	var lane: int = target_lane # 编队可显式指定有效行，其他援军沿用原选行策略。
+	if lane < 0:
+		var row_type: CharacterRegistry.ZombieRowType = Global.character_registry.ZombieInfo[zombie_type][CharacterRegistry.ZombieInfoAttribute.ZombieRowType] # 正常选行需要的水陆类型。
+		lane = _select_cannon_turret_lane([]) if zombie_type == CharacterRegistry.ZombieType.Z039CannonTurret \
+			else zombie_choose_row_system.select_spawn_row(row_type) # 炮塔援军也只从有余位的行选取。
+	elif not zombie_manager.can_spawn_zombie_in_lane(zombie_type, lane):
+		return null
 	if lane < 0:
 		return null
 	return wave_create_zombie(zombie_type, lane, -1, Callable(), false,
-		AdventureZombieTierBinding.new(tier_id))
+		AdventureZombieTierBinding.new(tier_id), initial_parameters)
+
+## 由存活 Boss 提交的普通援军统一复用支援入口，出生前冻结来源的掉落权限。
+## [param tier_id] 是调用方已解析的实际等阶；不再覆盖周期援军或技能的独立等阶配置。
+## [param target_lane] 为 -1 时随机选行，非负时保持指定行。
+func spawn_boss_support(source: ZB000Base, zombie_type: CharacterRegistry.ZombieType,
+		tier_id: StringName, target_lane: int = -1) -> Zombie000Base:
+	if not is_instance_valid(source) or source.is_death or source.is_queued_for_deletion() \
+			or not source.is_inside_tree() or not is_instance_valid(zombie_manager.main_game) \
+			or not zombie_manager.main_game.is_ancestor_of(source):
+		return null
+	return spawn_stage_support(zombie_type, tier_id, source.summon_spawn_parameters(), target_lane)
 
 ## 从当前可用的炮塔行平滑抽样。[param mower_weights] 保留无车行保护，棋盘换行后使用当前行数。
 ## 无空行时返回 -1，由普通波次入口跳过该次生成。
@@ -243,7 +298,8 @@ func wave_create_zombie(
 	curr_wave:int,		## 僵尸波次
 	init_zombie_special:Callable = Callable(),	## 初始化僵尸特殊属性
 	is_natural: bool = true,
-	spawn_modifier: ZombieSpawnModifier = null
+	spawn_modifier: ZombieSpawnModifier = null,
+	initial_parameters: Dictionary = {}
 ):
 	# 直接调用者也必须使用真实存在的行，防止错误下标进入通用创建入口。
 	if not zombie_manager.is_lane_open(lane):
@@ -254,6 +310,8 @@ func wave_create_zombie(
 		Zombie000Base.E_ZInitAttr.CurrWave:curr_wave,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh:is_natural,
 	}
+	# Native spawn parameters are consumed before tier binding and cannot overwrite wave identity.
+	zombie_init_para.merge(initial_parameters, false)
 	var zombie_parent = zombie_manager.all_zombie_rows[lane]
 	var zombie_glo_pos = zombie_manager.all_zombie_rows[lane].zombie_create_position.global_position + Vector2(randf_range(-10, 10), 0)
 	if zombie_type == CharacterRegistry.ZombieType.Z014Bobsled:
@@ -404,29 +462,38 @@ func _zombie_seaweed(z:Zombie001Norm):
 #endregion
 
 #region 蹦极僵尸
-func spawn_bungi_zombies():
-	## 选择plant_cell
-	var num_bungi_rand:int = randi_range(range_num_bungi.x, range_num_bungi.y)
-	var all_cell_have_plant:Array[PlantCell] = zombie_manager.main_game.plant_cell_manager.get_cell_have_plant()
-	var num_bungi_res:int = min(num_bungi_rand, all_cell_have_plant.size())
-	## 打乱顺序
-	all_cell_have_plant.shuffle()
-	## 蹦极僵尸选中的plant_cell
-	var all_cell_be_bungi = all_cell_have_plant.slice(0, num_bungi_res)
-	## 生成蹦极僵尸
-	for plant_cell:PlantCell in all_cell_be_bungi:
-		var zombie_init_para:Dictionary = {
-			Zombie000Base.E_ZInitAttr.CharacterInitType:Character000Base.E_CharacterInitType.IsNorm,
-			Zombie000Base.E_ZInitAttr.Lane:plant_cell.row_col.x
+## 普通大波与冒险关卡事件共用原生蹦极落点工厂；-1 沿用旧版随机数量。
+## 显式数量的关卡事件不计入自然波次，等阶在入树前绑定，保留原有靶子与下降预警。
+func spawn_bungi_zombies(requested_count: int = -1, tier_id: StringName = &"") -> int:
+	var board: BoardRuntime = zombie_manager.main_game.board
+	if board == null or not zombie_manager.is_game_running():
+		return 0
+	var targets: Array[PlantCell] = []
+	for cell: PlantCell in board.cells():
+		if is_instance_valid(cell) and cell.is_inside_tree() and not cell.is_queued_for_deletion() \
+				and zombie_manager.is_lane_open(cell.combat_lane) and cell.get_bungi_target() != null:
+			targets.append(cell)
+	var quota: int = requested_count if requested_count >= 0 else randi_range(range_num_bungi.x, range_num_bungi.y)
+	var count: int = mini(zombie_manager.available_zombie_slots(quota), targets.size())
+	targets.shuffle()
+	var spawned: int = 0
+	for index: int in range(count):
+		var cell: PlantCell = targets[index]
+		var lane: int = cell.combat_lane
+		var parameters: Dictionary = {
+			Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
+			Zombie000Base.E_ZInitAttr.Lane: lane,
 		}
-
-		zombie_manager.create_norm_zombie(
-			CharacterRegistry.ZombieType.Z021Bungi,
-			zombie_manager.all_zombie_rows[plant_cell.row_col.x],
-			zombie_init_para,
-			plant_cell.get_spawn_global_position(),
-			GlobalUtils.create_bungi.bind(plant_cell)
-		)
+		if requested_count >= 0:
+			parameters[Zombie000Base.E_ZInitAttr.CurrWave] = -1
+			parameters[Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh] = false
+		var modifier: ZombieSpawnModifier = AdventureZombieTierBinding.new(tier_id) if not tier_id.is_empty() else null
+		var unit: Zombie000Base = zombie_manager.create_norm_zombie(
+			CharacterRegistry.ZombieType.Z021Bungi, zombie_manager.all_zombie_rows[lane],
+			parameters, cell.get_spawn_global_position(), GlobalUtils.create_bungi.bind(cell), modifier)
+		if is_instance_valid(unit):
+			spawned += 1
+	return spawned
 
 #endregion
 

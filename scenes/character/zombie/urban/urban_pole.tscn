@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_004_pole_vaulter.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/urban/urban_pole.gd" id="variant"]
+
+[node name="ZombieUrbanPole" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 48
+variant_base_type = 4
+variant_health_factor = 1.5

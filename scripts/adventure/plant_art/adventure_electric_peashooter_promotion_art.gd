@@ -1,5 +1,5 @@
 ## 电能豌豆专属的冷电配色；保留原版分层、表情和能量白芯，不复用芦苇的金色五阶。
-extends Node2D
+extends RefCounted
 class_name AdventureElectricPeashooterPromotionArt
 
 ## 电能豌豆在卡片、图鉴和存档中的稳定编号。
@@ -28,10 +28,8 @@ static var _effect_materials: Dictionary[int, ShaderMaterial] = {}
 ## 每阶共用小尺寸根光纹理，避免逐株创建图像。
 static var _root_textures: Dictionary[int, GradientTexture2D] = {}
 
-## 当前植株或卡面独享的材质，局部坐标随锚点更新。
-var _body_material: ShaderMaterial
-## 叶丛下方的低亮度椭圆根光，不覆盖本体轮廓。
-var _root_glow: Sprite2D
+## 统一空间坐标材质与根光所有权，静态卡面只使用局部基底。
+const Spatial = preload("res://scripts/adventure/plant_art/promotion_spatial_binding.gd")
 
 
 ## 返回 [param rank] 对应的电光颜色副本，键为 core、rim、glow；越界值夹到一至五阶。
@@ -69,7 +67,7 @@ static func apply_to_preview(preview: Node2D, rank: int) -> bool:
 	if artwork == null or artwork.texture == null:
 		return false
 	var portrait_height: float = maxf(1.0, -artwork.position.y + artwork.texture.get_height() * absf(artwork.scale.y) * 0.5) # 顶边距根部的实际局部高度。
-	return _apply_palette(visual, [artwork], rank, portrait_height)
+	return _apply_palette(visual, [artwork], rank, portrait_height, false)
 
 
 ## 为电球、电弧或命中特效 [param effect] 应用 [param rank] 转配色；缺少原版 Rig 时不作更改。
@@ -84,6 +82,7 @@ static func apply_to_effect(effect: Node2D, rank: int) -> void:
 	if not _effect_materials.has(safe_rank):
 		var material := _new_material(safe_rank) # 缓存拥有该只读特效材质。
 		material.set_shader_parameter(&"projectile", true)
+		material.set_meta(&"shared_static_surface", true)
 		_effect_materials[safe_rank] = material
 	for child: Node in rig.get_children(): # 隐藏层在后续动画中亮起时沿用同一颜色。
 		if child is Sprite2D:
@@ -108,43 +107,27 @@ static func apply_to_projectile(effect: Node2D, rank: int, clip: StringName) -> 
 	var rig := effect.get_node_or_null(^"Rig") as Node2D # 保留原动画控制的全部图层和循环片段。
 	if rig == null:
 		return
-	var art := effect.get_node_or_null(^"ElectricProjectilePalette") as AdventureElectricPeashooterPromotionArt # 独立坐标材质随电球移动与缩放更新。
-	if art == null:
-		art = AdventureElectricPeashooterPromotionArt.new()
-		art.name = &"ElectricProjectilePalette"
-		effect.add_child(art)
-	art._body_material = _new_material(clampi(rank, 0, EFFECT_PALETTES.size() - 1))
-	art._body_material.set_shader_parameter(&"projectile", true)
-	art._body_material.set_shader_parameter(&"trim_projectile_tail", true)
-	art._body_material.set_shader_parameter(&"projectile_radius", projectile_radius(clip))
-	art._update_basis()
+	var material: ShaderMaterial = _new_material(clampi(rank, 0, EFFECT_PALETTES.size() - 1))
+	material.set_shader_parameter(&"projectile", true)
+	material.set_shader_parameter(&"trim_projectile_tail", true)
+	material.set_shader_parameter(&"projectile_radius", projectile_radius(clip))
+	Spatial.bind_coordinates(effect, &"ElectricProjectilePalette", material)
 	for child: Node in rig.get_children(): # 攻击和命中仍使用另一共享材质，不受飞行电球裁尾影响。
 		if child is Sprite2D:
-			child.material = art._body_material
+			child.material = material
 
 
 ## 为 [param anchor] 下的 [param sprites] 绑定 [param rank] 专属颜色及参考高度 [param height]。
 ## 返回是否完成绑定；0 撤下本套材质，保持其他状态系统的材质所有权。
-static func _apply_palette(anchor: Node2D, sprites: Array[Sprite2D], rank: int, height: float) -> bool:
+static func _apply_palette(anchor: Node2D, sprites: Array[Sprite2D], rank: int, height: float,
+		dynamic: bool = true) -> bool:
 	if rank < 0 or rank > BODY_PALETTES.size() or sprites.is_empty():
 		return false
-	var art := anchor.get_node_or_null(^"ElectricPromotionPalette") as AdventureElectricPeashooterPromotionArt # 每个本体只创建一套动态坐标材质。
-	if rank == 0:
-		if art != null:
-			for sprite: Sprite2D in sprites: # 只撤销本套换色，不覆盖冻结等外部状态材质。
-				if sprite.material == art._body_material:
-					sprite.material = null
-			anchor.remove_child(art)
-			art.queue_free()
-		return true
-	if art == null:
-		art = AdventureElectricPeashooterPromotionArt.new()
-		art.name = &"ElectricPromotionPalette"
-		anchor.add_child(art)
-		anchor.move_child(art, 0)
-	art._configure(rank, height)
-	for sprite: Sprite2D in sprites: # 不改原版纹理、节点顺序、动作或颜色乘数。
-		sprite.material = art._body_material
+	var material: ShaderMaterial = _new_material(rank) if rank > 0 else null # 仅实际装配时分配。
+	if material != null:
+		material.set_shader_parameter(&"body_height", height)
+	Spatial.apply(anchor, sprites, &"ElectricPromotionPalette", material, _root_texture(rank) if rank > 0 else null,
+		Vector2(0.0, -3.0), dynamic)
 	return true
 
 
@@ -179,40 +162,3 @@ static func _root_texture(rank: int) -> GradientTexture2D:
 	texture.fill_to = Vector2(1.0, 0.5)
 	_root_textures[rank] = texture
 	return texture
-
-
-## 切换到 [param rank] 转及参考高度 [param height]；不改变动画图层的变换。
-func _configure(rank: int, height: float) -> void:
-	_body_material = _new_material(rank)
-	_body_material.set_shader_parameter(&"body_height", height)
-	if _root_glow == null:
-		_root_glow = Sprite2D.new()
-		_root_glow.position = Vector2(0.0, -3.0)
-		add_child(_root_glow)
-	_root_glow.texture = _root_texture(rank)
-	_update_basis()
-
-
-## 让卡面拖动、战场缩放与屋顶变换同步更新整株渐变的根部锚点。
-func _ready() -> void:
-	set_notify_transform(true)
-	_update_basis()
-
-
-## [param what] 为引擎通知，仅在祖先或自身的变换改变时更新材质坐标。
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
-		_update_basis()
-
-
-## 将各动画部件像素映射回整株局部高度；暂时缩放至零时等待下一次有效变换。
-func _update_basis() -> void:
-	if _body_material == null or not is_inside_tree():
-		return
-	var world_from_root: Transform2D = global_transform # 根光与原画共用同一个外观锚点。
-	if is_zero_approx(world_from_root.determinant()):
-		return
-	var root_from_world: Transform2D = world_from_root.affine_inverse() # 逆变换的负 Y 行表示离根部的高度。
-	_body_material.set_shader_parameter(&"root_origin", world_from_root.origin)
-	_body_material.set_shader_parameter(&"width_axis", Vector2(root_from_world.x.x, root_from_world.y.x))
-	_body_material.set_shader_parameter(&"height_axis", -Vector2(root_from_world.x.y, root_from_world.y.y))

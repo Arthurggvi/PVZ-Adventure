@@ -6,6 +6,9 @@ class_name  TombStone
 @onready var mound: Sprite2D = $MoundMask/mound
 @onready var tombstone_mask: Panel = $TombstoneMask
 
+## 巨人从任意墓碑复生时的最大初始生命比例；按本次等阶结算后的血量计算。
+const GARGANTUAR_REVIVAL_HP_RATIO: float = 1.0 / 6.0
+
 @export var zombie_candidate_list :Array[CharacterRegistry.ZombieType]
 
 var plant_cell:PlantCell
@@ -33,31 +36,92 @@ func _init_tombstone():
 	_init_random_frame()
 	gpu_particles_2d.emitting = true
 	var mound_ori_position = mound.position
-	var tombstone_ori_position = tombstone.position
+	var tombstone_ori_offset: Vector2 = tombstone.offset
 	mound.position = Vector2(39, 84)
-	tombstone.position = Vector2(39, 136)
+	tombstone.offset.y += 83.0
 	await get_tree().create_timer(0.5).timeout
 	var tween := create_tween()
 	tween.tween_property(mound, "position", mound_ori_position, 0.1)
-	tween.tween_property(tombstone, "position", tombstone_ori_position, 0.5)
+	tween.tween_property(tombstone, "offset", tombstone_ori_offset, 0.5)
 
 
-## 被墓碑吞吃时修改mask位置
-func start_be_grave_buster_eat():
-	tombstone_mask.position.y += 30
-	tombstone.position.y -= 30
+## 唯一吞噬者拥有目标，防止重复遮罩位移或消费。
+var _grave_buster_owner: WeakRef
+var _grave_buster_visual_active: bool = false
+var _grave_clip_base_position: Vector2
+var _grave_clip_base_size: Vector2
 
-func failure_eat_tombstone():
-	tombstone_mask.position.y -= 30
-	tombstone.position.y += 30
+## 预览和提交共用可用性。
+func can_be_eaten_by_grave_buster() -> bool:
+	return not is_queued_for_deletion() and is_instance_valid(plant_cell) \
+		and plant_cell.tombstone == self \
+		and (_grave_buster_owner == null or _grave_buster_owner.get_ref() == null)
+
+func claim_grave_buster(eater: Node) -> bool:
+	if not is_instance_valid(eater) or not can_be_eaten_by_grave_buster():
+		return false
+	_grave_buster_owner = weakref(eater)
+	return true
+
+func owns_grave_buster(eater: Node) -> bool:
+	return _grave_buster_owner != null and _grave_buster_owner.get_ref() == eater
+
+## 保持碑身世界坐标不变，仅改变遮罩，重复调用无效。
+func set_grave_buster_visual(eater: Node) -> void:
+	if not owns_grave_buster(eater) or _grave_buster_visual_active or is_queued_for_deletion():
+		return
+	_grave_buster_visual_active = true
+	_grave_clip_base_position = tombstone_mask.position
+	_grave_clip_base_size = tombstone_mask.size
+
+## The original mask defines the stable bounds; current clipping must not feed back into the jaw path.
+func grave_buster_art_bounds() -> Rect2:
+	var rect: Rect2 = tombstone.global_transform * tombstone.get_rect()
+	var mask_position: Vector2 = _grave_clip_base_position if _grave_buster_visual_active else tombstone_mask.position
+	var mask_size: Vector2 = _grave_clip_base_size if _grave_buster_visual_active else tombstone_mask.size
+	var original: Rect2 = global_transform * Rect2(mask_position, mask_size)
+	return rect.intersection(original)
+
+## Clip the stone above the actual animated jaw, leaving the stone's world transform and bottom fixed.
+func update_grave_buster_clip(eater: Node, jaw_world_y: float) -> void:
+	if not owns_grave_buster(eater) or not _grave_buster_visual_active:
+		return
+	var local_y: float = to_local(Vector2(global_position.x, jaw_world_y)).y
+	var top: float = clampf(local_y, _grave_clip_base_position.y, _grave_clip_base_position.y + _grave_clip_base_size.y - 0.5)
+	var world_sprite: Transform2D = tombstone.global_transform
+	tombstone_mask.position = Vector2(_grave_clip_base_position.x, top)
+	tombstone_mask.size = Vector2(_grave_clip_base_size.x, _grave_clip_base_size.y - (top - _grave_clip_base_position.y))
+	tombstone.global_transform = world_sprite
+
+func release_grave_buster(eater: Node) -> void:
+	if not owns_grave_buster(eater):
+		return
+	_grave_buster_owner = null
+	if _grave_buster_visual_active and not is_queued_for_deletion():
+		var world_sprite: Transform2D = tombstone.global_transform
+		tombstone_mask.position = _grave_clip_base_position
+		tombstone_mask.size = _grave_clip_base_size
+		tombstone.global_transform = world_sprite
+	_grave_buster_visual_active = false
+
+func consume_by_grave_buster(eater: Node) -> bool:
+	if not owns_grave_buster(eater) or is_queued_for_deletion() \
+			or not is_instance_valid(plant_cell) or plant_cell.tombstone != self:
+		return false
+	_grave_buster_owner = null
+	tombstone_death()
+	return true
+
 
 ## Unified grave-cell spawn. Neither the tombstone nor the normal flag-wave
 ## rules schedule revivals: callers opt in explicitly (e.g. White Duke).
 ## Only this endpoint assigns grave coordinates and plays the original emerge animation.
+## [param allows_loot_drops] 调用者可收紧资格，不能覆盖墓碑自身禁止掉落的来源政策。
+## [param wave_index] 为自然波零起始编号；脚本复生与旧小游戏默认无波次归属。
 func spawn_from_grave(zombie_type: CharacterRegistry.ZombieType,
 		modifier: ZombieSpawnModifier = null, health_ratio: float = 1.0,
 		on_created: Callable = Callable(), natural: bool = true,
-		anim_multiply: float = 1.0) -> Zombie000Base:
+		anim_multiply: float = 1.0, allows_loot_drops: bool = true, wave_index: int = -1) -> Zombie000Base:
 	if not is_inside_tree() or is_queued_for_deletion() or is_instance_valid(new_zombie) \
 			or not is_instance_valid(plant_cell) or health_ratio <= 0.0:
 		return null
@@ -72,8 +136,9 @@ func spawn_from_grave(zombie_type: CharacterRegistry.ZombieType,
 	var zombie_init_para: Dictionary = {
 		Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
 		Zombie000Base.E_ZInitAttr.Lane: lane,
-		Zombie000Base.E_ZInitAttr.CurrWave: -1,
+		Zombie000Base.E_ZInitAttr.CurrWave: wave_index if natural else -1,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: natural,
+		Zombie000Base.E_ZInitAttr.AllowsLootDrops: allows_loot_drops and get_tombstone_kind() != TombStoneManager.WHITE_DUKE_GRAVE_KIND,
 	}
 	var row: ZombieRow = manager.all_zombie_rows[lane]
 	var position_at_grave: Vector2 = plant_cell.get_spawn_global_position() # 当前地块脚点。
@@ -82,13 +147,16 @@ func spawn_from_grave(zombie_type: CharacterRegistry.ZombieType,
 	if not is_instance_valid(zombie):
 		return null
 	new_zombie = zombie
-	if health_ratio < 1.0:
-		var hp: HpComponentZombie = zombie.hp_component as HpComponentZombie
-		hp.curr_hp = maxi(1, ceili(hp.max_hp * health_ratio))
+	# 白爵士的主动复生、墓碑自主复生与普通墓碑出土共用此入口；不提高更低的显式生命比例。
+	var initial_ratio: float = minf(health_ratio, GARGANTUAR_REVIVAL_HP_RATIO) \
+		if zombie_type == CharacterRegistry.ZombieType.Z024Gargantuar else health_ratio
+	if initial_ratio < 1.0:
+		var hp: HpComponentZombie = zombie.hp_component as HpComponentZombie # 等阶已安装，保留原最大生命与装备上限。
+		hp.curr_hp = maxi(1, ceili(hp.max_hp * initial_ratio))
 		if hp.max_hp_armor1 > 0:
-			hp.curr_hp_armor1 = maxi(1, ceili(hp.max_hp_armor1 * health_ratio))
+			hp.curr_hp_armor1 = maxi(1, ceili(hp.max_hp_armor1 * initial_ratio))
 		if hp.max_hp_armor2 > 0:
-			hp.curr_hp_armor2 = maxi(1, ceili(hp.max_hp_armor2 * health_ratio))
+			hp.curr_hp_armor2 = maxi(1, ceili(hp.max_hp_armor2 * initial_ratio))
 	zombie.tree_exiting.connect(_forget_emerging.bind(weakref(zombie)), CONNECT_ONE_SHOT)
 	if on_created.is_valid():
 		on_created.call(zombie)
@@ -125,5 +193,7 @@ func restore_hp(_hp: int) -> void:
 
 ## 墓碑死亡
 func tombstone_death():
+	if is_queued_for_deletion() or not is_instance_valid(plant_cell) or plant_cell.tombstone != self:
+		return
 	plant_cell.tombstone_death_update_plant_cell_data()
 	queue_free()

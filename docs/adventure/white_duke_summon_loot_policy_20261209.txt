@@ -1,0 +1,17 @@
+白爵士援军来源权限统一（2026-12-09）
+背景：第三轮掉落审计确认，埃德加神殿噩梦第40波 WhiteDukeRetreat 的通用周期援军绕过白爵士原有禁掉落约束。
+
+实现：
+- ZB000Base.summon_allows_loot_drops() 默认 true；白爵士覆盖为 false。summon_spawn_parameters() 把来源权限转换为原生 Zombie000Base 出生参数，在入树/信号连接之前确定资格。
+- ZombieWaveCreateManager.spawn_boss_support() 使用真实、存活、所属本战场的 Boss 作为来源，复用原 spawn_stage_support；周期和额外周期援军、黑将军旗帜援军统一通过该入口，不影响其他 Boss 的默认资格。
+- 白爵士固定行技能、黑将军固定位置技能仍沿用原 wave_create_zombie 参数和出生位置契约，仅统一来源参数。
+- WhiteDukeGraveService 读取同一 Boss 权限；普通墓碑被其用于复生时也不发奖励。专属墓碑自身禁掉落限制继续有效，普通旗帜入口不能覆盖它。舞王子代已有出生继承机制，未新增重复规则。
+- 未修改自然出怪、墓碑吞噬者奖励、Boss本体击败奖励、配置掉率、援军数量/等阶/间隔。墓碑是额外敌人，仍参与旗帜清场，不改变原残血刷新设计。
+
+验收：Godot 4.7.2 headless，独立 APPDATA/LOCALAPPDATA，日志目录 C:\Dev\PvZ\_review\drop-spatial-audit-boss-policy-fcefbfb53fe04230b10fd3528f1134fe。
+原失败用例 test_drop_source_audit.tscn --temple --nightmare：11项通过。
+test_boss_summon_loot_policy.tscn --temple --nightmare：90项通过（真实白爵士遭遇、周期回调、测试专用额外周期配置副本、号令及突破、舞王实际伴舞子代、普通及专属墓碑、自然波正对照）。
+同测试 --general：26项通过（黑将军实际周期、额外周期、自然波正对照）。
+test_drop_real_continuation_audit.tscn：34项通过（实际末波、钥匙续战、奖杯返图）。
+总计161项断言通过，0失败、0引擎错误，四组退出码均0。git diff --check 通过。
+说明：测试中以必掉金币概率验证资格；额外周期分支使用隔离配置副本；末波测试跳过前置波次。未执行安卓、70波完整游玩、天梯或乱流端到端测试。未提交，其他工作区修改保留。

@@ -1,0 +1,109 @@
+{
+  "source_head": "58670f1111f46780b467e72a79eabdf46fb2b4ca",
+  "source_status": "",
+  "source_end_head": "58670f1111f46780b467e72a79eabdf46fb2b4ca",
+  "source_sha256": "7415ecff1f679767861e79f61f0f7b4cec65110be5825cd2f81a0fdc78bb7aeb",
+  "file_count": 18545,
+  "snapshot": "D:\\Dev\\PvZ\\_review\\native_diagnosis_project_20261203",
+  "snapshot_seconds": 178.10900000017136,
+  "engine": {
+    "path": "C:\\Users\\Arthu\\Desktop\\Godot_v4.7.2-stable_win64.exe",
+    "sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "version": "4.7.2.stable.official.ed1daf0bf",
+    "pe_machine": 34404,
+    "pe_timestamp": 1786930512,
+    "coff_symbol_pointer": 0,
+    "coff_symbol_count": 0,
+    "debug_rva": 0,
+    "debug_size": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 107468960,
+        "size": 107469312,
+        "file_offset": 1024
+      },
+      {
+        "name": ".data",
+        "rva": 107474944,
+        "virtual_size": 1154496,
+        "size": 1154560,
+        "file_offset": 107470336
+      },
+      {
+        "name": ".rdata",
+        "rva": 108630016,
+        "virtual_size": 66085912,
+        "size": 66086400,
+        "file_offset": 108624896
+      },
+      {
+        "name": ".pdata",
+        "rva": 174718976,
+        "virtual_size": 2581884,
+        "size": 2582016,
+        "file_offset": 174711296
+      },
+      {
+        "name": ".xdata",
+        "rva": 177303552,
+        "virtual_size": 2667524,
+        "size": 2668032,
+        "file_offset": 177293312
+      },
+      {
+        "name": ".bss",
+        "rva": 179974144,
+        "virtual_size": 1936192,
+        "size": 0,
+        "file_offset": 0
+      },
+      {
+        "name": ".edata",
+        "rva": 181911552,
+        "virtual_size": 170,
+        "size": 512,
+        "file_offset": 179961344
+      },
+      {
+        "name": ".idata",
+        "rva": 181915648,
+        "virtual_size": 28844,
+        "size": 29184,
+        "file_offset": 179961856
+      },
+      {
+        "name": ".tls",
+        "rva": 181948416,
+        "virtual_size": 16,
+        "size": 512,
+        "file_offset": 179991040
+      },
+      {
+        "name": ".rsrc",
+        "rva": 181952512,
+        "virtual_size": 144632,
+        "size": 144896,
+        "file_offset": 179991552
+      },
+      {
+        "name": ".reloc",
+        "rva": 182099968,
+        "virtual_size": 713552,
+        "size": 713728,
+        "file_offset": 180136448
+      }
+    ]
+  },
+  "rejected_initial_run": {
+    "label": "fixed_control01",
+    "reason": "incomplete root resource copy; missing audio bus layout and icon; logs contain errors and are not performance evidence",
+    "added_root_resources": [
+      "default_bus_layout.tres",
+      "pvz_icon.ico",
+      "pvz_icon.png",
+      "pvz_icon.png.import"
+    ]
+  }
+}

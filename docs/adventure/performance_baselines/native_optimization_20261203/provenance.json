@@ -1,0 +1,11 @@
+{
+  "source_head": "d8ced09864e9f1e224423203bc76fe483c34714d",
+  "source_status": "?? scripts/adventure/research/torchwood_charge_ledger.gd.uid",
+  "source_sha256": "ee086a2fe2fbdefb08296b34c7406b9283f4e72b0ad897687ea4842b66dab4a2",
+  "source_files": 18552,
+  "cache_files": 14783,
+  "cache_sha256": "e2ea4f8087fa65c2dfd05e6bb18e1bd9a96ea40b5f76e7691968f301edf18319",
+  "snapshot": "D:\\Dev\\PvZ\\_review\\native_optimization_project_20261203",
+  "seconds": 283.28100000019185,
+  "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+}

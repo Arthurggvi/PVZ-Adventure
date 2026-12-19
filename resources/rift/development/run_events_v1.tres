@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="RiftRunRules" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/run/rift_run_rules.gd" id="rules"]
+[ext_resource type="Resource" path="res://resources/rift/build/prototype_catalog.tres" id="catalog"]
+[ext_resource type="Resource" path="res://resources/rift/development/cycle_curve_v1.tres" id="cycle"]
+[ext_resource type="Resource" path="res://resources/rift/development/progression_economy_v1.tres" id="progression"]
+[ext_resource type="Resource" path="res://resources/rift/development/encounter_curve_v1.tres" id="encounter"]
+[ext_resource type="Resource" path="res://resources/rift/development/boss_curve_v1.tres" id="boss"]
+[ext_resource type="Resource" path="res://resources/rift/development/start_curve_v1.tres" id="start"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_level_curve.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_economy_profile.gd" id="economy"]
+
+[ext_resource type="Resource" path="res://resources/rift/development/commerce_v1.tres" id="commerce"]
+
+[ext_resource type="Resource" path="res://resources/rift/development/event_catalog_v1.tres" id="events"]
+
+[sub_resource type="Resource" id="Levels"]
+script = ExtResource("level")
+first_xp = 40
+xp_step = 20
+early_levels = 2
+early_capacity = 1
+later_capacity = 2
+expansion_id = "capacity"
+expansion_first_level = 2
+income_id = "income"
+income_cap = 75
+income_step = 25
+
+[sub_resource type="Resource" id="Economy"]
+script = ExtResource("economy")
+card_prices = Array[int]([70,110,180,300])
+book_prices = Array[int]([50,80,130,210])
+star_base = 60
+star_linear = 20
+star_quadratic = 5
+
+[resource]
+script = ExtResource("rules")
+content_id = "DEV_RIFT_EVENTS_V1_14"
+development_only = true
+build_catalog = ExtResource("catalog")
+cycle = ExtResource("cycle")
+progression = ExtResource("progression")
+encounter_curve = ExtResource("encounter")
+boss_curve = ExtResource("boss")
+start_profile = ExtResource("start")
+level_curve = SubResource("Levels")
+economy = SubResource("Economy")
+commerce = ExtResource("commerce")
+events = ExtResource("events")
+initial_sun = 60
+loss_resolution = "advance"
+interrupted_battle = "replay_checkpoint"
+formation_between_rooms = "reset"
+noncombat_clear_reward = "explicit_only"
+weights = {"combat":4,"elite":1,"shop":2,"blacksmith":2,"event":2}
+rooms = {"focus":{"kind":"combat","label":"战斗 · 集中进攻","stage":104,"pattern":"focus","xp":20},"spread":{"kind":"combat","label":"战斗 · 分路进攻","stage":104,"pattern":"spread","xp":20},"stagger":{"kind":"combat","label":"战斗 · 错峰援军","stage":104,"pattern":"stagger","xp":20},"elite":{"kind":"elite","label":"精英 · 高压进攻","stage":104,"pattern":"spread","xp":35},"shop":{"kind":"shop","label":"商店"},"smith":{"kind":"blacksmith","label":"铁匠"},"event":{"kind":"event","label":"事件"}}
+actions = {}
+level_rewards = {"capacity":{"label":"扩军 · 额外容量 +2","op":"reward","effects":[{"op":"capacity","amount":2}]},"income":{"label":"投资 · 后续胜利阳光 +25","op":"reward","effects":[{"op":"bonus_sun","amount":25}]},"cards":{"label":"招募 · 随机三张构筑卡","op":"reward","effects":[{"op":"draw_cards","count":3}]},"books":{"label":"研习 · 随机三本附魔书","op":"reward","effects":[{"op":"draw_catalog_books","count":3}]}}

@@ -6,6 +6,8 @@
 
 `menu.py publish-runtime` 从已批准美术工作目录发布原生贴图；`runtime-preview` 使用正式场景录制真实业务，`runtime-preview-images`只整理已有帧。参数均沿用 `--workspace` 和 `--tools-config`。正式时刻/界面位置权威在 `assets/adventure/main_menu/coastal/config/daily_cycle.json` / `ui_layout.json`，不被旧美术工作目录覆盖。
 
+发布器从五张入口原图提取 RG8。家园、图书馆、商店和研究室保留两像素采样边界，港口保持 1672×941 以保留双线性采样的舍入。四组接收光由原始 RGBA32F 按位重排为一张 R32F 图集。版本 2 的 `config/texture_regions.json` 记录母图裁切域及各光组的局部源矩形、图集起点。发布时从紧凑数据还原原画逐字节核对，再保存、重开每张 Godot 纹理。运行时也能绑定旧版原生包或直接预览原画工作目录。
+
 完整当前维护说明：`docs/adventure/main_menu_runtime_pipeline.md`。下方为既有美术构建/参数职责，历史S7/S8/S9A目录仍作基线保留，不代表生产路径。
 
 

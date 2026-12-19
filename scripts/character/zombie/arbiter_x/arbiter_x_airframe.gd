@@ -21,6 +21,10 @@ const CABIN_BURST_POINT: Vector2 = Vector2(-62, 33)
 @onready var near_exhaust: Sprite2D = $NearExhaust
 ## 黑白闪烁只作用在机壳，避免把已有烟迹和尾焰染成同一个颜色。
 @onready var _hull: Sprite2D = $Hull
+## 交还开场柔边后恢复机体及两个喷口各自的原材质。
+@onready var _hull_material: Material = _hull.material
+@onready var _far_exhaust_material: Material = far_exhaust.material
+@onready var _near_exhaust_material: Material = near_exhaust.material
 ## 世界坐标的双喷口烟迹，飞机换父节点时保留已生成的烟团。
 @onready var _smoke: ArbiterXSmokeTrail = $SmokeTrail
 ## 半血后的机舱警报，声源跟着机体移动。
@@ -36,6 +40,20 @@ var _warning_phase: float = 0.0
 var _contact_warning: Vector2 = Vector2.ZERO
 ## 主机舱解体之后抛出的远翼与近翼。
 var _detached_wings: Array[Sprite2D] = []
+
+
+## 机身应用 [param hull]，两个喷口共用 [param exhaust]，各自仍按原图采样透明度。
+func set_opening_wake(hull: ShaderMaterial, exhaust: ShaderMaterial) -> void:
+	_hull.material = hull
+	far_exhaust.material = exhaust
+	near_exhaust.material = exhaust
+
+
+## 开场领机离画、主动退出演出或机体转入坠毁时归还原材质。
+func clear_opening_wake() -> void:
+	_hull.material = _hull_material
+	far_exhaust.material = _far_exhaust_material
+	near_exhaust.material = _near_exhaust_material
 
 
 ## [param seconds] 为继承的尾焰相位时间，[param power] 依次为远侧与近侧的功率，范围 0–1。

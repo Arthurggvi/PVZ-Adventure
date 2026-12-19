@@ -72,7 +72,7 @@ static func _cell_spans(cell: PlantCell) -> Array[Vector2]:
 	var foot: Vector2 = cell.get_spawn_global_position() # 兼容已有新旧关生成脚点规则。
 	if cell.board_definition != null and cell.board_definition.ground_anchor_y >= 0.0:
 		# 异形坡格用画面脚点截取轮廓，平面出怪基线可能完全落在该格外。
-		foot = frame * Vector2(cell.size.x * 0.5, cell.board_definition.ground_anchor_y)
+		foot = frame * cell.get_ground_anchor_local_position()
 	if rectangle.is_empty() or not foot.is_finite():
 		return result
 	var top: float = INF # 变换后矩形的最上端。

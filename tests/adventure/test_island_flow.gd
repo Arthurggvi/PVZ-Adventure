@@ -231,7 +231,8 @@ func _enter_island_from_menu() -> void:
 			break
 		await get_tree().process_frame
 	assert(picker != null and picker.is_presented())
-	picker.get_node("MotionRoot/DesignCanvas/Cards/zombie_island").pressed.emit()
+	picker.canvas.chart.pins["zombie_island"].pressed.emit()
+	picker.canvas.action.pressed.emit()
 	while Time.get_ticks_msec() < deadline + 12000 and (
 			get_tree().current_scene == null or
 			get_tree().current_scene.scene_file_path != AdventureSession.MAP_SCENE):

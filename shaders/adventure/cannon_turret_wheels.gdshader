@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/adventure/wonderland/phase_mist.gdshaderinc"
 
 // 轮胎转角（弧度）随底盘实际行程推进，停车时保留当前相位。
 uniform float wheel_phase = 0.0;
@@ -26,6 +27,7 @@ const vec3 TREAD[37] = {
 varying vec4 sprite_tint;
 
 void vertex() {
+	phase_world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	sprite_tint = COLOR;
 }
 
@@ -105,4 +107,5 @@ void fragment() {
 		}
 	}
 	COLOR = art * sprite_tint;
+	COLOR = phase_surface(COLOR, UV);
 }

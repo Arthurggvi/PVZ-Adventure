@@ -1,0 +1,244 @@
+
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/home/home_room_stage.tscn" id="0"]
+[ext_resource type="Script" path="res://scripts/home/home_root.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/home/camera/home_input.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transitions/SceneTransition.tscn" id="5"]
+[ext_resource type="FontFile" path="res://assets/fonts/方正少儿_GBK.ttf" id="11"]
+
+[ext_resource type="Script" path="res://scripts/home/editing/home_decor_editor.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/home/editing/home_editor_drawer.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/home/ui/home_room_selector.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/home/ui/home_reset_room_button.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/home/ui/home_play_cue.gd" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/home/coastal_backdrop.tscn" id="24"]
+[ext_resource type="Script" path="res://scripts/home/ui/home_resident_eye_button.gd" id="25"]
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 17.0
+content_margin_top = 5.0
+content_margin_right = 17.0
+content_margin_bottom = 6.0
+bg_color = Color(0.10, 0.17, 0.18, 0.93)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.82, 0.74, 0.25)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 17.0
+content_margin_top = 5.0
+content_margin_right = 17.0
+content_margin_bottom = 6.0
+bg_color = Color(0.18, 0.27, 0.26, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.82, 0.74, 0.53)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+content_margin_left = 17.0
+content_margin_top = 5.0
+content_margin_right = 17.0
+content_margin_bottom = 6.0
+bg_color = Color(0.92, 0.80, 0.60, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.99, 0.94, 0.77, 0.82)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Caption"]
+content_margin_left = 13.0
+content_margin_top = 7.0
+content_margin_right = 13.0
+content_margin_bottom = 8.0
+bg_color = Color(0.085, 0.145, 0.15, 0.87)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="SystemFont" id="HouseNumbers"]
+font_names = PackedStringArray("Bahnschrift", "Segoe UI", "Roboto")
+font_weight = 600
+fallbacks = Array[Font]([ExtResource("11")])
+
+[sub_resource type="Theme" id="HouseTheme"]
+default_font = SubResource("HouseNumbers")
+default_font_size = 19
+Button/colors/font_color = Color(0.99, 0.95, 0.84, 1)
+Button/colors/font_hover_color = Color(1, 0.98, 0.90, 1)
+Button/colors/font_focus_color = Color(0.99, 0.95, 0.84, 1)
+Button/colors/font_pressed_color = Color(0.16, 0.20, 0.19, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Pressed")
+Button/styles/hover_pressed = SubResource("Pressed")
+Button/styles/focus = SubResource("Focus")
+
+[node name="Home" instance=ExtResource("0")]
+script = ExtResource("1")
+
+[node name="InteriorBackdrop" parent="." index="4"]
+visible = false
+
+[node name="CoastalBackdrop" parent="." instance=ExtResource("24")]
+
+[node name="HomeInput" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="DecorEditor" type="Node3D" parent="."]
+script = ExtResource("19")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("HouseTheme")
+
+[node name="Back" type="Button" parent="UI/Root"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 19.0
+offset_right = 122.0
+offset_bottom = 62.0
+text = "返回主城"
+
+[node name="Decor" type="Button" parent="UI/Root"]
+layout_mode = 0
+offset_left = 131.0
+offset_top = 19.0
+offset_right = 249.0
+offset_bottom = 62.0
+text = "家具编辑"
+
+[node name="ResetRoom" type="Button" parent="UI/Root"]
+visible = false
+disabled = true
+layout_mode = 0
+offset_left = 258.0
+offset_top = 19.0
+offset_right = 301.0
+offset_bottom = 62.0
+script = ExtResource("22")
+
+[node name="ResidentVisibility" type="Button" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -66.0
+offset_top = 19.0
+offset_right = -22.0
+offset_bottom = 63.0
+grow_horizontal = 0
+toggle_mode = true
+script = ExtResource("25")
+
+[node name="RoomSelector" type="Control" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -421.0
+offset_top = 17.0
+offset_right = -76.0
+offset_bottom = 66.0
+grow_horizontal = 0
+script = ExtResource("21")
+
+[node name="ResidentActions" type="HBoxContainer" parent="UI/Root"]
+visible = false
+layout_mode = 0
+offset_left = 22.0
+offset_top = 73.0
+offset_right = 22.0
+offset_bottom = 113.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Footer" type="PanelContainer" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -80.0
+offset_right = 248.0
+offset_bottom = -18.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Caption")
+
+[node name="Labels" type="VBoxContainer" parent="UI/Root/Footer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="UI/Root/Footer/Labels"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.77, 1)
+theme_override_font_sizes/font_size = 25
+text = "海滨家园"
+
+[node name="Status" type="Label" parent="UI/Root/Footer/Labels"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.90, 0.84, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="LampSwitch" type="Button" parent="UI/Root/Footer/Labels"]
+visible = false
+custom_minimum_size = Vector2(104, 42)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "关灯"
+
+[node name="DecorDrawer" type="Control" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20")
+
+[node name="PlayCue" type="Control" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("23")
+
+[node name="SceneTransition" parent="." instance=ExtResource("5")]

@@ -1,4 +1,4 @@
-## 回旋镖的连续几何查询；广查不漏密集受击框，窄查按首次真实接触排序。
+## 矩形弹体连续几何查询；广查不漏密集受击框，窄查按首次真实接触排序。回旋镖默认十像素方形。
 extends RefCounted
 class_name BloomerangFlightQuery
 
@@ -7,20 +7,20 @@ const HALF_SIZE: float = 5.0
 ## 固定次数的接触比例二分，不使用可能无法结束的逼近循环。
 const CONTACT_STEPS: int = 16
 
-## 连续扫掠的原始方形，供形状间运动检测使用。
+## 连续扫掠的原始矩形，供形状间运动检测使用。
 var _probe := RectangleShape2D.new()
-## 线段两端方形的凸包，用于物理空间广查候选。
+## 线段两端矩形的凸包，用于物理空间广查候选。
 var _sweep := ConvexPolygonShape2D.new()
 ## 借用通用完整查询的几何配置，不触发爆炸伤害或表现。
 var _profile := CombatExplosionProfile.new()
 ## 接镖枪口的半像素接触点，返回实际扫掠接触而不是仅比较横坐标。
-var _catch_point := CircleShape2D.new()
+var _catch_point: CircleShape2D
 
-## 初始化每枚弹独享的几何资源，避免并发查询互相修改共享形状。
-func _init() -> void:
-	_probe.size = Vector2.ONE * HALF_SIZE * 2.0
+## [param size] 为弹种真实世界矩形尺寸；默认保持回旋镖原有尺寸。
+## 每枚弹独享几何资源，避免并发查询互相修改共享形状。
+func _init(size: Vector2 = Vector2.ONE * HALF_SIZE * 2.0) -> void:
+	_probe.size = size
 	_profile.shape = _sweep
-	_catch_point.radius = 0.5
 
 ## 将 [param node] 当前视口经画布逆变换映射到世界边界，每帧读取以跟随镜头变化。
 static func screen_rect(node: Node2D) -> Rect2:
@@ -55,9 +55,10 @@ static func path_points(start: Vector2, finish: Vector2,
 ## 广查 [param node] 世界中的 [param start] 至 [param finish]，只取 [param mask] 指定受击层。
 func areas(node: Node2D, start: Vector2, finish: Vector2, mask: int) -> Array[Area2D]:
 	var motion: Vector2 = finish - start # 凸包以起点为局部原点，保留大世界坐标精度。
-	var corners := PackedVector2Array() # 两端原始方形的八个顶点，生成精确的扫掠体积。
-	for corner: Vector2 in [Vector2(-HALF_SIZE, -HALF_SIZE), Vector2(HALF_SIZE, -HALF_SIZE),
-			Vector2(HALF_SIZE, HALF_SIZE), Vector2(-HALF_SIZE, HALF_SIZE)]:
+	var half: Vector2 = _probe.size * 0.5 # 广查与精确形状使用同一弹种尺寸。
+	var corners := PackedVector2Array() # 两端原始矩形的八个顶点，生成精确的扫掠体积。
+	for corner: Vector2 in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
+			Vector2(half.x, half.y), Vector2(-half.x, half.y)]:
 		corners.append(corner)
 		corners.append(corner + motion)
 	_sweep.set_point_cloud(corners)
@@ -66,17 +67,24 @@ func areas(node: Node2D, start: Vector2, finish: Vector2, mask: int) -> Array[Ar
 
 ## 返回 [param node] 从 [param start] 至 [param finish] 在 [param mask] 中的有序接触。
 ## [param already_hit_ids] 为本程已受击的角色实例 ID，这些角色无需再次做高成本的窄相检测。
+## [param accept_area] 可在窄查前筛掉不属于弹种的候选；[param known_area] 允许已锁定的实时几何加入广查快照。
 ## 每项含 area 与 fraction；使用形状边缘而非角色中心排序，僵王大受击框也遵守实际先后。
 func contacts(node: Node2D, start: Vector2, finish: Vector2, mask: int,
-		already_hit_ids: Dictionary[int, bool] = {}) -> Array[Dictionary]:
+		already_hit_ids: Dictionary[int, bool] = {}, accept_area: Callable = Callable(),
+		known_area: Area2D = null) -> Array[Dictionary]:
 	var result: Array[Dictionary] = [] # 该线段的实际接触候选，伤害资格由弹体逐项复核。
 	var seen: Dictionary[int, bool] = {} # 同一 Area 的多个形状只窄查一次。
-	for area: Area2D in areas(node, start, finish, mask): # 广查只给候选，不提前消耗穿透次数。
+	var candidates: Array[Area2D] = areas(node, start, finish, mask) # 原物理空间广查。
+	if is_instance_valid(known_area):
+		candidates.append(known_area)
+	for area: Area2D in candidates: # 广查只给候选，不提前消耗穿透次数。
 		if not is_instance_valid(area) or area.is_queued_for_deletion() or seen.has(area.get_instance_id()):
 			continue
 		seen[area.get_instance_id()] = true
-		if is_instance_valid(area.owner) and already_hit_ids.has(area.owner.get_instance_id()):
-			continue # 本程已命中过的角色不会再次受击，直接跳过精确形状二分。
+		if (area.collision_layer & mask) == 0 or (is_instance_valid(area.owner) and already_hit_ids.has(area.owner.get_instance_id())):
+			continue # 层已改变或本程已命中，不再窄查。
+		if accept_area.is_valid() and not bool(accept_area.call(area)):
+			continue
 		var fraction: float = area_fraction(area, start, finish) # 首次进入真实形状的路径比例。
 		if is_finite(fraction):
 			result.append({"area": area, "fraction": fraction})
@@ -99,17 +107,28 @@ func area_fraction(area: Area2D, start: Vector2, finish: Vector2) -> float:
 	if not is_instance_valid(area) or area.is_queued_for_deletion():
 		return INF
 	var first: float = INF # 多形状 Area 只取最早的真实接触。
+	var half: Vector2 = _probe.size * 0.5 # 真实矩形扫掠的外包范围，仅用于排除严格分离的目标。
+	var sweep_bounds := Rect2(start.min(finish) - half, (finish - start).abs() + _probe.size).grow(0.001)
 	for owner_id: int in area.get_shape_owners(): # 读取当前形状变换，支持身体位移与镜像。
 		if area.is_shape_owner_disabled(owner_id):
 			continue
 		var transform: Transform2D = area.global_transform * area.shape_owner_get_transform(owner_id) # 形状世界变换。
 		for index: int in range(area.shape_owner_get_shape_count(owner_id)): # 同一区域可能有多个实体形状。
-			first = minf(first, _shape_fraction(area.shape_owner_get_shape(owner_id, index),
-				transform, start, finish))
+			var shape: Shape2D = area.shape_owner_get_shape(owner_id, index) # 已知锁定目标可能远离本步轨迹。
+			if shape == null:
+				continue
+			var bounds: Rect2 = transform * shape.get_rect() # 有限形状才可安全粗筛；未知边界保留原查询。
+			if not shape is WorldBoundaryShape2D and bounds.has_area() and bounds.position.is_finite() and bounds.size.is_finite() \
+					and not sweep_bounds.intersects(bounds, true):
+				continue
+			first = minf(first, _shape_fraction(shape, transform, start, finish))
 	return first
 
 ## 用 [param point] 的当前世界坐标检查 [param start] 至 [param finish] 是否真实接触接镖点。
 func marker_fraction(point: Vector2, start: Vector2, finish: Vector2) -> float:
+	if _catch_point == null:
+		_catch_point = CircleShape2D.new()
+		_catch_point.radius = 0.5
 	return _shape_fraction(_catch_point, Transform2D(0.0, point), start, finish)
 
 ## 求 [param shape] 在 [param transform] 处与 [param start] 至 [param finish] 的首次接触。
@@ -117,7 +136,7 @@ func marker_fraction(point: Vector2, start: Vector2, finish: Vector2) -> float:
 func _shape_fraction(shape: Shape2D, transform: Transform2D, start: Vector2, finish: Vector2) -> float:
 	if shape == null:
 		return INF
-	var origin := Transform2D(0.0, start) # 方形弹体不跟随美术旋转。
+	var origin := Transform2D(0.0, start) # 矩形碰撞体不跟随美术旋转。
 	var motion: Vector2 = finish - start # 当前真实直线路径，不使用母镖尚未走完的路径。
 	if _probe.collide(origin, shape, transform):
 		return 0.0

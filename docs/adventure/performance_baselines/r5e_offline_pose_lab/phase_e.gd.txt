@@ -1,0 +1,31 @@
+## 六种普通陆行原生状态映射；报纸破损后的复杂状态暂留原生。
+extends "res://tools/performance/r5_proxy_lab/native_phase.gd"
+
+const SPECIES: Array[int]=[1,3,5,7,8,6]
+
+func clips(species: int) -> Array:
+	if species in [1,3,5,7]:
+		return [&"Zombie_walk",&"Zombie_walk2",&"Zombie_eat"]
+	if species==8:
+		return [&"Zombie_football_walk",&"Zombie_football_eat"]
+	if species==6:
+		return [&"Zombie_paper_walk",&"Zombie_paper_eat"]
+	return []
+
+func current(actor: Zombie000Base) -> Dictionary:
+	var row: Dictionary=super.current(actor)
+	if int(actor.zombie_type) in [3,5,7] and row.state==&"Walk":
+		var sub: AnimationNodeStateMachinePlayback=actor.get_node("AnimationTree").get("parameters/StateMachine/Walk/playback")
+		row.clip=sub.get_current_node()
+		row.phase=sub.get_current_play_position()
+		if sub.get_fading_from_node()!=&"":row.fading=sub.get_fading_from_node()
+	if int(actor.zombie_type) in [1,3,5,7] and row.state==&"eat":
+		row.clip=&"Zombie_eat"
+	return row
+
+func admits(actor: Zombie000Base,phase: Dictionary) -> bool:
+	return not actor.is_death and not actor.is_swimming and not actor.is_hypno and not actor.is_show \
+		and not actor.is_idle and actor.curr_zombie_row_type==CharacterRegistry.ZombieRowType.Land \
+		and actor.curr_be_attack_status==Zombie000Base.E_BeAttackStatusZombie.IsNorm \
+		and phase.fading==&"" and clips(int(actor.zombie_type)).has(phase.clip) \
+		and actor.is_attack==String(phase.clip).contains("eat")

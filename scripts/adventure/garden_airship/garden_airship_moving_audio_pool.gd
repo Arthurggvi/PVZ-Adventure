@@ -37,6 +37,7 @@ func update(key: int, stream: AudioStream, space: Space, world_position: Vector2
 		one_shot: bool = false, allow_new: bool = true) -> Lease:
 	var audio_position := space.project(world_position, depth) # 当前实际位置，不沿用上次的声像。
 	var distance := audio_position.length() # 用于低成本听感排序和听觉范围判断。
+	volume_db += Space.distance_gain_db(distance) # 槽位排序和后续平滑共用当前远近响度。
 	var selected: Voice # 同生命周期对应的当前播放器。
 	var free_voice: Voice # 本次可立即取得的空槽。
 	var weakest: Voice # 听感最弱的可替换槽。

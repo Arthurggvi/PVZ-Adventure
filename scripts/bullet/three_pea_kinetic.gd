@@ -1,22 +1,26 @@
 ## 动能弹沿真实路径加速，绘制过去的弹体位置形成幻影；沿用原受击、护甲与地形碰撞。
 extends BulletLinear000Base
+const TorchContact = preload("res://scripts/adventure/research/torchwood_flight_contact.gd")
 
 ## 从原速到最高速的时长，单位为游戏秒。
 const RAMP_SECONDS: float = 1.5
-## 最高为出膛速度两倍，伤害从100%随速度线性增加到200%。
+## 最高为出膛速度两倍；伤害倍率与飞行速度分别由词条定义。
+const Books = preload("res://scripts/adventure/research/research_threepeater_promotion_books.gd")
+## 真实飞行速度相对出膛速度的上限。
 const TOP_MULTIPLIER: float = 2.0
 ## 支路斜向入行的水平跨度，单位为世界像素。斜段也按真实距离积分。
 const ENTRY_WIDTH: float = 88.0
-## 常规帧由现有 Area2D 碰撞处理；长步才启用扫掠，防倍速和大时间步穿过薄受击框。
+## 常规帧由现有 Area2D 处理；长步或触及固定障碍时扫掠，按弹道顺序处理接触。
 const SWEEP_STEP: float = 12.0
 ## 画面重放的最新有效年龄；1.75秒后所有幻影也已进入等速直线。
 const FINAL_VISUAL_AGE: float = 1.75
-## 五个窄面片共用网格和材质，每颗弹只上传一组飞行参数。
+## 五个窄面片共用网格和着色器，每颗弹只上传一组飞行参数。
 const GHOST_SHADER = preload("res://shaders/adventure/three_pea_kinetic_ghost.gdshader")
 
 ## 首枚动能弹出现时共享的绘制资源。
 static var _mesh: ArrayMesh
-static var _ghost_material: ShaderMaterial
+## 随弹体释放的飞行参数，不占用全局画布实例参数槽。
+var _ghost_material: ShaderMaterial
 
 ## 发射时的冻结战场地形，传给长步扫掠。
 var terrain: MainGameSlope
@@ -27,21 +31,24 @@ var _age: float = 0.0
 ## 邻行入口的实际路径和长度；本行从一开始便按水平线飞行。
 var _entry := Vector2.ZERO
 var _entry_length: float = 0.0
-## 仅在原物理步长不够安全时构造几何辅助，平常不重复宽相查询。
+## 首次需要扫掠时构造几何辅助，平常不重复宽相查询。
 var _sweep: BloomerangFlightQuery
 
 ## 保留原生碰撞和命中配置，弹体和幻影由同一画布节点绘制。
 func _ready() -> void:
 	super()
+	if terrain==null and is_instance_valid(Global.main_game):
+		terrain=Global.main_game.main_game_slope # 延迟出膛同样读取原战场地形。
 	_launch_speed = speed
 	bullet_shadow.hide()
 	if _mesh == null:
 		_mesh = _create_mesh()
-		_ghost_material = ShaderMaterial.new()
-		_ghost_material.shader = GHOST_SHADER
+	_ghost_material = ShaderMaterial.new()
+	_ghost_material.set_meta(&"_torchwood_heat_owned", true) # 原生私有飞行时相继续更新。
+	_ghost_material.shader = GHOST_SHADER
 	material = _ghost_material
 	if finisher_highlight:
-		set_instance_shader_parameter(&"final_round", true)
+		_ghost_material.set_shader_parameter(&"final_round", true)
 	_publish_visual()
 
 ## 接收发射器指定的 [param target_y]，以实际行距替代固定格高。
@@ -56,7 +63,7 @@ func kinetic_progress() -> float:
 
 ## 单调的原伤害乘数。[param enemy] 仅由原生命中流程提供，不改变速度公式。
 func _modify_impact_damage(damage: int, _enemy: Character000Base) -> int:
-	return roundi(damage * (1.0 + kinetic_progress()))
+	return roundi(damage * lerpf(1.0, Books.KINETIC_MAX_DAMAGE_MULTIPLIER, kinetic_progress()))
 
 ## 按已走过的真实距离计算 [param at] 秒的位置；入行时也遵守同一速度曲线。
 func _offset_at(at: float) -> Vector2:
@@ -80,7 +87,10 @@ func _physics_process(delta: float) -> void:
 	speed = _launch_speed * lerpf(1.0, TOP_MULTIPLIER, clampf(_age / RAMP_SECONDS, 0.0, 1.0))
 	var start: Vector2 = global_position # 可能已经随甲板发生合法平移。
 	var motion: Vector2 = _offset_at(_age) - _offset_at(previous) # 游戏帧内实际走过的世界轨迹。
-	if motion.length_squared() > SWEEP_STEP * SWEEP_STEP and _test_long_step(start, start + motion, previous):
+	var obstacle: Vector2 = first_board_projectile_obstacle(start, start + motion) # 固定障碍前仍可正常命中。
+	var torch_near: bool = not TorchContact.first_native(self, start, start + motion).is_empty() # 只在实际过火段追加接触顺序判断。
+	if (obstacle.is_finite() or torch_near or motion.length_squared() > SWEEP_STEP * SWEEP_STEP) \
+			and _test_long_step(start, start + motion, previous, obstacle):
 		return
 	global_position = start + motion
 	if global_position.distance_squared_to(start_world_position) > max_distance * max_distance:
@@ -88,10 +98,16 @@ func _physics_process(delta: float) -> void:
 	elif previous < FINAL_VISUAL_AGE:
 		_publish_visual()
 
-## 只在超长物理步中补测 [param start] 至 [param finish]；较近目标比墙后目标先结算。
-## [param previous] 是该步起始时刻。返回是否已命中真实目标或地形。
-func _test_long_step(start: Vector2, finish: Vector2, previous: float) -> bool:
-	var stop: Vector2 = terrain.first_projectile_contact(start, finish, lane) if is_instance_valid(terrain) else finish # 地形挡住以后不查墙后。
+## 在长步或遇到固定障碍时补测 [param start] 至 [param finish]，只结算墙前目标。
+## [param previous] 是该步起始时刻。[param obstacle] 是固定障碍交点，未撞时为 Vector2.INF。
+## 返回是否已命中真实目标或地形。
+func _test_long_step(start: Vector2, finish: Vector2, previous: float, obstacle: Vector2) -> bool:
+	var stop: Vector2 = obstacle if obstacle.is_finite() else finish # 先缩短到固定障碍。
+	if is_instance_valid(terrain):
+		stop = terrain.first_projectile_contact(start, stop, lane)
+	if obstacle.is_finite() and stop.is_equal_approx(start):
+		finish_at_board_projectile_obstacle(start)
+		return true
 	if _sweep == null:
 		_sweep = BloomerangFlightQuery.new()
 	for entry: Dictionary in _sweep.contacts(self, start, stop, 512): # 使用同一原生敌方真实受击层。
@@ -102,11 +118,21 @@ func _test_long_step(start: Vector2, finish: Vector2, previous: float) -> bool:
 		if not _can_attack_character(enemy) or enemy.is_hypno:
 			continue
 		var fraction: float = float(entry["fraction"]) # 本步首次命中点内插对应弹速。
+		if not stop.is_equal_approx(finish) and fraction >= 1.0:
+			break # 与公共扫掠一致，地形端点不属于可命中区间。
 		var stop_ratio: float = start.distance_to(stop) / start.distance_to(finish) # 地形先缩短扫掠再得到原步比例。
 		_age = lerpf(previous, _age, fraction * stop_ratio)
 		speed = _launch_speed * lerpf(1.0, TOP_MULTIPLIER, clampf(_age / RAMP_SECONDS, 0.0, 1.0))
-		global_position = start.lerp(stop, fraction)
+		var at: Vector2 = start.lerp(stop, fraction) # 命中之前只消费已走过的火焰区间。
+		if TorchContact.consume_native(self, start, at):
+			return true
+		global_position = at
 		attack_once(enemy)
+		return true
+	if TorchContact.consume_native(self, start, stop, obstacle.is_finite() or not stop.is_equal_approx(finish)):
+		return true
+	if obstacle.is_finite() and stop.is_equal_approx(obstacle):
+		finish_at_board_projectile_obstacle(stop)
 		return true
 	if not stop.is_equal_approx(finish):
 		global_position = stop
@@ -116,7 +142,9 @@ func _test_long_step(start: Vector2, finish: Vector2, previous: float) -> bool:
 
 ## 上传本帧的飞行信息，不重新提交网格、图像或碰撞。
 func _publish_visual() -> void:
-	set_instance_shader_parameter(&"flight", Vector4(minf(_age, FINAL_VISUAL_AGE), _entry.x, _entry.y,
+	if _ghost_material == null: # 支路可以在入树前配置，_ready 会提交冻结的起点。
+		return
+	_ghost_material.set_shader_parameter(&"flight", Vector4(minf(_age, FINAL_VISUAL_AGE), _entry.x, _entry.y,
 		signf(direction.x) * _launch_speed))
 
 ## 每发在一次绘制内给相同网格；位置与辉光由该发的独立参数驱动。

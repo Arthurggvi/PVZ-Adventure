@@ -1,0 +1,9 @@
+from run_probe import *
+out={}
+for count in (150,300):
+ for mode in ("attached","detached"):
+  name=f"r5f-tree-{count}-{mode}"
+  out[name]=run(name,"tools/performance/r5_proxy_lab/tree_probe_f.tscn",True,"R5F_TREE_COMPLETE",120,[str(w/name/"result.json"),str(count),mode])
+  (w/"tree-status.json").write_text(json.dumps(out,indent=2))
+  if not out[name]["ok"]:raise RuntimeError(name)
+print("TREE_RUNS_COMPLETE",flush=True)

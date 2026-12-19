@@ -9,6 +9,7 @@ const Model: GDScript = preload("res://scripts/adventure/ui/buff_preview_model.g
 const Effects: GDScript = preload("res://scripts/adventure/ui/buff_preview_fx.gd")
 ## 双栏读数及方向、命中等机制提示。
 const Overlay: GDScript = preload("res://scripts/adventure/ui/buff_preview_overlay.gd")
+const ExtendedFX: GDScript = preload("res://scripts/adventure/ui/buff_preview_extended_fx.gd")
 ## 当前条目副本，不保留可写存档或战斗状态。
 var _entry: Dictionary = {}
 ## 正常与状态组各自的纯视觉骨架。
@@ -23,6 +24,11 @@ var _elapsed: float = 0.0
 var _overlay: Overlay
 ## 转伤条目的合格护卫外观；不具有防具或生命组件。
 var _guardian: Actor
+## 电链对照组各三名小型原生样本；菌体仅在死亡转换后显示。
+var _shock_targets: Array[Actor] = []
+var _fungal: Actor
+## 交互型样本只在需要的条目建立两名对应角色。
+var _counterparts: Array[Actor] = []
 
 ## 根据 [param entry] 创建两组相同样本，资源必须已由详情宿主准备。
 func setup(entry: Dictionary) -> void:
@@ -44,6 +50,26 @@ func setup(entry: Dictionary) -> void:
 		_guardian.z_index = 1
 		add_child(_guardian)
 		_guardian.build("zombie", 78.0)
+	if entry.get("preview_id", &"") == &"cactus_shock":
+		for index: int in range(6):
+			var sample: Actor = Actor.new()
+			sample.z_index = 1
+			add_child(sample)
+			sample.build("zombie", 47.0)
+			sample.position = ExtendedFX.shock_feet(12.0 + floori(index / 3.0) * 210.0, index % 3)
+			_shock_targets.append(sample)
+	if entry.get("preview_id", &"") == &"fungal_mutation":
+		_fungal = Actor.new()
+		_fungal.z_index = 1
+		add_child(_fungal)
+		_fungal.build("fungal", 80.0)
+	if entry.get("preview_id", &"") in [&"concealment", &"school_mist", &"damage_reflection"]:
+		for index: int in range(2):
+			var sample: Actor = Actor.new()
+			sample.z_index = 1
+			add_child(sample)
+			sample.build("plant" if entry.get("preview_id") == &"school_mist" else "zombie", 78.0)
+			_counterparts.append(sample)
 	_overlay = Overlay.new()
 	_overlay.z_index = 10
 	add_child(_overlay)
@@ -82,6 +108,33 @@ func advance(delta: float) -> void:
 		_guardian.visible = _elapsed >= 1.0
 		_guardian.position = positions[1] + Vector2(57, 0)
 		_guardian.advance(delta, Color.WHITE)
+	for index: int in _shock_targets.size():
+		var sample: Actor = _shock_targets[index]
+		var frame: Dictionary = frames[floori(index / 3.0)]
+		var struck: bool = float(frame["hit"]) > 0.0 and float(frame["aux"]) > float(index % 3)
+		sample.advance(delta, Color("9cefff") if struck else Color.WHITE)
+	if _fungal != null:
+		_fungal.visible = float(frames[1]["health"]) <= 0.0
+		_fungal.position = positions[1]
+		_fungal.advance(delta, Color.WHITE)
+	for index: int in _counterparts.size():
+		var sample: Actor = _counterparts[index]
+		var frame: Dictionary = frames[index]
+		var left: float = 12.0 + index * 210.0
+		match str(frame["special"]):
+			"concealment":
+				sample.position = Vector2(left + maxf(17.0, float(frame["aux"])), 208.0)
+				sample.pose(&"attack" if index == 0 and float(frame["aux"]) <= 66.0 else &"walk")
+				sample.advance(delta, Color.WHITE)
+			"school_mist":
+				sample.position = Vector2(left + 48.0, 208.0)
+				var fog: bool = frame["aux"] == 2.0
+				sample.pose(&"idle" if fog else &"attack")
+				sample.advance(delta if not fog else 0.0, Color(0.76, 0.76, 0.82, 0.34) if fog else Color.WHITE)
+			"damage_reflection":
+				sample.position = Vector2(left + 149.0, 208.0)
+				sample.pose(&"attack")
+				sample.advance(delta, Color("ffd39c") if int(frame.get("reflected", 0)) > 0 and float(frame["hit"]) > 0.0 else Color.WHITE)
 	_overlay.update_frame(frames, positions, _elapsed)
 
 ## 舞台背景保留两侧相同光照，分区与地面帮助辨认移动、抛起和换行。

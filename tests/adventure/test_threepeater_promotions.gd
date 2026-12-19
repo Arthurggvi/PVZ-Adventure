@@ -187,6 +187,7 @@ func _flood() -> void:
 	if not _check(_buy(cell, record), "initial flood placement"):
 		return
 	var plant: Plant019ThreePeater = cell.plant_in_cell[CharacterRegistry.PlacePlantInCell.Norm] # 之后所有叠种必须保留此实例。
+	_check(plant.body.get_node_or_null(^"FloodStackMarker") == null, "zero stacks create no marker")
 	var original_max: int = plant.hp_component.max_hp # 包含冻结星级修正。
 	var slots: CardSlotBattle = _game.card_manager.card_slot_battle # 核对失败不扣阳光。
 	var before: int = slots.sun_value # 叠种前真实余额。
@@ -201,18 +202,74 @@ func _flood() -> void:
 	if not _check(_buy(cell, record), "same card reinforcements"):
 		return
 	_check(cell.plant_in_cell[CharacterRegistry.PlacePlantInCell.Norm] == plant and cell.living_plants().size() == 1, "same entity and occupancy")
-	_check(slots.sun_value == before - _card.sun_cost and _card._is_cooling,
-		"stack fee=%d expected=%d cooling=%s" % [before - slots.sun_value, _card.sun_cost, _card._is_cooling])
+	var marker: Sprite2D = plant.body.get_node_or_null(^"FloodStackMarker") as Sprite2D
+	_check_marker(plant, marker, 1)
+	_check(slots.sun_value == before - _card.sun_cost and _card._is_cooling and _card.sun_cost == 325,
+		"stack fee=%d expected=325 normal=%d cooling=%s" % [before - slots.sun_value, _card.sun_cost, _card._is_cooling])
 	_check(plant.hp_component.max_hp == roundi(original_max * 1.5) and plant.hp_component.curr_hp == plant.hp_component.max_hp, "50 percent base health and full heal")
 	_check(plant.hp_component.degradation_fraction == 0.0 and not plant.has_ice_shell() and not plant.is_cold_frozen(), "cold and degradation purged")
 	_check(plant.action_rate() > 0.0 and (plant.hp_component as HpComponentPlant).bonus_armor == 37, "stun purged, positive armor retained")
 	_check(not plant.get_children().any(func(child: Node) -> bool: return child is AdventurePeriodicDamageEffect and child.is_effect_active()), "periodic damage purged")
-	for _stack: int in range(9): # 初始两发加十次洪流，恰好达到十二发。
+	# 补种与首次种植重新统一价格，余额不足时不能进入任何种植事务。
+	var rich_balance: int = slots.sun_value # 测试完成后还原隔离环境的后续用卡资金。
+	slots.sun_value = 324
+	_check(not _buy(cell, record) and slots.sun_value == 324 and plant.shots_per_ray() == 3, "324 sun rejects without mutation")
+	_check_marker(plant, marker, 1)
+	_check(not _buy(_game.board.cell_at(Vector2i(1, 4)), record) and slots.sun_value == 324, "fresh plant also requires full price")
+	slots.sun_value = 325
+	_check(_buy(cell, record) and slots.sun_value == 0 and plant.shots_per_ray() == 4, "325 sun buys one real reinforcement")
+	_check_marker(plant, marker, 2)
+	slots.sun_value = rich_balance
+	for _stack: int in range(8): # 初始两发加十次洪流，恰好达到十二发。
 		_check(_buy(cell, record), "stack before maximum")
+		_check_marker(plant, marker, _stack + 3)
 	before = slots.sun_value
 	_check(not _buy(cell, record) and slots.sun_value == before and not _card._is_cooling, "cap rejects without payment")
 	_check(plant.hp_component.curr_hp == original_max * 6 and plant.hp_component.max_hp == original_max * 6, "health grows from the base, not exponentially")
 	_check(plant.has_method("shots_per_ray") and plant.call("shots_per_ray") == 12, "twelve actual shots per ray")
+	_check_marker(plant, marker, 10)
+	_check_restored_marker(plant, record)
+	plant.be_shovel_kill()
+	_check(not is_instance_valid(marker) or not marker.visible, "death hides the marker immediately")
+	_check_max_flood_marker()
+
+## Verify identity, exact paid count and passive rendering, not total attack shots.
+func _check_marker(plant: Plant019ThreePeater, marker: Sprite2D, count: int) -> void:
+	_check(is_instance_valid(marker) and plant.body.get_node_or_null(^"FloodStackMarker") == marker
+		and marker.frame == count - 1 + (11 if plant.shots_per_ray() == 12 else 0)
+		and marker.vframes == 22 and marker.is_visible_in_tree()
+		and not marker.is_processing() and not marker.is_physics_processing()
+		and plant.flood_shots_per_ray() == count, "static marker shows exactly %d paid stacks" % count)
+
+## Real save-restore placement consumes the existing saved count; no FX or extra state needed.
+func _check_restored_marker(plant: Plant019ThreePeater, record: PlantCardInstance) -> void:
+	var cell: PlantCell = _game.board.cell_at(Vector2i(1, 4))
+	var profile: PlantSpawnProfile = PlantSpawnProfile.create(record.to_dict(), AdventureResearchBattleEffects.new())
+	var plan: PlantPlacement = PlantPlacement.prepare(cell, PLANT, false, false, false, false,
+		profile, PlantCell.PlacementOrigin.SaveRestore)
+	if not _check(plan != null and plan.prepare_saved_state(plant.gat_save_game_data_plant()), "prepare saved flood"):
+		return
+	var restored := plan.commit() as Plant019ThreePeater
+	if not _check(is_instance_valid(restored), "restore flood plant"):
+		return
+	var marker := restored.body.get_node_or_null(^"FloodStackMarker") as Sprite2D
+	_check_marker(restored, marker, 10)
+	_check(restored.body.get_node_or_null(^"FloodStackMarker") != plant.body.get_node_or_null(^"FloodStackMarker")
+		and marker != null and marker.texture == plant._flood_marker.texture, "restore shares atlas, not node")
+	restored.be_shovel_kill()
+
+## A one-tier flood card can legally reach eleven stacks.
+func _check_max_flood_marker() -> void:
+	var cell: PlantCell = _game.board.cell_at(Vector2i(1, 4))
+	var record: PlantCardInstance = _record(FLOOD, "")
+	if not _check(_buy(cell, record), "one-tier flood placement"):
+		return
+	var plant := cell.plant_in_cell[CharacterRegistry.PlacePlantInCell.Norm] as Plant019ThreePeater
+	for count: int in range(1, 12):
+		_check(plant.reinforce(record.uid), "single tier stack %d" % count)
+		_check_marker(plant, plant.body.get_node_or_null(^"FloodStackMarker") as Sprite2D, count)
+	_check(not plant.reinforce(record.uid), "single tier cap rejects twelfth stack")
+	_check_marker(plant, plant.body.get_node_or_null(^"FloodStackMarker") as Sprite2D, 11)
 	plant.be_shovel_kill()
 
 ## 共用实际僵尸与普通伤害协议测试贯穿和连续脉冲。
@@ -222,7 +279,7 @@ func _laser() -> void:
 		return
 	var plant: Plant019ThreePeater = cell.plant_in_cell[CharacterRegistry.PlacePlantInCell.Norm] # 保留真实攻击动画入口。
 	plant.attack_component.detect_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
-	_check(is_equal_approx(plant.speed_factor_product(), 1.5), "assault grants fifty percent attack speed")
+	_check(is_equal_approx(plant.speed_factor_product(), 1.15), "assault grants fifteen percent attack speed")
 	var near: Zombie000Base = _zombie(1, 3) # 正中路前排。
 	var far: Zombie000Base = _zombie(1, 6) # 同一条光束的后排。
 	var flank: Zombie000Base = _zombie(0, 5) # 支线上的靶位。
@@ -238,7 +295,7 @@ func _laser() -> void:
 		_check(first_damage > 0 and far_hp - far.hp_component.curr_hp == first_damage and flank_hp - flank.hp_component.curr_hp == first_damage, "first pulse pierces and follows both rows")
 		_check(is_equal_approx(near.move_component._move_rate, 0.7), "assault affects only movement by thirty percent")
 		await _wait(28)
-		_check(near_hp - near.hp_component.curr_hp == first_damage * 2, "assault adds a delayed laser pulse")
+		_check(absf(float(near_hp - near.hp_component.curr_hp) - first_damage * 1.5) <= 1.0, "assault adds a delayed laser pulse")
 		await _wait(60)
 		_check(is_equal_approx(near.move_component._move_rate, 1.0), "slow expires after last impact")
 		for zombie: Zombie000Base in [near, far, flank]: # 清除测试目标。
@@ -332,7 +389,8 @@ func _laser_edge() -> void:
 		side.hp_component.set_spawn_max_health(2000)
 		await _wait(3)
 		plant.attack_component._shoot_bullet()
-		await _wait(49)
+		# 边路两组合流共四次实际脉冲，按本轮真实连发间隔等待，避免新版尚未完成就读血量。
+		await _wait(ceili(plant.attack_component._pulse_interval * 3.0 * Engine.physics_ticks_per_second) + 4)
 		var main_damage: int = 2000 - main.hp_component.curr_hp # 原生伤害透过真实命中。
 		var side_damage: int = 2000 - side.hp_component.curr_hp # 对照相邻路线。
 		_check(side_damage > 0 and main_damage == side_damage * 2, "edge folds pulses without extra adjacent damage")
@@ -365,7 +423,7 @@ func _kinetic() -> void:
 		await _wait(92)
 		_check(is_instance_valid(free_lane) and is_equal_approx(free_lane.speed, 600.0)
 			and free_lane.call("kinetic_progress") == 1.0
-			and free_lane._modify_impact_damage(100, null) == 200, "kinetic caps at 1.5 seconds and double damage")
+			and free_lane._modify_impact_damage(100, null) == 160, "kinetic caps at 1.5 seconds and 160 percent damage")
 		await _wait(38)
 		var damage: int = far_hp - far.hp_component.curr_hp # 同一次齐射的远端命中。
 		_check(damage > near_hp - near.hp_component.curr_hp and near.hp_component.curr_hp < near_hp, "faster long flight deals greater damage")
@@ -378,7 +436,7 @@ func _advanced_laser() -> void:
 	var plant: Plant019ThreePeater = _late_plant(1, _advanced_card(HIGH, ASSAULT, SIEGE, LOCKDOWN)) # 全合法四阶激光。
 	if plant == null:
 		return
-	_check(plant.shots_per_ray() == 4 and is_equal_approx(plant.speed_factor_product(), 2.8), "four shots and 180 percent added attack speed")
+	_check(plant.shots_per_ray() == 4 and is_equal_approx(plant.speed_factor_product(), 1.5), "four shots and 50 percent added attack speed")
 	var near: Zombie000Base = _zombie(1, 4) # 同路前排。
 	var far: Zombie000Base = _zombie(1, 7) # 同路后排。
 	if near != null and far != null:
@@ -403,7 +461,7 @@ func _advanced_laser() -> void:
 	plant.be_shovel_kill()
 	await _wait(4)
 
-## 催折采用真实弹体命中，验证距离逐级上升、六次封顶、换目标重计、免疫和屏幕边界。
+## 催折采用真实弹体命中，验证原始距离六次封顶、换目标重计、韧性、免疫和屏幕边界。
 func _sunder() -> void:
 	var plant: Plant019ThreePeater = _late_plant(1, _advanced_card(FLOOD, ASSAULT, SUNDER, "")) # 普通多发豌豆。
 	if plant == null:
@@ -415,12 +473,15 @@ func _sunder() -> void:
 	if target != null and other != null and armor != null and vehicle != null:
 		var pitch: float = _game.board.local_pitch(plant.plant_cell).x # 一格的实际世界长度。
 		target.hp_component.set_spawn_max_health(4000)
+		var remaining: float = 1.0 # 重设坐标不等于自主前进，不回充位移额度。
 		for hit: int in range(1, 8): # 七次同目标的首次命中。
 			var origin: Vector2 = target.global_position # 每次在可用空间测试，不让前面的位移挤到屏幕边缘。
 			var dx: float = _strike(plant, target) # 真正的水平移动量。
-			_check(absf(dx - pitch * mini(hit, 6) / 6.0) < 0.25, "sunder strike %d reaches the expected fraction of a cell" % hit)
+			var expected: float = pitch * mini(hit, 6) / 6.0 * remaining # 每次按剩余额度比例折算连击距离。
+			_check(absf(dx - expected) < 0.25, "sunder strike %d respects the remaining distance" % hit)
+			remaining -= expected / target.control_resilience.push_capacity
 			target.global_position = origin
-		_check(absf(_strike(plant, other) - pitch / 6.0) < 0.25 and absf(_strike(plant, target) - pitch / 6.0) < 0.25,
+		_check(absf(_strike(plant, other) - pitch / 6.0) < 0.25 and absf(_strike(plant, target) - pitch * remaining / 6.0) < 0.25,
 			"a different first target resets the lane's streak")
 		var hp := armor.hp_component as HpComponentZombie # 让这次真实命中恰好打碎二类防具。
 		hp.curr_hp_armor2 = 1
@@ -443,6 +504,7 @@ func _strike(plant: Plant019ThreePeater, target: Zombie000Base) -> float:
 	for bullet: Node in _game.bullets.get_children(): # 每次只保留这一轮用于验收的真实弹体。
 		bullet.queue_free()
 	var before: float = target.global_position.x # 命中前水平坐标。
+	plant.attack_component._clear_pending() # 此夹具主动隔离每次人工首击，不等待真实连发时钟。
 	plant.attack_component._shoot_bullet()
 	for child: Node in _game.bullets.get_children(): # 原生炮口即时发出第一批。
 		if child is BulletLinear000Base and child.lane == target.lane and not child.is_queued_for_deletion():
@@ -471,13 +533,14 @@ func _laser_sunder() -> void:
 	plant.be_shovel_kill()
 	await _clear_test_bullets()
 
-## 终结按每条实际路线计数，验证边路合流、只强化末发、十二倍封顶及动能兼容。
+## 终结按每条实际路线计数，验证边路合流、只强化末发、200%额外增伤封顶及动能兼容。
 func _finisher() -> void:
 	var main: Plant019ThreePeater = _late_plant(0, _advanced_card(FLOOD, ASSAULT, SIEGE, FINISHER)) # 边路逻辑每路三发。
 	if main == null:
 		return
 	await _check_finish_burst(main, 3, 6, 6)
-	for _stack: int in range(9): # 把同一株加强至普通弹路上限。
+	await _check_mid_volley_flood(main)
+	for _stack: int in range(8): # 本轮中途已补种一层，继续达到普通弹路上限。
 		_check(main.reinforce("PC000019"), "reinforce finisher to the shot cap")
 	await _check_finish_burst(main, 12, 24, 12)
 	main.be_shovel_kill()
@@ -488,31 +551,55 @@ func _finisher() -> void:
 		kinetic.be_shovel_kill()
 	await _clear_test_bullets()
 
+## [param plant] 已选洪流、陷阵、鏖战与终结；本轮点火后补种，发数和全伤配额在下一轮才生效。
+func _check_mid_volley_flood(plant: Plant019ThreePeater) -> void:
+	var side: Array[float] = [] # 邻路没有边缘合流，可精确验证原生及增补弹权重。
+	var capture := func(node: Node) -> void:
+		if node is BulletLinear000Base and node.lane != plant.lane:
+			side.append(node.source_damage_multiplier / plant.battle_damage_multiplier)
+	_game.bullets.child_entered_tree.connect(capture)
+	plant.attack_component._shoot_bullet()
+	_check(plant.reinforce("PC000019"), "mid-volley reinforcement accepted")
+	await _wait(69)
+	_game.bullets.child_entered_tree.disconnect(capture)
+	_check(side.size() == 3 and is_equal_approx(side[0], 1.0) and is_equal_approx(side[1], 0.5)
+		and is_equal_approx(side[2], 1.3), "in-flight volley keeps previous count and weights")
+	await _clear_test_bullets()
+	await _check_finish_burst(plant, 4, 8, 8)
+
 ## 从 [param plant] 实际齐射中获取两行发数；[param side_count] 和 [param main_count] 是实际数量，
-## [param main_boost] 为本行末发应有的倍数。
+## [param main_boost] 为本行实际发数，增伤计数另受上限约束。
 func _check_finish_burst(plant: Plant019ThreePeater, side_count: int, main_count: int, main_boost: int) -> void:
 	var main: Array[float] = [] # 本行各颗弹发射时冻结的倍率。
 	var side: Array[float] = [] # 邻行各颗弹发射时冻结的倍率。
-	var highlighted: Array[bool] = [true] # 检查普通弹与动能弹都只标出真实尾弹。
+	var highlighted: Array[int] = [0] # 检查普通弹与动能弹都只标出真实尾弹。
 	var mark := func(node: Node) -> void:
 		if node is BulletLinear000Base:
 			var list: Array[float] = main if node.lane == plant.lane else side # 按实际攻击行统计。
 			var factor: float = node.source_damage_multiplier / plant.battle_damage_multiplier # 此发的独立终结倍率。
-			highlighted[0] = highlighted[0] and node.finisher_highlight == (factor > 1.0)
+			highlighted[0] += int(node.finisher_highlight)
 			list.append(factor)
 	_game.bullets.child_entered_tree.connect(mark)
 	plant.attack_component._shoot_bullet()
-	await _wait(69)
+	# 满层洪流的完整兑现窗口随冻结间隔增长，保留旧的最短飞行观察时间。
+	var settle_frames: int = ceili(float(side_count - 1) * plant.attack_component._pulse_interval * Engine.physics_ticks_per_second) + 4
+	await _wait(maxi(69, settle_frames))
 	_game.bullets.child_entered_tree.disconnect(mark)
 	_check(main.size() == main_count and side.size() == side_count, "finisher keeps every native and folded bullet")
-	_check(main.count(1.0) == main_count - 1 and main.back() == float(main_boost)
-		and side.count(1.0) == side_count - 1 and side.back() == float(side_count) and highlighted[0],
+	var tail_weight: float = 1.0 if plant.flood_shots_per_ray() > 0 else 0.5 # 已补种的最后一发是全伤洪流弹。
+	_check(is_equal_approx(main.back(), tail_weight + 0.4 * (mini(6, main_boost) - 1))
+		and is_equal_approx(side.back(), tail_weight + 0.4 * (mini(6, side_count) - 1)) and highlighted[0] == 2,
 		"only the last real emission in each lane gets the capped multiplier and highlight")
+	if plant.flood_shots_per_ray() > 0:
+		var full_count: int = side.filter(func(factor: float): return factor >= 1.0).size() # 邻路原生+付费弹均全伤，含尾弹。
+		_check(full_count == 1 + plant.flood_shots_per_ray(), "flood rounds full damage, other extra rounds half damage")
 	if plant.attack_component.kinetic_enabled and DisplayServer.get_name() != "headless":
 		var warm_trails: int = 0 # 两条真实路径的末发动能弹应上传暖色材质参数。
 		for node: Node in _game.bullets.get_children(): # 路线观察器记录发射，这里检查就绪后的实际材质。
-			if node is BulletLinear000Base and node.finisher_highlight and node.has_method("kinetic_progress"):
-				warm_trails += int(node.get_instance_shader_parameter(&"final_round") == true)
+			if node is BulletLinear000Base and node.has_method("kinetic_progress"):
+				var warm: bool = node.material.get_shader_parameter(&"final_round") == true # 从实际绘制材质读回暖色。
+				_check(warm == node.finisher_highlight, "kinetic palette belongs to its own shot")
+				warm_trails += int(warm)
 		_check(warm_trails == 2, "only the two terminal kinetic projectiles use warm trails")
 	await _clear_test_bullets()
 
@@ -622,6 +709,9 @@ func _stress(kinetic: bool, late: bool = false) -> void:
 			effects_at_peak = 0
 			for child: Node in _game.bullets.get_children(): # 数出峰值帧中独立播放的命中特效。
 				effects_at_peak += int(child is BulletEffect000Base)
+				if child.name == &"NativePeaImpacts":
+					for visual: Node in child.get_children(): # 池内当前可见实例同样是真实命中反馈。
+						effects_at_peak += int(visual is Node2D and visual.visible)
 	step_times.sort()
 	print("THREEPEA_STRESS variant=%s late=%s plants=%d peak=%d effects=%d p95_ms=%.2f wall_ms=%.1f" % [
 		"kinetic" if kinetic else "pea", late, plants.size(), peak, effects_at_peak,

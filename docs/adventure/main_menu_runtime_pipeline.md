@@ -2,7 +2,7 @@
 
 ## 0｜当前权威入口
 
-- **正式启动场景**：`res://scenes/main/01StartMenuCoastal.tscn`。`project.godot` 与 `MainSceneRegistry.StartMenu` 已同时切换，地图返回也只读注册表。
+- 正式冷启动从 `res://scenes/main/00Bootstrap.tscn` 进入海滨菜单。地图返回使用 `MainSceneRegistry.StartMenu` 指向的 `01StartMenuCoastal.tscn`。
 - **运行组件**：`scripts/ui/start_menu/coastal/`；**运行材质**：`shaders/ui/main_menu/`；**发布资源**：`assets/adventure/main_menu/coastal/`。
 - **制作入口**：`tools/art_bake/main_menu/menu.py`。制作端的scene_host/wind_layer/entry_highlight/time_profile只是继承正式实现的入口，不能在其中重新实现一份算法。
 - **本轮交付目录**：`D:\Dev\Tools\ArtControl\runs\main-menu-stage9b-runtime-20261112`。母图/分层制作基线仍在各已批准阶段，正式运行不依赖这些绝对路径。
@@ -10,13 +10,19 @@
 
 ## 1｜运行与制作的所有权
 
-运行时按 `texture_catalog.json` 读取原生压缩 ImageTexture 资源及 JSON。母图颜色、预乘透明部件、灰度、法线和 RGBA32F 光场在发布时保存并重开逐字节比对，`asset_store.gd` 对同一宿主中的重复引用只加载一次。
+运行时按 `texture_catalog.json` 读取原生 ImageTexture 资源及 JSON。发布器逐字节验证紧凑布局可还原原画，保存后重开检查像素。`asset_store.gd` 在同一宿主内复用纹理。第 11 节记录原生纹理清单及首轮显存测量。
 
-受光阶段将旧溢光权重和旧灯组自发光分别写入 `working_base.png` 和 `maps/controls.png` 对应运行纹理的 Alpha 通道。原 RGB 和两张灰度图的数值逐字节保留，两张灰度图仍是制作输入。发布与制作预览共享通道布局，受光材质使用 8 个自定义采样器，适配 16 个片元纹理槽的 Compatibility 设备。
+旧溢光权重和旧灯组自发光分别保存在 `working_base.png` 和 `maps/controls.png` 对应纹理的 Alpha 通道。正式时态的 `ground_strength` 全为 1，`legacy_spill_strength` 全为 0，首屏直接复用 `ground_finished.png`。制作时态或运行调参启用旧通道时，宿主加载原来的 `working_base.png`。受光材质使用 8 个自定义采样器。
 
 离线原始PNG/浮点读取只用于制作目录；正式res目录没有catalog时直接拒绝，不静默回退到某台机器的外部路径。发布入口只复制必要输入，不携带录制档案、用户路径、GIMP/Python或原生项目链接。
 
-`scene_host.gd` 按统一受光 → 建筑高亮 → 陆地风 → 港口的顺序使用四个视口，UI 在背景材质之外。最终视口先画全景水面底层，再在 256×315 原画像素内绘制船和旗，在 210×130 原画像素内绘制固定码头。船旗与码头使用预乘透明混合，各层共享陆地风视口的输出作为取光参考。`apply_uniforms()` 是日周期和旧 0～1 预览共用的参数提交入口。
+宿主按依赖顺序提交视口并等待首次合成后揭幕。首次、时态切换与窗口恢复都清屏后完整绘制受光图。仅灯光动画改变时，在同一受光视口保留已有像素，用原材质覆写有贡献的矩形。内置高亮完全淡出后直接透传受光结果，连续三个调度帧未使用即释放全尺寸高亮目标。
+
+正式包用 `config/render_regions.json` 描述树冠、棚布、海面与港口取光的母图坐标。发布端从光场、蒙版和 UV 表离线生成范围。海面包络包含最大允许水位移和滤波余量。港口绘制范围及有效取光与陆地风互不相交时，共用静态底板和一个合成视口。船旗和固定码头保持原绘制顺序及预乘混合，港口底层、船与码头各自保有引导参数。缺离线证明的制作目录沿用同一宿主内的独立陆地风视口。
+
+正式菜单的最终合成目标为 512×1024。三个风区及港口按原画像素绘入四个带一圈采样余量的矩形，其余位置直接显示当前受光或入口高亮结果。四块都按 16 像素平移，保留原绘制的光栅相位。两条单通道纹理供设备在原画坐标下取得双线性权重，窗口缩放继续沿用原有网格。任意自定义入口材质可以改变全图透明度，安装后恢复全幅底板混合，切回内置材质即缩回局部目标。
+
+制作录制与单帧验收使用 `scene_host.capture_image()` 取得 1672×941 图像。显式索取 `scene_host.output_view` 会让该宿主切回持续更新的全幅 GPU 输出，下一次绘制完成后可取样。带预览 UI 的独立制作宿主自始使用全幅输出。窗口、帧分位数和显存对照见[最终合成专项记录](performance_baselines/coastal_final_composite_20261201.md)。
 
 每次 Compatibility 绘制最多使用 8 个自定义纹理采样器。以片元纹理单元数为 16 的设备为基准，槽 0 绑定 `TEXTURE`，引擎会在槽 9 起的高位范围绑定 Canvas 内部输入，自定义材质使用槽 1～8。新增或调整材质时，应按实际绘制拆分并核对这一预算。
 
@@ -37,7 +43,7 @@
 
 `menu_clock.gd` 默认读取电脑当地时间，15秒采样一次，焦点恢复时重新校准；变化以1.2秒在材质参数之间衔接，不用快速播放中间一天来赶时间。启动即读取当前时段，在离屏合成准备和原有揭幕完成前不暴露白天默认帧。
 
-`coastal_menu.gd` 的风、水、船和交互过渡使用单调计时，单次恢复步长钳制；系统时钟只影响显示光色，绝不修改任务日期、战斗计时或存档时间。时钟来源可注入供预览；默认不保存指向自身的Callable，避免RefCounted循环引用。
+`coastal_menu.gd` 的风、水、船和交互过渡使用单调计时，单次恢复步长钳制；系统时钟只影响显示光色，绝不修改任务日期、战斗计时或存档时间。时钟来源可注入供预览；默认不保存指向自身的 Callable。窗口最小化、隐藏或应用进入后台时停止城镇动作与视口更新。恢复先重新读取本地时态，再按依赖绘制。项目由 `application/run/max_fps` 默认限制 60 FPS，保留原 VSync。
 
 手动预览：`set_preview_hour(hour)`；恢复本机时间：`use_local_time()`。二者不修改电脑系统时间。制作回放可以设置 `motion_paused` 并指定host动作秒数，不能把这些录制标记持久化进玩家档案。
 
@@ -69,6 +75,8 @@ python $entry runtime-preview --workspace D:\Dev\Tools\ArtControl\runs\main-menu
 # 只整理已有真实输出，不重新打开游戏服务。
 python $entry runtime-preview-images --workspace D:\Dev\Tools\ArtControl\runs\main-menu-stage9b-runtime-20261112 --tools-config $tools
 ```
+
+港口前告示栏的正式画片位于 tools/art_bake/main_menu/art/noticeboard.png。投影画片 noticeboard_shadow.png 参照母图上码头两根栏柱的柱脚到柱顶落影方向，两组对应点约为 (1404, 384) → (1381, 377) 和 (1445, 410) → (1426, 403)。顶盖、木板和两根立柱按各自高度投影到地面，近远关系由柱脚与顶盖的可见比例确定。发布器按 runtime_inputs.json 的原画坐标先合成投影再覆盖木栏，两者和其他建筑共用三张底图的昼夜着色。局部 RG8 高亮蒙版由木栏画片提取。主城和告示栏共用原有昼夜、悬停和场景切换，报纸上的埃德加采用本项目图鉴头像。
 
 只改运行时刻、色温、UI位置不必重做法线；改母图结构或制作贴图先走已有构建管线，再显式发布。`runtime_inputs.json` 列出唯一发布输入集合。制作工具不自动把新生成素材覆盖成正式资源。
 
@@ -108,3 +116,30 @@ hover材质替换、四组灯光呼吸/闪烁、水面算法与独立周期统�
 - 档案通过 `configure_coastal_presentation()` 显式启用296×118紧凑布局；存档动作位于卡片内。菜单位置/比例由ui_layout控制；地图和战斗未启用时继续原有构造。
 - 运行调色、运动和入口表现已成为正式配置：`daily_cycle/ui_layout/effect_profile/time_profile/motion/wind/entries` 均由runtime_inputs保护，旧工作目录发布贴图不会覆盖调参。若重建入口蒙版，须将新的几何同时明确同步到正式entries并核对牌匾位置；只发布贴图不能代替几何同步。
 - 当前核对与截图目录：`D:\Dev\PvZ\_review\menu_polish_20261113`。使用独立用户目录 `PVZ-Menu-Polish-Isolated-20261113` 的演示档案，未运行游戏测试套件。第6节的数据属于原9B交付，不能当作本轮性能或完整流程验收。
+
+
+## 10｜2026-11-24 海滨城镇 R1/R2 资源与调度重构
+
+保留原独立分支 0095e195 的 R1 渲染依赖图、局部窗灯、风和港口合成、入口透传、窗口生命周期、60 FPS 上限。R2 不替换渲染算法。技术场发布器对有严格零支持域或有独立有效采样域的 18 张原生纹理执行无损矩形裁切，母图仍为 1672×941。所有保留像素及 Image 格式不变；11 张 RGBA32F 技术场不降精度。UV 取光值仍是原画全局 UV，而非局部纹理坐标。
+
+权威裁切清单：`assets/adventure/main_menu/coastal/config/texture_regions.json`，schema_version 1，canvas 为原画尺寸，regions 的键沿用 texture_catalog.json 的逻辑路径，值为原画整数像素 [x,y,w,h]。运行期 AssetStore.bind_region 校验实际尺寸并绑定同名 region uniform，原 shader 只在实际取样处将全局 UV 映射到局部 UV。未裁切的制作源使用单位映射。保持 filter_nearest/filter_linear 与 repeat_disable，不新增纹理采样槽；所有遮罩保留两像素采样余量。入口自定义高亮契约和全图入口蒙版不变。
+
+发布器 `tools/art_bake/main_menu/python/texture_regions.py` 从原画及支持域扫描生成裁切清单。runtime_assets.publish 调用同一发布流程，publish_runtime_pack.gd 保存后重开逐字节验证。不得手工裁切图集后不更新清单，不得将缩小物理尺寸误当作母图坐标变化，不得同时保留旧版全图及新版裁切版资源。
+
+专项目标及证据见 `coastal_performance_acceptance.txt`。原 9B 验收数据不能替代本次发行 EXE 性能测量。
+
+## 11｜2026-12-01 首轮主菜单显存
+
+正式原画仍为 1672×941。版本 2 的 `texture_regions.json` 有 23 个区域条目。四组接收光共用一张 1312×872 的 R32F 图集，保留每个原始 float。五张入口蒙版保留有信息的 R、G 两个通道。四张采用局部矩形，港口保留全幅双线性采样网格。旧版原生包和原画工作目录仍可预览。
+
+RTX 5060 Laptop、Compatibility、1066×600 窗口，从 Bootstrap 进入同一档案。在五个固定时刻分别采集无悬停和五个入口。修改后的工程和 Windows 导出的 PCK 各有 30 张最终合成画面与修改前逐字节一致。
+
+| Godot 进程纹理占用 | 修改前 | 修改后 |
+| --- | ---: | ---: |
+| Autoload 就绪 | 32.64 MiB | 18.02 MiB |
+| 菜单停留，无高亮 | 204.02 MiB | 114.73 MiB |
+| 港口高亮和引导开启 | 204.02 MiB | 126.74 MiB |
+
+独立加载测得五张全幅美术与技术图合计 34.00 MiB。逐个缩小活动视口测得全幅受光、港口合成各占 12.00 MiB，高亮生效时再增加 12.00 MiB。Windows 进程专用显存另含驱动分配，与表中的引擎纹理计数分别采样。
+
+按同一固定画面采集 Windows 进程专用显存，空闲从 247.04 MiB 降至约 159～161 MiB。发行 EXE 从默认入口独立进入菜单，保持实时动画，空闲连续四次采样为 155.30 MiB。

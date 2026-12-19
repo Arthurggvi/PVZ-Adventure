@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+[ext_resource type="PackedScene" path="res://scenes/adventure/story/home_opening_pot.tscn" id="pot"]
+
+[sub_resource type="Resource" id="Greeting"]
+script = ExtResource("line")
+text = "嘿......看起来你相当顺利啊"
+
+[sub_resource type="Resource" id="Notice"]
+script = ExtResource("line")
+text = "我来通知你，你的房子空出来了"
+
+[sub_resource type="Resource" id="MoveIn"]
+script = ExtResource("line")
+text = "你可以去住了"
+
+[sub_resource type="Resource" id="Gift"]
+script = ExtResource("line")
+text = "拿着这个！"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Farewell"]
+script = ExtResource("line")
+text = "有空的话别忘了回家看看！"
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Greeting"), SubResource("Notice"), SubResource("MoveIn"), SubResource("Gift"), SubResource("Farewell")])
+all_hand_itmes_scene = Array[PackedScene]([ExtResource("pot")])

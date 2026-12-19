@@ -6,6 +6,7 @@
 
 [node name="Bullet000TrackBase" instance=ExtResource("1_m2ji4")]
 script = ExtResource("2_787xx")
+linear_flight = false
 
 [node name="MovementComponent" parent="." index="4"]
 script = ExtResource("3_yaalf")

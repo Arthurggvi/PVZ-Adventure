@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BoardGridDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/board/board_grid_definition.gd" id="Grid"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="Surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="Terrain"]
+
+[sub_resource type="Resource" id="Earth"]
+script = ExtResource("Surface")
+surface_id = &"ground"
+origin = Vector2(0, 0)
+
+[sub_resource type="Resource" id="Clay"]
+script = ExtResource("Terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[resource]
+script = ExtResource("Grid")
+board_id = &"haze.front"
+revision = 2
+dimensions = Vector2i(5, 11)
+grid_origin = Vector2(-90, 185)
+pitch = Vector2(86, 70)
+cell_size = Vector2(86, 70)
+grid_surface_id = &"ground"
+default_terrain_id = &"grass"
+spawn_x = 893.0
+mower_x = -115.0
+lane_baseline_inset = 9.0
+surfaces = Array[ExtResource("Surface")]([SubResource("Earth")])
+terrains = Array[ExtResource("Terrain")]([SubResource("Clay")])
+accelerate_entry_from_last_column = true

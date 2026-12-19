@@ -1,0 +1,468 @@
+[
+  {
+    "name": "joe_death_final",
+    "duration": 11.6,
+    "events": [
+      {
+        "name": "motor_load_stall",
+        "time": 0,
+        "duration": 2.825,
+        "gain": 0.34
+      },
+      {
+        "name": "strained_motor_core",
+        "time": 0.01,
+        "duration": 6.54,
+        "gain": 0.16
+      },
+      {
+        "name": "brace_lock",
+        "time": 0.45,
+        "duration": 0.23747916666666666,
+        "gain": 0.37
+      },
+      {
+        "name": "brace_weight",
+        "time": 0.464,
+        "duration": 0.43,
+        "gain": 0.24
+      },
+      {
+        "name": "coupling_pull",
+        "time": 2.5100000000000002,
+        "duration": 0.34,
+        "gain": 0.24
+      },
+      {
+        "name": "coupling_latch_open",
+        "time": 2.85,
+        "duration": 0.18,
+        "gain": 0.46
+      },
+      {
+        "name": "coupling_metal_release",
+        "time": 2.868,
+        "duration": 0.17497916666666666,
+        "gain": 0.22
+      },
+      {
+        "name": "arc_restrike",
+        "time": 3.05,
+        "duration": 0.52,
+        "gain": 0.36
+      },
+      {
+        "name": "unstable_live_arc",
+        "time": 3.0949999999999998,
+        "duration": 3.48,
+        "gain": 0.28
+      },
+      {
+        "name": "shoulder_actuator_release",
+        "time": 3.55,
+        "duration": 0.52,
+        "gain": 0.35
+      },
+      {
+        "name": "shoulder_joint_snap",
+        "time": 3.558,
+        "duration": 0.25,
+        "gain": 0.24
+      },
+      {
+        "name": "spine_fracture",
+        "time": 4.65,
+        "duration": 0.62,
+        "gain": 0.47
+      },
+      {
+        "name": "spine_shear",
+        "time": 4.695,
+        "duration": 0.41260416666666666,
+        "gain": 0.29
+      },
+      {
+        "name": "spine_cable_rattle",
+        "time": 4.74,
+        "duration": 0.4,
+        "gain": 0.18
+      },
+      {
+        "name": "chamber_pressure_peak",
+        "time": 6.180000000000001,
+        "duration": 0.43,
+        "gain": 0.29
+      },
+      {
+        "name": "MAIN_CHEST_BLAST",
+        "time": 6.65,
+        "duration": 1.48,
+        "gain": 1.62
+      },
+      {
+        "name": "main_pressure_mass",
+        "time": 6.659000000000001,
+        "duration": 1.8,
+        "gain": 0.78
+      },
+      {
+        "name": "main_shell_rupture",
+        "time": 6.654,
+        "duration": 0.94,
+        "gain": 0.9
+      },
+      {
+        "name": "main_close_fracture",
+        "time": 6.65,
+        "duration": 0.2,
+        "gain": 0.22
+      },
+      {
+        "name": "body_ground_contact",
+        "time": 8.05,
+        "duration": 1.5,
+        "gain": 0.37
+      },
+      {
+        "name": "body_steel_contact",
+        "time": 8.056000000000001,
+        "duration": 0.62,
+        "gain": 0.22
+      },
+      {
+        "name": "body_skid",
+        "time": 8.085,
+        "duration": 0.4188541666666667,
+        "gain": 0.19
+      },
+      {
+        "name": "shell_settle",
+        "time": 8.23,
+        "duration": 0.52,
+        "gain": 0.11
+      },
+      {
+        "name": "residual_arc_decay",
+        "time": 7.03,
+        "duration": 3.27,
+        "gain": 0.15
+      },
+      {
+        "name": "motor_final_spin_down",
+        "time": 9.88,
+        "duration": 0.42,
+        "gain": 0.09
+      },
+      {
+        "name": "power_contactor_off",
+        "time": 10.3,
+        "duration": 0.095,
+        "gain": 0.19
+      },
+      {
+        "name": "pressure_acceleration",
+        "time": 3.23,
+        "duration": 3.21,
+        "gain": 0.62
+      },
+      {
+        "name": "live_circuit_0",
+        "time": 3.57,
+        "duration": 0.28,
+        "gain": 0.27
+      },
+      {
+        "name": "live_circuit_1",
+        "time": 4.66,
+        "duration": 0.28,
+        "gain": 0.34
+      },
+      {
+        "name": "live_circuit_2",
+        "time": 5.47,
+        "duration": 0.28,
+        "gain": 0.41000000000000003
+      },
+      {
+        "name": "live_circuit_3",
+        "time": 6.03,
+        "duration": 0.28,
+        "gain": 0.48000000000000004
+      },
+      {
+        "name": "main_sub_pressure",
+        "time": 6.65,
+        "duration": 2.65,
+        "gain": 0.96
+      },
+      {
+        "name": "arena_blast_return",
+        "time": 6.83,
+        "duration": 2.35,
+        "gain": 0.42
+      },
+      {
+        "name": "shell_impact_0",
+        "time": 8.05,
+        "duration": 0.22,
+        "gain": 0.22
+      },
+      {
+        "name": "shell_impact_1",
+        "time": 8.190000000000001,
+        "duration": 0.22,
+        "gain": 0.175
+      },
+      {
+        "name": "shell_impact_2",
+        "time": 8.33,
+        "duration": 0.22,
+        "gain": 0.13
+      }
+    ],
+    "timeline": {
+      "brace": 0.45,
+      "coupling_open": 2.85,
+      "restrike": 3.05,
+      "shoulder_release": 3.55,
+      "spine_release": 4.65,
+      "main": 6.65,
+      "bodyresolved": 8.05,
+      "poweroff": 10.3,
+      "end": 11.6
+    }
+  },
+  {
+    "name": "joe_death_continue",
+    "duration": 11.6,
+    "events": [
+      {
+        "name": "motor_load_stall",
+        "time": 0,
+        "duration": 2.825,
+        "gain": 0.34
+      },
+      {
+        "name": "strained_motor_core",
+        "time": 0.01,
+        "duration": 6.54,
+        "gain": 0.16
+      },
+      {
+        "name": "brace_lock",
+        "time": 0.45,
+        "duration": 0.23747916666666666,
+        "gain": 0.37
+      },
+      {
+        "name": "brace_weight",
+        "time": 0.464,
+        "duration": 0.43,
+        "gain": 0.24
+      },
+      {
+        "name": "coupling_pull",
+        "time": 2.5100000000000002,
+        "duration": 0.34,
+        "gain": 0.24
+      },
+      {
+        "name": "coupling_latch_open",
+        "time": 2.85,
+        "duration": 0.18,
+        "gain": 0.46
+      },
+      {
+        "name": "coupling_metal_release",
+        "time": 2.868,
+        "duration": 0.17497916666666666,
+        "gain": 0.22
+      },
+      {
+        "name": "arc_restrike",
+        "time": 3.05,
+        "duration": 0.52,
+        "gain": 0.36
+      },
+      {
+        "name": "unstable_live_arc",
+        "time": 3.0949999999999998,
+        "duration": 3.48,
+        "gain": 0.28
+      },
+      {
+        "name": "shoulder_actuator_release",
+        "time": 3.55,
+        "duration": 0.52,
+        "gain": 0.35
+      },
+      {
+        "name": "shoulder_joint_snap",
+        "time": 3.558,
+        "duration": 0.25,
+        "gain": 0.24
+      },
+      {
+        "name": "spine_fracture",
+        "time": 4.65,
+        "duration": 0.62,
+        "gain": 0.47
+      },
+      {
+        "name": "spine_shear",
+        "time": 4.695,
+        "duration": 0.41260416666666666,
+        "gain": 0.29
+      },
+      {
+        "name": "spine_cable_rattle",
+        "time": 4.74,
+        "duration": 0.4,
+        "gain": 0.18
+      },
+      {
+        "name": "chamber_pressure_peak",
+        "time": 6.180000000000001,
+        "duration": 0.43,
+        "gain": 0.29
+      },
+      {
+        "name": "MAIN_CHEST_BLAST",
+        "time": 6.65,
+        "duration": 1.48,
+        "gain": 1.62
+      },
+      {
+        "name": "main_pressure_mass",
+        "time": 6.659000000000001,
+        "duration": 1.8,
+        "gain": 0.78
+      },
+      {
+        "name": "main_shell_rupture",
+        "time": 6.654,
+        "duration": 0.94,
+        "gain": 0.9
+      },
+      {
+        "name": "main_close_fracture",
+        "time": 6.65,
+        "duration": 0.2,
+        "gain": 0.22
+      },
+      {
+        "name": "body_ground_contact",
+        "time": 8.05,
+        "duration": 1.5,
+        "gain": 0.37
+      },
+      {
+        "name": "body_steel_contact",
+        "time": 8.056000000000001,
+        "duration": 0.62,
+        "gain": 0.22
+      },
+      {
+        "name": "body_skid",
+        "time": 8.085,
+        "duration": 0.4188541666666667,
+        "gain": 0.19
+      },
+      {
+        "name": "shell_settle",
+        "time": 8.23,
+        "duration": 0.52,
+        "gain": 0.11
+      },
+      {
+        "name": "residual_arc_decay",
+        "time": 7.03,
+        "duration": 3.27,
+        "gain": 0.15
+      },
+      {
+        "name": "motor_final_spin_down",
+        "time": 9.88,
+        "duration": 0.42,
+        "gain": 0.09
+      },
+      {
+        "name": "power_contactor_off",
+        "time": 10.3,
+        "duration": 0.095,
+        "gain": 0.19
+      },
+      {
+        "name": "pressure_acceleration",
+        "time": 3.23,
+        "duration": 3.21,
+        "gain": 0.62
+      },
+      {
+        "name": "live_circuit_0",
+        "time": 3.57,
+        "duration": 0.28,
+        "gain": 0.27
+      },
+      {
+        "name": "live_circuit_1",
+        "time": 4.66,
+        "duration": 0.28,
+        "gain": 0.34
+      },
+      {
+        "name": "live_circuit_2",
+        "time": 5.47,
+        "duration": 0.28,
+        "gain": 0.41000000000000003
+      },
+      {
+        "name": "live_circuit_3",
+        "time": 6.03,
+        "duration": 0.28,
+        "gain": 0.48000000000000004
+      },
+      {
+        "name": "main_sub_pressure",
+        "time": 6.65,
+        "duration": 2.65,
+        "gain": 0.73
+      },
+      {
+        "name": "arena_blast_return",
+        "time": 6.83,
+        "duration": 2.35,
+        "gain": 0.42
+      },
+      {
+        "name": "shell_impact_0",
+        "time": 8.05,
+        "duration": 0.22,
+        "gain": 0.22
+      },
+      {
+        "name": "shell_impact_1",
+        "time": 8.190000000000001,
+        "duration": 0.22,
+        "gain": 0.175
+      },
+      {
+        "name": "shell_impact_2",
+        "time": 8.33,
+        "duration": 0.22,
+        "gain": 0.13
+      }
+    ],
+    "timeline": {
+      "brace": 0.45,
+      "coupling_open": 2.85,
+      "restrike": 3.05,
+      "shoulder_release": 3.55,
+      "spine_release": 4.65,
+      "main": 6.65,
+      "bodyresolved": 8.05,
+      "poweroff": 10.3,
+      "end": 11.6
+    }
+  }
+]

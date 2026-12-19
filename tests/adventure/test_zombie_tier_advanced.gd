@@ -100,7 +100,8 @@ func _run() -> void:
     AdventureZombieTimedCombatBuff.grant_immunity(victim, 0.5, true)
     AdventureZombieTimedCombatBuff.grant_bite(victim, 2.0, 0.5)
     AdventureZombieTimedSpeedBoost.apply_to(victim, 2.0, 0.5)
-    victim.is_hypno = true
+    # This fixture is an IsShow actor; exercise the buff subscriber, not battle conversion.
+    victim._hypnotized = true
     victim.signal_character_be_hypno.emit()
     _expect(v_hp.is_damage_immune(), "innate immunity survives allegiance change")
     _expect(attacker.curr_attack_value_per_min == base_bite,
@@ -110,7 +111,6 @@ func _run() -> void:
         "transient movement buff resets on allegiance change")
     buff._process(0.6)
     _expect(not v_hp.is_damage_immune(), "retained innate immunity expires normally")
-    victim.is_hypno = false
 
     var pole4 := _spawn(POLE, &"tier4") as Zombie004PoleVaulter
     await get_tree().process_frame

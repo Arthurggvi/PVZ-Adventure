@@ -16,4 +16,3 @@ description = "换上向日葵主题长裙，角色头像切换为向日葵娘�
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"sunflower_girl_sun_rain"

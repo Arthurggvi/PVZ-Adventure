@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BoardGridDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/midnight_city_board.gd" id="Grid"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_surface_definition.gd" id="Surface"]
+[ext_resource type="Script" path="res://scripts/battle/board/board_terrain_definition.gd" id="Terrain"]
+
+[sub_resource type="Resource" id="ConvoyDeck"]
+script = ExtResource("Surface")
+surface_id = &"ground"
+origin = Vector2(0, 0)
+
+[sub_resource type="Resource" id="DeckSoil"]
+script = ExtResource("Terrain")
+terrain_id = &"grass"
+tags = Array[StringName]([&"land"])
+
+[resource]
+script = ExtResource("Grid")
+board_id = &"midnight_city.boulevard"
+revision = 2
+dimensions = Vector2i(4, 10)
+grid_origin = Vector2(230, 336)
+pitch = Vector2(80, 72)
+cell_size = Vector2(80, 72)
+grid_surface_id = &"ground"
+default_terrain_id = &"grass"
+spawn_x = 1430.0
+mower_x = 200.0
+lane_baseline_inset = 12.0
+surfaces = Array[ExtResource("Surface")]([SubResource("ConvoyDeck")])
+terrains = Array[ExtResource("Terrain")]([SubResource("DeckSoil")])
+accelerate_entry_from_last_column = true

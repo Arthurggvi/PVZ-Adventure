@@ -1,0 +1,128 @@
+[
+  {
+    "variant": "joe_death_final",
+    "duration": 11.6,
+    "peak_dbfs": -1.7,
+    "rms_dbfs": {
+      "quiet": -48.62,
+      "rise": -19.6,
+      "blast": -11.59,
+      "tail": -21.47
+    },
+    "events": [
+      {
+        "at": 0,
+        "name": "industrial current pressure",
+        "duration": 6.48
+      },
+      {
+        "at": 0,
+        "name": "pressure rise",
+        "duration": 6.47
+      },
+      {
+        "at": 3.05,
+        "name": "continuous arc restrike",
+        "duration": 3.52
+      },
+      {
+        "at": 3.05,
+        "name": "restrike snap",
+        "duration": 0.52
+      },
+      {
+        "at": 4.65,
+        "name": "spine arc rupture",
+        "duration": 0.52
+      },
+      {
+        "at": 6.65,
+        "name": "cinematic blast body",
+        "duration": 4.65
+      },
+      {
+        "at": 6.65,
+        "name": "real HV blast transient",
+        "duration": 0.72
+      },
+      {
+        "at": 6.65,
+        "name": "arena low frequency decay",
+        "duration": 4.55
+      },
+      {
+        "at": 7.03,
+        "name": "residual short circuits",
+        "duration": 3.48
+      },
+      {
+        "at": 8.05,
+        "name": "low shell contact",
+        "duration": 0.68
+      }
+    ]
+  },
+  {
+    "variant": "joe_death_continue",
+    "duration": 11.6,
+    "peak_dbfs": -1.7,
+    "rms_dbfs": {
+      "quiet": -50.21,
+      "rise": -21.08,
+      "blast": -11.94,
+      "tail": -22.55
+    },
+    "events": [
+      {
+        "at": 0,
+        "name": "industrial current pressure",
+        "duration": 6.48
+      },
+      {
+        "at": 0,
+        "name": "pressure rise",
+        "duration": 6.47
+      },
+      {
+        "at": 3.05,
+        "name": "continuous arc restrike",
+        "duration": 3.52
+      },
+      {
+        "at": 3.05,
+        "name": "restrike snap",
+        "duration": 0.52
+      },
+      {
+        "at": 4.65,
+        "name": "spine arc rupture",
+        "duration": 0.52
+      },
+      {
+        "at": 6.65,
+        "name": "cinematic blast body",
+        "duration": 4.65
+      },
+      {
+        "at": 6.65,
+        "name": "real HV blast transient",
+        "duration": 0.72
+      },
+      {
+        "at": 6.65,
+        "name": "arena low frequency decay",
+        "duration": 4.55
+      },
+      {
+        "at": 7.03,
+        "name": "residual short circuits",
+        "duration": 3.48
+      },
+      {
+        "at": 8.05,
+        "name": "low shell contact",
+        "duration": 0.68
+      }
+    ]
+  }
+]

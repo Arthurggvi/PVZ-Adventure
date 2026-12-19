@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scripts/adventure/haze/soldier.gdshader" id="ink"]
+
+[resource]
+shader = ExtResource("ink")

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/workforce/timepiece.gd" id="mechanism"]
+
+[node name="ZombieRegulator" instance=ExtResource("base")]
+zombie_type = 64
+init_sprite_random = []
+
+[node name="HpStageChangeComponent" parent="." index="3"]
+boundary_value_hp = Array[int]([313, 0])
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 1280
+
+[node name="Timepiece" type="Node" parent="."]
+script = ExtResource("mechanism")

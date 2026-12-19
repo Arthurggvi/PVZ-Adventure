@@ -161,10 +161,10 @@ centered = false
 [node name="Marker2DBullet" type="Marker2D" parent="Body/BodyCorrect" index="13" unique_id=2033678114]
 position = Vector2(54, -30)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8" unique_id=772389508]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7" unique_id=772389508]
 libraries/ = SubResource("AnimationLibrary_o3ogr")
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9" unique_id=717491079]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8" unique_id=717491079]
 tree_root = SubResource("AnimationNodeBlendTree_3h8kf")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
@@ -174,7 +174,7 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 2.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" unique_id=706633744 node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" unique_id=706633744 node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("14_g6087")
 attack_cd = 3.0
 attack_bullet_type = 12
@@ -186,6 +186,7 @@ script = ExtResource("speed_timer")
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1" unique_id=946308062]
 script = ExtResource("15_myj7b")
 can_attack_zombie_status = 5
+active_scope = 1
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0" unique_id=1457073349]
 position = Vector2(0, -25)

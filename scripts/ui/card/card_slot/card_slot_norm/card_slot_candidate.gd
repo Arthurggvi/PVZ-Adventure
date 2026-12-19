@@ -4,8 +4,18 @@ class_name CardSlotCandidate
 
 ## 冒险候选卡按库存顺序分帧装配后发送；普通模式在 _ready 内同步完成。
 signal content_ready()
+## 手机端复用同一候选板，按真实模板容量分页。
+const Phone = preload("res://scripts/ui/mobile/mobile_card_chooser.gd")
+## 长按说明和背包共用真实物品描述。
+const InventoryData = preload("res://scripts/adventure/ui/inventory_data.gd")
+## 长按弹窗后的首次抬手不能切换阵容，下次按下立即恢复普通选择。
+var reading_card: Card
 ## 单次冒险装配的目标预算，单位微秒；单张卡不可拆分，完成后再让出下一帧。
 const BUILD_SLICE_USEC := 4000
+## 退场只在候选板已收起后开始，每帧以一个卡格为最小单位，预算按真实微秒计。
+const RETIRE_SLICE_USEC := 1200
+## 只续持选卡期间可能被反复查看的当前物种卡面，退场即释放，不保留节点模板。
+var _selection_scenes: Dictionary[int, PackedScene] = {}
 ## 候选卡、页面及索引都已完成，父卡槽此后才能连接点击与恢复预选。
 var _content_ready := false
 
@@ -40,9 +50,12 @@ var curr_page_imitater: int = 0
 
 ## 根据目录稳定顺序分页；冒险大量库存按时间预算让帧，普通模式不进入让帧分支。
 func _ready() -> void:
-	if AdventureSession.owns_battle(Global.game_para):
+	if AdventureCombatAccess.owns_combat(Global.game_para):
 		card_imitater.hide()
-		await _create_candidate_pages(ResourceCardReference.CardType.Plant, grid_container_plant, all_card_page, false, true)
+		if Global.game_para.battle_policy == null or Global.game_para.battle_policy.uses_inventory_candidates():
+			await _create_candidate_pages(ResourceCardReference.CardType.Plant, grid_container_plant, all_card_page, false, true)
+		else:
+			hide() # 保留卡栏依赖的空页面板，不生成任何背包卡片。
 	else:
 		await _create_candidate_pages(ResourceCardReference.CardType.Plant, grid_container_plant, all_card_page)
 		await _create_candidate_pages(ResourceCardReference.CardType.Zombie, grid_container_zombie, all_card_page)
@@ -55,6 +68,8 @@ func _ready() -> void:
 		all_show_page_imitater[0].visible = true
 	label_page.text = "1/" + str(all_show_page.size()) if not all_show_page.is_empty() else "0/0"
 	card_imitater.signal_card_click.connect(imitater_card_slot_appear)
+	if Global.mobile.enabled:
+		Phone.arrange(self)
 	_content_ready = true
 	content_ready.emit()
 
@@ -67,6 +82,8 @@ func is_content_ready() -> bool:
 ## 普通僵尸页末尾追加僵王目录，各引用保留自身类别，不受关卡自动出场类型影响。
 ## [param adventure_mode] 为 true 时按库存快照构造，每片预算用尽后让帧；离场后停止。
 func _create_candidate_pages(card_type: int, grid_template: GridContainer, page_root: Control, imitate: bool = false, adventure_mode: bool = false) -> void:
+	if Global.mobile.enabled:
+		Phone.prepare_grid(grid_template, imitate)
 	var page_capacity: int = grid_template.get_child_count() # 保持原占位数量与分页规则。
 	if page_capacity <= 0:
 		push_error("CardSlotCandidate：备选页面缺少卡片占位。")
@@ -78,9 +95,7 @@ func _create_candidate_pages(card_type: int, grid_template: GridContainer, page_
 	var pages: Array[GridContainer] = [] # 完成的页保持原库存顺序。
 	var records: Array[Dictionary] = [] # 一次性冻结库存数据，跨帧不重新读取玩家卡片。
 	if adventure_mode:
-		for build: Dictionary in Global.adventure_inventory.list_cards(): # UID 与原顺序同时保留。
-			var reference := ResourceCardReference.create(ResourceCardReference.CardType.Plant, int(build["plant_type"])) # 物种只用于选择卡面。
-			records.append({"reference": reference, "build": build})
+		records = Global.adventure_inventory.list_cards() # 一次冻结 UID 顺序。卡面引用随对应卡分帧创建。
 	else:
 		var references: Array[ResourceCardReference] = AllCards.get_references(card_type)
 		if card_type == ResourceCardReference.CardType.Zombie:
@@ -99,14 +114,25 @@ func _create_candidate_pages(card_type: int, grid_template: GridContainer, page_
 			if not is_inside_tree() or is_queued_for_deletion():
 				return
 			slice_started_usec = Time.get_ticks_usec()
-		var reference: ResourceCardReference = record["reference"] # 本卡的基础身份与可选模仿修饰。
-		if not AllCards.is_battle_card(reference):
-			continue
-		var new_card: Card = AllCards.create_card(reference, Card.CardContext.Selection) # 可移动到出战槽的独立卡。
+		var new_card: Card # 卡牌入树前已有独立身份。
+		var reference: ResourceCardReference # 普通模式保留原目录的模仿和类别信息。
+		if adventure_mode:
+			var species: int = record["plant_type"] # 同种卡的转职、星级和 UID 仍由各自配方决定。
+			reference = ResourceCardReference.create(ResourceCardReference.CardType.Plant, species)
+			if not _selection_scenes.has(species):
+				var source := ResourceLoader.get_cached_ref(AllCards.get_template_path(reference)) as PackedScene # 只续持现成的资源。
+				if source != null:
+					_selection_scenes[species] = source
+			new_card = AllCards.create_selection_card(reference, Card.CardContext.Selection)
+		else:
+			reference = record["reference"]
+			if not AllCards.is_battle_card(reference):
+				continue
+			new_card = AllCards.create_card(reference, Card.CardContext.Selection)
 		if new_card == null:
 			continue
 		if adventure_mode:
-			new_card.plant_spawn_profile = AdventureBattleAdapter.profile_for(record["build"])
+			new_card.plant_spawn_profile = AdventureBattleAdapter.profile_for(record)
 			if new_card.plant_spawn_profile == null:
 				new_card.free()
 				continue
@@ -121,11 +147,17 @@ func _create_candidate_pages(card_type: int, grid_template: GridContainer, page_
 		pages[page_index].get_child(card_index % page_capacity).add_child(container)
 		container.visible = true if adventure_mode else _is_unlocked(reference)
 		if adventure_mode:
-			adventure_candidates[str(record["build"]["uid"])] = container
+			adventure_candidates[str(record["uid"])] = container
+			if Global.mobile.enabled:
+				new_card.button.button_down.connect(_begin_press)
+				Global.mobile.reading.watch(new_card.button, _read_card.bind(new_card, record), BattleEnvironmentLens.PHYSICAL_POINTER_POSITION)
 		else:
 			candidate_containers[reference.get_selection_key()] = container
 		card_index += 1
-	for page: GridContainer in pages:
+	for page: GridContainer in pages: # 冒险只为合法库存建页，每页必有可用卡。
+		if adventure_mode:
+			all_show_page.append(page)
+			continue
 		var has_visible_card := false
 		for placeholder: Node in page.get_children():
 			if placeholder.get_child_count() > 0 and (placeholder.get_child(0) as Control).visible:
@@ -216,3 +248,54 @@ func change_page_imitater(change_num: int = 1) -> void:
 	all_show_page_imitater[curr_page_imitater].visible = false
 	curr_page_imitater = posmod(curr_page_imitater + change_num, all_show_page_imitater.size())
 	all_show_page_imitater[curr_page_imitater].visible = true
+
+## [param selected] 是已确认出战的实际卡；只有一次选卡的冒险/天梯才由调用方进入。
+## 保留壳节点及真实出战卡，释放隐藏页面和未选卡的所有 UI 资源。
+func release_committed_pages(selected: Array[Card]) -> bool:
+	if not _content_ready or adventure_candidates.is_empty() or not candidate_containers.is_empty():
+		return false
+	for card: Card in selected: # 移动还未完成则绝不能删除源页面。
+		if not is_instance_valid(card) or is_ancestor_of(card):
+			return false
+	for card: Card in selected:
+		card.card_candidate_container = null # 已不会重新选卡，断开废弃归属。
+	var retired: Array[GridContainer] = all_show_page.duplicate() # 节点始终留在原父级，重开或退关由原场景一并回收。
+	for page: GridContainer in retired: # 收起后立即停止可见与输入，主流程不等销毁。
+		page.hide()
+	all_show_page.clear()
+	adventure_candidates.clear()
+	_selection_scenes.clear()
+	_retire_pages(retired)
+	return true
+
+## 把 [param pages] 中已确认无出战卡的格子分帧释放。直接计入析构耗时，避免同一帧末集中删除整本背包。
+func _retire_pages(pages: Array[GridContainer]) -> void:
+	while not pages.is_empty():
+		await get_tree().process_frame
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+		var started: int = Time.get_ticks_usec() # 每一帧至少释放一个卡格，单张卡不可拆分。
+		while not pages.is_empty():
+			var page: GridContainer = pages.back() # 从尾部释放，不反复重排其它格子的下标。
+			if not is_instance_valid(page) or page.is_queued_for_deletion():
+				pages.pop_back()
+			elif page.get_child_count() > 0:
+				page.get_child(-1).free()
+			else:
+				pages.pop_back()
+				page.free()
+			if Time.get_ticks_usec() - started >= RETIRE_SLICE_USEC:
+				break
+
+## 原生按钮的新一轮按下结束上次长按的保护期。
+func _begin_press() -> void:
+	reading_card = null
+
+## 从 [param card] 当前选卡位置展示 [param record] 的星级、费用和技能，不在开战后接管种植输入。
+func _read_card(card: Card, record: Dictionary) -> void:
+	if not is_instance_valid(card) or card.card_context != Card.CardContext.Selection or not is_visible_in_tree():
+		return
+	reading_card = card
+	var info := InventoryData.plant_row(record) # 数据来自同一张出战卡的库存快照。
+	var heading: String = Global.localization.text("mobile.card_stats", "%s · %d 星 · %d 阳光") % [info.title, int(record.get("stars", 0)), card.sun_cost] # 显示实际卡片费用。
+	Global.mobile.reading.show_text(card, heading, InventoryData.long_description(info))

@@ -1644,7 +1644,7 @@ tracks/134/keys = {
 tracks/135/type = "method"
 tracks/135/imported = false
 tracks/135/enabled = true
-tracks/135/path = NodePath("MoveComponent")
+tracks/135/path = NodePath(".")
 tracks/135/interp = 1
 tracks/135/loop_wrap = true
 tracks/135/keys = {
@@ -1652,7 +1652,7 @@ tracks/135/keys = {
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
-"method": &"_walking_start"
+"method": &"walk_stride_started"
 }]
 }
 tracks/136/type = "value"
@@ -1670,7 +1670,7 @@ tracks/136/keys = {
 tracks/137/type = "value"
 tracks/137/imported = false
 tracks/137/enabled = true
-tracks/137/path = NodePath("SwimBoxComponent:position")
+tracks/137/path = NodePath("HurtBoxComponent:position")
 tracks/137/interp = 1
 tracks/137/loop_wrap = true
 tracks/137/keys = {
@@ -1682,7 +1682,7 @@ tracks/137/keys = {
 tracks/138/type = "value"
 tracks/138/imported = false
 tracks/138/enabled = true
-tracks/138/path = NodePath("HurtBoxComponent:position")
+tracks/138/path = NodePath("AttackComponent:position")
 tracks/138/interp = 1
 tracks/138/loop_wrap = true
 tracks/138/keys = {
@@ -1694,7 +1694,7 @@ tracks/138/keys = {
 tracks/139/type = "value"
 tracks/139/imported = false
 tracks/139/enabled = true
-tracks/139/path = NodePath("AttackComponent:position")
+tracks/139/path = NodePath("CharredComponent:position")
 tracks/139/interp = 1
 tracks/139/loop_wrap = true
 tracks/139/keys = {
@@ -1706,22 +1706,10 @@ tracks/139/keys = {
 tracks/140/type = "value"
 tracks/140/imported = false
 tracks/140/enabled = true
-tracks/140/path = NodePath("CharredComponent:position")
+tracks/140/path = NodePath("Body/NodeDrop:position")
 tracks/140/interp = 1
 tracks/140/loop_wrap = true
 tracks/140/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(0, 0)]
-}
-tracks/141/type = "value"
-tracks/141/imported = false
-tracks/141/enabled = true
-tracks/141/path = NodePath("Body/NodeDrop:position")
-tracks/141/interp = 1
-tracks/141/loop_wrap = true
-tracks/141/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,

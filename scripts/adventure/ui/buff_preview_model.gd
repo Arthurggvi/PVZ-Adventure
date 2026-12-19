@@ -5,6 +5,9 @@ extends RefCounted
 const Motion: GDScript = preload("res://scripts/adventure/ui/buff_preview_motion.gd")
 ## 承伤、输出、持续伤害和收益的独立编排。
 const Combat: GDScript = preload("res://scripts/adventure/ui/buff_preview_combat.gd")
+## 进阶机制的纯展示编排。
+const Extended: GDScript = preload("res://scripts/adventure/ui/buff_preview_extended.gd")
+const Permissions: GDScript = preload("res://scripts/adventure/ui/buff_preview_permissions.gd")
 ## 一个教学循环的秒数，重置不代表永久状态会自行到期。
 const CYCLE_SECONDS: float = 10.0
 
@@ -23,6 +26,6 @@ static func frame(entry: Dictionary, elapsed: float, affected: bool) -> Dictiona
 		"shot": -1.0, "hit": 0.0, "value": "", "effect": "", "special": "",
 		"metric": "正常状态", "detail": "纯视觉示意", "aux": 0.0, "outgoing": false, "paused": false,
 	}
-	if not Motion.apply(result, entry, time, affected):
+	if not Motion.apply(result, entry, time, affected) and not Extended.apply(result, entry, time, affected) and not Permissions.apply(result, entry, time, affected):
 		Combat.apply(result, entry, time, affected)
 	return result

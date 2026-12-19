@@ -25,6 +25,14 @@ var plant_condition:int = 22
 #@export var is_double_plant_cell:=false
 
 
+## 特殊卡可选择独立伴生层而不改变使用来源；默认仍占普通槽。
+func uses_companion_slot(_cell:PlantCell)->bool:
+	return false
+
+## 特殊卡可按 [param _promotion_rank] 提供与实际落点一致的基座预览。
+func create_placement_preview(_promotion_rank: int = 0) -> Node2D:
+	return null
+
 ## One footprint contract for preview, placement, transformation and save restore.
 ## A subclass only describes geometry, never mutates cells or destroys plants.
 func placement_cells(cell: PlantCell) -> Array[PlantCell]:
@@ -81,6 +89,8 @@ func judge_is_can_plant(plant_cell: PlantCell, curr_plant_type: CharacterRegistr
 		return false
 	if not _terrain_allows_footprint(plant_cell, footprint):
 		return false
+	if not preload("res://scripts/resources/plant_condition/pumpkin_placement_rules.gd").allows(plant_cell, curr_plant_type, place_plant_in_cell):
+		return false
 	if is_purple_card:
 		var cells: Array[PlantCell] = placement_cells(plant_cell)
 		if cells.is_empty():
@@ -95,15 +105,8 @@ func judge_is_can_plant(plant_cell: PlantCell, curr_plant_type: CharacterRegistr
 	if not plant_cell.can_common_plant or not (plant_condition & plant_cell.curr_condition):
 		return false
 	if not companion and is_instance_valid(plant_cell.plant_in_cell[place_plant_in_cell]):
-		return false
-	## A shell cannot cover a plant occupying multiple cells, regardless of species.
-	if place_plant_in_cell == CharacterRegistry.PlacePlantInCell.Shell:
-		var occupant: Plant000Base = plant_cell.plant_in_cell[CharacterRegistry.PlacePlantInCell.Norm]
-		if is_instance_valid(occupant) and is_instance_valid(occupant.plant_cell):
-			var occupant_condition: ResourcePlantCondition = Global.character_registry.get_plant_info(
-				occupant.spawn_species_id(), CharacterRegistry.PlantInfoAttribute.PlantConditionResource)
-			if occupant_condition != null and occupant_condition.placement_cells(occupant.plant_cell).size() > 1:
-				return false
+		if get_upgrade_claims(plant_cell,curr_plant_type).is_empty():
+			return false
 	return true
 
 ## 验证 [param footprint] 内各地块与 [param origin] 同一战场与平台，且满足种植能力标签。

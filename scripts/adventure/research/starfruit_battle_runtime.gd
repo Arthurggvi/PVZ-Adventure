@@ -1,7 +1,7 @@
 ## 管理同一战场的瞄准、流光时钟、折射队列和明星落点；阶段失效后不再发出派生伤害。
 extends Node2D
 
-## 瞄准索敌只有需要重定向的物理步才刷新。
+## 瞄准索敌仅在存活星弹到达唯一重定向时点的物理步刷新。
 const AimIndex = preload("res://scripts/adventure/research/starfruit_aim_index.gd")
 ## 落星和命中特效由一个画布批量绘制。
 const Visual = preload("res://scripts/adventure/research/starfruit_visual.gd")
@@ -50,15 +50,21 @@ class Meteor:
 	var landed: bool = false
 	## 红星共用的引爆值回调。
 	var detonation: Dictionary
-	## 已处在坠落格内的角色由600点坠落结算，红星从其身边向外扩散。
+	## 已处在坠落格内的角色由本次坠落伤害结算，红星从其身边向外扩散。
 	var landing_targets: Dictionary[int, bool] = {}
 
 ## 单次死亡标记，保护者代伤时标记其本身。
 const BLOOM_KEY: StringName = &"_starfruit_refraction_bloomed"
 ## 明星坠落的固定格伤。
-const METEOR_DAMAGE: int = 600
-## 延迟实例化弹体时复用原生 PackedScene。
+const METEOR_DAMAGE: int = 120
+## 普通星弹继承的同一套碰撞和弹道，转职弹使用共享画布，不创建停用的粒子子树。
+const FLIGHT_PATH := "res://scenes/bullet/bullet_008_star_flight.tscn"
+## 首次使用时从原生弹体依赖中取得，战场退出后不常驻。
 var _star_scene: PackedScene
+## 未取得已注册场景的飞行部分时，退回含完整粒子子树的原生星弹。
+var _shared_flight := false
+## 实际渲染器还会为粒子存储分配一个种子。无图形的 dummy 驱动只有节点种子。
+var _has_particle_storage := false
 ## 当前所属战场。
 var _game: MainGameManager
 ## 同一物理步共享的精确索引。
@@ -91,8 +97,16 @@ static func for_battle(game: MainGameManager) -> Node2D:
 
 ## 首次实际攻击才初始化，不进入启动场景的常驻资源。
 func _ready() -> void:
+	_visual.prepare_impacts()
 	_star_scene = Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet008Star)
+	var flight := ResourceLoader.get_cached_ref(FLIGHT_PATH) as PackedScene # 只读注册表已持有的场景依赖。
+	_shared_flight = flight != null
+	if _shared_flight:
+		_star_scene = flight
+		_has_particle_storage = DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_driver_name() != "dummy"
 	set_physics_process(false)
+	if is_instance_valid(_game.battle_phase_policy):
+		_game.battle_phase_policy.register_execution_participant(self)
 
 ## 从 [param origin] 朝 [param ray] 发射 [param kind]。用 [param shot] 冻结伤害和词条。
 ## [param attack] 只在植物原生齐射中提供，在初始化前发布原生子弹事件。
@@ -100,7 +114,13 @@ func _ready() -> void:
 ## [param detonation] 专给同一颗明星的两圈红星。
 func launch(shot: RepeaterShotContext, origin: Vector2, ray: Vector2, traits: int, kind: Bullet008Star.Kind,
 		attack: AttackComponentBulletBase = null, limit: float = 2000.0, velocity_scale: float = 1.0, lane: int = -1,
-		detonation: Dictionary = {}) -> Bullet008Star:
+		detonation: Dictionary = {}, damage_weight: float = 1.0) -> Bullet008Star:
+	# Godot 4.7 即使不播放粒子，也会为渲染存储和 GPUParticles2D 节点抽取初始种子。
+	# 保留发射时相同的随机序列，避免后续明星落点随画布优化改变。
+	if _shared_flight:
+		if _has_particle_storage:
+			randi()
+		randi()
 	var star := _star_scene.instantiate() as Bullet008Star # 复用真实星弹的碰撞、位移和受击处理。
 	if attack != null:
 		attack.signal_bullet_instantiated.emit(star)
@@ -110,27 +130,35 @@ func launch(shot: RepeaterShotContext, origin: Vector2, ray: Vector2, traits: in
 		Bullet000NormBase.E_InitParasAttr.Position: _game.bullets.to_local(origin),
 		Bullet000NormBase.E_InitParasAttr.Direction: ray,
 		Bullet000NormBase.E_InitParasAttr.CanAttackZombieState: Zombie000Base.E_BeAttackStatusZombie.IsNorm,
-		Bullet000NormBase.E_InitParasAttr.DamageMultiplier: shot.damage_multiplier,
+		Bullet000NormBase.E_InitParasAttr.DamageMultiplier: shot.damage_multiplier * damage_weight * _aim_damage_multiplier(traits) * (1.0 if kind == Bullet008Star.Kind.GOLD else 0.3),
 		Bullet000NormBase.E_InitParasAttr.AttackContext: shot.attack_context,
 		Bullet000NormBase.E_InitParasAttr.AttackValidity: shot.is_active,
 	})
 	star.max_distance = limit
 	star.speed *= velocity_scale * (1.38 if kind == Bullet008Star.Kind.BLUE else (1.13 if kind == Bullet008Star.Kind.VIOLET else 1.0))
 	star.configure_promotion(self, shot, traits, kind, detonation, _visual)
-	_game.bullets.add_child(star)
+	ProjectileRuntime.attach(_game.bullets, star)
 	return star
 
-## 取 [param star] 在锁定时刻最近的地面目标，[param excluded] 包含已命中的实例。
-func lock_star(star: Bullet008Star, excluded: Dictionary[int, bool]) -> void:
+## [param traits] 为原始出手冻结的词条；星弹和巨星坠落仅各消费一次瞄准伤害倍率。
+## 返回独立于星级成长的伤害保留比例，未选择瞄准的路线保持1倍。
+static func _aim_damage_multiplier(traits: int) -> float:
+	return AdventurePromotionCatalog.StarFruitBooks.AIM_DAMAGE_MULTIPLIER if (traits & Bullet008Star.Trait.AIM) != 0 else 1.0
+
+## [param star] 到达0.9秒时，从当前位置寻找最近的有效地面敌人。
+## [param excluded] 排除本弹已经命中的实例；无目标时保留原方向，不重试。
+func redirect_star(star: Bullet008Star, excluded: Dictionary[int, bool]) -> void:
 	_aim.refresh(_game)
-	var index: int = _aim.nearest(star.global_position, excluded) # 各弹起点不同，距离仍按该弹精确比较。
+	var index: int = _aim.nearest(star.global_position, excluded) # 纯欧氏距离，无原始方向偏好。
 	if index < 0:
 		return
-	var point: Node2D = _aim.point_at(index) # 留存真实受击中心，无需再次访问角色子树。
-	if not is_instance_valid(point):
+	var point: Node2D = _aim.point_at(index) # 只在本次查询中读取受击点，不保留引用。
+	if not is_instance_valid(point) or not point.global_position.is_finite():
 		return
-	star.set_aim_target(_aim.target_at(index), point)
-	_visual.add_turn(star.global_position, star.direction, (point.global_position - star.global_position).normalized(), Bullet008Star.TINTS[star.kind])
+	var heading: Vector2 = _game.bullets.global_transform.basis_xform(star.direction).normalized() # 转向表现的旧方向。
+	var destination: Vector2 = point.global_position # 只记录当前瞬间的世界位置。
+	if star.redirect_toward(destination):
+		_visual.add_turn(star.global_position, heading, (destination - star.global_position).normalized(), Bullet008Star.TINTS[star.kind])
 
 ## [param star] 进入真实受击区后注册定频结算。
 func track_flow(star: Bullet008Star) -> void:
@@ -175,6 +203,8 @@ func _on_marked_exit(target: Zombie000Base, identity: int) -> void:
 
 ## 从 [param target] 的最后受击位置排入一圈普通星；跨轮的 [param shot] 不继承 [param traits]。
 func _queue_refraction(target: Zombie000Base, shot: RepeaterShotContext, traits: int) -> void:
+	if not is_instance_valid(target) or not is_instance_valid(target.hp_component) or not target.hp_component.death_effects_allowed():
+		return
 	if not shot.is_active() or target.is_hypno or target.retiring_from_battle or target.get_meta(BLOOM_KEY, false):
 		return
 	target.set_meta(BLOOM_KEY, true)
@@ -225,6 +255,8 @@ static func _can_be_meteor_target(target: Character000Base) -> bool:
 
 ## [param delta] 推进接触采样与派生队列；没有事务时整套战斗更新休眠。
 func _physics_process(delta: float) -> void:
+	if not BattlePhasePolicy.execution_open(_game):
+		return
 	if not _flow.is_empty():
 		_flow_clock += delta
 		while _flow_clock >= FLOW_STEP - 0.000001 and not _flow.is_empty():
@@ -278,7 +310,7 @@ func _advance_meteor(meteor: Meteor, delta: float) -> bool:
 		meteor.landed = true
 		_meteor_damage(meteor)
 		_visual.add_meteor_burst(foot, shot.board.local_pitch(cell))
-		SoundManager.play_character_SFX(&"CherryBomb", self, foot, 2)
+		SoundManager.play_character_SFX(&"ChainCherry", self, foot, 2)
 		EventBus.push_event(MainGameCamera.SHAKE_EVENT, [Vector2(4.0, 6.0), 0.18, 22.0])
 		_release_ring(shot, burst, cell.combat_lane, meteor.traits, Bullet008Star.Kind.RED, 0.0, 1.39, meteor.detonation)
 	if meteor.age < FALL_TIME + SECOND_RING:
@@ -287,10 +319,11 @@ func _advance_meteor(meteor: Meteor, delta: float) -> bool:
 		TAU / 24.0, 1.03, meteor.detonation)
 	return false
 
-## [param meteor] 在真实脚点所属格固定打600点，同一实际承伤者每次落地只被结算一次。
+## [param meteor] 在真实落点格造成120基础伤害；瞄准倍率结算一次，同一实际承伤者仅承伤一次。
 func _meteor_damage(meteor: Meteor) -> void:
 	var shot: RepeaterShotContext = meteor.shot # 使用原射手的可选攻击与击杀上下文。
 	var cell: PlantCell = meteor.cell # 只打本格，邻格和空洞不参与。
+	var base_damage: int = roundi(METEOR_DAMAGE * _aim_damage_multiplier(meteor.traits)) # 固定坠落只受瞄准保留倍率影响，不重复叠星级成长。
 	var scope := CombatHitScope.new() # 防具代伤可能汇合到同一实体。
 	var candidates: Array = _game.zombie_manager.all_zombies_2d[cell.combat_lane] + _game.zombie_manager.get_living_bosses() # 伤害回调可改变原生列表。
 	for target: Character000Base in candidates: # 受击前再次确认仍为同一格活敌。
@@ -300,7 +333,7 @@ func _meteor_damage(meteor: Meteor) -> void:
 				or shot.board.cell_at_ground_point(target.global_position, cell.combat_lane) != cell:
 			continue
 		meteor.landing_targets[target.get_instance_id()] = true
-		var damage: int = shot.attack_context.modify_damage(METEOR_DAMAGE, target) if shot.attack_context != null else METEOR_DAMAGE # 基础固定格伤不重复乘星弹伤害。
+		var damage: int = shot.attack_context.modify_damage(base_damage, target) if shot.attack_context != null else base_damage # 基础固定格伤不重复乘星弹伤害。
 		if target is Zombie000Base:
 			var receipt: Dictionary = {} # 致死的保护者也可兑现折射。
 			var casualty: Zombie000Base = (target.hp_component as HpComponentZombie).apply_hit(damage,
@@ -322,4 +355,4 @@ func _release_ring(shot: RepeaterShotContext, origin: Vector2, lane: int, traits
 	var distance: float = maxf(180.0, shot.cell_pitch.x * (3.2 if kind == Bullet008Star.Kind.RED else 2.45)) # 亡语在局部传播。
 	for index: int in range(count): # 每个星体走自己的实际径向弹道。
 		var direction: Vector2 = Vector2.RIGHT.rotated(angle + float(index) * TAU / count) # 第一圈与第二圈不会重叠。
-		launch(shot, origin + direction * 25.0, direction, traits, kind, null, distance, speed_scale, lane, detonation)
+		launch(shot, origin + direction * 25.0, direction, traits, kind, null, distance, speed_scale, lane, detonation, 0.3 if kind == Bullet008Star.Kind.GOLD else 1.0)

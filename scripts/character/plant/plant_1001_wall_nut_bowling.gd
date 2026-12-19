@@ -21,4 +21,4 @@ func _launch_bowling():
 			Bullet000NormBase.E_InitParasAttr.Position : bullets.to_local(global_position),
 		}
 	bullet.init_bullet(bullet_paras)
-	bullets.add_child(bullet)
+	ProjectileRuntime.attach(bullets, bullet)

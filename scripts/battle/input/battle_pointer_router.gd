@@ -9,6 +9,30 @@ const ROUTED_KEY := &"battle_pointer_routed_by"
 const CANCEL_KEY := &"battle_pointer_cancel"
 ## 当前输入所属视口，用于在离树时撤销唯一入口。
 var _input_viewport: Viewport
+## 临时手势所有者仅在主动技能窗口存在，不持有强引用。
+var _claimant: WeakRef
+## 桌面按需创建的临时路由，最后一个临时手势离场时回收。
+var _temporary: bool = false
+
+## 在 [param host] 的已有战场路由中安装 [param claimant]；桌面仅在实际需要时创建基础路由。
+static func attach_claimant(host: Node, claimant: Node) -> Node:
+	var viewport: Viewport = host.get_viewport()
+	var ref: WeakRef = viewport.get_meta(ROUTER_KEY) as WeakRef if viewport.has_meta(ROUTER_KEY) else null
+	var router: Node = ref.get_ref() as Node if ref != null else null
+	if not is_instance_valid(router) or router.is_queued_for_deletion():
+		var script: Script = load("res://scripts/battle/input/battle_pointer_router.gd")
+		router = script.new()
+		router._temporary = true
+		host.add_child(router)
+	router._claimant = weakref(claimant)
+	return router
+
+## 只清除本次 [param claimant]，不得清除后来安装的手势。
+func detach_claimant(claimant: Node) -> void:
+	if _claimant != null and _claimant.get_ref() == claimant:
+		_claimant = null
+		if _temporary:
+			queue_free()
 
 ## 路由随战斗创建；始终接收释放事件，暂停期间也能清理已接管的指针。
 func _ready() -> void:
@@ -34,7 +58,12 @@ static func filter_before_mapping(viewport: Viewport, event: InputEvent) -> bool
 	if int(event.get_meta(ROUTED_KEY, 0)) == identity:
 		return false
 	event.set_meta(ROUTED_KEY, identity)
-	return router._filter_pointer(event)
+	var original_claim: bool = router._filter_pointer(event) # 双指张开始终优先，仍追踪完整原始触点。
+	var claimant: Node = router._claimant.get_ref() as Node if router._claimant != null else null
+	if is_instance_valid(claimant):
+		var consumed: bool = claimant.route_pointer(event, original_claim)
+		return original_claim or consumed
+	return original_claim
 
 ## 子类解释 [param _event]，默认不接管任何输入。
 func _filter_pointer(_event: InputEvent) -> bool:

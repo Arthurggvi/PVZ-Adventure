@@ -32,8 +32,14 @@ func _ready() -> void:
 	_sea_material = sea.material as ShaderMaterial
 	_sky_material = sky.material as ShaderMaterial
 	var game := get_parent() as MainGameManager # 棋盘在父节点进入树时已安装。
+	var layout: BoardGridDefinition = game.board.definition as BoardGridDefinition if game.board != null else null
+	if layout == null or layout.row_edges.is_empty():
+		# 这是特定洋流材质的必需配置；非法资源不能继续执行逐帧材质访问。
+		set_process(false)
+		push_error("CurrentEffect requires an authored grid with row edges.")
+		return
 	var edges := PackedFloat32Array() # 把世界行界转换成海面原图UV。
-	for edge: float in game.game_para.board_definition.row_edges: # 每条行界只在初始化时换算。
+	for edge: float in layout.row_edges: # 每条行界只在初始化时换算。
 		edges.append((edge - sea.position.y) / (sea.scale.y * sea.texture.get_height()))
 	_sea_material.set_shader_parameter("row_edges", edges)
 	_sea_material.set_shader_parameter("sky_texture", sky.texture)
@@ -43,6 +49,15 @@ func _ready() -> void:
 		material.set_shader_parameter("light_strength", light_strength)
 		material.set_shader_parameter("color_strength", color_strength)
 	_update_phase()
+
+## 单向阶段已经接管两张原画后，归还海面材质对旧天空的采样引用。
+## 仅停止本导演，不改变接管后的精灵、棋盘和材质。
+func retire_art() -> void:
+	set_process(false)
+	if _sea_material != null:
+		_sea_material.set_shader_parameter("sky_texture", null)
+	_sea_material = null
+	_sky_material = null
 
 ## [param delta] 为游戏时间步长；除去战斗倍速，保留暂停和本场景速度配置。
 func _process(delta: float) -> void:

@@ -6,6 +6,7 @@ uniform vec2 impact_uv = vec2(0.5); // 针尖在 3×3 冰面图案中的实际�
 uniform float age = 0.0; // 由战斗时钟提供的落地后秒数。
 uniform float opacity = 1.0; // 生命周期的末段消散。
 uniform float glint_offset = 0.0; // 各块冰淡入静置后的循环偏移。
+uniform bool patrol_lanes = false; // 按落星实例启用交警的冰面反光标线。
 uniform bool snow_slope = false; // 雪山的冷白反射和地表霜唇。
 varying vec4 open_edges; // 左、右、上、下暴露边；共享的内边保持连续。
 
@@ -85,6 +86,17 @@ void fragment() {
 	float alpha = texture_alpha + mist * (1.0 - texture_alpha); // 贴纹与冰气合成同一网格。
 	ice_rgb += vec3(0.28, 0.32, 0.35) * min(1.0, pulse + core);
 	vec3 color = mix(fog, ice_rgb, texture_alpha / max(alpha, 0.001)); // 薄霜和星图共用柔边。
+	if (patrol_lanes) {
+		float radial = max(abs(UV.x - 0.5), abs(UV.y - 0.5)); // 反光道路随原冰块共同投影。
+		float band = 1.0 - smoothstep(0.20, 0.239, abs(UV.y - 0.5)); // 中段人行道。
+		float stripes = 1.0 - smoothstep(0.23, 0.29, abs(fract(UV.x * 10.0) - 0.5)); // 斑马纹随格一起切分。
+		float rim = 1.0 - smoothstep(0.006, 0.014, abs(abs(UV.y - 0.5) - 0.259)); // 道路两边的琥珀光。
+		float pass = 1.0 - smoothstep(0.02, 0.21, abs(UV.x - age * 1.7)); // 从左到右掠过一次。
+		float coverage = (1.0 - smoothstep(0.30, 0.49, radial)) * solid; // 不跨出真实覆冰面。
+		color = mix(color, vec3(0.08, 0.26, 0.54), coverage * band * 0.40);
+		color = mix(color, vec3(0.93, 0.99, 1.0), stripes * band * coverage * (0.32 + pass * 0.49));
+		color = mix(color, vec3(1.0, 0.78, 0.23), rim * coverage * 0.87);
+	}
 	float thaw = mix(1.0, 1.0 - smoothstep(0.18, 0.69, ground_dist), 0.48 * (1.0 - opacity)); // 消退时先松开外缘。
 	COLOR = vec4(color, alpha * clip_alpha * opacity * thaw);
 }

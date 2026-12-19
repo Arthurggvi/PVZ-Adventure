@@ -145,18 +145,18 @@ centered = false
 [node name="Marker2DCreateCoin" type="Marker2D" parent="Body" index="1"]
 position = Vector2(0, -63)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_6m1dl")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_rdg00")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 parameters/TimeScale/scale = 0.5
 
-[node name="CreateCoinComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("marker_2d_create_coin")]
+[node name="CreateCoinComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("marker_2d_create_coin")]
 script = ExtResource("17_43sbo")
 marker_2d_create_coin = NodePath("../Body/Marker2DCreateCoin")
 

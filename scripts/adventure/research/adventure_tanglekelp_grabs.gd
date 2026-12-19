@@ -64,10 +64,11 @@ func can_drown_biter(zombie: Zombie000Base) -> bool:
 	var swim: SwimBoxComponent = zombie.swim_box_component # 盘外直接读取接触，入水动画可能尚未切换泳姿。
 	return is_instance_valid(swim) and is_instance_valid(swim.water_contact_area) and swim.water_contact_area.touching_water
 
-## [param zombie] 必须为本局仍能被拖入水下的敌对僵尸；此处只检查角色状态。
+## [param zombie] 必须已入屏且仍能被拖入水下，水域位置由调用方判断。
 func _can_drown(zombie: Zombie000Base) -> bool:
 	return is_instance_valid(zombie) and not zombie.is_death and not zombie.is_queued_for_deletion() \
 		and not zombie.is_hypno and zombie.is_inside_tree() and battle.game.is_ancestor_of(zombie) \
+		and zombie.hurt_box_component.is_in_battle_view() \
 		and not zombie.is_native_airborne() and zombie.curr_be_attack_status in [
 			Zombie000Base.E_BeAttackStatusZombie.IsNorm,
 			Zombie000Base.E_BeAttackStatusZombie.IsDownPool,
@@ -93,13 +94,13 @@ func _on_kill(victim: Zombie000Base, health: int) -> void:
 	var point: Vector2 = victim.global_position # 与下沉的身体分开，掉落和召唤仍落在死亡脚点。
 	if _rules.has("tanglekelp_siren"):
 		_spawn_charmed(victim, point)
-	if _rules.has("tanglekelp_slots"):
+	if victim.allows_loot_drops and _rules.has("tanglekelp_slots"):
 		var rule: Dictionary = _rules["tanglekelp_slots"] # 四档等概率，按整数单位抽取。
 		var total: int = int(rule.unit) * randi_range(int(rule.min_units), int(rule.max_units)) # 合计阳光只可能为25的整数倍。
 		BattleSunDrop.spawn(battle.game, point, total)
 	if _rules.has("tanglekelp_envy_vine"):
 		_grant_armor(health, int(_rules["tanglekelp_envy_vine"].armor_cap))
-	if _rules.has("tanglekelp_greed_vine"):
+	if victim.allows_loot_drops and _rules.has("tanglekelp_greed_vine"):
 		var manager: DropItemManager = battle.game.drop_item_manager # 复用拾取、金币倍率和抛落。
 		if is_instance_valid(manager) and is_instance_valid(manager.dim_coin):
 			manager.dim_coin.spawn_coin(SceneRegistry.COIN_GOLD, point, GOLD_LANDING_OFFSET)
@@ -125,6 +126,7 @@ func _spawn_charmed(victim: Zombie000Base, point: Vector2) -> void:
 		Zombie000Base.E_ZInitAttr.CurrZombieRowType: terrain,
 		Zombie000Base.E_ZInitAttr.IsMiniZombie: victim.is_mini_zombie,
 		Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: false,
+		Zombie000Base.E_ZInitAttr.AllowsLootDrops: victim.allows_loot_drops,
 		Zombie000Base.E_ZInitAttr.StartsHypnotized: true,
 	} # 新实例满血出生，不继承尸体伤势或自然出怪波次。
 	manager.create_norm_zombie(species, row, parameters, spawn_point,

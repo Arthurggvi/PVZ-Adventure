@@ -1,56 +1,86 @@
 [gd_resource type="Resource" script_class="WaveProfile" format=3]
 
-[ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="profile"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/wave_band_definition.gd" id="band"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/wave_profile.gd" id="profile"]
 [ext_resource type="Script" path="res://scripts/adventure/stages/wave_spawn_group.gd" id="spawn"]
 
-[sub_resource type="Resource" id="Opening"]
+[sub_resource type="Resource" id="B1"]
 script = ExtResource("band")
-band_id = &"wonderland.zombie_church.normal.opening"
+band_id = &"wonderland.zombie_church.normal.wave_1"
 first_wave = 1
 last_wave = 3
-minimum_regular_power = 22
+minimum_regular_power = 4
+spawn_count_range = Vector2i(1, 2)
 zombie_weights = Dictionary[int, int]({1: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 4, &"tier4": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
-[sub_resource type="Resource" id="Surge"]
+[sub_resource type="Resource" id="B4"]
 script = ExtResource("band")
-band_id = &"wonderland.zombie_church.normal.surge"
+band_id = &"wonderland.zombie_church.normal.wave_4"
 first_wave = 4
-last_wave = 23
-minimum_regular_power = 72
+last_wave = 9
+minimum_regular_power = 10
+spawn_count_range = Vector2i(3, 5)
 zombie_weights = Dictionary[int, int]({1: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 3, &"tier4": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
-[sub_resource type="Resource" id="Middle"]
+[sub_resource type="Resource" id="B10"]
 script = ExtResource("band")
-band_id = &"wonderland.zombie_church.normal.middle"
-first_wave = 24
-last_wave = 46
-minimum_regular_power = 108
+band_id = &"wonderland.zombie_church.normal.wave_10"
+first_wave = 10
+last_wave = 19
+minimum_regular_power = 14
+spawn_count_range = Vector2i(5, 7)
 zombie_weights = Dictionary[int, int]({1: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 2, &"tier4": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
-[sub_resource type="Resource" id="Late"]
+[sub_resource type="Resource" id="B20"]
 script = ExtResource("band")
-band_id = &"wonderland.zombie_church.normal.late"
-first_wave = 47
-last_wave = 70
-minimum_regular_power = 162
+band_id = &"wonderland.zombie_church.normal.wave_20"
+first_wave = 20
+last_wave = 29
+minimum_regular_power = 16
+spawn_count_range = Vector2i(6, 8)
 zombie_weights = Dictionary[int, int]({1: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1, &"tier4": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B30"]
+script = ExtResource("band")
+band_id = &"wonderland.zombie_church.normal.wave_30"
+first_wave = 30
+last_wave = 39
+minimum_regular_power = 18
+spawn_count_range = Vector2i(7, 9)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="B40"]
+script = ExtResource("band")
+band_id = &"wonderland.zombie_church.normal.wave_40"
+first_wave = 40
+last_wave = 40
+minimum_regular_power = 24
+spawn_count_range = Vector2i(12, 12)
+zombie_weights = Dictionary[int, int]({1: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
 [sub_resource type="Resource" id="Fusion10"]
 script = ExtResource("spawn")
 wave = 10
 zombie_weights = Dictionary[int, int]({29: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
 [sub_resource type="Resource" id="Fusion20"]
 script = ExtResource("spawn")
 wave = 20
 zombie_weights = Dictionary[int, int]({29: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
+[sub_resource type="Resource" id="Fusion25"]
+script = ExtResource("spawn")
+wave = 25
+zombie_weights = Dictionary[int, int]({29: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
 
 [sub_resource type="Resource" id="Fusion30"]
 script = ExtResource("spawn")
@@ -58,39 +88,26 @@ wave = 30
 zombie_weights = Dictionary[int, int]({29: 1})
 tier_weights = Dictionary[StringName, int]({&"elite": 1})
 
+[sub_resource type="Resource" id="Fusion35"]
+script = ExtResource("spawn")
+wave = 35
+zombie_weights = Dictionary[int, int]({29: 1})
+tier_weights = Dictionary[StringName, int]({&"veteran": 1})
+
 [sub_resource type="Resource" id="Fusion40"]
 script = ExtResource("spawn")
 wave = 40
 zombie_weights = Dictionary[int, int]({29: 1})
 tier_weights = Dictionary[StringName, int]({&"elite": 1})
 
-[sub_resource type="Resource" id="Fusion50"]
-script = ExtResource("spawn")
-wave = 50
-zombie_weights = Dictionary[int, int]({29: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1})
-
-[sub_resource type="Resource" id="Fusion60"]
-script = ExtResource("spawn")
-wave = 60
-zombie_weights = Dictionary[int, int]({29: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1})
-
-[sub_resource type="Resource" id="Fusion70"]
-script = ExtResource("spawn")
-wave = 70
-zombie_weights = Dictionary[int, int]({29: 1})
-tier_weights = Dictionary[StringName, int]({&"elite": 1})
-
 [resource]
 script = ExtResource("profile")
 profile_id = &"wonderland.zombie_church.normal.waves"
-wave_count = 70
-max_zombies_per_wave = 30
-wave_interval_multiplier = 0.8
-flag_waves = Array[int]([70])
-scheduled_spawns = Array[ExtResource("spawn")]([
-SubResource("Fusion10"), SubResource("Fusion20"), SubResource("Fusion30"), SubResource("Fusion40"), SubResource("Fusion50"),
-SubResource("Fusion60"), SubResource("Fusion70")
-])
-bands = Array[ExtResource("band")]([SubResource("Opening"), SubResource("Surge"), SubResource("Middle"), SubResource("Late")])
+wave_count = 40
+max_zombies_per_wave = 12
+use_classic_spawn_timing = true
+classic_opening_seconds = 35.0
+wave_interval_multiplier = 1.3
+flag_waves = Array[int]([40])
+scheduled_spawns = Array[ExtResource("spawn")]([SubResource("Fusion10"), SubResource("Fusion20"), SubResource("Fusion25"), SubResource("Fusion30"), SubResource("Fusion35"), SubResource("Fusion40")])
+bands = Array[ExtResource("band")]([SubResource("B1"), SubResource("B4"), SubResource("B10"), SubResource("B20"), SubResource("B30"), SubResource("B40")])

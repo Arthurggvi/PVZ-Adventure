@@ -1,29 +1,16 @@
 extends Resource
 class_name ResourceLevelData
 
+## 可选的本局模式策略；只在正式切场接受时随参数发布，不序列化到关卡资源。
+var battle_policy: BattleModePolicy
+
 ## 战场空间静态协议；为空时由 BoardSceneAdapter 导入旧场景。
 @export var board_definition: BoardDefinition
 ## 宽屏右侧待入场区域是否使用两倍速度；默认保留旧关卡行为。
 @export var accelerate_offscreen_zombies: bool = true
 
-#region 选关数据,管理关卡存档
-## 游戏模式(冒险，迷你游戏，解密，生存)，游戏选关场景
-var game_mode: MainSceneRegistry.MainScenes = MainSceneRegistry.MainScenes.Null
-## 游戏关卡所在的页面
-var level_page: int = 0
-## 当前关卡标识符
-var level_id: String = "test"
-## 多轮游戏存档保存的文件名(无后缀)
+## Legacy battle save identifier retained for generic battle and preview compatibility.
 var save_game_name: String
-
-## 初始化选关数据
-func set_choose_level(curr_game_mode: MainSceneRegistry.MainScenes, curr_level_page: int, curr_level_id: String) -> void:
-	game_mode = curr_game_mode
-	level_page = curr_level_page
-	level_id = curr_level_id
-	save_game_name = str(game_mode) + "_" + str(level_page) + "_" + str(level_id)
-
-#endregion
 
 #region 关卡背景
 ## 游戏场景
@@ -329,6 +316,9 @@ func _init_zombie_refresh_from_whitelist() -> void:
 	if monster_mode != ConstLevelData.E_MonsterMode.Norm:
 		return
 	whitelist_refresh_zombie_types = Global.global_read_data.whitelist_refresh_zombie_types_with_zombie_row_type[resolve_terrain_type(game_sences, terrain_rows, board_definition)]
+	# 冒险阶段由关卡目录校验物种及地形，不应被旧版随机池黑名单二次过滤。
+	if AdventureSession.get_active_wave_profile(self) != null:
+		return
 	zombie_refresh_types = filter_invalid_zombie_refresh_types(zombie_refresh_types, whitelist_refresh_zombie_types)
 
 
@@ -464,6 +454,8 @@ func update_data_with_save_game_data() -> void:
 
 ## 删除存档
 func delete_game_data():
+	if Global.save_service == null or not Global.save_service.is_current_profile_loaded():
+		return false # 删除侧文件同样受当前档案写会话约束。
 	save_game_data_main_game = null
 	var path = get_save_game_path()
 

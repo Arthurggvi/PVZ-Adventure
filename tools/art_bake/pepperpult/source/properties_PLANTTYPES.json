@@ -1,0 +1,23 @@
+[
+  {
+    "objclass": "PlantType",
+    "aliases": [
+      "pepperpult"
+    ],
+    "objdata": {
+      "TypeName": "pepperpult",
+      "PlantFramework": "PlantPepperpult",
+      "PlantResourceGroups": [
+        "PlantPepperpult",
+        "PlantPepperPultAudio"
+      ],
+      "Properties": "RTID(PepperpultDefault@PlantProperties)",
+      "AnimRigClass": "PlantAnimRig_Pepperpult",
+      "PopAnim": "POPANIM_PLANT_PEPPERPULT",
+      "SeedChooserBigVerticalOffset": 0.42,
+      "SeedChooserBigHorizontalOffset": -0.1,
+      "SeedChooserBigScale": 1.2,
+      "HomeWorld": "iceage"
+    }
+  }
+]

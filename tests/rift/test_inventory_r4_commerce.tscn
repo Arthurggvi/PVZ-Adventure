@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/rift/test_inventory_r4_commerce.gd" id="1"]
+[node name="RiftInventoryR4Commerce" type="Node"]
+script = ExtResource("1")

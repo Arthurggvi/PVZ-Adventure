@@ -14,13 +14,24 @@ var progress := 0.0
 var advanced_at_msec := Time.get_ticks_msec()
 ## 最近一次查询时的渲染帧，避免重复轮询。
 var polled_frame := -1
-## 仍然观察本请求的批次数。
-var observers := 0
+## 后端身份对应的弱引用；批次销毁时不延长其生命周期。
+var _owners: Dictionary[int, WeakRef] = {}
+## 仍存活的观察者数量；同时剔除已销毁的后端。
+var observers: int:
+	get:
+		for id: int in _owners.keys():
+			if _owners[id].get_ref() == null:
+				_owners.erase(id)
+		return _owners.size()
+
+## 登记 [param owner]，相同后端只占一个观察者名额。
+func add_observer(owner: RefCounted) -> void:
+	_owners[owner.get_instance_id()] = weakref(owner)
+
+## 解除 [param owner] 的观察关系；重复撤销无副作用。
+func remove_observer(owner: RefCounted) -> void:
+	_owners.erase(owner.get_instance_id())
 ## 已失效的请求不得被新批次复用。
 var quarantined := false
-## 是否已有无观察者回收定时器。
-var reaping := false
-## 当前回收已尝试次数。
-var reap_passes := 0
 ## Godot 确认加载成功后取得的资源。
 var resource: Resource

@@ -1,0 +1,767 @@
+{
+  "source": "../assets/joe_pose_04.png",
+  "source_sha256": "9ba8f6d7ae0a2fb8895d38b5c238a1cfb2d47569956e3adaf2bbcf7096dc64bc",
+  "canvas": [
+    512,
+    480
+  ],
+  "alpha_mode": "straight",
+  "pixel_ownership": "binary non-overlapping selections; rgba alpha preserves source alpha exactly",
+  "total_delete_mask": "total_delete_mask.png",
+  "total_fragment_alpha": "total_fragment_alpha.png",
+  "remaining_body": "pose04_after_separation.png",
+  "coordinates": "source pixels; +x right, +y down, +z toward camera",
+  "mass_model": "relative animation hints: visible alpha area × author thickness hint, normalized; no physical unit",
+  "depth_model": "author ordering hint only; negative behind torso, positive toward viewer",
+  "runtime_mapping": "Evaluate fragment source polygon vertices through the same live pose04 mesh; sample this source texture. Do not treat source bbox as a fixed screen-space box.",
+  "recomposition_pixel_exact": true,
+  "parts": [
+    {
+      "id": "01_chest_upper",
+      "name": "胸舱上框：可见左上弧",
+      "priority": 1,
+      "quality": "可辨认弧形金属框；可见部分不构成完整上半环，边缘反射中保留原有青光。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        266,
+        102,
+        299,
+        129
+      ],
+      "bbox_center": [
+        282.0,
+        115.0
+      ],
+      "alpha_centroid": [
+        278.934,
+        112.991
+      ],
+      "effective_area_px": 346.0,
+      "depth_hint": 0.15,
+      "preferred_eject_direction_xyz": [
+        -0.72,
+        -0.68,
+        0.12
+      ],
+      "source_polygon": [
+        [
+          268,
+          126
+        ],
+        [
+          266,
+          122
+        ],
+        [
+          267,
+          116
+        ],
+        [
+          270,
+          111
+        ],
+        [
+          275,
+          107
+        ],
+        [
+          281,
+          104
+        ],
+        [
+          288,
+          102
+        ],
+        [
+          294,
+          102
+        ],
+        [
+          298,
+          104
+        ],
+        [
+          298,
+          108
+        ],
+        [
+          294,
+          109
+        ],
+        [
+          289,
+          108
+        ],
+        [
+          284,
+          110
+        ],
+        [
+          280,
+          113
+        ],
+        [
+          277,
+          117
+        ],
+        [
+          276,
+          122
+        ],
+        [
+          278,
+          126
+        ],
+        [
+          274,
+          128
+        ],
+        [
+          268,
+          126
+        ]
+      ],
+      "source_holes": [],
+      "connected_components_ge3px": 1,
+      "rgba_file": "01_chest_upper_rgba.png",
+      "alpha_file": "01_chest_upper_alpha.png",
+      "ownership_file": "01_chest_upper_ownership.png",
+      "tight_file": "01_chest_upper_tight.png",
+      "mass_relative": 0.1127
+    },
+    {
+      "id": "02_chest_lower",
+      "name": "胸舱下框：可见右下弧",
+      "priority": 1,
+      "quality": "右下框可见连续；避开青色核心及下方腹部支撑节，无法恢复被前景框遮住的整环。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        289,
+        112,
+        325,
+        147
+      ],
+      "bbox_center": [
+        306.5,
+        129.0
+      ],
+      "alpha_centroid": [
+        310.947,
+        133.706
+      ],
+      "effective_area_px": 418.0,
+      "depth_hint": 0.2,
+      "preferred_eject_direction_xyz": [
+        0.62,
+        0.7,
+        0.35
+      ],
+      "source_polygon": [
+        [
+          314,
+          112
+        ],
+        [
+          319,
+          114
+        ],
+        [
+          322,
+          119
+        ],
+        [
+          324,
+          125
+        ],
+        [
+          324,
+          131
+        ],
+        [
+          321,
+          137
+        ],
+        [
+          317,
+          141
+        ],
+        [
+          311,
+          144
+        ],
+        [
+          305,
+          146
+        ],
+        [
+          297,
+          146
+        ],
+        [
+          291,
+          144
+        ],
+        [
+          289,
+          140
+        ],
+        [
+          290,
+          137
+        ],
+        [
+          295,
+          139
+        ],
+        [
+          301,
+          139
+        ],
+        [
+          308,
+          137
+        ],
+        [
+          313,
+          134
+        ],
+        [
+          316,
+          130
+        ],
+        [
+          317,
+          125
+        ],
+        [
+          316,
+          120
+        ],
+        [
+          313,
+          116
+        ],
+        [
+          314,
+          112
+        ]
+      ],
+      "source_holes": [],
+      "connected_components_ge3px": 1,
+      "rgba_file": "02_chest_lower_rgba.png",
+      "alpha_file": "02_chest_lower_alpha.png",
+      "ownership_file": "02_chest_lower_ownership.png",
+      "tight_file": "02_chest_lower_tight.png",
+      "mass_relative": 0.1497
+    },
+    {
+      "id": "03_near_shoulder",
+      "name": "近侧肩罩",
+      "priority": 1,
+      "quality": "六件中轮廓和面积最完整的罩片；保留原十字标志，不包含后侧衣领布片和下方机械关节。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        350,
+        152,
+        399,
+        192
+      ],
+      "bbox_center": [
+        374.0,
+        171.5
+      ],
+      "alpha_centroid": [
+        372.673,
+        171.21
+      ],
+      "effective_area_px": 1186.804,
+      "depth_hint": 0.6,
+      "preferred_eject_direction_xyz": [
+        0.86,
+        0.35,
+        0.38
+      ],
+      "source_polygon": [
+        [
+          350,
+          170
+        ],
+        [
+          354,
+          164
+        ],
+        [
+          360,
+          159
+        ],
+        [
+          367,
+          155
+        ],
+        [
+          375,
+          152
+        ],
+        [
+          381,
+          154
+        ],
+        [
+          386,
+          158
+        ],
+        [
+          390,
+          164
+        ],
+        [
+          394,
+          173
+        ],
+        [
+          398,
+          182
+        ],
+        [
+          397,
+          186
+        ],
+        [
+          393,
+          189
+        ],
+        [
+          389,
+          185
+        ],
+        [
+          383,
+          182
+        ],
+        [
+          376,
+          181
+        ],
+        [
+          369,
+          182
+        ],
+        [
+          363,
+          184
+        ],
+        [
+          358,
+          187
+        ],
+        [
+          354,
+          191
+        ],
+        [
+          352,
+          184
+        ],
+        [
+          350,
+          177
+        ],
+        [
+          350,
+          170
+        ]
+      ],
+      "source_holes": [],
+      "connected_components_ge3px": 1,
+      "rgba_file": "03_near_shoulder_rgba.png",
+      "alpha_file": "03_near_shoulder_alpha.png",
+      "ownership_file": "03_near_shoulder_ownership.png",
+      "tight_file": "03_near_shoulder_tight.png",
+      "mass_relative": 0.4637
+    },
+    {
+      "id": "04_elbow_ring",
+      "name": "近侧前臂肘侧护环",
+      "priority": 2,
+      "quality": "小型护环，内侧青色窗和前臂轴保留于母体；原图只有数像素宽的金属边。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        371,
+        204,
+        393,
+        234
+      ],
+      "bbox_center": [
+        381.5,
+        218.5
+      ],
+      "alpha_centroid": [
+        382.294,
+        217.624
+      ],
+      "effective_area_px": 284.529,
+      "depth_hint": 0.7,
+      "preferred_eject_direction_xyz": [
+        0.47,
+        0.82,
+        0.33
+      ],
+      "source_polygon": [
+        [
+          374,
+          204
+        ],
+        [
+          379,
+          204
+        ],
+        [
+          384,
+          207
+        ],
+        [
+          388,
+          212
+        ],
+        [
+          390,
+          218
+        ],
+        [
+          391,
+          225
+        ],
+        [
+          392,
+          233
+        ],
+        [
+          387,
+          232
+        ],
+        [
+          382,
+          228
+        ],
+        [
+          377,
+          224
+        ],
+        [
+          373,
+          218
+        ],
+        [
+          371,
+          212
+        ],
+        [
+          372,
+          207
+        ],
+        [
+          374,
+          204
+        ]
+      ],
+      "source_holes": [
+        [
+          [
+            375,
+            211
+          ],
+          [
+            377,
+            209
+          ],
+          [
+            381,
+            211
+          ],
+          [
+            384,
+            216
+          ],
+          [
+            386,
+            223
+          ],
+          [
+            385,
+            226
+          ],
+          [
+            381,
+            223
+          ],
+          [
+            378,
+            219
+          ],
+          [
+            375,
+            214
+          ],
+          [
+            375,
+            211
+          ]
+        ]
+      ],
+      "connected_components_ge3px": 1,
+      "rgba_file": "04_elbow_ring_rgba.png",
+      "alpha_file": "04_elbow_ring_alpha.png",
+      "ownership_file": "04_elbow_ring_ownership.png",
+      "tight_file": "04_elbow_ring_tight.png",
+      "mass_relative": 0.1251
+    },
+    {
+      "id": "05_wrist_ring",
+      "name": "近侧前臂腕侧护环",
+      "priority": 2,
+      "quality": "可见C形腕环；未包含内侧金色轴、手掌或手指，环的背侧被遮挡因此不补全。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        412,
+        238,
+        438,
+        262
+      ],
+      "bbox_center": [
+        424.5,
+        249.5
+      ],
+      "alpha_centroid": [
+        420.194,
+        247.136
+      ],
+      "effective_area_px": 257.855,
+      "depth_hint": 0.8,
+      "preferred_eject_direction_xyz": [
+        0.72,
+        0.6,
+        0.35
+      ],
+      "source_polygon": [
+        [
+          416,
+          238
+        ],
+        [
+          420,
+          238
+        ],
+        [
+          425,
+          241
+        ],
+        [
+          431,
+          240
+        ],
+        [
+          435,
+          241
+        ],
+        [
+          437,
+          243
+        ],
+        [
+          435,
+          244
+        ],
+        [
+          432,
+          243
+        ],
+        [
+          427,
+          244
+        ],
+        [
+          424,
+          246
+        ],
+        [
+          422,
+          249
+        ],
+        [
+          421,
+          253
+        ],
+        [
+          422,
+          257
+        ],
+        [
+          425,
+          260
+        ],
+        [
+          423,
+          261
+        ],
+        [
+          419,
+          259
+        ],
+        [
+          415,
+          256
+        ],
+        [
+          413,
+          252
+        ],
+        [
+          412,
+          248
+        ],
+        [
+          412,
+          244
+        ],
+        [
+          414,
+          240
+        ],
+        [
+          416,
+          238
+        ]
+      ],
+      "source_holes": [],
+      "connected_components_ge3px": 1,
+      "rgba_file": "05_wrist_ring_rgba.png",
+      "alpha_file": "05_wrist_ring_alpha.png",
+      "ownership_file": "05_wrist_ring_ownership.png",
+      "tight_file": "05_wrist_ring_tight.png",
+      "mass_relative": 0.1134
+    },
+    {
+      "id": "06_spine_frame",
+      "name": "脊柱右侧外支架弧",
+      "priority": 3,
+      "quality": "只取右侧可见外支架，不含紫色头发、内侧发光脊柱节及下方软管；源像素很窄，适合次要碎片。",
+      "canvas": [
+        512,
+        480
+      ],
+      "source_bbox": [
+        410,
+        121,
+        429,
+        152
+      ],
+      "bbox_center": [
+        419.0,
+        136.0
+      ],
+      "alpha_centroid": [
+        420.984,
+        137.124
+      ],
+      "effective_area_px": 167.427,
+      "depth_hint": -0.6,
+      "preferred_eject_direction_xyz": [
+        0.95,
+        -0.1,
+        -0.3
+      ],
+      "source_polygon": [
+        [
+          419,
+          121
+        ],
+        [
+          424,
+          125
+        ],
+        [
+          427,
+          130
+        ],
+        [
+          428,
+          137
+        ],
+        [
+          425,
+          142
+        ],
+        [
+          420,
+          146
+        ],
+        [
+          415,
+          150
+        ],
+        [
+          411,
+          151
+        ],
+        [
+          409,
+          149
+        ],
+        [
+          411,
+          146
+        ],
+        [
+          416,
+          143
+        ],
+        [
+          420,
+          140
+        ],
+        [
+          423,
+          136
+        ],
+        [
+          423,
+          132
+        ],
+        [
+          420,
+          127
+        ],
+        [
+          416,
+          124
+        ],
+        [
+          419,
+          121
+        ]
+      ],
+      "source_holes": [],
+      "connected_components_ge3px": 1,
+      "rgba_file": "06_spine_frame_rgba.png",
+      "alpha_file": "06_spine_frame_alpha.png",
+      "ownership_file": "06_spine_frame_ownership.png",
+      "tight_file": "06_spine_frame_tight.png",
+      "mass_relative": 0.0354
+    }
+  ]
+}

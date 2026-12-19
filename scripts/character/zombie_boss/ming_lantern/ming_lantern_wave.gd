@@ -4,6 +4,8 @@ class_name MingLanternWave
 
 ## 将 [param previous_x] 到 [param current_x] 的世界横坐标交给战斗结算。
 signal wave_advanced(previous_x: float, current_x: float)
+## 浪头被截停或走完全程时发出一次，尾迹仍会独立消散。
+signal sweep_finished
 
 ## 起浪时每战斗秒推进的世界像素数。
 const START_SPEED := 150.0
@@ -38,6 +40,15 @@ const CREST_SHADER: Shader = preload("res://shaders/adventure/wonderland/ming_la
 const WAKE_SHADER: Shader = preload("res://shaders/adventure/wonderland/ming_lantern_wave_wake.gdshader")
 ## 整批浪头共用的低频水声。
 const SURF: AudioStream = preload("res://resources/audio/sfx/ming_lantern_surf.ogg")
+
+## 单次施放可在入树前替换浪冠原画，默认使用明灯水体。
+var crest_texture: Texture2D = CREST
+## 动态浪面材质，所有外观使用同一波前与成形时间轴。
+var crest_shader: Shader = CREST_SHADER
+## 实格水膜的外观，默认沿用原生尾迹。
+var wake_shader: Shader = WAKE_SHADER
+## 扫过格子的局部反射色，不改变投光范围。
+var wake_tint := Color("46dcd0")
 
 ## 同高度相邻格合并成水膜；大的棋盘缺口仍分开绘制。
 var _wake_geometry: Array[Rect2] = []
@@ -110,7 +121,7 @@ func _ready() -> void:
 	if not lane_cells.is_empty():
 		_merge_flat_wake_cells()
 	_wake_material = ShaderMaterial.new()
-	_wake_material.shader = WAKE_SHADER
+	_wake_material.shader = wake_shader
 	_wake_material.set_shader_parameter(&"start_speed", START_SPEED)
 	_wake_material.set_shader_parameter(&"acceleration", _acceleration)
 	_wake_material.set_shader_parameter(&"lifetime", WAKE_LIFETIME)
@@ -122,9 +133,9 @@ func _ready() -> void:
 	wake.draw.connect(_draw_wake.bind(wake))
 	add_child(wake)
 	_crest_material = ShaderMaterial.new()
-	_crest_material.shader = CREST_SHADER
+	_crest_material.shader = crest_shader
 	_crest = Sprite2D.new()
-	_crest.texture = CREST
+	_crest.texture = crest_texture
 	_crest.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_crest.flip_h = _direction > 0.0
 	_crest.material = _crest_material
@@ -189,6 +200,7 @@ func _wake_offset(world_x: float) -> float:
 func _stop_at(world_x: float) -> void:
 	_front_x = world_x
 	_broken_at = _passage_time(world_x)
+	sweep_finished.emit()
 
 ## 抬升后翻卷，受阻时加快塌落；[param elapsed] 是浪尖停止后的战斗秒。
 func _update_crest(elapsed: float) -> void:
@@ -202,7 +214,7 @@ func _update_crest(elapsed: float) -> void:
 	var profile: Vector3 = _crest_profile(crest_time, formation) # 浪身和离开浪冠的飞沫共用变形。
 	var settle: float = smoothstep(0.0, duration, elapsed) # 把水冠平滑压回水面。
 	var size: Vector2 = (CREST_SIZE + Vector2(0.25 * profile.z + 0.27 * settle, 0.0)) * lane_height # 低长的后坡比水冠更宽。
-	_crest.scale = size / CREST.get_size()
+	_crest.scale = size / crest_texture.get_size()
 	_crest.global_position = Vector2(_front_x - _direction * size.x * 0.46, _waterline_at(_front_x) - size.y * 0.39)
 	_crest.modulate.a = smoothstep(0.0, 0.72, formation) * (1.0 - smoothstep(duration * 0.25, duration, elapsed))
 	_crest_material.set_shader_parameter(&"travel_time", _age)
@@ -296,7 +308,7 @@ func draw_scene_light(lighting: MingLanternLighting) -> void:
 		var intensity: float = smoothstep(0.0, 0.045, elapsed) * (1.0 - smoothstep(0.16, WAKE_LIFETIME, elapsed)) # 与地面材质同步积光和消光。
 		var surface := Vector2(x, cell.position.y + cell.size.y * 0.66) # 受光集中在水面和植物根部附近。
 		lighting.cast(self, to_local(surface), Vector2(width * 0.77 + 10.0, cell.size.y * 0.54),
-			Color("46dcd0"), intensity * 0.27 * (width / cell.size.x))
+			wake_tint, intensity * 0.27 * (width / cell.size.x))
 	if _blocked:
 		var elapsed: float = _age - _broken_at # 水花只在触点产生一小片短暂反光。
 		lighting.cast(self, to_local(Vector2(_front_x, _waterline_at(_front_x))), Vector2(84.0, lane_height * 0.52),

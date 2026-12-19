@@ -1,0 +1,2826 @@
+{
+  "round": "R3-C",
+  "date": "2026-12-02",
+  "snapshot_head": "0e65e45889fca229d45485f6d53a7e85ba9ab58f",
+  "environment": {
+    "engine": "Godot 4.7.2",
+    "renderer": "Compatibility",
+    "resolution": "1066x600",
+    "fps_cap": 60,
+    "seed": 20261202,
+    "save_probe": "headless, 32/512 real cards, 20 writes per group"
+  },
+  "fingerprints": {
+    "before": "be81b6fe1674bf20f3b52c233a5d754ac63f5b59f607ec5821148277fb42fd7f",
+    "candidate": "52db152e8fb0fdbedd466ed2f2373cd19a036737931c760a9f2a3f7b403d6ac3",
+    "final": "846c1c7ff06a044aeca46d745cbc335b651b7b8b9dc6926ac3836342f8a4787b",
+    "files": 16960,
+    "final_diff": [
+      "scripts/adventure/john_furnace/furnace_boss_warm.gd",
+      "scripts/character/zombie_boss/shared/furnace_boss_support_assets.gd",
+      "scripts/manager/zombie_manager/battle_frame_work_budget.gd",
+      "scripts/manager/zombie_manager/bobsled_crash_batch.gd",
+      "scripts/manager/zombie_manager/bobsled_crew_warmup.gd",
+      "scripts/manager/zombie_manager/zombie_update_scheduler.gd"
+    ]
+  },
+  "experiments": {
+    "before": {
+      "battle": [
+        {
+          "name": "r3c-battle-probe-before-1",
+          "peak_ms": 349.641,
+          "p95_ms": 349.641,
+          "drain_frames": 10,
+          "wall_ms": 1199.848,
+          "spawn_frames": 10,
+          "samples": 10,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 10,
+            "samples": [
+              {
+                "spawned": 1,
+                "usec": 349641,
+                "zombies": 15
+              },
+              {
+                "spawned": 2,
+                "usec": 105244,
+                "zombies": 22
+              },
+              {
+                "spawned": 3,
+                "usec": 68200,
+                "zombies": 29
+              },
+              {
+                "spawned": 4,
+                "usec": 85132,
+                "zombies": 28
+              },
+              {
+                "spawned": 5,
+                "usec": 205096,
+                "zombies": 29
+              },
+              {
+                "spawned": 6,
+                "usec": 286716,
+                "zombies": 30
+              },
+              {
+                "spawned": 9,
+                "usec": 13935,
+                "zombies": 33
+              },
+              {
+                "spawned": 12,
+                "usec": 7496,
+                "zombies": 36
+              },
+              {
+                "spawned": 15,
+                "usec": 6297,
+                "zombies": 39
+              },
+              {
+                "spawned": 18,
+                "usec": 5149,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 1199.848,
+            "zombies": 42
+          }
+        },
+        {
+          "name": "r3c-battle-probe-before-2",
+          "peak_ms": 185.673,
+          "p95_ms": 185.673,
+          "drain_frames": 10,
+          "wall_ms": 670.869,
+          "spawn_frames": 10,
+          "samples": 10,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 10,
+            "samples": [
+              {
+                "spawned": 1,
+                "usec": 185673,
+                "zombies": 15
+              },
+              {
+                "spawned": 2,
+                "usec": 52266,
+                "zombies": 22
+              },
+              {
+                "spawned": 3,
+                "usec": 53679,
+                "zombies": 29
+              },
+              {
+                "spawned": 4,
+                "usec": 43295,
+                "zombies": 28
+              },
+              {
+                "spawned": 5,
+                "usec": 67477,
+                "zombies": 29
+              },
+              {
+                "spawned": 6,
+                "usec": 168202,
+                "zombies": 30
+              },
+              {
+                "spawned": 9,
+                "usec": 7864,
+                "zombies": 33
+              },
+              {
+                "spawned": 12,
+                "usec": 7741,
+                "zombies": 36
+              },
+              {
+                "spawned": 15,
+                "usec": 8188,
+                "zombies": 39
+              },
+              {
+                "spawned": 18,
+                "usec": 6518,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 670.869,
+            "zombies": 42
+          }
+        },
+        {
+          "name": "r3c-battle-probe-before-3",
+          "peak_ms": 189.349,
+          "p95_ms": 189.349,
+          "drain_frames": 11,
+          "wall_ms": 682.76,
+          "spawn_frames": 10,
+          "samples": 11,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 11,
+            "samples": [
+              {
+                "spawned": 1,
+                "usec": 189349,
+                "zombies": 15
+              },
+              {
+                "spawned": 2,
+                "usec": 51353,
+                "zombies": 22
+              },
+              {
+                "spawned": 3,
+                "usec": 48176,
+                "zombies": 29
+              },
+              {
+                "spawned": 4,
+                "usec": 46367,
+                "zombies": 28
+              },
+              {
+                "spawned": 5,
+                "usec": 76192,
+                "zombies": 29
+              },
+              {
+                "spawned": 6,
+                "usec": 157726,
+                "zombies": 30
+              },
+              {
+                "spawned": 9,
+                "usec": 9068,
+                "zombies": 33
+              },
+              {
+                "spawned": 12,
+                "usec": 8472,
+                "zombies": 36
+              },
+              {
+                "spawned": 15,
+                "usec": 12456,
+                "zombies": 39
+              },
+              {
+                "spawned": 18,
+                "usec": 7443,
+                "zombies": 42
+              },
+              {
+                "spawned": 18,
+                "usec": 1395,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 682.76,
+            "zombies": 42
+          }
+        }
+      ],
+      "save": {
+        "32": [
+          {
+            "name": "r3c-save-probe-before-1",
+            "bytes": 8123,
+            "capture_ms": 0.14250000000000002,
+            "persist_ms": 7.2675,
+            "total_ms": 7.4515,
+            "data": [
+              {
+                "bytes": 8123,
+                "capture_ms": 0.115,
+                "persist_ms": 9.99,
+                "total_ms": 10.105
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.151,
+                "persist_ms": 9.242,
+                "total_ms": 9.393
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.359,
+                "persist_ms": 7.164,
+                "total_ms": 7.523
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.168,
+                "persist_ms": 6.986,
+                "total_ms": 7.154
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.132,
+                "persist_ms": 7.418,
+                "total_ms": 7.55
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.174,
+                "persist_ms": 7.547,
+                "total_ms": 7.721
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.153,
+                "persist_ms": 7.887,
+                "total_ms": 8.04
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.148,
+                "persist_ms": 6.527,
+                "total_ms": 6.675
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.122,
+                "persist_ms": 7.241,
+                "total_ms": 7.363
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.29,
+                "persist_ms": 9.109,
+                "total_ms": 9.399
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.291,
+                "persist_ms": 11.25,
+                "total_ms": 11.541
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.145,
+                "persist_ms": 7.145,
+                "total_ms": 7.29
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.138,
+                "persist_ms": 8.044,
+                "total_ms": 8.182
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.137,
+                "persist_ms": 6.768,
+                "total_ms": 6.905
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.119,
+                "persist_ms": 6.931,
+                "total_ms": 7.05
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.131,
+                "persist_ms": 6.822,
+                "total_ms": 6.953
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.14,
+                "persist_ms": 7.294,
+                "total_ms": 7.434
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.139,
+                "persist_ms": 6.436,
+                "total_ms": 6.575
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.149,
+                "persist_ms": 7.32,
+                "total_ms": 7.469
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.111,
+                "persist_ms": 7.081,
+                "total_ms": 7.192
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-before-2",
+            "bytes": 8123,
+            "capture_ms": 0.155,
+            "persist_ms": 8.254000000000001,
+            "total_ms": 8.3965,
+            "data": [
+              {
+                "bytes": 8123,
+                "capture_ms": 0.113,
+                "persist_ms": 8.289,
+                "total_ms": 8.402
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.157,
+                "persist_ms": 7.15,
+                "total_ms": 7.307
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.151,
+                "persist_ms": 7.327,
+                "total_ms": 7.478
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.154,
+                "persist_ms": 8.174,
+                "total_ms": 8.328
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.161,
+                "persist_ms": 8.841,
+                "total_ms": 9.002
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.156,
+                "persist_ms": 7.74,
+                "total_ms": 7.896
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.148,
+                "persist_ms": 8.475,
+                "total_ms": 8.623
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.179,
+                "persist_ms": 8.271,
+                "total_ms": 8.45
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.179,
+                "persist_ms": 8.449,
+                "total_ms": 8.628
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.163,
+                "persist_ms": 8.799,
+                "total_ms": 8.962
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.153,
+                "persist_ms": 8.02,
+                "total_ms": 8.173
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.154,
+                "persist_ms": 8.237,
+                "total_ms": 8.391
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.151,
+                "persist_ms": 7.999,
+                "total_ms": 8.15
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.149,
+                "persist_ms": 8.72,
+                "total_ms": 8.869
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.145,
+                "persist_ms": 7.788,
+                "total_ms": 7.933
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.144,
+                "persist_ms": 9.928,
+                "total_ms": 10.072
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.2,
+                "persist_ms": 9.307,
+                "total_ms": 9.507
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.19,
+                "persist_ms": 8.401,
+                "total_ms": 8.591
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.156,
+                "persist_ms": 7.835,
+                "total_ms": 7.991
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.158,
+                "persist_ms": 8.155,
+                "total_ms": 8.313
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-before-3",
+            "bytes": 8123,
+            "capture_ms": 0.1315,
+            "persist_ms": 6.798500000000001,
+            "total_ms": 6.9384999999999994,
+            "data": [
+              {
+                "bytes": 8123,
+                "capture_ms": 0.115,
+                "persist_ms": 7.572,
+                "total_ms": 7.687
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.148,
+                "persist_ms": 6.993,
+                "total_ms": 7.141
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.142,
+                "persist_ms": 6.522,
+                "total_ms": 6.664
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.12,
+                "persist_ms": 6.949,
+                "total_ms": 7.069
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.134,
+                "persist_ms": 6.777,
+                "total_ms": 6.911
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.146,
+                "persist_ms": 6.82,
+                "total_ms": 6.966
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.134,
+                "persist_ms": 6.701,
+                "total_ms": 6.835
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.128,
+                "persist_ms": 6.65,
+                "total_ms": 6.778
+              },
+              {
+                "bytes": 8123,
+                "capture_ms": 0.125,
+                "persist_ms": 6.743,
+                "total_ms": 6.868
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.135,
+                "persist_ms": 7.447,
+                "total_ms": 7.582
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.131,
+                "persist_ms": 6.563,
+                "total_ms": 6.694
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.124,
+                "persist_ms": 6.768,
+                "total_ms": 6.892
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.131,
+                "persist_ms": 6.746,
+                "total_ms": 6.877
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.146,
+                "persist_ms": 6.649,
+                "total_ms": 6.795
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.12,
+                "persist_ms": 6.885,
+                "total_ms": 7.005
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.132,
+                "persist_ms": 6.221,
+                "total_ms": 6.353
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.127,
+                "persist_ms": 7.096,
+                "total_ms": 7.223
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.134,
+                "persist_ms": 7.332,
+                "total_ms": 7.466
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.143,
+                "persist_ms": 6.96,
+                "total_ms": 7.103
+              },
+              {
+                "bytes": 8124,
+                "capture_ms": 0.13,
+                "persist_ms": 7.018,
+                "total_ms": 7.148
+              }
+            ]
+          }
+        ],
+        "512": [
+          {
+            "name": "r3c-save-probe-before-1",
+            "bytes": 98845,
+            "capture_ms": 1.091,
+            "persist_ms": 17.2985,
+            "total_ms": 18.466,
+            "data": [
+              {
+                "bytes": 98845,
+                "capture_ms": 0.797,
+                "persist_ms": 20.762,
+                "total_ms": 21.559
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.226,
+                "persist_ms": 17.308,
+                "total_ms": 18.534
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.078,
+                "persist_ms": 17.656,
+                "total_ms": 18.734
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 2.001,
+                "persist_ms": 19.031,
+                "total_ms": 21.032
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.033,
+                "persist_ms": 19.16,
+                "total_ms": 20.193
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.077,
+                "persist_ms": 17.528,
+                "total_ms": 18.605
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.098,
+                "persist_ms": 16.687,
+                "total_ms": 17.785
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.091,
+                "persist_ms": 18.931,
+                "total_ms": 20.022
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.109,
+                "persist_ms": 17.426,
+                "total_ms": 18.535
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.149,
+                "persist_ms": 16.948,
+                "total_ms": 18.097
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.116,
+                "persist_ms": 17.038,
+                "total_ms": 18.154
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.052,
+                "persist_ms": 16.568,
+                "total_ms": 17.62
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.13,
+                "persist_ms": 19.288,
+                "total_ms": 20.418
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.033,
+                "persist_ms": 18.308,
+                "total_ms": 19.341
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.055,
+                "persist_ms": 17.223,
+                "total_ms": 18.278
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.121,
+                "persist_ms": 16.41,
+                "total_ms": 17.531
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.053,
+                "persist_ms": 16.965,
+                "total_ms": 18.018
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.091,
+                "persist_ms": 17.27,
+                "total_ms": 18.361
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.07,
+                "persist_ms": 17.079,
+                "total_ms": 18.149
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.109,
+                "persist_ms": 17.289,
+                "total_ms": 18.398
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-before-2",
+            "bytes": 98845,
+            "capture_ms": 1.126,
+            "persist_ms": 18.9815,
+            "total_ms": 20.02,
+            "data": [
+              {
+                "bytes": 98845,
+                "capture_ms": 0.849,
+                "persist_ms": 18.381,
+                "total_ms": 19.23
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.283,
+                "persist_ms": 23.426,
+                "total_ms": 24.709
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.434,
+                "persist_ms": 26.823,
+                "total_ms": 28.257
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.314,
+                "persist_ms": 19.503,
+                "total_ms": 20.817
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.012,
+                "persist_ms": 20.23,
+                "total_ms": 21.242
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.099,
+                "persist_ms": 19.448,
+                "total_ms": 20.547
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.16,
+                "persist_ms": 18.218,
+                "total_ms": 19.378
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.039,
+                "persist_ms": 18.892,
+                "total_ms": 19.931
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.165,
+                "persist_ms": 18.802,
+                "total_ms": 19.967
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.96,
+                "persist_ms": 20.275,
+                "total_ms": 21.235
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.152,
+                "persist_ms": 19.377,
+                "total_ms": 20.529
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.982,
+                "persist_ms": 20.23,
+                "total_ms": 21.212
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.002,
+                "persist_ms": 19.071,
+                "total_ms": 20.073
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.172,
+                "persist_ms": 17.942,
+                "total_ms": 19.114
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.1,
+                "persist_ms": 19.094,
+                "total_ms": 20.194
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.169,
+                "persist_ms": 18.386,
+                "total_ms": 19.555
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.234,
+                "persist_ms": 18.01,
+                "total_ms": 19.244
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.08,
+                "persist_ms": 18.488,
+                "total_ms": 19.568
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.095,
+                "persist_ms": 17.998,
+                "total_ms": 19.093
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.243,
+                "persist_ms": 17.609,
+                "total_ms": 18.852
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-before-3",
+            "bytes": 98845,
+            "capture_ms": 0.9435,
+            "persist_ms": 17.451,
+            "total_ms": 18.430500000000002,
+            "data": [
+              {
+                "bytes": 98845,
+                "capture_ms": 0.727,
+                "persist_ms": 18.041,
+                "total_ms": 18.768
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.158,
+                "persist_ms": 17.255,
+                "total_ms": 18.413
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.008,
+                "persist_ms": 18.272,
+                "total_ms": 19.28
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.952,
+                "persist_ms": 18.239,
+                "total_ms": 19.191
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.035,
+                "persist_ms": 15.715,
+                "total_ms": 16.75
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.935,
+                "persist_ms": 15.661,
+                "total_ms": 16.596
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.886,
+                "persist_ms": 17.432,
+                "total_ms": 18.318
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.873,
+                "persist_ms": 16.823,
+                "total_ms": 17.696
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.883,
+                "persist_ms": 17.351,
+                "total_ms": 18.234
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.922,
+                "persist_ms": 17.079,
+                "total_ms": 18.001
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.978,
+                "persist_ms": 17.47,
+                "total_ms": 18.448
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.009,
+                "persist_ms": 16.958,
+                "total_ms": 17.967
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.908,
+                "persist_ms": 17.197,
+                "total_ms": 18.105
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.993,
+                "persist_ms": 17.788,
+                "total_ms": 18.781
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.049,
+                "persist_ms": 17.836,
+                "total_ms": 18.885
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 1.029,
+                "persist_ms": 18.309,
+                "total_ms": 19.338
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.961,
+                "persist_ms": 18.11,
+                "total_ms": 19.071
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.913,
+                "persist_ms": 18.032,
+                "total_ms": 18.945
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.9,
+                "persist_ms": 17.156,
+                "total_ms": 18.056
+              },
+              {
+                "bytes": 98845,
+                "capture_ms": 0.91,
+                "persist_ms": 17.995,
+                "total_ms": 18.905
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "after": {
+      "battle": [
+        {
+          "name": "r3c-battle-probe-after-1",
+          "peak_ms": 173.332,
+          "p95_ms": 156.854,
+          "drain_frames": 22,
+          "wall_ms": 831.455,
+          "spawn_frames": 10,
+          "samples": 22,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 22,
+            "samples": [
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 168,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 173305
+                },
+                "spawned": 1,
+                "usec": 173332,
+                "zombies": 15
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 169,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 43991
+                },
+                "spawned": 2,
+                "usec": 44018,
+                "zombies": 22
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 170,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 47784
+                },
+                "spawned": 3,
+                "usec": 47811,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 2,
+                  "frame": 171,
+                  "preparation_usec": 14038,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 53925
+                },
+                "spawned": 4,
+                "usec": 53964,
+                "zombies": 28
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 172,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 65521
+                },
+                "spawned": 5,
+                "usec": 65608,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 173,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 156764
+                },
+                "spawned": 6,
+                "usec": 156854,
+                "zombies": 30
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 174,
+                  "preparation_usec": 2002,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 8132
+                },
+                "spawned": 9,
+                "usec": 8223,
+                "zombies": 33
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 175,
+                  "preparation_usec": 2020,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 7959
+                },
+                "spawned": 12,
+                "usec": 7987,
+                "zombies": 36
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 176,
+                  "preparation_usec": 5594,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 12275
+                },
+                "spawned": 15,
+                "usec": 12307,
+                "zombies": 39
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 177,
+                  "preparation_usec": 2050,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 7749
+                },
+                "spawned": 18,
+                "usec": 7780,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 178,
+                  "preparation_usec": 2012,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2012
+                },
+                "spawned": 18,
+                "usec": 2130,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 179,
+                  "preparation_usec": 2123,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2123
+                },
+                "spawned": 18,
+                "usec": 2156,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 180,
+                  "preparation_usec": 5492,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 5492
+                },
+                "spawned": 18,
+                "usec": 5516,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 181,
+                  "preparation_usec": 2001,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2001
+                },
+                "spawned": 18,
+                "usec": 2160,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 182,
+                  "preparation_usec": 2001,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2001
+                },
+                "spawned": 18,
+                "usec": 2033,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 183,
+                  "preparation_usec": 2006,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2006
+                },
+                "spawned": 18,
+                "usec": 2039,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 184,
+                  "preparation_usec": 2011,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2011
+                },
+                "spawned": 18,
+                "usec": 2043,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 185,
+                  "preparation_usec": 2002,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2002
+                },
+                "spawned": 18,
+                "usec": 2032,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 186,
+                  "preparation_usec": 4123,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 4123
+                },
+                "spawned": 18,
+                "usec": 4157,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 187,
+                  "preparation_usec": 2001,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2001
+                },
+                "spawned": 18,
+                "usec": 2113,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 188,
+                  "preparation_usec": 2096,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2096
+                },
+                "spawned": 18,
+                "usec": 2127,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 189,
+                  "preparation_usec": 146,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 146
+                },
+                "spawned": 18,
+                "usec": 285,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 831.455,
+            "zombies": 42
+          }
+        },
+        {
+          "name": "r3c-battle-probe-after-2",
+          "peak_ms": 177.23,
+          "p95_ms": 154.604,
+          "drain_frames": 23,
+          "wall_ms": 858.36,
+          "spawn_frames": 10,
+          "samples": 23,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 23,
+            "samples": [
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 169,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 177205
+                },
+                "spawned": 1,
+                "usec": 177230,
+                "zombies": 15
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 170,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 46097
+                },
+                "spawned": 2,
+                "usec": 46123,
+                "zombies": 22
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 171,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 48917
+                },
+                "spawned": 3,
+                "usec": 48945,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 2,
+                  "frame": 172,
+                  "preparation_usec": 15109,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 56958
+                },
+                "spawned": 4,
+                "usec": 56996,
+                "zombies": 28
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 173,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 67085
+                },
+                "spawned": 5,
+                "usec": 67173,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 174,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 154522
+                },
+                "spawned": 6,
+                "usec": 154604,
+                "zombies": 30
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 175,
+                  "preparation_usec": 2015,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 8384
+                },
+                "spawned": 9,
+                "usec": 8472,
+                "zombies": 33
+              },
+              {
+                "budget": {
+                  "forced_slices": 1,
+                  "frame": 176,
+                  "preparation_usec": 6114,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 11706
+                },
+                "spawned": 12,
+                "usec": 11734,
+                "zombies": 36
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 177,
+                  "preparation_usec": 2037,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 8249
+                },
+                "spawned": 15,
+                "usec": 8279,
+                "zombies": 39
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 178,
+                  "preparation_usec": 1620,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 7000
+                },
+                "spawned": 18,
+                "usec": 7025,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 179,
+                  "preparation_usec": 6337,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 6337
+                },
+                "spawned": 18,
+                "usec": 6440,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 180,
+                  "preparation_usec": 4090,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 4090
+                },
+                "spawned": 18,
+                "usec": 4192,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 181,
+                  "preparation_usec": 2011,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2011
+                },
+                "spawned": 18,
+                "usec": 2029,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 182,
+                  "preparation_usec": 2077,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2077
+                },
+                "spawned": 18,
+                "usec": 2218,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 183,
+                  "preparation_usec": 3198,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 3198
+                },
+                "spawned": 18,
+                "usec": 3232,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 184,
+                  "preparation_usec": 2342,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2342
+                },
+                "spawned": 18,
+                "usec": 2374,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 185,
+                  "preparation_usec": 2195,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2195
+                },
+                "spawned": 18,
+                "usec": 2224,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 186,
+                  "preparation_usec": 2013,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2013
+                },
+                "spawned": 18,
+                "usec": 2042,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 187,
+                  "preparation_usec": 2011,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2011
+                },
+                "spawned": 18,
+                "usec": 2118,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 188,
+                  "preparation_usec": 2027,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2027
+                },
+                "spawned": 18,
+                "usec": 2159,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 189,
+                  "preparation_usec": 2001,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2001
+                },
+                "spawned": 18,
+                "usec": 2094,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 190,
+                  "preparation_usec": 4204,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 4204
+                },
+                "spawned": 18,
+                "usec": 4233,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 191,
+                  "preparation_usec": 1683,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 1683
+                },
+                "spawned": 18,
+                "usec": 1705,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 858.36,
+            "zombies": 42
+          }
+        },
+        {
+          "name": "r3c-battle-probe-after-3",
+          "peak_ms": 169.256,
+          "p95_ms": 169.256,
+          "drain_frames": 19,
+          "wall_ms": 786.919,
+          "spawn_frames": 10,
+          "samples": 19,
+          "over_16_67ms": 6,
+          "data": {
+            "crew": 24,
+            "deferred": 18,
+            "drain_frames": 19,
+            "samples": [
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 169,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 169230
+                },
+                "spawned": 1,
+                "usec": 169256,
+                "zombies": 15
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 170,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 44823
+                },
+                "spawned": 2,
+                "usec": 44850,
+                "zombies": 22
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 171,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 45939
+                },
+                "spawned": 3,
+                "usec": 45971,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 2,
+                  "frame": 172,
+                  "preparation_usec": 16051,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 60092
+                },
+                "spawned": 4,
+                "usec": 60131,
+                "zombies": 28
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 173,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 66523
+                },
+                "spawned": 5,
+                "usec": 66606,
+                "zombies": 29
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 174,
+                  "preparation_usec": 0,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 158485
+                },
+                "spawned": 6,
+                "usec": 158579,
+                "zombies": 30
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 175,
+                  "preparation_usec": 2094,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 7850
+                },
+                "spawned": 9,
+                "usec": 7980,
+                "zombies": 33
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 176,
+                  "preparation_usec": 2022,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 7868
+                },
+                "spawned": 12,
+                "usec": 7899,
+                "zombies": 36
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 177,
+                  "preparation_usec": 5704,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 12216
+                },
+                "spawned": 15,
+                "usec": 12253,
+                "zombies": 39
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 178,
+                  "preparation_usec": 2028,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 8027
+                },
+                "spawned": 18,
+                "usec": 8062,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 179,
+                  "preparation_usec": 1884,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 1884
+                },
+                "spawned": 18,
+                "usec": 2092,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 180,
+                  "preparation_usec": 5557,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 5557
+                },
+                "spawned": 18,
+                "usec": 5664,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 181,
+                  "preparation_usec": 2051,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2051
+                },
+                "spawned": 18,
+                "usec": 2080,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 182,
+                  "preparation_usec": 2262,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2262
+                },
+                "spawned": 18,
+                "usec": 2355,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 183,
+                  "preparation_usec": 2027,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2027
+                },
+                "spawned": 18,
+                "usec": 2059,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 184,
+                  "preparation_usec": 2041,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2041
+                },
+                "spawned": 18,
+                "usec": 2069,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 185,
+                  "preparation_usec": 2029,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2029
+                },
+                "spawned": 18,
+                "usec": 2058,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 186,
+                  "preparation_usec": 2034,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 2034
+                },
+                "spawned": 18,
+                "usec": 2061,
+                "zombies": 42
+              },
+              {
+                "budget": {
+                  "forced_slices": 0,
+                  "frame": 187,
+                  "preparation_usec": 1637,
+                  "prepare_target_usec": 2000,
+                  "target_usec": 8500,
+                  "total_usec": 1637
+                },
+                "spawned": 18,
+                "usec": 1739,
+                "zombies": 42
+              }
+            ],
+            "wall_ms": 786.919,
+            "zombies": 42
+          }
+        }
+      ],
+      "save": {
+        "32": [
+          {
+            "name": "r3c-save-probe-after-1",
+            "bytes": 5716,
+            "capture_ms": 0.139,
+            "persist_ms": 6.8245000000000005,
+            "total_ms": 6.9625,
+            "data": [
+              {
+                "bytes": 5716,
+                "capture_ms": 0.104,
+                "persist_ms": 6.893,
+                "total_ms": 6.997
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.145,
+                "persist_ms": 6.783,
+                "total_ms": 6.928
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.138,
+                "persist_ms": 7.72,
+                "total_ms": 7.858
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.135,
+                "persist_ms": 6.296,
+                "total_ms": 6.431
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.153,
+                "persist_ms": 7.26,
+                "total_ms": 7.413
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.147,
+                "persist_ms": 7.27,
+                "total_ms": 7.417
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.139,
+                "persist_ms": 6.866,
+                "total_ms": 7.005
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.147,
+                "persist_ms": 6.505,
+                "total_ms": 6.652
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.153,
+                "persist_ms": 6.9,
+                "total_ms": 7.053
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.153,
+                "persist_ms": 7.518,
+                "total_ms": 7.671
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.155,
+                "persist_ms": 7.199,
+                "total_ms": 7.354
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.147,
+                "persist_ms": 6.646,
+                "total_ms": 6.793
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.143,
+                "persist_ms": 6.717,
+                "total_ms": 6.86
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.137,
+                "persist_ms": 6.591,
+                "total_ms": 6.728
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.139,
+                "persist_ms": 6.355,
+                "total_ms": 6.494
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.134,
+                "persist_ms": 6.377,
+                "total_ms": 6.511
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.125,
+                "persist_ms": 6.758,
+                "total_ms": 6.883
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.126,
+                "persist_ms": 6.964,
+                "total_ms": 7.09
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.126,
+                "persist_ms": 7.177,
+                "total_ms": 7.303
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.135,
+                "persist_ms": 6.237,
+                "total_ms": 6.372
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-after-2",
+            "bytes": 5716,
+            "capture_ms": 0.13,
+            "persist_ms": 6.7620000000000005,
+            "total_ms": 6.889,
+            "data": [
+              {
+                "bytes": 5716,
+                "capture_ms": 0.114,
+                "persist_ms": 8.213,
+                "total_ms": 8.327
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.15,
+                "persist_ms": 6.949,
+                "total_ms": 7.099
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.137,
+                "persist_ms": 6.97,
+                "total_ms": 7.107
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.135,
+                "persist_ms": 6.693,
+                "total_ms": 6.828
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.166,
+                "persist_ms": 6.566,
+                "total_ms": 6.732
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.141,
+                "persist_ms": 6.901,
+                "total_ms": 7.042
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.112,
+                "persist_ms": 6.844,
+                "total_ms": 6.956
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.123,
+                "persist_ms": 6.575,
+                "total_ms": 6.698
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.123,
+                "persist_ms": 6.818,
+                "total_ms": 6.941
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.131,
+                "persist_ms": 6.155,
+                "total_ms": 6.286
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.122,
+                "persist_ms": 7.304,
+                "total_ms": 7.426
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.129,
+                "persist_ms": 6.717,
+                "total_ms": 6.846
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.127,
+                "persist_ms": 5.885,
+                "total_ms": 6.012
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.131,
+                "persist_ms": 6.507,
+                "total_ms": 6.638
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.125,
+                "persist_ms": 6.807,
+                "total_ms": 6.932
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.131,
+                "persist_ms": 6.208,
+                "total_ms": 6.339
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.122,
+                "persist_ms": 6.826,
+                "total_ms": 6.948
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.141,
+                "persist_ms": 5.746,
+                "total_ms": 5.887
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.135,
+                "persist_ms": 6.907,
+                "total_ms": 7.042
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.128,
+                "persist_ms": 6.393,
+                "total_ms": 6.521
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-after-3",
+            "bytes": 5716,
+            "capture_ms": 0.10300000000000001,
+            "persist_ms": 5.708,
+            "total_ms": 5.8215,
+            "data": [
+              {
+                "bytes": 5716,
+                "capture_ms": 0.099,
+                "persist_ms": 6.517,
+                "total_ms": 6.616
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.121,
+                "persist_ms": 5.703,
+                "total_ms": 5.824
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.093,
+                "persist_ms": 5.504,
+                "total_ms": 5.597
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.093,
+                "persist_ms": 5.347,
+                "total_ms": 5.44
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.106,
+                "persist_ms": 5.713,
+                "total_ms": 5.819
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.255,
+                "persist_ms": 5.342,
+                "total_ms": 5.597
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.106,
+                "persist_ms": 5.944,
+                "total_ms": 6.05
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.145,
+                "persist_ms": 5.164,
+                "total_ms": 5.309
+              },
+              {
+                "bytes": 5716,
+                "capture_ms": 0.083,
+                "persist_ms": 5.808,
+                "total_ms": 5.891
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.112,
+                "persist_ms": 5.351,
+                "total_ms": 5.463
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.091,
+                "persist_ms": 5.318,
+                "total_ms": 5.409
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.435,
+                "persist_ms": 7.294,
+                "total_ms": 7.729
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.1,
+                "persist_ms": 6.38,
+                "total_ms": 6.48
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.117,
+                "persist_ms": 5.988,
+                "total_ms": 6.105
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.095,
+                "persist_ms": 5.029,
+                "total_ms": 5.124
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.087,
+                "persist_ms": 10.828,
+                "total_ms": 10.915
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.134,
+                "persist_ms": 6.361,
+                "total_ms": 6.495
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.198,
+                "persist_ms": 5.597,
+                "total_ms": 5.795
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.089,
+                "persist_ms": 5.038,
+                "total_ms": 5.127
+              },
+              {
+                "bytes": 5717,
+                "capture_ms": 0.098,
+                "persist_ms": 8.034,
+                "total_ms": 8.132
+              }
+            ]
+          }
+        ],
+        "512": [
+          {
+            "name": "r3c-save-probe-after-1",
+            "bytes": 70038,
+            "capture_ms": 0.9404999999999999,
+            "persist_ms": 17.7515,
+            "total_ms": 18.722,
+            "data": [
+              {
+                "bytes": 70038,
+                "capture_ms": 0.811,
+                "persist_ms": 18.394,
+                "total_ms": 19.205
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.17,
+                "persist_ms": 17.722,
+                "total_ms": 18.892
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.912,
+                "persist_ms": 17.129,
+                "total_ms": 18.041
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.957,
+                "persist_ms": 17.91,
+                "total_ms": 18.867
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.938,
+                "persist_ms": 17.828,
+                "total_ms": 18.766
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.941,
+                "persist_ms": 17.941,
+                "total_ms": 18.882
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.904,
+                "persist_ms": 17.41,
+                "total_ms": 18.314
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.024,
+                "persist_ms": 16.634,
+                "total_ms": 17.658
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.897,
+                "persist_ms": 17.781,
+                "total_ms": 18.678
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.888,
+                "persist_ms": 18.503,
+                "total_ms": 19.391
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.006,
+                "persist_ms": 18.457,
+                "total_ms": 19.463
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.966,
+                "persist_ms": 18.388,
+                "total_ms": 19.354
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.94,
+                "persist_ms": 17.407,
+                "total_ms": 18.347
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.971,
+                "persist_ms": 16.739,
+                "total_ms": 17.71
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.959,
+                "persist_ms": 17.612,
+                "total_ms": 18.571
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.905,
+                "persist_ms": 17.239,
+                "total_ms": 18.144
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.048,
+                "persist_ms": 17.588,
+                "total_ms": 18.636
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.973,
+                "persist_ms": 18.006,
+                "total_ms": 18.979
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.927,
+                "persist_ms": 18.388,
+                "total_ms": 19.315
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.936,
+                "persist_ms": 17.666,
+                "total_ms": 18.602
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-after-2",
+            "bytes": 70038,
+            "capture_ms": 0.911,
+            "persist_ms": 15.146,
+            "total_ms": 16.063499999999998,
+            "data": [
+              {
+                "bytes": 70038,
+                "capture_ms": 0.814,
+                "persist_ms": 14.432,
+                "total_ms": 15.246
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.105,
+                "persist_ms": 14.257,
+                "total_ms": 15.362
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.876,
+                "persist_ms": 15.687,
+                "total_ms": 16.563
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.914,
+                "persist_ms": 15.376,
+                "total_ms": 16.29
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.906,
+                "persist_ms": 14.916,
+                "total_ms": 15.822
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.91,
+                "persist_ms": 14.832,
+                "total_ms": 15.742
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.863,
+                "persist_ms": 14.754,
+                "total_ms": 15.617
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.984,
+                "persist_ms": 14.424,
+                "total_ms": 15.408
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.984,
+                "persist_ms": 15.407,
+                "total_ms": 16.391
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.469,
+                "persist_ms": 18.324,
+                "total_ms": 19.793
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.857,
+                "persist_ms": 15.96,
+                "total_ms": 16.817
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.864,
+                "persist_ms": 14.728,
+                "total_ms": 15.592
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.961,
+                "persist_ms": 15.412,
+                "total_ms": 16.373
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.874,
+                "persist_ms": 16.978,
+                "total_ms": 17.852
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.973,
+                "persist_ms": 14.864,
+                "total_ms": 15.837
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.864,
+                "persist_ms": 14.711,
+                "total_ms": 15.575
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.023,
+                "persist_ms": 14.61,
+                "total_ms": 15.633
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.872,
+                "persist_ms": 17.498,
+                "total_ms": 18.37
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.912,
+                "persist_ms": 16.202,
+                "total_ms": 17.114
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.912,
+                "persist_ms": 16.395,
+                "total_ms": 17.307
+              }
+            ]
+          },
+          {
+            "name": "r3c-save-probe-after-3",
+            "bytes": 70038,
+            "capture_ms": 0.9704999999999999,
+            "persist_ms": 17.604,
+            "total_ms": 18.5775,
+            "data": [
+              {
+                "bytes": 70038,
+                "capture_ms": 0.677,
+                "persist_ms": 17.415,
+                "total_ms": 18.092
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.219,
+                "persist_ms": 17.591,
+                "total_ms": 18.81
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.925,
+                "persist_ms": 17.501,
+                "total_ms": 18.426
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.964,
+                "persist_ms": 17.28,
+                "total_ms": 18.244
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.977,
+                "persist_ms": 16.904,
+                "total_ms": 17.881
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.904,
+                "persist_ms": 18.064,
+                "total_ms": 18.968
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.979,
+                "persist_ms": 17.859,
+                "total_ms": 18.838
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.898,
+                "persist_ms": 17.884,
+                "total_ms": 18.782
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.983,
+                "persist_ms": 18.382,
+                "total_ms": 19.365
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.918,
+                "persist_ms": 17.617,
+                "total_ms": 18.535
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.919,
+                "persist_ms": 17.716,
+                "total_ms": 18.635
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.01,
+                "persist_ms": 18.281,
+                "total_ms": 19.291
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.993,
+                "persist_ms": 17.663,
+                "total_ms": 18.656
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.921,
+                "persist_ms": 17.059,
+                "total_ms": 17.98
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.91,
+                "persist_ms": 17.074,
+                "total_ms": 17.984
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.989,
+                "persist_ms": 15.851,
+                "total_ms": 16.84
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.079,
+                "persist_ms": 17.26,
+                "total_ms": 18.339
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.024,
+                "persist_ms": 17.217,
+                "total_ms": 18.241
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 1.086,
+                "persist_ms": 18.033,
+                "total_ms": 19.119
+              },
+              {
+                "bytes": 70038,
+                "capture_ms": 0.948,
+                "persist_ms": 17.672,
+                "total_ms": 18.62
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "before": {
+      "battle": {
+        "peak_ms": 189.349,
+        "p95_ms": 189.349,
+        "drain_frames": 10,
+        "wall_ms": 682.76,
+        "spawn_frames": 10,
+        "samples": 10,
+        "over_16_67ms": 6
+      },
+      "save": {
+        "32": {
+          "bytes": 8123,
+          "capture_ms": 0.14250000000000002,
+          "persist_ms": 7.2675,
+          "total_ms": 7.4515
+        },
+        "512": {
+          "bytes": 98845,
+          "capture_ms": 1.091,
+          "persist_ms": 17.451,
+          "total_ms": 18.466
+        }
+      }
+    },
+    "after": {
+      "battle": {
+        "peak_ms": 173.332,
+        "p95_ms": 156.854,
+        "drain_frames": 22,
+        "wall_ms": 831.455,
+        "spawn_frames": 10,
+        "samples": 22,
+        "over_16_67ms": 6
+      },
+      "save": {
+        "32": {
+          "bytes": 5716,
+          "capture_ms": 0.13,
+          "persist_ms": 6.7620000000000005,
+          "total_ms": 6.889
+        },
+        "512": {
+          "bytes": 70038,
+          "capture_ms": 0.9404999999999999,
+          "persist_ms": 17.604,
+          "total_ms": 18.5775
+        }
+      }
+    }
+  },
+  "regressions": {
+    "r3c-budget-test-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-quest-adventure-persist-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-adventure-persist-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-native-residency": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "hypno-audit-r3c": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "startup-battle-test-r3c": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-rift-event-audit": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-r2-phase-handoff": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-bobsled-r2b-bobsled": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-furnace-config-test-user": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-furnace-appearance": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "r3c-r2b-handoff": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "save_candidate": "compact JSON tested and reverted byte-for-byte; no production save changes",
+  "limitations": "before manifest captured after baseline runs; exact scoped comparison of isolated snapshot, not strict thermal/OS-cache-controlled test; after pressure runs included compact JSON candidate, battle probe did not log in/write player save; final functional tests used restored original save writer; scheduler-neighbor wall time not total frame; not whole-game budget, no device/Android verification"
+}

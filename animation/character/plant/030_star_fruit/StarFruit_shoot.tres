@@ -779,6 +779,6 @@ tracks/63/keys = {
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
-"method": &"_shoot_bullet"
+"method": &"release_volley"
 }]
 }

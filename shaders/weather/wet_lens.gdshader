@@ -63,8 +63,10 @@ vec4 droplet_field(vec2 uv, out vec2 distortion) {
     return result;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
-    vec2 uv = SCREEN_UV;
+    vec2 uv = game_uv(SCREEN_UV);
     float wiped = wipe_coverage(uv);
     float water = 1.0 - wiped;
     vec2 normal;
@@ -73,9 +75,10 @@ void fragment() {
     vec2 sample_uv = clamp(uv + normal * 3.1 * refraction_strength *
         water_alpha / max(viewport_size, vec2(1.0)), vec2(0.001), vec2(0.999));
 
-    vec3 original = textureLod(screen_texture, sample_uv, 0.0).rgb;
-    vec3 soft = textureLod(screen_texture, sample_uv, 4.2).rgb;
-    vec3 soft_wide = textureLod(screen_texture, sample_uv, 5.5).rgb;
+    vec2 buffer_uv = game_sample(sample_uv); // 水滴和擦拭在战场内定位，读屏使用物理坐标。
+    vec3 original = textureLod(screen_texture, buffer_uv, 0.0).rgb;
+    vec3 soft = textureLod(screen_texture, buffer_uv, 4.2).rgb;
+    vec3 soft_wide = textureLod(screen_texture, buffer_uv, 5.5).rgb;
     vec3 illumination = has_light_field ? texture(light_field, sample_uv).rgb : vec3(0.0);
     float illumination_luma = dot(illumination, vec3(0.2126, 0.7152, 0.0722));
     float haze_noise = rain_haze(uv);

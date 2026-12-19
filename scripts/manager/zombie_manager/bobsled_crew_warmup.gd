@@ -5,6 +5,8 @@ class_name BobsledCrewWarmup
 
 ## 子队员在权威物种注册表中的场景，必须与 Z1001 现有定义一致。
 const SCENE_PATH := "res://scenes/character/zombie/zombie_1001_bobsled_signle.tscn"
+## 共用统一批次策略，脚本资源图由主线程解析。
+const ResourceBatch = preload("res://scripts/ui/transitions/resource_load_batch.gd")
 ## 正在创建外观和图集的四个阶段；一个帧最多消费预算内的若干子树。
 enum Stage { IDLE, TIER_PARTS, ATLAS_SETUP, ATLAS_PARTS, PUBLISH }
 ## 角色与等阶美术沿用项目已有身份，不额外复制任何原图素材。
@@ -16,6 +18,8 @@ var _manager: ZombieManager
 var _scene: PackedScene
 ## 资源是否已经提交异步请求，重复雪橇不会重复加载。
 var _requested_scene: bool = false
+## 本场待交付的加载批次，退出时撤销请求。
+var _scene_batch: ResourceBatch
 ## 正式请求失败时关闭本次预热，不影响原始同步生成入口。
 var _failed: bool = false
 ## 等待分帧准备的等阶标识，先到的队员优先。
@@ -48,7 +52,8 @@ func request(tier: StringName) -> void:
 	_queue.append(tier)
 	if not _requested_scene:
 		_requested_scene = true
-		var result: Error = ResourceLoader.load_threaded_request(SCENE_PATH, "PackedScene")
+		_scene_batch = ResourceBatch.new()
+		var result: Error = _scene_batch.start(PackedStringArray([SCENE_PATH]))
 		if result != OK:
 			_failed = true # 保留正式 create_norm_zombie 的同步回退。
 			_queue.clear()
@@ -60,22 +65,25 @@ func has_work() -> bool:
 ## [param max_usecs] 与当前调度器预算相同；单个原生子树可能略微超时。
 ## 返回时不会修改已经入场的任何僵尸或改动波次自然刷新统计。
 func advance(max_usecs: int) -> void:
-	if not has_work() or not is_instance_valid(_manager):
+	if not has_work() or not is_instance_valid(_manager) or max_usecs <= 0:
 		return
+	var deadline: int = Time.get_ticks_usec() + max_usecs # 包含冷加载、注册表接纳及后续处理。
 	if _scene == null:
-		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(SCENE_PATH)
-		if status == ResourceLoader.THREAD_LOAD_FAILED:
+		var status: int = _scene_batch.poll()
+		if status != ResourceLoader.THREAD_LOAD_LOADED and status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_scene_batch.abandon()
+			_scene_batch = null
 			_failed = true
 			return # 异步失败时由原同步出生入口保底。
 		if status != ResourceLoader.THREAD_LOAD_LOADED:
 			return
-		_scene = ResourceLoader.load_threaded_get(SCENE_PATH) as PackedScene
+		_scene = _scene_batch.get_resource(SCENE_PATH) as PackedScene
+		_scene_batch = null
 		if _scene == null:
 			_failed = true
 			return
 		# 原注册表从ResourceLoader已完成的缓存中取得同一资源，避免首次散队再次冷加载。
 		Global.character_registry.get_zombie_info(MEMBER_TYPE, CharacterRegistry.ZombieInfoAttribute.ZombieScenes)
-	var deadline: int = Time.get_ticks_usec() + maxi(500, max_usecs) # 本帧主线程工作上界。
 	while Time.get_ticks_usec() < deadline:
 		if _stage == Stage.IDLE:
 			if _queue.is_empty():
@@ -105,6 +113,12 @@ func _start(tier: StringName) -> void:
 	_tier = tier
 	_sample = _scene.instantiate() as Zombie000Base
 	if _sample == null:
+		_stage = Stage.IDLE
+		return
+	# 离线命中直接进入现有战场缓存，不再遍历队员的原生动画图。
+	if _manager.prepare_baked_appearance(_sample,tier) != null:
+		_sample.free()
+		_sample = null
 		_stage = Stage.IDLE
 		return
 	_appearance = AdventureZombieTierArt.PreparedAppearance.new()
@@ -142,3 +156,19 @@ func _publish() -> void:
 	_children.clear()
 	_textures = {} # 解除当前字典引用，不能clear；图集仍共享textures并等待后续分帧上传。
 	_stage = Stage.IDLE
+
+## 调度器离树时撤销未交付的请求，并销毁尚未入树的外观样本。
+func dispose() -> void:
+	if _scene_batch != null:
+		_scene_batch.abandon()
+		_scene_batch = null
+	if is_instance_valid(_sample):
+		_sample.free()
+	_sample = null
+	_appearance = null
+	_children.clear()
+	_textures = {}
+	_scene = null
+	_queue.clear()
+	_failed = true
+	_manager = null

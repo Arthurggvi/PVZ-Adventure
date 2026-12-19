@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie_boss/zombie_boss_000_base.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/eternity/time_lord.gd" id="lord"]
+
+[ext_resource type="Script" path="res://scripts/character/components/anim_component/component_anim_static.gd" id="clock"]
+
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/clock_tower/portrait.png" id="portrait"]
+
+[sub_resource type="RectangleShape2D" id="field"]
+size = Vector2(124, 444)
+
+[node name="ZB011TimeLord" instance=ExtResource("base")]
+script = ExtResource("lord")
+boss_display_name = "你你你好？？"
+boss_portrait_texture = ExtResource("portrait")
+phase_two_display_name = "时间领主"
+play_phase_roar_on_threshold = false
+random_speed_range = Vector2(1, 1)
+
+[node name="Shadow" parent="." index="0"]
+visible = false
+
+[node name="AnimComponent" parent="." index="3"]
+script = ExtResource("clock")
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 300000
+
+[node name="HpControl" type="Control" parent="HpComponent"]
+unique_name_in_owner = true
+offset_top = -221.0
+offset_bottom = -221.0
+mouse_filter = 2
+
+[node name="ProgressBarHp" type="ProgressBar" parent="HpComponent/HpControl"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 14)
+offset_left = -45.0
+offset_top = -7.0
+offset_right = 45.0
+offset_bottom = 7.0
+mouse_filter = 2
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="LabelHp" type="Label" parent="HpComponent/HpControl"]
+unique_name_in_owner = true
+offset_left = -60.0
+offset_top = -15.0
+offset_right = 60.0
+offset_bottom = 16.0
+text = "300000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HurtBoxComponent" parent="." index="5"]
+position = Vector2(0, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent/HurtBoxDetection"]
+position = Vector2(0, -38)
+shape = SubResource("field")
+
+[node name="CollisionShape2D" parent="HurtBoxComponent/HurtBoxReal"]
+position = Vector2(0, -38)
+shape = SubResource("field")
+
+[node name="TrophySpawnPoint" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(-398, -16)

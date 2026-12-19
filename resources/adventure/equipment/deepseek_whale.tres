@@ -16,4 +16,3 @@ description = "穿上蓝白色鲸鱼女仆装，角色头像切换为吃白饭�
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"deepseek_whale_freeze"

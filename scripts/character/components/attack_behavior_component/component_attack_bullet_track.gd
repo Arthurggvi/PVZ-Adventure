@@ -25,10 +25,22 @@ func detect_component_init():
 		detect_component_global.enable_component(ComponentNormBase.E_IsEnableFactor.Global)
 
 
+## 前方200像素只用于优先级，不是全屏攻击的开火条件。
+func attack_gate_detector() -> DetectComponent:
+	return detect_component_global
+
 func get_bullet_paras(marker_2d_bullet_glo_pos:Vector2, ray_direction:Vector2) -> Dictionary[Bullet000NormBase.E_InitParasAttr,Variant]:
 	var bullet_paras = super(marker_2d_bullet_glo_pos, ray_direction)
-	bullet_paras[Bullet000NormBase.E_InitParasAttr.Enemy] = get_enemy()
+	if not phase_charges_unbound():
+		bullet_paras[Bullet000NormBase.E_InitParasAttr.Enemy] = get_enemy()
 	return bullet_paras
+
+## 普通追踪弹在胶片执行时解析目标，不读取黑白阶段的检测缓存。
+func supports_native_unbound_payload() -> bool:
+	return not signal_bullet_instantiated.has_connections()
+
+func phase_payload_aim() -> PhaseAttackPayload.Aim:
+	return PhaseAttackPayload.Aim.TRACK
 
 ## 生成子弹时优先返回前方目标，找不到时使用全局选敌。两处都无有效目标时返回 null。
 func get_enemy()->Character000Base:
@@ -37,5 +49,5 @@ func get_enemy()->Character000Base:
 		return local_target
 	if not is_instance_valid(detect_component_global):
 		return null
-	var global_target: Character000Base = detect_component_global.update_enemy_track_bullet() # 沿用全局检测组件的锁定规则。
+	var global_target: Character000Base = detect_component_global.update_enemy_track_bullet(markers_2d_bullet[0].global_position, can_attack_zombie_status) # 沿用全局检测组件的锁定规则。
 	return global_target if is_instance_valid(global_target) else null

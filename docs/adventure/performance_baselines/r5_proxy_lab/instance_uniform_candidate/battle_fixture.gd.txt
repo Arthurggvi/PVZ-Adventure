@@ -1,0 +1,32 @@
+## 隔离原生战场与正式出生入口；测试不能读取玩家档案。
+extends RefCounted
+
+func begin(tree: SceneTree) -> MainGameManager:
+	var level: ResourceLevelData=load("res://resources/adventure/island_lawn.tres").duplicate(true)
+	level.is_day=false
+	level.look_show_zombie=false
+	level.can_choosed_card=false
+	level.monster_mode=ConstLevelData.E_MonsterMode.Null
+	level.is_day_sun=false
+	level.init_tombstone_num=0
+	level.start_sun=5000
+	level.prechosen_cards.clear()
+	level.prechosen_cards.append(ResourceCardReference.create(ResourceCardReference.CardType.Plant,CharacterRegistry.PlantType.P002SunFlower))
+	Global.game_para=level
+	assert(tree.change_scene_to_file("res://scenes/main/MainGame01Front.tscn")==OK)
+	var deadline: int=Time.get_ticks_msec()+20000
+	while Time.get_ticks_msec()<deadline and (not is_instance_valid(Global.main_game) or Global.main_game.main_game_progress!=MainGameManager.E_MainGameProgress.MAIN_GAME):
+		await tree.process_frame
+	assert(is_instance_valid(Global.main_game) and Global.main_game.main_game_progress==MainGameManager.E_MainGameProgress.MAIN_GAME)
+	return Global.main_game
+
+func spawn(game: MainGameManager,species: int,tier: StringName,lane: int=2) -> Zombie000Base:
+	var maker=game.zombie_manager.zombie_wave_manager.zombie_wave_create_manager
+	var actor: Zombie000Base=maker.wave_create_zombie(species,lane,-1,Callable(),false,AdventureZombieTierBinding.new(tier))
+	assert(is_instance_valid(actor))
+	actor.global_position.x=850.0
+	return actor
+
+func wait_frames(tree: SceneTree,count: int) -> void:
+	for i: int in count:
+		await tree.process_frame

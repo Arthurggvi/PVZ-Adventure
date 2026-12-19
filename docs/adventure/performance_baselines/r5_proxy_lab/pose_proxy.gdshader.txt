@@ -1,0 +1,30 @@
+shader_type canvas_item;
+// 原始关键帧间局部 TRS 插值；保留各父节点的变换乘积。
+// 每演员独立相位；不改变原始纹理、分辨率、alpha 混合。
+uniform sampler2D pose_table : filter_nearest, repeat_disable;
+uniform int sample_count = 1;
+const int DEPTH = 5;
+
+void vertex() {
+	// Compatibility may pack custom values into half precision. Three bounded exact integers
+	// carry the interval and two 10-bit fractional components without low-precision phase drift.
+	int a = clamp(int(INSTANCE_CUSTOM.x), 0, sample_count-1);
+	int b = min(a+1, sample_count-1);
+	float weight = (INSTANCE_CUSTOM.y * 1024.0 + INSTANCE_CUSTOM.z) / 1048576.0;
+	int part = VERTEX_ID / 4;
+	vec2 point = VERTEX;
+	for (int ancestor=0; ancestor<DEPTH; ancestor++) {
+		int col = (part*DEPTH+ancestor)*2;
+		vec4 lo = texelFetch(pose_table,ivec2(col,a),0);
+		vec4 hi = texelFetch(pose_table,ivec2(col,b),0);
+		vec4 tr = mix(lo,hi,weight);
+		// Node2D stores scalar rotation; unwrap a local representation before interpolation.
+		float angle_delta = mod(hi.z-lo.z+PI,TAU)-PI;
+		tr.z = lo.z+angle_delta*weight;
+		vec2 rest = mix(texelFetch(pose_table,ivec2(col+1,a),0).xy,texelFetch(pose_table,ivec2(col+1,b),0).xy,weight);
+		vec2 axis_x = vec2(cos(tr.z),sin(tr.z))*tr.w;
+		vec2 axis_y = vec2(-sin(tr.z+rest.y),cos(tr.z+rest.y))*rest.x;
+		point = tr.xy + axis_x*point.x + axis_y*point.y;
+	}
+	VERTEX=point;
+}

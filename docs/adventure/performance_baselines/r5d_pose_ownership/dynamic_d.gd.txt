@@ -1,0 +1,173 @@
+## 真实伤害/控制/原生动作前置交接矩阵。固定逻辑步长；原版不持有租约。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/lease_d.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_d.gd")
+var _battle:=Battle.new()
+var _phase:=Phase.new()
+var _lease: Node
+var _game: MainGameManager
+var _candidate: bool
+var _rows: Array[Dictionary]=[]
+var _path: String
+var _bites: int=0
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5d-dynamic"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==2)
+	_path=args[0];_candidate=args[1]=="proxy"
+	seed(20261202)
+	_game=await _battle.begin(get_tree())
+	var totals: Dictionary={"admissions":0,"receipts":0,"invalid":0,"reentries":0}
+	for event: String in ["bullet","armor_hit","tint","armor","body_stage","butter","freeze","stun","hypno","push","mask","death","bite","pause_exit"]:
+		_lease=Lease.new()
+		add_child(_lease)
+		var species: int=8 if event in ["armor","armor_hit"] else 1
+		var actor: Zombie000Base=_battle.spawn(_game,species,&"tier5")
+		await _battle.wait_frames(get_tree(),75)
+		get_tree().paused=true
+		assert(_phase.admits(actor,_phase.current(actor)),event)
+		var original: AnimationLibrary=actor.get_node("AnimationPlayer").get_animation_library(&"")
+		if _candidate:assert(_lease.prepare(actor),event+" prepare")
+		_lease.seal()
+		# Real native world positions are preserved by admission; resume normal clock.
+		get_tree().paused=false
+		await _battle.wait_frames(get_tree(),33)
+		get_tree().paused=true
+		var row: Dictionary={"event":event,"species":species,"frames":[]}
+		await _capture(actor,row,"before")
+		var previous_count: int=_lease.receipts.size()
+		if event=="pause_exit":
+			# No event, no unnecessary hydration while scene is paused.
+			await _battle.wait_frames(get_tree(),4)
+			if _candidate:assert(_lease.is_active(actor))
+			actor.queue_free()
+			await _battle.wait_frames(get_tree(),3)
+			assert(not is_instance_valid(actor))
+			row["released"]=true;_rows.append(row)
+			_close_lease(totals)
+			get_tree().paused=false
+			continue
+		if event=="bite":
+			# Actual wall-nut at a genuine cell; approach with ordinary detection and bite logic.
+			var cell: PlantCell=_game.board.cell_at(Vector2i(2,8))
+			var plant: Plant000Base=cell.create_plant(4,false,false)
+			assert(is_instance_valid(plant))
+			var hp: int=plant.hp_component.curr_hp
+			actor.global_position.x=plant.global_position.x+28
+			actor.move_component.update_previous_ground_global_x()
+			actor.attack_component.bite_landed.connect(_on_bite)
+			_bites=0
+			get_tree().paused=false
+			for i: int in 180:
+				await get_tree().process_frame
+				if i in [0,4,15,40,89,179]:
+					get_tree().paused=true
+					await _capture(actor,row,"bite_%d"%i)
+					get_tree().paused=false
+			get_tree().paused=true
+			assert(_bites>0 and plant.hp_component.curr_hp<hp,"actual bite")
+			row["bite_count"]=_bites
+			row["plant_hp"]=plant.hp_component.curr_hp
+			if is_instance_valid(plant):plant.queue_free()
+		else:
+			_event(actor,event)
+			await _capture(actor,row,"immediate")
+			get_tree().paused=false
+			for frame: int in 50:
+				await get_tree().process_frame
+				if frame in [0,3,11,29,49]:
+					get_tree().paused=true
+					await _capture(actor,row,"after_%d"%frame)
+					get_tree().paused=false
+			get_tree().paused=true
+		if _candidate:
+			if event in ["bullet","armor_hit","tint"]:
+				assert(_lease.is_active(actor),event+" retained")
+				assert(_lease.receipts.size()==previous_count,event+" no revoke")
+				row["retained"]=true
+			elif event=="bite":
+				assert(_lease.reentries>0,event+" actual reentry")
+				row["reentries"]=_lease.reentries
+			else:
+				assert(not _lease.is_active(actor),event+" native ownership")
+				assert(_lease.receipts.size()==previous_count+1,event+" exactly once")
+				assert(actor.get_node("AnimationPlayer").get_animation_library(&"")==original)
+				row["reason"]=_lease.receipts[-1].reason
+
+		_rows.append(row)
+		actor.queue_free()
+		await _battle.wait_frames(get_tree(),5)
+		_close_lease(totals)
+		get_tree().paused=false
+	var summary: Dictionary=totals
+	summary["cases"]=_rows
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	var file: FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(summary));file.close()
+	print("R5D_DYNAMIC_COMPLETE cases=",_rows.size()," admitted=",totals.admissions," handoffs=",totals.receipts)
+	get_tree().quit(0)
+
+func _event(actor: Zombie000Base,event: String) -> void:
+	match event:
+		"bullet":
+			actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false)
+			actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false) # same-frame nested/repeated call
+		"armor_hit":
+			assert(actor.hp_component.curr_hp_armor1>100)
+			actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false)
+			actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false)
+		"tint":
+			actor.body.set_environment_color(Color(0.66,0.75,0.91))
+			actor.body.set_other_color(BodyCharacter.E_ChangeColors.IceColor,Color(0.8,0.85,1.0,0.83))
+			actor.body.body_light()
+		"body_stage":
+			actor.be_attacked_bullet(roundi(actor.hp_component.max_hp*0.40),BulletRegistry.AttackMode.Real,true,false)
+		"armor":
+			var hp: HpComponentZombie=actor.hp_component
+			assert(hp.curr_hp_armor1>0)
+			hp.remove_magnetic_armor(true)
+		"butter":actor.be_butter(1.25)
+		"freeze":actor.apply_ice_freeze_control(1.25,0.5)
+		"stun":actor.be_stunned(1.25)
+		"hypno":actor.be_hypno()
+		"push":assert(actor.move_component.apply_forced_displacement(Vector2(40,-5),0.5,20.0))
+		"mask":actor.body.body_mask_start(actor.global_position.y-25)
+		"death":actor.hp_component.Hp_loss_death(true)
+
+func _capture(actor: Zombie000Base,row: Dictionary,label: String) -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var phase: Dictionary=_phase.current(actor)
+	var hp: HpComponentZombie=actor.hp_component
+	var info: Dictionary={"label":label,"state":str(phase.state),"phase":phase.phase,"clip":str(phase.clip),
+		"fading":str(phase.fading),"pos":[actor.global_position.x,actor.global_position.y],
+		"body":hp.curr_hp,"armor1":hp.curr_hp_armor1,"armor2":hp.curr_hp_armor2,"bonus":hp.bonus_armor,
+		"dead":actor.is_death,"hypno":actor.is_hypno,"attack":actor.is_attack,"stunned":actor.is_stunned(),
+		"frozen":actor.is_cold_frozen(),"tint":str(actor.body.modulate)}
+	if is_instance_valid(actor.butter_splat):info["butter_pos"]=str(actor.butter_splat.global_position)
+	row.frames.append(info)
+	var image: Image=get_viewport().get_texture().get_image()
+	assert(image.save_png(_path.get_base_dir().path_join("%s_%s.png"%[row.event,label]))==OK)
+
+func _on_bite(_target: Node,_amount: int) -> void:
+	_bites+=1
+
+## 逐个真实演员离场后销毁其准备资源；不保留跨场引用。
+func _close_lease(totals: Dictionary) -> void:
+	totals.admissions+=_lease.admissions
+	totals.receipts+=_lease.receipts.size()
+	totals.reentries+=_lease.reentries
+	totals.invalid+=_lease.invalid
+	_lease.finish()
+	_lease.free()

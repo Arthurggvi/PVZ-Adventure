@@ -25,7 +25,10 @@ static func entry(item_id: String) -> Dictionary:
 		return {}
 	var data: Dictionary = manifest().get("ids", {}).get(item_id, {})
 	if data.is_empty():
-		var category: String = str(ItemRegistry.get_item_definition(item_id).get("category", ""))
+		var item: Dictionary = ItemRegistry.get_item_definition(item_id) # 角色目录登记且尚未绘制专属图标的晶石使用通用图形。
+		var category: String = str(item.get("category", "")) # 与背包筛选使用同一分类。
+		if item.has("character_crystal_tint"):
+			return manifest().get("character_crystal", {})
 		if category == "recipe":
 			return {"category": "recipe", "icon": SCROLL_PATH,
 				"overlay": "decorations/recipe_wax_seal.png"}
@@ -51,15 +54,24 @@ static func icon_uri(item_id: String) -> String:
 	var path := ROOT + file
 	return path if not file.is_empty() and ResourceLoader.exists(path) else ""
 
+## 返回 [param item_id] 的图标调制色；带专属贴图的晶石保留绘制好的色彩。
+## 保留原有方法名，供分批加载的界面在热重载期间调用。
+static func tint(item_id: String) -> Color:
+	if manifest().get("ids", {}).has(item_id):
+		return Color.WHITE
+	return ItemRegistry.get_item_definition(item_id).get("character_crystal_tint", Color.WHITE)
+
+## 兼容使用此方法的脚本，返回 [param item_id] 的图标调制色。
+static func icon_tint(item_id: String) -> Color:
+	return tint(item_id)
+
 static func backing_uri(item_id: String) -> String:
 	var definition: Dictionary = entry(item_id)
-	var category: String = str(definition.get("category", ""))
-	var file: String = ""
+	var category: String = str(definition.get("category", "")) # 基础分类决定默认底板。
+	var file: String = str(manifest().get("backgrounds", {}).get(category, "")) # 未单独分组的道具沿用分类底板。
 	if category == "material":
-		var group: String = str(definition.get("backing_group", ""))
-		file = str(manifest().get("material_backings", {}).get(group, ""))
-	else:
-		file = str(manifest().get("backgrounds", {}).get(category, ""))
+		var group: String = str(definition.get("backing_group", "")) # 有独立分组的材料沿用自己的底板。
+		file = str(manifest().get("material_backings", {}).get(group, file))
 	var path: String = ROOT + file
 	return path if not file.is_empty() and ResourceLoader.exists(path) else ""
 

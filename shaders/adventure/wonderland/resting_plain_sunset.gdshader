@@ -66,11 +66,13 @@ vec3 daylight(vec2 sunlight) {
 	return light;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec3 light = daylight(meadow_position - sun_position); // 背景底光与下面的镜头反光共用一次叠加。
 
-	vec2 aspect = vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0); // 保持光圈的实际像素比例。
-	vec2 screen_point = (SCREEN_UV - vec2(0.5)) * aspect; // 以镜头中心为原点。
+	vec2 aspect = vec2(game_pixel(SCREEN_PIXEL_SIZE).y / game_pixel(SCREEN_PIXEL_SIZE).x, 1.0); // 保持光圈的实际像素比例。
+	vec2 screen_point = (game_uv(SCREEN_UV) - vec2(0.5)) * aspect; // 以镜头中心为原点。
 	vec2 optical_axis = (sun_screen_uv - vec2(0.5)) * aspect; // 镜头中心指向日轮的位置。
 	vec2 light_direction = optical_axis * inversesqrt(max(dot(optical_axis, optical_axis), 0.0001)); // 安全的单位朝向。
 	vec2 sun_edge = min(sun_screen_uv, vec2(1.0) - sun_screen_uv); // 日轮靠近画外时逐步降下反光。

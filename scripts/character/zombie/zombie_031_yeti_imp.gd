@@ -32,13 +32,13 @@ var _owns_attack_lock: bool = false
 var _death_processed: bool = false
 
 ## 入树前安装冰甲并记录 [param entry_end_x]；读取已绑定等阶，保留本体生命和死亡阈值。
-func configure_frozen_spawn(entry_end_x: float) -> void:
+func configure_frozen_spawn(entry_end_x: float, ice_hp_override: int = 0) -> void:
 	if is_inside_tree() or _frozen:
 		return
 	var health: HpComponentZombie = get_node(^"HpComponent") as HpComponentZombie # 入树前不能读取 onready 字段。
 	var tier: Dictionary = AdventureZombieTierCatalog.get_tier(adventure_tier_id) # 等阶配置优先于体力比例回退。
 	var multiplier: float = float(tier.get("armor", float(health.max_hp) / BASE_BODY_HP)) # 仅计算新装冰甲。
-	health.max_hp_armor1 = maxi(1, roundi(float(BASE_ICE_HP) * multiplier))
+	health.max_hp_armor1 = ice_hp_override if ice_hp_override > 0 else maxi(1, roundi(float(BASE_ICE_HP) * multiplier))
 	iron_type = IronType.Null
 	_frozen = true
 	_entry_end_x = entry_end_x

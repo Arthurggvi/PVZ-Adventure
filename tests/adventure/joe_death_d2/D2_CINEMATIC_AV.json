@@ -1,0 +1,82 @@
+{
+  "final": {
+    "start_frame": 305,
+    "duration": 16.6,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1066,
+          "height": 600,
+          "nb_frames": "498"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_frames": "780"
+        }
+      ],
+      "format": {
+        "duration": "16.600000",
+        "size": "15403803"
+      }
+    },
+    "levels": [
+      "mean_volume: -22.7 dB",
+      "max_volume: -7.6 dB"
+    ],
+    "files": {
+      "Joe_D2_Cinematic_Phase2_Full.mp4": {
+        "bytes": 15403803,
+        "sha256": "35517901fbf3bd2f5025731241b6fd77f9cbf162b970386cdf49f85228dacd68"
+      },
+      "Joe_D2_Cinematic_Phase2_Mobile.mp4": {
+        "bytes": 1759756,
+        "sha256": "84e5c7a7404400bd8677e6defaf978bd631c2a6d2d2f910e4e8437613844586a"
+      }
+    }
+  },
+  "local": {
+    "start_frame": 304,
+    "duration": 12.0,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1066,
+          "height": 600,
+          "nb_frames": "360"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "nb_frames": "564"
+        }
+      ],
+      "format": {
+        "duration": "12.000000",
+        "size": "12119210"
+      }
+    },
+    "levels": [
+      "mean_volume: -23.2 dB",
+      "max_volume: -7.2 dB"
+    ],
+    "files": {
+      "Joe_D2_Cinematic_Phase1_Full.mp4": {
+        "bytes": 12119210,
+        "sha256": "7184567c7a968fe1f42a50734301d10808bf0fbe3073799a27624dd067f024a6"
+      },
+      "Joe_D2_Cinematic_Phase1_Mobile.mp4": {
+        "bytes": 1337091,
+        "sha256": "043be6633852edf483be68ccd2b8520a4aad7e7c51295d8781990a16265d0bec"
+      }
+    }
+  }
+}

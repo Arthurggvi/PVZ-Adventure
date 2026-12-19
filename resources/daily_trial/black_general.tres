@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/002_black_general/black_general_config.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+command_per_lane = 3
+command_in_formation = true
+opening_rows = Array[int]([])
+phase_summon_rows = Array[PackedInt32Array]([])
+phase_one_block = 10
+phase_two_block = 20
+phase_one_all_star_interval = 6.0
+phase_two_all_star_interval = 3.0
+phase_two_action_shadow = true
+trial_presence_effect = true
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.black_general.encounter"
+boss_type = 2
+timing = 5
+max_health_override = 300000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 2
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 5.0
+summon_count = 2
+phase_two_summon_count = 3
+max_alive_periodic_summons = 8
+summon_zombie_weights = Dictionary[int, int]({
+1: 4,
+3: 2,
+5: 1
+})
+summon_tier_weights = Dictionary[StringName, int]({
+&"elite": 1
+})
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "black_general"
+revision = "1"
+title = "黑将军"
+description = "没落营地 · 风沙 · 30 万生命\n三阶援军持续进场。全明星每 6 秒进场一只，二阶段缩短至 3 秒。\n令旗格挡 10／20 点，号令每路三只三阶援军。\n二阶段每次非冲锋动作都会派出残影，冲锋途中留下一具可击破的剪影。"
+stage_number = 2
+phase_kind = 2
+use_stage_weather = true
+skill_reinforcement_types = Array[int]([2, 4, 8, 26])
+encounter = SubResource("TrialEncounter")

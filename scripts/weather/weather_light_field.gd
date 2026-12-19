@@ -37,6 +37,57 @@ func _ready() -> void:
     get_viewport().size_changed.connect(_resize_views)
     set_process(true)
     _update_field()
+    _sync_render_mode()
+
+
+## 当前光场的三个视口共享更新状态；冻结时只提交一次最终光场。
+func _sync_render_mode() -> void:
+    if not is_instance_valid(_field_view) or not is_instance_valid(_tight_view) or not is_instance_valid(_wide_view):
+        return
+    var running: bool = can_process() # 遵循节点实际处理状态，非全局无差别暂停。
+    _set_views_mode(SubViewport.UPDATE_ALWAYS if running else SubViewport.UPDATE_ONCE)
+    # UPDATE_ONCE 的节点属性不一定随渲染服务器内部消耗自动回写。
+    # 在真正完成绘制后显式关闭，避免重新提交或留下模糊的状态。
+    if running:
+        _cancel_frozen_draw()
+    elif not RenderingServer.frame_post_draw.is_connected(_finish_frozen_draw):
+        RenderingServer.frame_post_draw.connect(_finish_frozen_draw, CONNECT_ONE_SHOT)
+
+
+## [param mode] 为三个渲染目标共用的更新模式。
+func _set_views_mode(mode: SubViewport.UpdateMode) -> void:
+    for view: SubViewport in [_field_view, _tight_view, _wide_view]: # 主光场与两级扩散共享冻结合同。
+        if is_instance_valid(view) and view.render_target_update_mode != mode:
+            view.render_target_update_mode = mode
+
+
+## 已绘制的冻结纹理由各合成层继续读取；此处不进行 GPU 像素回读。
+func _finish_frozen_draw() -> void:
+    if is_inside_tree() and not can_process():
+        _set_views_mode(SubViewport.UPDATE_DISABLED)
+
+
+func _cancel_frozen_draw() -> void:
+    if RenderingServer.frame_post_draw.is_connected(_finish_frozen_draw):
+        RenderingServer.frame_post_draw.disconnect(_finish_frozen_draw)
+
+
+## 离场取消未完成的单帧请求，防止全局渲染信号持有旧回调。
+func _exit_tree() -> void:
+    _cancel_frozen_draw()
+
+
+## 暂停通知发生于节点有效处理状态变化；允许独立的演出节点继续运行。
+func _notification(what: int) -> void:
+    if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED] and is_node_ready():
+        _sync_render_mode()
+
+
+## 非动画变化（窗口大小、光源注册或强度）使冻结缓存失效一次。
+func _refresh_frozen() -> void:
+    if is_node_ready() and not can_process():
+        _update_field()
+        _sync_render_mode()
 
 
 ## 建立透明的离屏纹理缓冲。
@@ -45,7 +96,7 @@ func _create_view(target_size: Vector2i) -> SubViewport:
     viewport.size = target_size
     viewport.transparent_bg = true
     viewport.disable_3d = true
-    viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED # 装配完成后统一决定更新方式。
     add_child(viewport)
     return viewport
 
@@ -83,13 +134,18 @@ func _resize_views() -> void:
             "sample_pixel", Vector2.ONE / Vector2(_field_view.size))
     _field_view.get_child(0).size = Vector2(_field_view.size)
     _update_field()
+    _sync_render_mode() # 暂停缩放也生成完整的新尺寸光场及扩散缓存。
 
 
 ## 当前镜头强度影响额外的散射，背景贴图本身仍照常显示。
 func set_strength(value: float) -> void:
-    _strength = clampf(value, 0.0, 1.0)
+    var next: float = clampf(value, 0.0, 1.0) # 无变化则不使缓存失效。
+    if next == _strength:
+        return
+    _strength = next
     if _field_material != null:
         _field_material.set_shader_parameter("weather_strength", _strength)
+    _refresh_frozen()
 
 
 ## 注册任意运行中发光实体。
@@ -98,12 +154,14 @@ func set_strength(value: float) -> void:
 func register_emitter(emitter: CanvasItem, source: WeatherLightSource) -> void:
     if emitter != null and source != null:
         _dynamic[emitter.get_instance_id()] = {"node": weakref(emitter), "source": source}
+        _refresh_frozen()
 
 
 ## 移除运行实体的环境发光。
 func unregister_emitter(emitter: CanvasItem) -> void:
     if emitter != null:
         _dynamic.erase(emitter.get_instance_id())
+        _refresh_frozen()
 
 
 ## 每帧统一计算位置，光源锚点自动跟随背景和镜头转换。

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_parabola_base.tscn" id="Base"]
+[ext_resource type="Script" path="res://scripts/bullet/bullet_022_sap.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/sapfling_projectile_visual.tscn" id="Art"]
+
+[sub_resource type="CircleShape2D" id="Contact"]
+radius = 9.0
+
+[node name="SapflingRound" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+bullet_type = 22
+attack_value = 0
+can_attack_zombie_status = 0
+type_bullet_SFX = 0
+speed = 600.0
+is_rotate = false
+
+[node name="SapProjectileVisual" parent="Body" index="1" instance=ExtResource("Art")]
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("Contact")
+
+[node name="MovementComponent" parent="." index="4"]
+parabola_height = -190.0
+end_control_height = 90.0
+enemy_pos_corr_value = Vector2(0,0)

@@ -67,7 +67,12 @@ static func capture(plant: Plant000Base, close_damage: bool,
 ## 失效战场或目标返回零；无正伤害时不把状态技能变成攻击。
 ## 调用方必须在本次伤害后同步调用 [method resolve_kill]，未致死也传空值消费奖励资格。
 func modify_damage(base_damage: int, target: Character000Base) -> int:
-	_reward_frame = -1
+	var damage: int = damage_for_hit(base_damage, target) # 旧调用方继续通过 resolve_kill 同步领取本击。
+	_reward_frame = reward_frame_for_hit(damage)
+	return damage
+
+## 计算 [param base_damage] 对 [param target] 的本击伤害，不占用其他同步攻击的奖励资格。
+func damage_for_hit(base_damage: int, target: Character000Base) -> int:
 	if base_damage <= 0 or not is_active() or not is_instance_valid(target):
 		return 0
 	var factor: float = 1.0 # 仅本次命中的乘数，不回写弹体基础攻值或出战卡。
@@ -83,17 +88,27 @@ func modify_damage(base_damage: int, target: Character000Base) -> int:
 		var slots: CardSlotBattle = _game.card_manager.card_slot_battle # 读取当前实际余额，包含收集和种植扣费。
 		if is_instance_valid(slots):
 			factor *= 1.0 + minf(10.0, maxf(0.0, float(slots.sun_value)) / 1000.0)
-	_reward_frame = Engine.get_process_frames() if _solar else -1
 	return maxi(0, roundi(float(base_damage) * factor))
+
+## 将有效的 [param damage] 换成本次命中的奖励帧。负一表示本击没有阳光资格。
+## 攻击倍率均至少为一，因此零伤害表示无有效攻击；函数无需再次读取命中时的生命或阳光。
+func reward_frame_for_hit(damage: int) -> int:
+	return Engine.get_process_frames() if _solar and damage > 0 else -1
 
 ## [param casualty] 必须来自本次伤害返回的真实死亡者，可为承受转伤的保护者。
 ## 消费本次命中资格；最后一击同步触发结算后仍可奖励，但不能跨帧、跨阶段或监听后续死亡。
 ## [param casualty] 为空也必须消费资格；本次已排队释放的实际死者仍可同步掉落。
 func resolve_kill(casualty: Character000Base) -> void:
-	var eligible: bool = _reward_frame == Engine.get_process_frames() # 只兑现本帧刚完成的那次有效攻击。
+	var frame: int = _reward_frame # 先消费旧调用方的本击资格，掉落回调可立即发起新攻击。
 	_reward_frame = -1
-	if not eligible or not _solar or not _same_battle_identity() \
+	resolve_hit_kill(casualty, frame)
+
+## 用调用栈持有的 [param frame] 检查 [param casualty] 的同步奖励。共享来源的嵌套伤害互不消费资格。
+func resolve_hit_kill(casualty: Character000Base, frame: int) -> void:
+	if frame != Engine.get_process_frames() or not _solar or not _same_battle_identity() \
 			or not is_instance_valid(casualty) or not casualty.is_death:
+		return
+	if casualty is Zombie000Base and not casualty.allows_loot_drops:
 		return
 	if not (casualty is Zombie000Base or casualty is ZB000Base) or not _game.is_ancestor_of(casualty):
 		return
@@ -103,6 +118,11 @@ func resolve_kill(casualty: Character000Base) -> void:
 		return
 	_rewarded_ids[identity] = true
 	BattleSunDrop.spawn(_game, casualty.global_position, KILL_SUN_VALUE)
+
+## [param game]、[param round_id]、[param phase] 是另一来源发射时冻结的身份。
+## 这里只比较两份快照，执行时仍由调用方实时验证棋盘、场景、暂停和结算。
+func belongs_to_source(game: MainGameManager, round_id: int, phase: StagePhaseDefinition) -> bool:
+	return _game == game and _round_index == round_id and _phase == phase
 
 ## 只允许原轮次、原阶段的正式战斗开始新命中；结算资格不会放宽此伤害门禁。
 func is_active() -> bool:

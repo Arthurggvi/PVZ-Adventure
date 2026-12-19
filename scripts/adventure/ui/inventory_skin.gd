@@ -122,6 +122,16 @@ static func button(parent: Node, base: String, pos: Vector2, size: Vector2, call
 static func action_button(parent: Node, caption: String, base: String, pos: Vector2, size: Vector2, callback: Callable) -> Button:
 	var node := Button.new() # 文字与按钮共用一个控件，禁用后不会遗留可点击的覆盖层。
 	node.text = caption
+	style_action(node, base)
+	if callback.is_valid():
+		node.pressed.connect(callback)
+	parent.add_child(node)
+	node.position = pos
+	node.size = size
+	return node
+
+## 让原生容器和现有按钮 [param node] 共用背包样式。[param base] 是不带状态后缀的贴图路径，保留原有接线与布局。
+static func style_action(node: Button, base: String) -> void:
 	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	node.add_theme_font_size_override("font_size", 25)
 	node.add_theme_color_override("font_color", Color("fff0cb"))
@@ -143,9 +153,3 @@ static func action_button(parent: Node, caption: String, base: String, pos: Vect
 		style.content_margin_top = 8.0
 		style.content_margin_bottom = 8.0
 		node.add_theme_stylebox_override(state, style)
-	if callback.is_valid():
-		node.pressed.connect(callback)
-	parent.add_child(node)
-	node.position = pos
-	node.size = size
-	return node

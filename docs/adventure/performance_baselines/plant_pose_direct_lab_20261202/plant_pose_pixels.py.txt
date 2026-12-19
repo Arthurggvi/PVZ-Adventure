@@ -1,0 +1,19 @@
+from pathlib import Path
+from PIL import Image
+import json, numpy as np, shutil
+r=Path(r"D:\Dev\PvZ\_review\plant_pose_runs_20261202\tree01")
+src=next(r.rglob("tree_pose_report.json"))
+report=json.loads(src.read_text("utf-8"))
+rows=[]
+for a in sorted(src.parent.glob("pose_a_*.png")):
+ b=a.with_name(a.name.replace("pose_a","pose_b"))
+ x=np.array(Image.open(a).convert("RGBA"),dtype=np.int32);y=np.array(Image.open(b).convert("RGBA"),dtype=np.int32)
+ x[:,:,:3]=(x[:,:,:3]*x[:,:,3:4]+127)//255;y[:,:,:3]=(y[:,:,:3]*y[:,:,3:4]+127)//255
+ d=np.abs(x-y);rows.append({"name":a.name,"max":int(d.max()),"gt2":int((d.max(axis=2)>2).sum()),"gt8":int((d.max(axis=2)>8).sum()),"nonempty":int((x[:,:,3]>0).sum())})
+assert len(rows)==report["pairs"]==90
+out={"pairs":len(rows),"max":max(x["max"] for x in rows),"gt2":sum(x["gt2"] for x in rows),"gt8":sum(x["gt8"] for x in rows),"empty":sum(x["nonempty"]==0 for x in rows),"rows":rows}
+(r/"pixel_comparison.json").write_text(json.dumps(out,indent=2),"utf-8")
+shutil.copy2(src,r/"tree_pose_report.json")
+for i in (0,35,45,80):
+ for mode in ("a","b"):shutil.copy2(src.parent/f"pose_{mode}_{i:03d}.png",r/f"pose_{mode}_{i:03d}.png")
+print("PIXEL", {k:v for k,v in out.items() if k!="rows"})

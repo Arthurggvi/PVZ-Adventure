@@ -1,0 +1,10 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/heath_seeker/attack_1.wav" id="Attack1"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/heath_seeker/attack_2.wav" id="Attack2"]
+
+[resource]
+playback_mode = 0
+streams_count = 2
+stream_0/stream = ExtResource("Attack1")
+stream_1/stream = ExtResource("Attack2")

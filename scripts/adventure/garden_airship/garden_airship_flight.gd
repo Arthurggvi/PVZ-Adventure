@@ -7,6 +7,8 @@ const GroundContacts := preload("res://scripts/adventure/garden_airship/garden_a
 const Rigging := preload("res://scripts/adventure/garden_airship/garden_airship_rigging.gd")
 ## 天空、远花带与分层云的场景入口。
 const Backdrop := preload("res://scripts/adventure/garden_airship_backdrop.gd")
+## 二阶段空袭从原有船体材质与地面接触入口接收少量反光。
+const LightField := preload("res://scripts/adventure/garden_airship/sky_duke/air_support_light_field.gd")
 ## 本关的风场只消费飞行时钟，不启用额外的帧处理。
 const Wind := preload("res://scripts/adventure/garden_airship/garden_airship_wind.gd")
 ## 局内的互斥气流事件，不改变战斗相机。
@@ -61,6 +63,10 @@ var event_pressure: float:
 var _ship_material: ShaderMaterial
 ## 船框上次提交的云影，巡航的零值不重复更新。
 var _frame_cloud := Vector4.ZERO
+## 船体和甲板正在取样的局部光照。
+var _support_light_texture: Texture2D
+## 最近已交付钢索和实体的光场版本，避免每个显示帧重复调色。
+var _support_light_revision: int = -1
 ## 战斗实体就绪后绑定，随本节点离树释放。
 var _contacts: GroundContacts
 ## 本次战斗独占，所有布料和空气效果共享。
@@ -161,6 +167,27 @@ func register_flyby(origin: Vector2, strength: float) -> void:
 func register_pressure_wave(origin: Vector2, strength: float) -> void:
 	_wind.disturb_blast(origin.x, strength)
 
+## 将 [param field] 的弱反射交给船体和现有接触面。为空时恢复原日照及独立云影。
+func apply_air_support_light(field: LightField) -> void:
+	var atlas: Texture2D = field.texture if field != null else null # 始终与同帧天空共用一张数据纹理。
+	var revision: int = field.revision if field != null else -1 # 只在真正发布光场时更新钢索和角色。
+	if _support_light_texture == atlas and _support_light_revision == revision:
+		return
+	if _support_light_texture != atlas:
+		_support_light_texture = atlas
+		_ship_material.set_shader_parameter(&"light_field", atlas)
+		_ship_material.set_shader_parameter(&"light_field_active", atlas != null)
+	_support_light_revision = revision
+	var viewport: Viewport = get_viewport() # 战斗、甲板和天空使用的实际渲染窗口。
+	var view: Rect2 = viewport.get_visible_rect() # 跳过设备黑边，保留原有镜头震动。
+	var to_uv := Transform2D(Vector2(1.0 / maxf(1.0, view.size.x), 0.0),
+		Vector2(0.0, 1.0 / maxf(1.0, view.size.y)), -view.position / view.size.max(Vector2.ONE)) # 归一化到共享光场。
+	var world_to_uv: Transform2D = to_uv * viewport.get_global_canvas_transform() * viewport.get_canvas_transform() # 实体脚点到有效画幅。
+	var rig_to_uv: Transform2D = to_uv * viewport.get_global_canvas_transform() * rigging.get_global_transform_with_canvas() # 承重索所在跟随相机的独立画布。
+	rigging.apply_air_support_light(field, rig_to_uv)
+	if _contacts != null:
+		_contacts.apply_air_support_light(field, world_to_uv)
+
 ## [param point] 处供已脱离的烟、火星或碎片使用的世界风量，单位为战场像素每秒。
 func wind_for_visual(point: Vector2) -> Vector2:
 	var smoke_drift: float = lerpf(94.0, 228.0, _wind.strength_at(point.x, 0.04)) # 初生烟与爆心的原有姿态由效果自己持有。
@@ -177,14 +204,25 @@ func shed_fragments(point: Vector2) -> void:
 		falling_debris.release_combat(point, elapsed_seconds, _wind)
 
 ## [param source_id] 是真实弹体身份，[param point] 是其喷口世界位置，[param height] 供虚拟声场远近取样。
-func update_projectile_audio(source_id: int, point: Vector2, height: float) -> void:
+## [param throttle] 在 0 至 1 之间随点火提亮声色，负值使用通用巡航声。
+func update_projectile_audio(source_id: int, point: Vector2, height: float, throttle: float = -1.0) -> void:
 	if is_instance_valid(_game.world_audio):
-		_game.world_audio.update_loop(source_id, PROJECTILE_AIR, point, -18.5, 1.40, 0.5 + height * 0.012, true, 1)
+		var thrust: float = clampf(throttle, 0.0, 1.0) # 声量和音高共用实际的加速进度。
+		var mix := Vector2(-18.5, 1.40) if throttle < 0.0 else Vector2(lerpf(-25.0, -16.5, thrust), lerpf(0.99, 1.54, thrust)) # A11 点火在混音中由弱到强。
+		_game.world_audio.update_loop(source_id, PROJECTILE_AIR, point, mix.x, mix.y, 0.5 + height * 0.012, true, 1)
 
 ## [param source_id] 对应的喷气在原弹体爆炸当帧交还音频池。
 func stop_projectile_audio(source_id: int) -> void:
 	if is_instance_valid(_game.world_audio):
 		_game.world_audio.end_loop(source_id)
+
+## [param point] 处的 A11 起爆压动现有局部气流，底风为 [param stream] 的冲击声短时让位。
+func cue_a11_impact(stream: AudioStream, point: Vector2) -> void:
+	register_pressure_wave(point, 0.60)
+	if is_instance_valid(_audio):
+		_audio.cue_blast(0.92)
+	if is_instance_valid(_game.world_audio):
+		_game.world_audio.play_a11_impact(stream, point)
 
 ## 等 [param game] 的子管理器就绪后接入原生影子，不建立全局订阅或持久状态。
 func _bind_contacts(game: MainGameManager) -> void:

@@ -63,7 +63,7 @@ func _find_card() -> Card:
 	var plant: Plant000Base = _plant.get_ref() as Plant000Base if _plant != null else null # 受益实体可先于延迟任务离场。
 	var game: MainGameManager = _game.get_ref() as MainGameManager if _game != null else Global.main_game # 首次刷新才冻结战场。
 	if not MushroomPlantQuery.is_active(plant, game) or _source_id <= 0 \
-			or not AdventureSession.owns_battle(game.game_para) or plant.plant_spawn_profile == null \
+			or not AdventureCombatAccess.owns_combat(game.game_para) or plant.plant_spawn_profile == null \
 			or not is_instance_valid(game.card_manager):
 		return null
 	if _game == null:

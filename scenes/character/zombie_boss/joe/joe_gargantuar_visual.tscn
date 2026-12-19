@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+; 乔的纯视觉巨人分片；属性来自原生024巨人，贴图和idle动画直接复用。
+[ext_resource type="PackedScene" path="res://scenes/character/zombie_boss/joe/joe_gargantuar_body.tscn" id="body"]
+[ext_resource type="Texture2D" path="res://assets/image/plant/plantshadow.png" id="shadow"]
+[ext_resource type="Animation" path="res://animation/character/zombie/024_zombie_gargantuar/Zombie_gargantuar_idle.tres" id="idle"]
+
+[sub_resource type="AnimationLibrary" id="idle_library"]
+_data = {
+&"Zombie_gargantuar_idle": ExtResource("idle")
+}
+
+[node name="JoeGargantuarVisual" type="Node2D"]
+
+[node name="Shadow" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+texture = ExtResource("shadow")
+
+[node name="Body" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="BodyCorrect" parent="Body" instance=ExtResource("body")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("idle_library")
+}

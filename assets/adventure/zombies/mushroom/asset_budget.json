@@ -1,0 +1,95 @@
+{
+  "resolution_scale": 0.75,
+  "original_rgba8_bytes": 21153680,
+  "groups": [
+    {
+      "clip_set": "living",
+      "frames_unique": 40,
+      "logical_size": [
+        [
+          192,
+          192
+        ]
+      ],
+      "page_sizes": [
+        [
+          981,
+          899
+        ],
+        [
+          131,
+          175
+        ]
+      ],
+      "rgba8_bytes": 3619376,
+      "webp_bytes": 439254
+    },
+    {
+      "clip_set": "body",
+      "frames_unique": 49,
+      "logical_size": [
+        [
+          192,
+          192
+        ]
+      ],
+      "page_sizes": [
+        [
+          488,
+          1000
+        ],
+        [
+          490,
+          1024
+        ],
+        [
+          333,
+          42
+        ]
+      ],
+      "rgba8_bytes": 4014984,
+      "webp_bytes": 469356
+    },
+    {
+      "clip_set": "spore_back",
+      "frames_unique": 32,
+      "logical_size": [
+        [
+          336,
+          240
+        ]
+      ],
+      "page_sizes": [
+        [
+          924,
+          540
+        ]
+      ],
+      "rgba8_bytes": 1995840,
+      "webp_bytes": 210316
+    },
+    {
+      "clip_set": "spore_front",
+      "frames_unique": 31,
+      "logical_size": [
+        [
+          336,
+          240
+        ]
+      ],
+      "page_sizes": [
+        [
+          502,
+          974
+        ],
+        [
+          512,
+          133
+        ]
+      ],
+      "rgba8_bytes": 2228176,
+      "webp_bytes": 221090
+    }
+  ],
+  "note": "RGBA8 estimate, not measured driver residency. No mipmaps. All animation timings unchanged. WebP quality 88, lossless alpha after downsampling."
+}

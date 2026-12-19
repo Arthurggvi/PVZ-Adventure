@@ -14,7 +14,8 @@ static func member(event: StringName, boss: ZB000Base, manager: ZombieManager, e
 		"max_hp": health.max_hp if is_instance_valid(health) else -1, "dead": boss.is_death,
 		"forced_source": boss.forced_defeat_source,
 	})
-	if event == &"death" and OS.is_debug_build():
+	# 完整调用栈仅供显式调试。保留结构化生命周期记录，避免致死帧抓栈阻塞。
+	if event == &"death" and OS.is_debug_build() and "--trace-boss-lifecycle-stack" in OS.get_cmdline_user_args():
 		data["stack"] = get_stack().slice(1, 9)
 	print("[BossLifecycle] ", JSON.stringify(data))
 

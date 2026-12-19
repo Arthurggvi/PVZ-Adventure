@@ -4,15 +4,12 @@ extends Node
 
 ## 固定身份到资源路径的只读映射，查询元数据不加载场景。
 const PATHS := {
-	&"PLANT_CELL_GARDEN": "res://scenes/garden/plant_cell_garden.tscn",
-	&"GARDEN_SPEECH_BUBBLE": "res://scenes/garden/garden_speech_bubble.tscn",
-	&"GARDEN_FLOWER_POT": "res://scenes/garden/garden_flower_pot.tscn",
 	&"CRAZY_DAVE": "res://scenes/crazy_dave/crazy_dave.tscn",
 	&"REMINDER_INFORMATION": "res://scenes/ui/reminder_information.tscn",
 	&"COIN_DIAMOND": "res://scenes/item/game_scenes_item/drop/coin_diamond.tscn",
 	&"COIN_GOLD": "res://scenes/item/game_scenes_item/drop/coin_gold.tscn",
 	&"COIN_SILVER": "res://scenes/item/game_scenes_item/drop/coin_silver.tscn",
-	&"PRESENT": "res://scenes/item/game_scenes_item/drop/present.tscn",
+	&"PRESENT_REWARD_PARTICLES": "res://scenes/item/game_scenes_item/drop/present_reward_particles.tscn",
 	&"CARD_CANDIDATE_CONTAINER": "res://scenes/ui/all_cards/card_candidate_container.tscn",
 	&"PLANT_START_EFFECT": "res://scenes/item/game_scenes_item/plant_effect/plant_start_effect.tscn",
 	&"PLANT_START_EFFECT_WATER": "res://scenes/item/game_scenes_item/plant_effect/plant_start_effect_water.tscn",
@@ -46,18 +43,6 @@ func _scene(key: StringName) -> PackedScene:
 		push_error("SceneRegistry: resource not found: " + path)
 	return resource
 
-## 花园植物格子：保留原属性名称，首次使用时解析对应资源。
-var PLANT_CELL_GARDEN: PackedScene:
-	get: return _scene(&"PLANT_CELL_GARDEN")
-
-## 花园需求气泡：保留原属性名称，首次使用时解析对应资源。
-var GARDEN_SPEECH_BUBBLE: PackedScene:
-	get: return _scene(&"GARDEN_SPEECH_BUBBLE")
-
-## 花园花盆：保留原属性名称，首次使用时解析对应资源。
-var GARDEN_FLOWER_POT: PackedScene:
-	get: return _scene(&"GARDEN_FLOWER_POT")
-
 ## 戴夫角色：保留原属性名称，首次使用时解析对应资源。
 var CRAZY_DAVE: PackedScene:
 	get: return _scene(&"CRAZY_DAVE")
@@ -78,9 +63,9 @@ var COIN_GOLD: PackedScene:
 var COIN_SILVER: PackedScene:
 	get: return _scene(&"COIN_SILVER")
 
-## 礼物实体：保留原属性名称，首次使用时解析对应资源。
-var PRESENT: PackedScene:
-	get: return _scene(&"PRESENT")
+## Shared pickup particle scene; no garden reward entity is loaded.
+var PRESENT_REWARD_PARTICLES: PackedScene:
+	get: return _scene(&"PRESENT_REWARD_PARTICLES")
 
 ## 候选卡槽：保留原属性名称，首次使用时解析对应资源。
 var CARD_CANDIDATE_CONTAINER: PackedScene:

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/clock_tower/tower.gd" id="Tower"]
+
+[node name="ClockTower" type="Node2D"]
+script = ExtResource("Tower")

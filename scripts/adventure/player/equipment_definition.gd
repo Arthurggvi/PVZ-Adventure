@@ -12,14 +12,14 @@ const SECONDS_PER_DAY: int = 86400
 @export var display_name: String
 ## 效果及使用范围说明。
 @export_multiline var description: String
+## 详情内需要划去的原文片段；空值沿用普通说明样式。
+@export var description_strikethrough: String = ""
 ## 唯一可装配槽位。
 @export var slot: Slot = Slot.OUTFIT
 ## 背包与装备槽使用的图标；时装也用它展示档案头像和预览。
 @export var icon: Texture2D
-## 时装全身立绘；非时装不设置。
+## 时装立绘，都市人生使用带场景的整幅插画；非时装不设置。
 @export var portrait: Texture2D
-## 可选的角色主动技能 ID；留空表示此时装暂未设计技能，不预加载技能或修改玩家存档。
-@export var active_skill_id: StringName = &""
 ## 新获得的装备有效天数，0 表示永久；已有期限的实例保留原到期时间。
 @export_range(0, 365) var lifetime_days: int = 0
 ## 已发行的收藏编号与对应铭文；保留旧编号以支持读档，空字典表示普通装备。
@@ -37,11 +37,10 @@ const SECONDS_PER_DAY: int = 86400
 ## 战场金币价值倍率；不影响任务、退款和首通金币。
 @export_range(1.0, 10.0) var coin_multiplier: float = 1.0
 
-## 返回配置是否完整；时装须提供头像和全身立绘。
+## 返回配置是否完整；时装须提供头像和立绘。
 func is_valid() -> bool:
 	return not id.is_empty() and not display_name.is_empty() and Slot.values().has(slot) \
 		and icon != null and (slot != Slot.OUTFIT or portrait != null) \
-		and (slot == Slot.OUTFIT or active_skill_id.is_empty()) and str(active_skill_id).length() <= 128 \
 		and lifetime_days >= 0 and lifetime_days <= 365 \
 		and (lifetime_days == 0 or supports_lifetime()) \
 		and (edition_inscriptions.is_empty() or (slot == Slot.BADGE and lifetime_days == 0)) \

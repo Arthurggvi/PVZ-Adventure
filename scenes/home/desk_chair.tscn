@@ -1,0 +1,30 @@
+
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/home/world/home_chair_rig.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/home/models/starter/desk_chair.glb" id="2"]
+
+[ext_resource type="Shader" path="res://shaders/home/furniture_contact.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="ContactFinish"]
+shader = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="ContactPatch"]
+material = SubResource("ContactFinish")
+size = Vector2(1.02, 1.02)
+
+[node name="DeskChairRig" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Art" parent="." instance=ExtResource("2")]
+
+[node name="Contact" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.002, 0)
+cast_shadow = 0
+mesh = SubResource("ContactPatch")
+
+[node name="SeatAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.103, 0.023)
+
+[node name="ApproachAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0.82)

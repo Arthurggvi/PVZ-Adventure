@@ -9,14 +9,40 @@ static func build(stage: StageDefinition, phase: StagePhaseDefinition) -> Resour
 	if phase.wave_profile == null and phase.kind != StagePhaseDefinition.Kind.TERMINAL:
 		return null
 	var env: AdventureBattleEnvironment = stage.environment
-	if not env.validate().is_empty() or not CardSlotRules.is_valid_capacity(stage.max_selected_cards):
+	if not CardSlotRules.is_valid_capacity(stage.max_selected_cards):
 		return null
-	var level := ResourceLevelData.new()
+	var level: ResourceLevelData = project_environment(env, phase.background_texture) # 优先准备本阶段的底图，不读取已被替代的默认美术。
+	if level == null:
+		return null
+	level.max_choosed_card_num = stage.max_selected_cards
+	level.card_mode = ConstLevelData.E_CardMode.Norm
+	level.look_show_zombie = true
+	level.can_choosed_card = true
+	level.game_round = 1
+	level.win_on_boss_death = false
+	level.boss_type = CharacterRegistry.ZombieBossType.Null
+	level.boss_spawn_wave = 0
+	level.prechosen_cards.clear()
+	level.save_game_data_main_game = null
+	project_phase(level, phase)
+	if phase.kind == StagePhaseDefinition.Kind.TERMINAL:
+		return level
+	return level if level.max_wave >= 2 and not level.zombie_refresh_types.is_empty() else null
+
+## [param env] 已注册环境，[param phase_art] 本次实际阶段的可选底图；返回独立关卡参数，不安装胜负、卡组或模式状态。
+static func project_environment(env: AdventureBattleEnvironment, phase_art: Texture2D = null) -> ResourceLevelData:
+	if env == null or not env.validate().is_empty():
+		return null
+	var level := ResourceLevelData.new() # 不复用任何已进入战场的可变配置。
 	level.board_definition = env.board_definition
 	level.accelerate_offscreen_zombies = env.accelerate_offscreen_zombies
 	level.game_sences = env.scene
 	level.game_BG = env.background
-	level.battle_background_texture = env.background_texture
+	level.battle_background_texture = phase_art if phase_art != null else env.background_texture
+	if level.battle_background_texture == null and not env.background_texture_path.is_empty():
+		level.battle_background_texture = load(env.background_texture_path) as Texture2D
+		if level.battle_background_texture == null:
+			return null # 无效专属背景不得静默回退为原版画面。
 	level.water_surface_profile = env.water_surface_profile
 	level.terrain_rows = env.terrain_rows.duplicate()
 	level.game_BGM = env.music
@@ -33,20 +59,7 @@ static func build(stage: StageDefinition, phase: StagePhaseDefinition) -> Resour
 	level.boss_spawn_position = env.boss_spawn_position
 	level.is_shovel = env.shovel_enabled
 	level.all_pre_plant_data = env.preplanted.duplicate(true)
-	level.max_choosed_card_num = stage.max_selected_cards
-	level.card_mode = ConstLevelData.E_CardMode.Norm
-	level.look_show_zombie = true
-	level.can_choosed_card = true
-	level.game_round = 1
-	level.win_on_boss_death = false
-	level.boss_type = CharacterRegistry.ZombieBossType.Null
-	level.boss_spawn_wave = 0
-	level.prechosen_cards.clear()
-	level.save_game_data_main_game = null
-	project_phase(level, phase)
-	if phase.kind == StagePhaseDefinition.Kind.TERMINAL:
-		return level
-	return level if level.max_wave >= 2 and not level.zombie_refresh_types.is_empty() else null
+	return level
 
 ## 原版 ResourceLevelData 只作为适配投影；阶段内容的唯一权威仍是 Session.active_phase。
 ## 噩梦切换时同步所有遗留读取者所需的阶段投影，不为其再建第二份阶段状态。

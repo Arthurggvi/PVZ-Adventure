@@ -27,9 +27,10 @@ position = Vector2(36, -39.4)
 script = ExtResource("4_anim")
 animation_player_path = NodePath("../Body/BodyCorrect/ElectricPeashooterVisual/AnimationPlayer")
 
-[node name="DetectComponent" type="Node2D" parent="." index="8"]
+[node name="DetectComponent" type="Node2D" parent="." index="7"]
 script = ExtResource("5_detect")
 can_attack_zombie_status = 11
+active_scope = 1
 
 [node name="Area2D" type="Area2D" parent="DetectComponent"]
 position = Vector2(1200, -26)

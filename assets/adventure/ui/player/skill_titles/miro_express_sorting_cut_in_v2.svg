@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="776" height="340" viewBox="0 0 388 170">
+  <title>雨中舞</title>
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="12" y1="14" x2="30" y2="112">
+      <stop stop-color="#fffcec"/>
+      <stop offset=".44" stop-color="#fff4c8"/>
+      <stop offset=".63" stop-color="#a6c3f1"/>
+      <stop offset="1" stop-color="#7299d8"/>
+    </linearGradient>
+    <g id="strokes" fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+      <path transform="translate(58.5 18) skewX(-7)" d="M10 29.2L74.8 25.7 M14.8 49.4L70.8 45L70.8 97L65.2 102.2L58 100.5 M14.8 49.4L14 101.4 M43.6 30.1L42 98.7 M23.6 58.2L32.4 66.2 M22.8 76.7L31.6 84.6 M50.8 56.5L59.6 64.4 M51.6 75L60.4 82.9"/>
+      <path transform="translate(149.5 18) skewX(-7)" d="M11.6 41.5L72.4 36.2L70.8 74.1L11.6 77.6L11.6 41.5 M42.8 24.8L41.2 101.4"/>
+      <path transform="translate(240.5 18) skewX(-7)" d="M21.2 23L14.8 38.9L9.2 44.2 M18.8 33.6L74.8 29.2 M10 53.8L78.8 50.3 M24.4 35.4L22.8 67.9 M36.4 34.5L35.6 67 M47.6 31.8L47.6 66.2 M61.2 32.7L60.4 65.3 M14 69.7L74 65.3 M27.6 69.7L18 85.5L8.4 93.4 M22.8 82L38.8 80.2L34 90.8L22.8 99.6L11.6 104 M21.2 85.5L28.4 90.8 M45.2 81.1L76.4 77.6 M46.8 80.2L45.2 93.4L77.2 90.8 M62.8 71.4L61.2 104.9"/>
+    </g>
+  </defs>
+  <path d="M5 48 28 43 M13 59 21 57 M9 131 37 125 M341 145 382 138 M365 150 376 147" fill="none" stroke="#d1e7ff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M346 26 372 21 363 31 348 36Z" fill="#e7f4ff" opacity=".7"/>
+  <use xlink:href="#strokes" x="1.7" y="6" stroke="#132943" stroke-width="16"/>
+  <use xlink:href="#strokes" y="2.6" stroke="#3b5583" stroke-width="14"/>
+  <use xlink:href="#strokes" stroke="#132943" stroke-width="12"/>
+  <use xlink:href="#strokes" stroke="#f7fbff" stroke-width="9.2"/>
+  <use xlink:href="#strokes" stroke="url(#face)" stroke-width="7.6"/>
+</svg>

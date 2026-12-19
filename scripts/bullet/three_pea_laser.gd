@@ -38,19 +38,19 @@ var _front_first: bool = false
 ## [param tint] 只区分画面；[param interval] 缩短攻速较高时的辉光，[param order_first] 启用首中次序。
 ## 伤害仍在点火时结算一次。
 func fire(muzzle: Marker2D, rail_end: Vector2, terrain: MainGameSlope,
-		source_lane: int, lane_shift: float, tint: Color, interval: float, order_first: bool) -> void:
+		source_lane: int, lane_shift: float, tint: Color, interval: float, order_first: bool, entry_required: bool = false) -> void:
 	_muzzle = muzzle
 	_tint = tint
 	_pulse_lifetime = minf(LIFETIME, maxf(1.0 / 60.0, interval - 0.006))
 	_front_first = order_first
-	_trace(rail_end, terrain, source_lane, lane_shift)
+	_trace(rail_end, terrain, source_lane, lane_shift,entry_required)
 	if _path.size() >= 2:
 		_hit_targets()
 	queue_redraw()
 
 ## 向 [param rail_end] 建立单调向前的折线；入行前后使用对应的真实地形。
 ## [param terrain] 为空时只受战斗右界限制；[param source_lane] 和 [param lane_shift] 给出实际行差。
-func _trace(rail_end: Vector2, terrain: MainGameSlope, source_lane: int, lane_shift: float) -> void:
+func _trace(rail_end: Vector2, terrain: MainGameSlope, source_lane: int, lane_shift: float, entry_required: bool) -> void:
 	_path.append(Vector2.ZERO)
 	var start: Vector2 = global_position # 真实炮口世界坐标。
 	var facing: float = -1.0 if direction.x < 0.0 else 1.0 # 翻面时仍只沿出射方向前进。
@@ -58,7 +58,7 @@ func _trace(rail_end: Vector2, terrain: MainGameSlope, source_lane: int, lane_sh
 	if distance <= 0.01:
 		return
 	var previous: Vector2 = start # 上一个尚未穿过地形的世界点。
-	if lane != source_lane:
+	if lane != source_lane or entry_required:
 		var rise: float = rail_end.y - start.y # 当前炮口到邻行轨道的实际像素高差。
 		var width: float = maxf(MIN_ENTRY, absf(rise) * 1.24) # 高差较大时拉长过渡，避免突然竖向折线。
 		var portion: float = minf(1.0, distance / width) # 出界前还未入行时保留部分弯道。
@@ -91,11 +91,15 @@ func _clip_entry(terrain: MainGameSlope, source_lane: int, start: Vector2, finis
 	return finish if contact.is_equal_approx(flat_end) else start.lerp(finish,
 		(contact.x - flat_start.x) / (flat_end.x - flat_start.x))
 
-## 保存 [param actual]；它比 [param planned] 早到时返回 true。和 [param previous] 重合时不写零长段。
+## 从 [param previous] 到 [param actual] 再检查固定障碍，最终端点早于 [param planned] 或触及障碍时返回 true。
+## 端点重合时不写零长段。
 func _append_endpoint(previous: Vector2, planned: Vector2, actual: Vector2) -> bool:
+	var obstacle: Vector2 = first_board_projectile_obstacle(previous, actual) # 光束绘制与贯穿伤害共用裁切端点。
+	if obstacle.is_finite():
+		actual = obstacle
 	if not previous.is_equal_approx(actual):
 		_path.append(to_local(actual))
-	_blocked = not planned.is_equal_approx(actual)
+	_blocked = obstacle.is_finite() or not planned.is_equal_approx(actual)
 	return _blocked
 
 ## 一个宽相查询取出整束候选，只有带弯道的路线才逐段复核窄相。

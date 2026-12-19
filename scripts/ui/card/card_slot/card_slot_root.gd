@@ -24,7 +24,7 @@ var _combat_layout: bool = false
 
 ## 仅桌面战斗栏读取实体键盘布局；移动端保留可触摸的工具图标。
 func _ready() -> void:
-	if OS.has_feature("mobile"):
+	if Global.mobile.touch:
 		_shovel_key.hide()
 		_glove_key.hide()
 		ui_shovel.get_node("Button").tooltip_text = ""
@@ -46,6 +46,12 @@ func configure_battle_layout(left_edge: float, right_tool: Control) -> void:
 func use_combat_layout(active: bool) -> void:
 	_combat_layout = active
 	position.x = maxf(_selection_x, _combat_left) if active else _selection_x
+	if Global.mobile.enabled:
+		var safe: Rect2 = Global.mobile.safe_rect() # 顶部系统栏可能晚于战斗开场显示。
+		position.y = safe.position.y
+		position.x = maxf(position.x, safe.position.x)
+		# 候选托盘恰好占满整个设计高度。实战只有一行，仍按右侧工具位置确定宽度。
+		scale = Vector2.ONE if active else Vector2.ONE * minf(1.0, safe.size.y / get_viewport_rect().size.y)
 	if active:
 		_fit_battle_bar()
 	else:
@@ -55,6 +61,8 @@ func use_combat_layout(active: bool) -> void:
 func _fit_battle_bar() -> void:
 	if not _combat_layout or not is_instance_valid(_right_tool):
 		return
+	if Global.mobile.enabled:
+		position.x = maxf(_selection_x, Global.mobile.safe_rect().position.x + _combat_left)
 	var available: float = maxf(1.0, _right_tool.global_position.x - _battle_bar.global_position.x - 6.0) # 战斗逻辑像素，右端留空。
 	var natural: float = maxf(1.0, _battle_bar.get_combined_minimum_size().x) # 动态涵盖满卡位、翻页按钮和可见工具。
 	_battle_bar.scale = Vector2.ONE * minf(1.0, available / natural)
@@ -63,8 +71,8 @@ func _fit_battle_bar() -> void:
 func _refresh_tool_keys() -> void:
 	_shovel_key.text = Global.config_service.get_tool_shortcut_label(ConfigService.SHOVEL_ACTION)
 	_glove_key.text = Global.config_service.get_tool_shortcut_label(ConfigService.GLOVE_ACTION)
-	ui_shovel.get_node("Button").tooltip_text = "铲子（%s）" % _shovel_key.text
-	_glove_button.tooltip_text = "手套（%s）" % _glove_key.text
+	ui_shovel.get_node("Button").tooltip_text = Global.localization.revision_text("ui.ui.card.card_slot.card_slot_root._refresh_tool_keys", "铲子（%s）") % _shovel_key.text
+	_glove_button.tooltip_text = Global.localization.revision_text("ui.ui.card.card_slot.card_slot_root._refresh_tool_keys", "手套（%s）") % _glove_key.text
 
 ## 用界面未消耗的键盘事件 [param event] 操作战斗工具或选择数字卡槽。
 func _unhandled_key_input(event: InputEvent) -> void:

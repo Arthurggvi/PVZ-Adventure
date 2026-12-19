@@ -25,18 +25,15 @@ var _phase: StagePhaseDefinition
 ## 当前未触发冰冻的点数，归零时撤销本状态的移速与滤镜来源。
 var _points: float = 0.0
 
-## 为 [param target] 累加 [param points] 点冻结值；无效数值、寒冷免疫及冻后保护期返回false。
-## 原生冰冻期间及真正解冻后一秒均不接受新点数，首次接触也遵守该窗口。
+## 为 [param target] 累加 [param points] 点冻结值。冻结中不蓄点，解冻后即可重新蓄点。
+## 返回点数是否被接纳。满点只发起一次冻结请求，防连控由目标的共享韧性决定。
 ## [param control_only] 供无伤害地面效果使用；满点仍冻结，但跳过原生冰冻附伤。
 ## [param freeze_hit_scope] 可观察本次冰冻附伤最终扣除的本体生命。
 static func apply_to(target: Character000Base, points: float, control_only: bool = false,
 		freeze_hit_scope: CombatHitScope = null) -> bool:
 	var zombie: Zombie000Base = target as Zombie000Base # 僵王没有普通移动组件，也保留其寒冷免疫。
-	if not is_instance_valid(zombie) or zombie.is_death or zombie.is_hypno \
-			or zombie.is_queued_for_deletion() or not zombie.is_inside_tree() \
-			or zombie.character_init_type != Character000Base.E_CharacterInitType.IsNorm \
-			or not is_finite(points) or points <= 0.0 or not zombie.can_receive_cold() \
-			or zombie.is_ice_charge_blocked() or not is_instance_valid(zombie.move_component):
+	if not Character000Base.ControlSettlement.eligible(zombie) or zombie.is_hypno or not zombie.can_receive_cold() \
+			or not is_finite(points) or points <= 0.0 or zombie.is_cold_frozen() or not is_instance_valid(zombie.move_component):
 		return false
 	var game: MainGameManager = Global.main_game # 累积只能发生在当前正式战斗。
 	if not is_instance_valid(game) or not game.is_inside_tree() or game.is_queued_for_deletion() \
@@ -74,6 +71,11 @@ static func has_points(target: Character000Base) -> bool:
 	var effect := target.get_node_or_null(NodePath(NODE_NAME)) as AdventureFreezeChargeEffect # 按目标唯一状态读取。
 	return effect != null and effect._points > 0.0 and effect._battle_active()
 
+## [param target] 的当前实际冻结值，仅有活跃原生状态时返回。
+static func active_points(target: Character000Base) -> float:
+	var effect: AdventureFreezeChargeEffect = target.get_node_or_null(NodePath(NODE_NAME)) as AdventureFreezeChargeEffect
+	return effect._points if effect != null and effect._battle_active() else 0.0
+
 ## 状态跟随角色的暂停和生命周期，不使用墙钟计算恢复期。
 func _ready() -> void:
 	set_physics_process(false)
@@ -88,7 +90,7 @@ func _physics_process(_delta: float) -> void:
 ## 原生寒冷免疫改变、死亡、魅惑或切换阶段均终止旧点数。
 func _battle_active() -> bool:
 	return is_instance_valid(_target) and not _target.is_death and not _target.is_hypno \
-		and not _target.is_queued_for_deletion() and _target.is_inside_tree() and _target.can_receive_cold() \
+		and not _target.is_queued_for_deletion() and _target.is_inside_tree() and (_target.can_receive_cold() or not _target.phase_allows_hit()) \
 		and _target.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
 		and is_instance_valid(_game) and _game.is_inside_tree() and not _game.is_queued_for_deletion() \
 		and _game == Global.main_game and _game.get_tree().current_scene == _game \
@@ -103,7 +105,7 @@ func _apply_sources() -> void:
 	if not is_instance_valid(_target):
 		return
 	if is_instance_valid(_target.move_component):
-		_target.move_component.set_move_rate_source(get_instance_id(), maxf(0.0, 1.0 - _points * PER_POINT))
+		_target.move_component.set_move_rate_source(get_instance_id(), maxf(0.0, 1.0 - _points * PER_POINT), true)
 	if is_instance_valid(_target.body):
 		_target.body.set_other_color(BodyCharacter.E_ChangeColors.FreezeCharge,
 			Color.WHITE.lerp(DEEP_BLUE, clampf(_points * PER_POINT, 0.0, 1.0)))

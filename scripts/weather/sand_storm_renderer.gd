@@ -26,6 +26,10 @@ var _clock: float = 0.0
 var _travel: float = 0.0
 ## 当前风场的阵风幅度，同时驱动飞砂和指针。
 var _gust: float = 0.0
+## 上次提交的底图矩形；镜头只改变坐标变换，不需要重复提交静态尺寸。
+var _geometry_bounds := Rect2()
+## 区分尚未提交的首帧和合法的零矩形。
+var _geometry_ready: bool = false
 
 
 ## 在入树前指定 [param background] 的底图坐标和 [param profile] 的视觉参数。
@@ -113,10 +117,16 @@ func advance(delta: float) -> void:
 func _sync_geometry() -> void:
     if not is_instance_valid(_background):
         return
-    transform = (get_parent() as Node2D).get_global_transform_with_canvas().affine_inverse() \
-        * _background.get_global_transform_with_canvas()
+    var pose: Transform2D = (get_parent() as Node2D).get_global_transform_with_canvas().affine_inverse() \
+        * _background.get_global_transform_with_canvas() # 仍每帧读取真实镜头和底图坐标。
+    if transform != pose:
+        transform = pose
     var bounds: Rect2 = _background.get_rect() # 包含 centered/offset 的实际纹理矩形。
-    for surface: ColorRect in [_backdrop, _foreground]: # 两个空间使用相同底图 UV。
+    if _geometry_ready and bounds == _geometry_bounds:
+        return
+    _geometry_ready = true
+    _geometry_bounds = bounds
+    for surface: ColorRect in [_backdrop, _foreground]: # 仅底图矩形变化才重设相同 UV。
         surface.position = bounds.position
         surface.size = bounds.size
     for sand_material: ShaderMaterial in _materials: # 保持不同分辨率下的砂粒像素尺度。

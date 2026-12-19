@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" format=3 uid="uid://cnely1rbff05o"]
 
-[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
-
-[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+[ext_resource type="Script" uid="uid://dlfnh7fjqyil6" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" uid="uid://7qucqjvdq78q" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
 
 [sub_resource type="Resource" id="Line0"]
 script = ExtResource("line")

@@ -2,8 +2,8 @@
 extends DetectComponent
 
 ## [param enemy] 与检测区重叠的角色；返回其当前是否可以触发土豆雷。
-func _judge_enemy_is_can_be_attack(enemy: Character000Base) -> bool:
-	if not super._judge_enemy_is_can_be_attack(enemy) or enemy.is_hypno:
+func _matches_candidate(enemy: Character000Base) -> bool:
+	if not super._matches_candidate(enemy) or enemy.is_hypno:
 		return false
 	if enemy is Zombie019Pogo and enemy.is_pogo:
 		# 跳杆可能在检测区内被取走，而僵尸不会重新进入检测区。

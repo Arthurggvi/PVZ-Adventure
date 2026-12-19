@@ -10,9 +10,9 @@ const PUSH_CELLS := 2.0
 ## 使用明灯的击退时长，单位为战斗秒。
 const PUSH_TIME := 0.19
 ## 震颤施加抗火减速的战斗秒数。
-const SLOW_TIME := 4.0
+var _slow_time: float = 2.0
 ## 每道震颤对同一目标最多添加的冻结值。
-const FREEZE_POINTS := 2.0
+var _freeze_points: float = 1.0
 ## 多路同时触发震颤时给水冠和尾迹保留对比度。
 const SHOCK_BRIGHTNESS := 0.60
 
@@ -39,11 +39,17 @@ var _shock_count := 0
 var _elapsed := 0.0
 ## 初始 Cut-in 等待期间没有子特效；开始出浪后才允许自然回收。
 var _launched := false
+## 仅出战的咖啡厅制服持有茶浪资源，原版及借用不创建。
+var _cafe: Script
 
-## 绑定原施放 [param context] 及其可供状态服务使用的 [param battle]。
-func _init(context: CharacterSkillContext, battle: RepeaterShotContext) -> void:
+## 绑定施放 [param context]、战局 [param battle]、减速秒数 [param slow_time] 和冻结值 [param freeze_points]。
+func _init(context: CharacterSkillContext, battle: RepeaterShotContext, slow_time: float, freeze_points: float) -> void:
 	_context = context
 	_battle = battle
+	_slow_time = slow_time
+	_freeze_points = freeze_points
+	if context.outfit_id() == EquipmentCatalog.BUBBLE_CAFE:
+		_cafe = load(CharacterSkillCatalog.CAFE_VFX)
 
 ## 在世界特效之上预留折射顺序，用实际秒把起浪对齐到 Cut-in 退场。
 func _ready() -> void:
@@ -91,6 +97,8 @@ func _launch() -> void:
 			var height: float = reference.get_global_rect().size.y # 与其他行保持同一水面比例。
 			field = Rect2(bounds.position.x, foot.y - height, bounds.size.x, height)
 		var wave := MingLanternWave.for_lane(self, field, rectangles, true, lane, board.extent.x) # 镜像同一套翻卷和水膜。
+		if _cafe != null:
+			_cafe.dress_wave(wave)
 		wave.wave_advanced.connect(_on_wave_advanced.bind(lane, WaveContacts.new(), wave))
 		add_child(wave)
 		_lighting.watch(wave, wave.draw_scene_light)
@@ -149,7 +157,7 @@ func _nearest_cell(point: Vector2, lane: int) -> PlantCell:
 	var cell: PlantCell = board.nearest_cell(point, lane) # 同行最近格。
 	return cell if cell != null else board.nearest_cell(point)
 
-## 在 [param impact] 的横向接点以及 [param lane] 的水面高度起震颤，复用原折射、水光和鲸鸣。
+## 在 [param impact] 和 [param lane] 的水面高度起震颤；皮肤共用原折射快照和触发半径。
 func _spawn_shock(impact: Vector2, lane: int) -> void:
 	var board: BoardRuntime = _context.board # 以命中时的棋盘几何确定水圈透视。
 	var source: PlantCell = _nearest_cell(impact, lane) # 最近格提供高度、格子尺寸以及投光范围。
@@ -166,6 +174,8 @@ func _spawn_shock(impact: Vector2, lane: int) -> void:
 		lit_cells.append(neighbor.get_global_rect())
 	var ring := MingLanternShockRing.at_contact(self, center, rect.size, lit_cells) # 结算半径和折射前沿共用同一时间轴。
 	ring.brightness = SHOCK_BRIGHTNESS
+	if _cafe != null:
+		ring.surface_shader = _cafe.RIPPLE
 	var touched: Dictionary[int, bool] = {} # 单个水圈只施加一次状态，多次水圈可累积冻结值。
 	ring.ring_advanced.connect(_on_ring_advanced.bind(center, ring.extent, lane, touched))
 	_shock_count += 1
@@ -173,7 +183,10 @@ func _spawn_shock(impact: Vector2, lane: int) -> void:
 	ring.tree_exiting.connect(_on_shock_exiting, CONNECT_ONE_SHOT)
 	add_child(ring)
 	_lighting.watch(ring, ring.draw_scene_light)
-	MingLanternShockRing.play_voice(self, center)
+	if _cafe != null:
+		_cafe.play_chime(self, lane)
+	else:
+		MingLanternShockRing.play_voice(self, center)
 
 ## [param progress] 为当前扩散比例；[param center]、[param extent] 与 [param lane] 描述水圈几何。
 ## [param touched] 记录此圈已结算的身份；控制在水圈抵达敌人脚点时生效。
@@ -196,8 +209,8 @@ func _on_ring_advanced(progress: float, center: Vector2, extent: Vector2, lane: 
 			if not CharacterSkillTargetQuery.can_receive_cold(_context, zombie, false):
 				continue
 			touched[identity] = true
-			AdventureDeepCold.apply_to(zombie, _battle, SLOW_TIME, 0.0, AdventureIceShroomCast.ALL_ZOMBIE_STATUSES)
-			AdventureFreezeChargeEffect.apply_to(zombie, FREEZE_POINTS, true)
+			AdventureDeepCold.apply_to(zombie, _battle, _slow_time, 0.0, AdventureIceShroomCast.ALL_ZOMBIE_STATUSES)
+			AdventureFreezeChargeEffect.apply_to(zombie, _freeze_points, true)
 
 ## 最后一个仍可见的水圈退场后关闭共享折射快照。
 func _on_shock_exiting() -> void:

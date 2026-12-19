@@ -39,6 +39,12 @@ var is_hypnotized := false
 signal reinforcements_called()
 ## Ability-specific spawn policy; no tier identifiers or species rules in manager.
 var summon_policy: Dictionary = {}
+var _summon_needed: Callable
+var _summon_release: Callable
+
+func configure_summon_callbacks(needed: Callable, release: Callable) -> void:
+	_summon_needed = needed
+	_summon_release = release
 
 func configure_summon_policy(rule: Dictionary) -> void:
 	summon_policy = rule.duplicate(true)
@@ -138,6 +144,8 @@ func judge_need_call_dance():
 	var leader: Zombie009Jackson = zombie_dancers.get(-1) as Zombie009Jackson
 	if not is_instance_valid(leader) or leader.is_death:
 		return false
+	if _summon_needed.is_valid():
+		return bool(_summon_needed.call())
 	if bool(summon_policy.get("repeat_summon", false)):
 		return true
 	for i in zombie_dancers:
@@ -182,6 +190,13 @@ func call_zombie_dancer():
 	var leader: Zombie009Jackson = zombie_dancers.get(-1) as Zombie009Jackson # 召唤记录跟随舞王实例，魅惑换团也不会重置。
 	if not is_instance_valid(leader) or leader.is_death:
 		return
+	if _summon_release.is_valid():
+		if bool(_summon_release.call()):
+			leader.has_summoned_reinforcements = true
+			time_need_call_zombie = 0
+			reinforcements_called.emit()
+		update_all_walk()
+		return
 	var repeated: bool = bool(summon_policy.get("repeat_summon", false)) # 伴舞满员后仍可召唤独立援军。
 	var kind: CharacterRegistry.ZombieType = CharacterRegistry.ZombieType.Z010Dancer # 默认召唤伴舞。
 	var replacement_tier: StringName = &"" # 空值沿用舞王等阶；首召替换时使用配置的子代等阶。
@@ -209,6 +224,8 @@ func call_zombie_dancer():
 			Zombie000Base.E_ZInitAttr.CharacterInitType: Character000Base.E_CharacterInitType.IsNorm,
 			Zombie000Base.E_ZInitAttr.Lane: location["lane"],
 			Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh: leader.participates_natural_refresh,
+			Zombie000Base.E_ZInitAttr.AllowsLootDrops: leader.allows_loot_drops,
+			Zombie000Base.E_ZInitAttr.StartsHypnotized: leader.is_hypno,
 		}
 		var child: Zombie000Base = Global.main_game.zombie_manager.create_norm_zombie(
 			kind, Global.main_game.zombie_manager.all_zombie_rows[location["lane"]],
@@ -216,9 +233,6 @@ func call_zombie_dancer():
 		if not is_instance_valid(child):
 			continue
 		summoned_any = true
-		if is_hypnotized and (kind != CharacterRegistry.ZombieType.Z010Dancer or not slot_free) \
-				and not child.is_hypno:
-			child.be_hypno()
 	if summoned_any:
 		leader.has_summoned_reinforcements = true
 		if summon_policy.has("repeat_summon_interval_multiplier"):

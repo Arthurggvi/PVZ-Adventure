@@ -84,10 +84,12 @@ static func copy_static_preview(template: Card, reference: ResourceCardReference
 		push_error("AllCards：无法创建未注册卡牌的缩略图")
 		return null
 	# 仅复制静态图像容器，保留模板内部的位置和缩放。
-	var preview := template.character_static.duplicate() as Node2D
+	var preview := template.character_static.duplicate(0) as Node2D
 	if reference.card_type == ResourceCardReference.CardType.Plant and promotion_tier > 0:
 		if not Card.apply_promotion_appearance(preview, reference.content_id, promotion_tier):
 			push_error("无法生成植物 %d 的第 %d 转缩略图" % [reference.content_id, promotion_tier])
+			preview.free()
+			return null
 	if reference.is_imitater:
 		preview.material = Card.IMITATER.duplicate()
 		# 动画等非图像节点不参与材质继承。

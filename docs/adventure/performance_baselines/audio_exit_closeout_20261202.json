@@ -1,0 +1,647 @@
+{
+  "date": "2026-12-02",
+  "source_head": "984d5b2c60ecfb9ff333c8b55315fc3005db0c46",
+  "source_status_sha256": "b07333839e9fb4a0d028c8b3023c383fe54e4436d02a3e6ec29708bbadd76c17",
+  "scope": {
+    "original": {
+      "scripts/autoload/sound_manager.gd": "8cc067ebbde399cc703733250ab919f6f978b550f62e45bf250095758ec37eee",
+      "scripts/ui/start_menu/coastal/coastal_menu.gd": "378d11d1f6c511050a76858617d0d3896c403a911b8e8ea42dc185b0375ca111",
+      "tests/adventure/test_boot_to_menu.gd": "20a80bdda8ffa5062b8e3d52da6a6f4f0778a9a2f39e432b6b6f0865ff29dd25",
+      "tests/rift/test_event_native_combat.gd": "95414775ad3874c06a434e5ed6a577e81e2bcfe2565101e14ba62ae335e2ec8d"
+    },
+    "candidate": {
+      "scripts/autoload/sound_manager.gd": "416b2c39873214329d2eb350d997cf12b657c85d9705ef98d03ea4b6275a3111",
+      "scripts/ui/start_menu/coastal/coastal_menu.gd": "b6446e64c4ebbdb2b8872cfba4b749bd5a6873f83a2ece684c26c97596f1f36b",
+      "tests/adventure/test_boot_to_menu.gd": "786bc56c0e04d252705d9c5f11144fb154ba79007ca0c6ae5df1f8595c863f74",
+      "tests/rift/test_event_native_combat.gd": "88ad9703cd45032cbfc5e64b6ac92c4ff39e6acfc3c4b2f9127867946c8ce24a",
+      "scripts/autoload/audio_exit_drain.gd": "7afb6d65f000af94422763cefcd20402ebd91a7666d685d6d5c158ae306e42e9",
+      "tests/adventure/test_audio_exit_drain.gd": "43c1cca18140a5ec075be8e2905ea913dd2683b45151adf23c7e159e63947ef6",
+      "tests/adventure/test_audio_exit_drain.tscn": "868a7ee5bfead5a45bfc60bdc42a4d193ec04d1637841b2014b83eb95eea933d",
+      "tests/adventure/test_audio_pending_exit_owner.gd": "27c7e2db381776ff96424e3f88a2efa2340b41be5991057852f8b2c089203222",
+      "tests/adventure/test_audio_pending_exit_owner.tscn": "d51a8a821877c60dcb869edb845c1ee3b6ced98f57dcbd43752c37f1a7a478c9"
+    }
+  },
+  "engine": "Godot 4.7.2 stable official ed1daf0bf; Windows; graphics Compatibility/Dummy and headless",
+  "initial": {
+    "leak-boot-startup-boot-test-1-normal": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-1-normal": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-boot-startup-boot-test-1-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-1-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-boot-startup-boot-test-2-normal": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-2-normal": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-boot-startup-boot-test-2-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-2-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-boot-startup-boot-test-3-normal": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-3-normal": {
+      "ok": false,
+      "exit": 0,
+      "failure": "",
+      "errors": [
+        "WARNING: 36 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+        "ERROR: 16 resources still in use at exit (run with --verbose for details)."
+      ]
+    },
+    "leak-boot-startup-boot-test-3-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "leak-rift-event-audit-3-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "mrp": {
+    "audio-mrp-1-raw-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-raw-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-raw-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-stop-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-stop-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-stop-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-1-drain-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=81",
+        "AUDIO_MRP_PASS"
+      ]
+    },
+    "audio-mrp-1-drain-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=80",
+        "AUDIO_MRP_PASS"
+      ]
+    },
+    "audio-mrp-1-drain-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 1 1 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=81",
+        "AUDIO_MRP_PASS"
+      ]
+    },
+    "audio-mrp-9-raw-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-raw-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-raw-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=raw",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-stop-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-stop-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-stop-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=stop",
+        "AUDIO_MRP_PASS",
+        "Leaked instance: AudioStreamPlaybackWAV:9223372063480219082 - Reference count: 1",
+        "Leaked instance: AudioStreamWAV:9223372063463441870 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063564105170 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063580882387 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063614436820 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063631214037 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063715100121 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063731877338 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063765431771 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063782208988 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372063866095072 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372063882872289 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372063916426722 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372063933203939 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064017090023 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064033867240 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064067421673 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064084198890 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064168084974 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064184862191 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064218416624 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064235193841 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064319079925 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064335857142 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064369411575 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064386188792 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064470074876 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064486852093 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064520406526 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064537183743 - Reference count: 1",
+        "Leaked instance: AudioStreamOggVorbis:9223372064621069827 - Reference count: 1",
+        "Leaked instance: OggPacketSequence:9223372064637847044 - Reference count: 3",
+        "Leaked instance: AudioStreamPlaybackOggVorbis:9223372064671401477 - Reference count: 1",
+        "Leaked instance: OggPacketSequencePlayback:9223372064688178694 - Reference count: 1",
+        "WARNING: 34 ObjectDB instances were leaked at exit (run with `--verbose` for details)."
+      ]
+    },
+    "audio-mrp-9-drain-0": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=81",
+        "AUDIO_MRP_PASS"
+      ]
+    },
+    "audio-mrp-9-drain-1": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=81",
+        "AUDIO_MRP_PASS"
+      ]
+    },
+    "audio-mrp-9-drain-2": {
+      "exit": 0,
+      "passed": true,
+      "details": [
+        "AUDIO_MRP_ACTIVE 9 9 mode=drain",
+        "AUDIO_MRP_DRAIN 0 ms=81",
+        "AUDIO_MRP_PASS"
+      ]
+    }
+  },
+  "pending_owner_first_failed": {
+    "audio-exit-drain-test-headless": {
+      "ok": false,
+      "exit": 1,
+      "failure": "script_error",
+      "errors": [
+        "SCRIPT ERROR: Assertion failed.",
+        "SCRIPT ERROR: Assertion failed."
+      ]
+    }
+  },
+  "final": {
+    "audio-pending-owner-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-drain-test-headless-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-drain-test-graph-final": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-startup-boot-test-guest": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-startup-boot-test-profile": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-rift-event-audit-1": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-rift-event-audit-2": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-rift-event-audit-3": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "additional": {
+    "audio-exit-startup-boot-test-save-failure": {
+      "ok": false,
+      "exit": 0,
+      "failure": "",
+      "errors": [
+        "ERROR: 无法创建存档临时文件：user://audio-exit-test/GlobalSaveGame.json.pending",
+        "ERROR: 无法创建存档临时文件：user://audio-exit-test/GlobalSaveGame.json.pending"
+      ],
+      "expected_fault_pass": true
+    },
+    "audio-exit-lazy-startup": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-lazy-audio": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-startup-battle-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "audio-exit-adventure-persist-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "drain_receipts": {
+    "audio-exit-drain-test-headless-final": {
+      "elapsed_ms": 103,
+      "observed": 4,
+      "pending": 0,
+      "stopped": 4,
+      "timed_out": false
+    },
+    "audio-exit-drain-test-graph-final": {
+      "elapsed_ms": 102,
+      "observed": 4,
+      "pending": 0,
+      "stopped": 4,
+      "timed_out": false
+    },
+    "audio-exit-startup-boot-test-guest": {
+      "elapsed_ms": 105,
+      "observed": 1,
+      "pending": 0,
+      "stopped": 1,
+      "timed_out": false
+    },
+    "audio-exit-startup-boot-test-profile": {
+      "elapsed_ms": 104,
+      "observed": 1,
+      "pending": 0,
+      "stopped": 1,
+      "timed_out": false
+    },
+    "audio-exit-rift-event-audit-1": {
+      "elapsed_ms": 105,
+      "observed": 5,
+      "pending": 0,
+      "stopped": 5,
+      "timed_out": false
+    },
+    "audio-exit-rift-event-audit-2": {
+      "elapsed_ms": 112,
+      "observed": 5,
+      "pending": 0,
+      "stopped": 5,
+      "timed_out": false
+    },
+    "audio-exit-rift-event-audit-3": {
+      "elapsed_ms": 131,
+      "observed": 6,
+      "pending": 0,
+      "stopped": 6,
+      "timed_out": false
+    },
+    "audio-exit-startup-boot-test-save-failure": {
+      "elapsed_ms": 103,
+      "observed": 1,
+      "pending": 0,
+      "stopped": 1,
+      "timed_out": false
+    }
+  },
+  "r4_artifacts": 45,
+  "r4_inputs": 990,
+  "upstream": "https://github.com/godotengine/godot/issues/76745",
+  "limits": [
+    "MRP isolates actual AudioServer async cleanup using real WAV/OGG; no claim all historical warnings have identical cause. MRP dynamically loaded stream lacks normal resource cache path, so object count compared, not named resource count.",
+    "First headless test failed because cancelled not-yet-submitted 2D/3D playback references were still owned by live positional nodes. Independent owner exit confirms release.",
+    "Only confirmed menu exit and explicitly opted-in test shutdown use helper. Native mid-battle OS auto-quit, force kill, Android process death, unseen polyphony and arbitrary driver stalls not guaranteed. Deadline logs warning rather than hanging.",
+    "No normal battle resource leak root demonstrated; raw immediate-quit path deliberately remains available. No new runtime polling before quit, no forced global cache clear, no R5/R6 restart.",
+    "Not a real Android or export test; no complete all-scene leakage guarantee."
+  ]
+}

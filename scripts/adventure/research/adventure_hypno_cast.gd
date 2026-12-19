@@ -7,7 +7,8 @@ class_name AdventureHypnoCast
 static func charm(target: Zombie000Base, battle: RepeaterShotContext, rules: Dictionary[String, Dictionary]) -> bool:
 	if not _eligible(target, battle):
 		return false
-	target.be_hypno()
+	if not target.try_hypnotize():
+		return false
 	if not is_instance_valid(target) or not target.is_hypno or target.is_death:
 		return false
 	if rules.has("hypno_release"):
@@ -74,4 +75,5 @@ static func _eligible(target: Zombie000Base, battle: RepeaterShotContext) -> boo
 		and not target.is_queued_for_deletion() and target.is_inside_tree() and battle.game.is_ancestor_of(target) \
 		and target.character_init_type == Character000Base.E_CharacterInitType.IsNorm \
 		and target.curr_be_attack_status != Zombie000Base.E_BeAttackStatusZombie.IsDraggedUnder \
-		and target.can_receive_control_effects()
+		and is_instance_valid(target.hurt_box_component) and target.hurt_box_component.is_in_battle_view() \
+		and target.can_receive_hypnosis()

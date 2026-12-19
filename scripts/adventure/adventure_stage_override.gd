@@ -31,6 +31,8 @@ class_name AdventureStageOverride
 @export var nightmare_wave_profile: WaveProfile
 @export var normal_drop_table: DropTable
 @export var nightmare_drop_table: DropTable
+## 普通阶段首通追加的固定道具，模板已有的同名道具保留原数量。
+@export var additional_normal_first_clear_items: Dictionary[StringName, int] = {}
 ## Extra drop entries extend the inherited regional pool without copying the entire table.
 @export var additional_normal_drops: Array[DropEntryDefinition] = []
 @export var additional_nightmare_drops: Array[DropEntryDefinition] = []
@@ -50,6 +52,12 @@ class_name AdventureStageOverride
 @export var normal_battle_music: AudioStream
 @export var nightmare_battle_music: AudioStream
 @export var nightmare_boss_music: AudioStream
+## 普通阶段原生曲的惰性覆盖；共享环境的模式可以跳过读取。
+@export_file("*.mp3", "*.ogg", "*.wav") var normal_battle_music_path: String = ""
+## 噩梦阶段原生曲的惰性覆盖，空路径继承模板。
+@export_file("*.mp3", "*.ogg", "*.wav") var nightmare_battle_music_path: String = ""
+## 噩梦 Boss 原生曲的惰性覆盖，空路径继承模板。
+@export_file("*.mp3", "*.ogg", "*.wav") var nightmare_boss_music_path: String = ""
 
 func apply(stage: StageDefinition) -> bool:
 	if stage == null \
@@ -105,6 +113,7 @@ func apply(stage: StageDefinition) -> bool:
 		normal.drop_table = normal_drop_table.duplicate(true) as DropTable
 	if nightmare_drop_table != null:
 		nightmare.drop_table = nightmare_drop_table.duplicate(true) as DropTable
+	normal.first_clear_items.merge(additional_normal_first_clear_items)
 	if not additional_normal_drops.is_empty():
 		if normal.drop_table == null:
 			return false
@@ -126,12 +135,15 @@ func apply(stage: StageDefinition) -> bool:
 		# 显式清空 Boss 时，首通奖励改为随阶段清场结算。
 		if nightmare.boss_encounters.is_empty():
 			nightmare.first_clear_requires_boss_kill = false
-	if normal_battle_music != null:
+	if normal_battle_music != null or not normal_battle_music_path.is_empty():
 		normal.battle_music = normal_battle_music
-	if nightmare_battle_music != null:
+		normal.battle_music_path = normal_battle_music_path
+	if nightmare_battle_music != null or not nightmare_battle_music_path.is_empty():
 		nightmare.battle_music = nightmare_battle_music
-	if nightmare_boss_music != null:
+		nightmare.battle_music_path = nightmare_battle_music_path
+	if nightmare_boss_music != null or not nightmare_boss_music_path.is_empty():
 		nightmare.boss_music = nightmare_boss_music
+		nightmare.boss_music_path = nightmare_boss_music_path
 	if terminal_phase != null:
 		# 每个战斗会话拥有自己的阶段及掉落快照。
 		var terminal: StagePhaseDefinition = terminal_phase.duplicate(true) as StagePhaseDefinition

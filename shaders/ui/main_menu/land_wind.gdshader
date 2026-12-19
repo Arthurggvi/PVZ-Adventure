@@ -1,12 +1,19 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://shaders/ui/main_menu/texture_region.gdshaderinc"
 #include "res://shaders/ui/main_menu/wind_field.gdshaderinc"
 uniform sampler2D canopy_weights : filter_linear, repeat_disable;
+uniform vec4 canopy_weights_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D awning_premult : filter_linear, repeat_disable;
+uniform vec4 awning_premult_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D awning_light_uv : filter_nearest, repeat_disable;
+uniform vec4 awning_light_uv_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D awning_plate : filter_linear, repeat_disable;
+uniform vec4 awning_plate_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D awning_plate_uv : filter_nearest, repeat_disable;
+uniform vec4 awning_plate_uv_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D awning_support : filter_nearest, repeat_disable;
+uniform vec4 awning_support_region = vec4(0.0,0.0,1.0,1.0);
 uniform sampler2D master_color : filter_linear, repeat_disable;
 uniform vec2 canvas_pixels = vec2(1672.0,941.0);
 uniform bool canopy_enabled = true;
@@ -35,7 +42,7 @@ void fragment() {
         COLOR=original;
     } else {
         vec2 point=UV*canvas_pixels;
-        vec2 foliage=texture(canopy_weights,UV).rg;
+        vec2 foliage=texture(canopy_weights,coastal_region_uv(UV,canopy_weights_region)).rg;
         vec4 result=original;
         if (canopy_enabled && max(foliage.r,foliage.g)>0.0) {
             float space=(point.x+point.y*0.32)/canopy_scale;
@@ -44,7 +51,7 @@ void fragment() {
             float offset=dot(foliage*canopy_amplitude,vec2(left,rear));
             result=texture(TEXTURE,UV-wind_direction*offset/canvas_pixels);
         }
-        if (awning_enabled && awning_amplitude>0.0 && texture(awning_support,UV).r>0.0) {
+        if (awning_enabled && awning_amplitude>0.0 && texture(awning_support,coastal_region_uv(UV,awning_support_region)).r>0.0) {
             float line_y=anchor_start.y+(point.x-anchor_start.x)*(anchor_end.y-anchor_start.y)/(anchor_end.x-anchor_start.x);
             float depth=point.y-line_y;
             vec2 span=anchor_end-anchor_start;
@@ -55,11 +62,11 @@ void fragment() {
             float travel=(point.x-anchor_start.x)/(anchor_end.x-anchor_start.x)*awning_travel;
             float flow=wind_signal(awning_cycles,awning_delay,travel)*awning_amplitude*weight;
             vec2 local_uv=UV-vec2(flow*awning_horizontal*wind_direction.x,flow)/canvas_pixels;
-            vec4 guide=texture(awning_plate_uv,UV);
-            vec3 under=texture(awning_plate,UV).rgb*wind_light_transfer(texture(TEXTURE,guide.rg).rgb,guide.rg);
+            vec4 guide=texture(awning_plate_uv,coastal_region_uv(UV,awning_plate_uv_region));
+            vec3 under=texture(awning_plate,coastal_region_uv(UV,awning_plate_region)).rgb*wind_light_transfer(texture(TEXTURE,guide.rg).rgb,guide.rg);
             vec3 base=mix(original.rgb,under,guide.b);
-            vec4 cloth=texture(awning_premult,local_uv);
-            vec2 light_uv=texture(awning_light_uv,local_uv).rg;
+            vec4 cloth=texture(awning_premult,coastal_region_uv(local_uv,awning_premult_region));
+            vec2 light_uv=texture(awning_light_uv,coastal_region_uv(local_uv,awning_light_uv_region)).rg;
             cloth.rgb*=wind_light_transfer(texture(TEXTURE,light_uv).rgb,light_uv);
             result.rgb=mix(original.rgb,cloth.rgb+base*(1.0-cloth.a),side);
         }

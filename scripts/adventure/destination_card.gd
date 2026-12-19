@@ -12,7 +12,7 @@ func configure(destination: Dictionary, card_layout: Dictionary) -> void:
 	size = Catalog.rect(destination.rect).size
 	disabled = not Catalog.can_enter(destination)
 	focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
-	tooltip_text = destination.name + ("（尚未开放）" if disabled else "")
+	tooltip_text = destination.name + (Global.localization.revision_text("ui.adventure.destination_card.configure", "（尚未开放）") if disabled else "")
 	$Preview.position = Vector2(card_layout.preview_offset[0], card_layout.preview_offset[1])
 	$Preview.size = Vector2(card_layout.preview_size[0], card_layout.preview_size[1])
 	$Preview.texture = load(Catalog.ROOT + destination.preview)

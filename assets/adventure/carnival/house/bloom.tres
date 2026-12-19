@@ -1,0 +1,13 @@
+[gd_resource type="GradientTexture2D" load_steps=2 format=3]
+
+[sub_resource type="Gradient" id="Gradient_footlights"]
+offsets = PackedFloat32Array(0, 0.1, 0.22, 0.36, 0.6, 0.83, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.92, 1, 1, 1, 0.67, 1, 1, 1, 0.38, 1, 1, 1, 0.13, 1, 1, 1, 0.024, 1, 1, 1, 0)
+
+[resource]
+gradient = SubResource("Gradient_footlights")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)

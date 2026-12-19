@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet/bullet_000_parabola_base.tscn" id="Base"]
+[ext_resource type="Script" path="res://scripts/bullet/bullet_020_pepper.gd" id="Behavior"]
+[ext_resource type="PackedScene" path="res://scenes/bullet/pepperpult_projectile_visual.tscn" id="Visual"]
+[ext_resource type="Script" path="res://scripts/fx/bullet_effect/pepperpult_impact.gd" id="Impact"]
+
+[sub_resource type="CircleShape2D" id="Contact"]
+radius = 9.0
+
+[node name="PepperPultRound" instance=ExtResource("Base")]
+script = ExtResource("Behavior")
+bullet_type = 20
+attack_value = 60
+bullet_mode = 1
+can_attack_zombie_status = 11
+type_bullet_SFX = 0
+speed = 600.0
+is_rotate = false
+
+[node name="PepperProjectileVisual" parent="Body" index="1" instance=ExtResource("Visual")]
+
+[node name="BulletEffect" parent="." index="2"]
+script = ExtResource("Impact")
+is_bullet_effect = true
+
+[node name="CollisionShape2D" parent="Area2DAttack" index="0"]
+shape = SubResource("Contact")
+
+[node name="MovementComponent" parent="." index="4"]
+parabola_height = -190.0
+end_control_height = 90.0

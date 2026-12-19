@@ -69,9 +69,28 @@ func _physics_process(delta: float) -> void:
 		_end_flight(false)
 		return
 	body.set_forced_lift(maxf(0.0, global_position.y - air_position.y))
-	if _flight_elapsed >= _throw_plan.duration:
+	if UmbrellaRepulsion.intercept_air(self):
+		return
+	if _throw_plan != null and _flight_elapsed >= _throw_plan.duration:
 		_end_flight(true)
 
+
+## 重建本次投掷的剩余轨迹，从当前空中脚点连续向右反弹。
+func redirect_umbrella(distance: float) -> bool:
+	if not is_thrown or _throw_plan == null or distance <= 0.0:
+		return false
+	var position_air: Vector2 = _throw_plan.sample(_flight_elapsed)
+	var target_x: float = global_position.x + distance
+	var landing_y: float = global_position.y
+	var game: MainGameManager = Global.main_game
+	if is_instance_valid(game.main_game_slope):
+		landing_y += game.main_game_slope.get_all_slope_y(target_x) - game.main_game_slope.get_all_slope_y(global_position.x)
+	_throw_plan.release_position = position_air
+	_throw_plan.landing_position = Vector2(target_x, landing_y)
+	_throw_plan.duration = 0.45
+	_throw_plan.arc_lift = 220.0
+	_flight_elapsed = 0.0
+	return true
 
 ## 结束空中控制；[param landed] 为真时等待落地动画，取消时只释放自身行动锁。
 ## [param dying] 表示正进入死亡流程，不能先切回地面受击状态或短暂恢复攻击。
@@ -80,6 +99,7 @@ func _end_flight(landed: bool, dying: bool = false) -> void:
 	body.set_forced_lift(0.0)
 	_throw_plan = null
 	is_thrown = false
+	UmbrellaRepulsion.clear_air(self)
 	_is_landing = landed and not is_death and not is_queued_for_deletion()
 	# 抓取是终态，不用投掷收尾覆盖其他系统已经接管的受击状态。
 	if curr_be_attack_status == E_BeAttackStatusZombie.IsJump and not is_death and not dying:
@@ -109,10 +129,9 @@ func can_cold_freeze() -> bool:
 	return not is_thrown and not _is_landing and super()
 
 
-## 仅在常规行动中接受 [param butter_time] 秒的黄油定身。
-func be_butter(butter_time: float = 4.0) -> void:
-	if not is_thrown and not _is_landing:
-		super(butter_time)
+## 空中及落地动作期间不接受黄油。
+func can_receive_butter() -> bool:
+	return not is_thrown and not _is_landing
 
 
 ## 停止飞行并清理自身状态后交给通用死亡流程，不影响升阶亡语和计数。

@@ -1,0 +1,202 @@
+## Isolated counterfactual profiling. Never run these ablations in gameplay.
+extends Node
+
+const Metrics = preload("res://tools/performance/metrics.gd")
+const SPECIES: Array[int] = [1,3,5,7,8,6]
+var _units: Array[Zombie000Base] = []
+var _trees: Array[AnimationTree] = []
+var _modes: Array[int] = []
+var _scripts: Array[Dictionary] = []
+var _game: MainGameManager
+var _metrics := Metrics.new()
+var _report: Dictionary = {}
+var _count: int = 300
+var _rotation: int = 0
+
+func _ready() -> void:
+	get_tree().current_scene = null
+	_run.call_deferred()
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().process_frame
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-rootcause"))
+	assert(DisplayServer.get_name() != "headless")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	assert(args.size()==3)
+	_count=int(args[1])
+	_rotation=int(args[2])
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261124)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var level: ResourceLevelData = load("res://resources/adventure/island_lawn.tres").duplicate(true)
+	level.is_day=false
+	level.look_show_zombie=false
+	level.can_choosed_card=false
+	level.monster_mode=ConstLevelData.E_MonsterMode.Null
+	level.is_day_sun=false
+	level.init_tombstone_num=0
+	level.start_sun=5000
+	level.prechosen_cards.clear()
+	level.prechosen_cards.append(ResourceCardReference.create(ResourceCardReference.CardType.Plant,CharacterRegistry.PlantType.P002SunFlower))
+	Global.game_para=level
+	assert(get_tree().change_scene_to_file("res://scenes/main/MainGame01Front.tscn")==OK)
+	var deadline: int = Time.get_ticks_msec()+20000
+	while Time.get_ticks_msec()<deadline and (not is_instance_valid(Global.main_game) or Global.main_game.main_game_progress!=MainGameManager.E_MainGameProgress.MAIN_GAME):
+		await get_tree().process_frame
+	_game=Global.main_game
+	assert(is_instance_valid(_game) and _game.main_game_progress==MainGameManager.E_MainGameProgress.MAIN_GAME)
+	_report["environment"]={"engine":Engine.get_version_info().string,"gpu":RenderingServer.get_video_adapter_name(),"viewport":str(get_viewport().size),"count":_count,"rotation":_rotation}
+	await _window("empty",120,false)
+	var manager: ZombieManager=_game.zombie_manager
+	var maker=manager.zombie_wave_manager.zombie_wave_create_manager
+	for i: int in _count:
+		var z: Zombie000Base=maker.wave_create_zombie(SPECIES[i%6],i%5,-1,Callable(),false,AdventureZombieTierBinding.new(&"tier5"))
+		assert(is_instance_valid(z))
+		z.global_position.x=800.0+float((i*19)%160)
+		_units.append(z)
+		if i%6==5:
+			await get_tree().process_frame
+	await _frames(65)
+	_reset_positions()
+	_report["topology"]=_inventory()
+	assert(_trees.size()==_count)
+	_report["windows"]={}
+	await _window("full_a",150,false)
+	var order: Array[String]=["tree_off","draw_off","physics_off","scripts_off","tree_draw_off","manual_tree"]
+	# Rotate the disabled modes across repeated processes; normal controls bracket all of them.
+	for i: int in _rotation%order.size():
+		order.append(order.pop_front())
+	for mode: String in order:
+		_reset_positions()
+		_apply(mode)
+		await _window(mode,150,mode=="manual_tree")
+		_apply("full")
+		await _frames(10)
+	_reset_positions()
+	await _window("full_b",150,false)
+	_apply("full")
+	_units.clear()
+	_trees.clear()
+	_scripts.clear()
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _frames(60)
+	await RenderingServer.frame_post_draw
+	assert(not is_instance_valid(_game))
+	_report["released"]={"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"objects":Performance.get_monitor(Performance.OBJECT_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)}
+	var file: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(_report))
+	file.close()
+	print("R5_ROOTCAUSE_PASS count=",_count)
+	get_tree().quit(0)
+
+func _reset_positions() -> void:
+	for i: int in _units.size():
+		assert(is_instance_valid(_units[i]) and not _units[i].is_death)
+		_units[i].global_position.x=800.0+float((i*19)%160)
+
+func _inventory() -> Dictionary:
+	var classes: Dictionary={}
+	var active_scripts: Dictionary={}
+	var libraries: Dictionary={}
+	var tree_modes: Dictionary={}
+	var per_species: Dictionary={}
+	var areas: int=0
+	var monitoring: int=0
+	var monitorable: int=0
+	var visible_sprites: int=0
+	for unit: Zombie000Base in _units:
+		var tree: AnimationTree=unit.get_node("AnimationTree")
+		assert(tree.active)
+		_trees.append(tree)
+		_modes.append(tree.callback_mode_process)
+		tree_modes[str(tree.callback_mode_process)]=int(tree_modes.get(str(tree.callback_mode_process),0))+1
+		var player: AnimationPlayer=unit.get_node("AnimationPlayer")
+		var id: int=int(unit.zombie_type)
+		if not per_species.has(id):
+			var paths: Dictionary={}
+			var walk: Dictionary={}
+			for name: StringName in player.get_animation_list():
+				var clip: Animation=player.get_animation(name)
+				var values: int=0
+				var transforms: int=0
+				var methods: int=0
+				for index: int in clip.get_track_count():
+					var path: NodePath=clip.track_get_path(index)
+					paths[str(path)]=true
+					if clip.track_get_type(index)==Animation.TYPE_VALUE:
+						values+=1
+						if path.get_subname_count()==1 and path.get_subname(0) in [&"position",&"rotation",&"scale",&"skew"]:
+							transforms+=1
+					elif clip.track_get_type(index)==Animation.TYPE_METHOD:
+						methods+=1
+				if String(name).to_lower().contains("walk"):
+					walk[str(name)]={"tracks":clip.get_track_count(),"transform_tracks":transforms,"value_tracks":values,"method_tracks":methods,"duration":clip.length}
+			per_species[id]={"unique_track_paths_in_library":paths.size(),"walk_clips":walk,"library_animations":player.get_animation_list().size()}
+		var descendants: Array[Node]=unit.find_children("*","",true,false)
+		descendants.append(unit)
+		for n: Node in descendants:
+			var kind: String=n.get_class()
+			classes[kind]=int(classes.get(kind,0))+1
+			if n is Sprite2D and n.is_visible_in_tree() and n.texture!=null:
+				visible_sprites+=1
+			if n is Area2D:
+				areas+=1
+				monitoring+=int(n.monitoring)
+				monitorable+=int(n.monitorable)
+			if n.get_script()!=null and (n.is_processing() or n.is_physics_processing()):
+				var script: String=n.get_script().resource_path
+				var entry: Array=active_scripts.get(script,[0,0])
+				entry[0]+=int(n.is_processing())
+				entry[1]+=int(n.is_physics_processing())
+				active_scripts[script]=entry
+				_scripts.append({"node":n,"idle":n.is_processing(),"physics":n.is_physics_processing()})
+	return {"classes":classes,"active_script_callbacks":active_scripts,"tree_modes":tree_modes,"species":per_species,"areas":areas,"monitoring_areas":monitoring,"monitorable_areas":monitorable,"visible_sprites":visible_sprites}
+
+func _apply(mode: String) -> void:
+	var manual: bool=mode in ["tree_off","tree_draw_off","manual_tree"]
+	for i: int in _trees.size():
+		_trees[i].callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if manual else _modes[i]
+	for receipt: Dictionary in _scripts:
+		var n: Node=receipt.node
+		n.set_process(receipt.idle and mode!="scripts_off")
+		n.set_physics_process(receipt.physics and mode!="scripts_off")
+	RenderingServer.render_loop_enabled=mode not in ["draw_off","tree_draw_off"]
+	PhysicsServer2D.set_active(mode!="physics_off")
+
+func _window(label: String,n: int,manual: bool) -> void:
+	await _frames(15)
+	var start_steps: int=Engine.get_physics_frames()
+	var start: int=Time.get_ticks_usec()
+	var prev: int=start
+	var wall: Array[float]=[]
+	var direct: Array[float]=[]
+	for i: int in n:
+		await get_tree().process_frame
+		var now: int=Time.get_ticks_usec()
+		wall.append(float(now-prev)/1000.0)
+		prev=now
+		if manual:
+			var began: int=Time.get_ticks_usec()
+			for tree: AnimationTree in _trees:
+				tree.advance(1.0/60.0)
+			direct.append(float(Time.get_ticks_usec()-began)/1000.0)
+	# Outside the time window only: inventory and engine counters.
+	wall.sort()
+	direct.sort()
+	var row: Dictionary={"p50_ms":wall[n/2],"p95_ms":wall[ceili(n*0.95)-1],"p99_ms":wall[ceili(n*0.99)-1],"frames":n,"physics_steps":Engine.get_physics_frames()-start_steps,"draw_calls":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"collision_pairs":Performance.get_monitor(Performance.PHYSICS_2D_COLLISION_PAIRS)}
+	if manual:
+		row["manual_advance_p50_ms"]=direct[n/2]
+		row["manual_advance_p95_ms"]=direct[ceili(n*0.95)-1]
+	if _units.is_empty():
+		_report["empty"]=row
+	else:
+		assert(_game.zombie_manager.curr_zombie_num==_count)
+		_report["windows"][label]=row
+	print("ROOT_WINDOW ",label," ",JSON.stringify(row))

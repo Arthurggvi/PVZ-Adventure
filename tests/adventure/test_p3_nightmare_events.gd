@@ -1,28 +1,36 @@
 ## 噩梦续战：用测试遭遇验证突袭、冷却修饰和 Boss 的独立援军实战。
 extends "res://tests/adventure/test_island_flow.gd"
 
+## 在隔离草坪首胜中操作现有剧情面板，等待对应持久收据。
+const FirstVictory := preload("res://tests/support/lawn_first_victory.gd")
+
 func _run() -> void:
 	assert(OS.get_user_data_dir().contains("p3-nightmare-test"))
-	get_tree().change_scene_to_file("res://scenes/main/01StartMenuCoastal.tscn")
-	await _frames()
+	# 冒险使用正式档案和地图入场事务；当前海滨菜单的档案面板按需创建。
 	Global.save_service.stop_autosave()
-	var username := "p3-nightmare-%d" % Time.get_ticks_usec()
-	var user: User = get_tree().current_scene.user
-	user.panel_create_new_user.line_edit.text = username
-	user.panel_create_new_user.button_ok.pressed.emit()
-	_select_user(username)
-	await _enter_island_from_menu()
-	await _frames()
-	var map: Control = get_tree().current_scene
-	map.canvas.get_node("Intro")._finish()
-	await _frames()
-	assert(AdventureSession.progress.intro_completed)
-	# 续战测试的钥匙由测试档预置，正式关卡奖励不发放。
+	var username := "p3-nightmare-%d" % Time.get_ticks_usec() # 隔离测试只使用本次档案。
+	assert(Global.user_manager.add_user(username).is_empty())
+	assert(Global.user_manager.set_current_user(username) and Global.reload_session_for_current_user())
+	assert(AdventureSession.prepare_adventure() and AdventureSession.complete_intro())
+	var state: AdventureState = Global.global_game_state.adventure_state # 此用例单独验证波次和续战。
+	state.tutorial_steps["character_skill_desktop"] = true
+	state.tutorial_steps["character_skill_mobile"] = true
 	assert(Global.adventure_inventory.add_item("lawn_nightmare_key", 1))
-	map._select_stage(1)
+	assert(get_tree().change_scene_to_file(AdventureSession.MAP_SCENE) == OK)
+	await get_tree().scene_changed
+	await _frames()
+	assert(AdventureSession.enter_stage(1, StagePhaseDefinition.Kind.NORMAL, get_tree().current_scene.get_node("SceneTransition")))
+	await get_tree().scene_changed
+	await _frames()
+	var battle: MainGameManager = Global.main_game # 切场完成后，会话才持有本次噩梦配置。
 	_add_test_encounters()
-	await _wait_battle()
-	var battle: MainGameManager = Global.main_game
+	while not battle.card_manager.is_norm_appeared:
+		await get_tree().process_frame
+	var chooser: CardSlotNorm = battle.card_manager.card_slot_norm # 经实际选卡按钮启用本局卡组。
+	chooser._on_re_card_button_pressed()
+	chooser._on_texture_button_pressed()
+	while battle.main_game_progress != MainGameManager.E_MainGameProgress.MAIN_GAME:
+		await get_tree().process_frame
 	assert(AdventureSession.active_phase_kind == StagePhaseDefinition.Kind.NORMAL)
 	# 通过真实自然波次和清怪接口推进普通清场，再使用预置钥匙续战。
 	Engine.time_scale = 6.0
@@ -34,13 +42,16 @@ func _run() -> void:
 		await get_tree().create_timer(0.2, true, false, true).timeout
 	assert(AdventureSession.challenge_state == AdventureSession.ChallengeState.NORMAL_COMPLETE)
 	assert(Global.adventure_inventory.get_item_count("lawn_nightmare_key") == 1)
+	assert(await FirstVictory.read_home_opening(battle.adventure_continuation))
 	var offer_deadline: int = Time.get_ticks_msec() + 5000 # 续战弹窗在首通钱币落稳后挂载。
 	while battle.adventure_continuation.dialog == null and Time.get_ticks_msec() < offer_deadline:
 		await get_tree().process_frame
 	assert(battle.adventure_continuation.dialog != null)
 	Engine.time_scale = 1.0
-	battle.adventure_continuation.dialog.confirmed.emit(1)
-	await _frames()
+	battle.adventure_continuation.dialog._confirm_button.pressed.emit()
+	var enter_deadline := Time.get_ticks_msec() + 15000 # 等待按钮收起、阶段提交和暂停释放。
+	while Time.get_ticks_msec() < enter_deadline and (AdventureSession.active_phase_kind != StagePhaseDefinition.Kind.NIGHTMARE or get_tree().paused):
+		await get_tree().process_frame
 	assert(AdventureSession.active_phase_kind == StagePhaseDefinition.Kind.NIGHTMARE)
 	assert(AdventureSession.challenge_state == AdventureSession.ChallengeState.NIGHTMARE_ACTIVE)
 	assert(Global.adventure_inventory.get_item_count("lawn_nightmare_key") == 0)
@@ -77,13 +88,19 @@ func _run() -> void:
 	assert(not AdventureSession.settle_victory())
 	Engine.time_scale = 12.0
 	var final_wave_deadline: int = Time.get_ticks_msec() + 70000
-	while waves.curr_wave < waves.max_wave - 1 and Time.get_ticks_msec() < final_wave_deadline:
+	while (waves.curr_wave < waves.max_wave - 1 or not zombies.is_end_wave) and Time.get_ticks_msec() < final_wave_deadline:
 		if zombies.curr_zombie_num > 0:
 			zombies.death_all_zombie()
 		await get_tree().create_timer(0.15, true, false, true).timeout
 	Engine.time_scale = 1.0
 	assert(waves.curr_wave == waves.max_wave - 1)
 	assert(zombies.is_end_wave)
+	# 营地模板使用 WAVE_CLEARED；最后一波已经生成时仍需真正清掉末波敌人。
+	assert(runtime.phase.boss_encounters[0].timing == BossEncounterDefinition.Timing.WAVE_CLEARED)
+	while Time.get_ticks_msec() < final_wave_deadline and not is_instance_valid(runtime.boss_runtime):
+		if zombies.curr_zombie_num > 0:
+			zombies.death_all_zombie()
+		await get_tree().process_frame
 	var encounter: AdventureBossEncounter = runtime.boss_runtime
 	assert(encounter != null and encounter.active)
 	assert(waves.is_advancement_suspended)
@@ -129,7 +146,7 @@ func _add_test_encounters() -> void:
 		AdventureSession.active_stage, StagePhaseDefinition.Kind.NIGHTMARE) # 本局独立的噩梦资源。
 	var boss_phase: StagePhaseDefinition = AdventureStageCatalog.find_phase(
 		AdventureStageCatalog.load_stage(2), StagePhaseDefinition.Kind.NIGHTMARE) # 地区模板提供 Boss 召唤参数。
-	var boss: BossEncounterDefinition = boss_phase.boss_encounters[0] # 将测试 Boss 配置在本局末波。
+	var boss := boss_phase.boss_encounters[0].duplicate(true) as BossEncounterDefinition # 将测试 Boss 配置在本局末波。
 	boss.wave = phase.wave_profile.wave_count
 	phase.boss_encounters.append(boss)
 	var horde := StageEventDefinition.new() # 在第二波模拟原突袭事件。

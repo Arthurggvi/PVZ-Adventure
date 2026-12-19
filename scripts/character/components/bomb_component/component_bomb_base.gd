@@ -33,6 +33,8 @@ func boss_blast_damage_cap() -> int:
 @export var is_auto_bomb_in_death:bool = true
 ## 已经爆炸过，植物死亡时检测是否爆炸过，若没有且死亡时爆炸，则爆炸
 var is_bomb:= false
+## 声明物理触发型引信；真实触点只能在独立接触许可下执行。
+var contact_triggered: bool = false
 @export_group("攻击范围")
 ## 可以攻击的敌人状态
 @export_flags("1 正常", "2 悬浮", "4 地刺", "8 低矮") var can_attack_plant_status:int = 15
@@ -44,21 +46,49 @@ var is_bomb:= false
 
 ## 爆炸一次信号,毁灭菇使用
 signal signal_bomb_once
+## 即时引信开始处理真实目标时发出，和 [signal signal_bomb_once] 配对供现场记录实际命中。
+## 暂存中的引信没有在此帧结算目标，因此不发出本信号。
+signal blast_resolution_started
 
 ## 死亡时判断是否爆炸过
 func judge_death_bomb():
 	if is_enabling and not is_bomb and is_auto_bomb_in_death:
 		bomb_once()
 
-## 爆炸一次
-func bomb_once():
-	## 可以爆炸并且还没爆炸
-	if is_enabling and not is_bomb:
-		is_bomb = true
-		_play_bome_sfx()
-		_start_bomb_fx()
-		_bomb_all_enemy()
-		signal_bomb_once.emit()
+## 原生植物引信的冻结快照；具体炸弹声明自己的原生/转职结算契约。
+func capture_phase_blast() -> PhaseBlastTask:
+	return null
+
+## 提交或立即执行一次爆炸，成功才消费引信。失败绝不报告已引爆。
+func bomb_once() -> bool:
+	if not is_enabling or is_bomb:
+		return false
+	if owner is Plant000Base and is_instance_valid(owner.battle_phase_policy):
+		var policy: BattlePhasePolicy = owner.battle_phase_policy
+		if contact_triggered:
+			if not policy.allows_contact_execution(owner):
+				return false
+		elif not owner.phase_allows_attack():
+			return false # 未承诺的主动引信不得从迷雾植物产生新攻击。
+		if not policy.allows_attack_execution():
+			var task: PhaseBlastTask = capture_phase_blast()
+			if task == null:
+				return false
+			if not policy.store_committed_attack(task):
+				task.discard() # 拒绝提交仅释放准备的独立执行器，不删除原株视觉。
+				return false
+			is_bomb = true
+			task.detach_visual()
+			signal_bomb_once.emit()
+			return true
+	is_bomb = true
+	_play_bome_sfx()
+	_start_bomb_fx()
+	if blast_resolution_started.has_connections():
+		blast_resolution_started.emit()
+	_bomb_all_enemy()
+	signal_bomb_once.emit()
+	return true
 
 ## 播放音效
 func _play_bome_sfx():

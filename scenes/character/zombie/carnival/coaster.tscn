@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_019_pogo.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/carnival/coaster.gd" id="variant"]
+
+[node name="ZombieCarnivalUnicycle" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 53
+variant_base_type = 19
+variant_health_factor = 1.5
+
+[node name="MoveComponent" parent="."]
+ori_speed = 42.0

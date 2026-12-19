@@ -1,0 +1,103 @@
+{
+  "feet": [
+    205,
+    592
+  ],
+  "visible_height": 580,
+  "size": [
+    400,
+    600
+  ],
+  "parts": {
+    "open_left_upper": {
+      "file": "open_left_upper.png",
+      "origin": [
+        56.25,
+        144.375
+      ],
+      "size": [
+        46.875,
+        55.625
+      ],
+      "pivot": [
+        100,
+        168
+      ]
+    },
+    "open_left_fore": {
+      "file": "open_left_fore.png",
+      "origin": [
+        0.0,
+        128.75
+      ],
+      "size": [
+        72.5,
+        70.625
+      ],
+      "pivot": [
+        65,
+        174
+      ]
+    },
+    "open_right_upper": {
+      "file": "open_right_upper.png",
+      "origin": [
+        217.5,
+        79.375
+      ],
+      "size": [
+        73.125,
+        106.25
+      ],
+      "pivot": [
+        239,
+        143
+      ]
+    },
+    "open_right_fore": {
+      "file": "open_right_fore.png",
+      "origin": [
+        260.625,
+        67.5
+      ],
+      "size": [
+        127.5,
+        115.625
+      ],
+      "pivot": [
+        275,
+        155
+      ]
+    },
+    "command_right_upper": {
+      "file": "command_right_upper.png",
+      "origin": [
+        169.375,
+        0.0
+      ],
+      "size": [
+        131.25,
+        176.875
+      ],
+      "pivot": [
+        240,
+        133
+      ]
+    },
+    "command_right_fore": {
+      "file": "command_right_fore.png",
+      "origin": [
+        273.125,
+        53.125
+      ],
+      "size": [
+        115.0,
+        94.375
+      ],
+      "pivot": [
+        286,
+        119
+      ]
+    }
+  }
+}

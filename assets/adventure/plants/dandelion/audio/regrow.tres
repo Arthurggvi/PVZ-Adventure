@@ -1,0 +1,33 @@
+[gd_resource type="AudioStreamSynchronized" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_1_1.ogg" id="1_1"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_1_2.ogg" id="1_2"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_1_3.ogg" id="1_3"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_1_4.ogg" id="1_4"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_1_5.ogg" id="1_5"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_2_1.ogg" id="2_1"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_2_2.ogg" id="2_2"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/regrow_2_3.ogg" id="2_3"]
+
+[sub_resource type="AudioStreamRandomizer" id="Layer1"]
+playback_mode = 0
+streams_count = 5
+stream_0/stream = ExtResource("1_1")
+stream_1/stream = ExtResource("1_2")
+stream_2/stream = ExtResource("1_3")
+stream_3/stream = ExtResource("1_4")
+stream_4/stream = ExtResource("1_5")
+
+[sub_resource type="AudioStreamRandomizer" id="Layer2"]
+playback_mode = 0
+streams_count = 3
+stream_0/stream = ExtResource("2_1")
+stream_1/stream = ExtResource("2_2")
+stream_2/stream = ExtResource("2_3")
+
+[resource]
+stream_count = 2
+stream_0/stream = SubResource("Layer1")
+stream_0/volume = 0.0
+stream_1/stream = SubResource("Layer2")
+stream_1/volume = 0.0

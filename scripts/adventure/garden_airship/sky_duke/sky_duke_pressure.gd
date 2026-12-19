@@ -10,6 +10,7 @@ const MAX_BURSTS := 4
 var _seconds: float = 0.0
 ## 局内风在此帧的世界速度，单位为像素每秒。
 var _wind := Vector2.ZERO
+var _had_active := false
 ## 可复用的爆压槽位，常驻无节点或材质分配。
 var _bursts: Array[Geometry.Burst] = []
 
@@ -34,11 +35,13 @@ func start(kind: StringName, phase: int, origin: Vector2, axis: Vector2, born: f
 	slot.axis = axis.normalized()
 	slot.born = born
 	slot.duration = 0.84 if kind == &"teleport_out" else (0.77 if kind == &"pressure" else 1.12)
-	slot.light = Color("ffd9df") if phase >= 2 else Color("dbf8ff")
-	slot.edge = Color("ac233e") if phase >= 2 else Color("32658d")
+	slot.warm = phase >= 2
+	slot.light = Color("ffd9df") if slot.warm else Color("dbf8ff")
+	slot.edge = Color("ac233e") if slot.warm else Color("32658d")
 	slot.variation = float(posmod(seed_value, 997)) * 0.17
 	slot.power = clampf(power, 0.0, 1.0)
-	slot.sparks = (28 if phase >= 2 else 12) if not reduced else (15 if phase >= 2 else 7)
+	slot.sparks = (28 if slot.warm else 12) if not reduced else (15 if slot.warm else 7)
+	_had_active = true
 	queue_redraw()
 	return true
 
@@ -47,10 +50,15 @@ func start(kind: StringName, phase: int, origin: Vector2, axis: Vector2, born: f
 func update_frame(seconds: float, wind_world: Vector2) -> void:
 	_seconds = seconds
 	_wind = wind_world
+	var active := false
 	for slot: Geometry.Burst in _bursts: # 只迭代固定四个槽。
 		if seconds - slot.born >= slot.duration:
 			slot.born = INF
-	queue_redraw()
+		active = active or is_finite(slot.born)
+	# Idle pressure has no draw commands; clear only on the active-to-idle edge.
+	if active or _had_active:
+		queue_redraw()
+	_had_active = active
 
 
 ## 返回仍保留的可见爆压数量，供关卡回收和验收采样。
@@ -65,6 +73,7 @@ func active_count() -> int:
 func clear() -> void:
 	for slot: Geometry.Burst in _bursts: # 重用已预留对象，无需重建池。
 		slot.born = INF
+	_had_active = false
 	queue_redraw()
 
 

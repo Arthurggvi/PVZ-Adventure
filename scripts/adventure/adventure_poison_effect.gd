@@ -8,5 +8,10 @@ const NODE_NAME: StringName = &"AdventurePoisonEffect"
 ## 为 [param target] 授予 [param duration] 秒中毒；[param on_kill] 保留最新毒源的真实击杀回调。
 ## 返回是否接受请求；重施延长时长但不推迟下一跳。
 static func apply_to(target: Character000Base, duration: float,
-		on_kill: Callable = Callable()) -> bool:
-	return AdventurePeriodicDamageEffect.grant(target, duration, on_kill, NODE_NAME, AdventurePoisonEffect)
+		on_kill: Callable = Callable(), source: Dictionary = {}) -> bool:
+	return AdventurePeriodicDamageEffect.grant(target, duration, on_kill, NODE_NAME, AdventurePoisonEffect, false, source)
+
+
+## [param max_hp] 为目标本体生命上限；高血量单位每跳基础伤害最多40，来源倍率与承伤修正仍正常结算。
+func _base_tick_damage(max_hp: int) -> int:
+	return mini(STANDARD_DOT_TICK_CAP, super(max_hp))

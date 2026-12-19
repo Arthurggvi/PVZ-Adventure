@@ -1,0 +1,22 @@
+[
+  {
+    "objclass": "PlantType",
+    "aliases": [
+      "goldbloom"
+    ],
+    "objdata": {
+      "TypeName": "goldbloom",
+      "PlantFramework": "PlantGoldbloom",
+      "PlantResourceGroups": [
+        "PlantGoldbloom",
+        "PlantGoldbloomAudio"
+      ],
+      "Properties": "RTID(GoldbloomDefault@PlantProperties)",
+      "AnimRigClass": "PlantAnimRig_Goldbloom",
+      "PopAnim": "POPANIM_PLANT_GOLDBLOOM",
+      "SeedChooserBigScale": 1.2,
+      "SeedChooserBigVerticalOffset": 0.5,
+      "AlmanacBackdropName": "homeless"
+    }
+  }
+]

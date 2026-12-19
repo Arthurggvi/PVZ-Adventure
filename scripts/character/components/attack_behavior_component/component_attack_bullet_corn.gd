@@ -67,17 +67,44 @@ func attack_end() -> void:
 	_ready_volleys = 0
 
 ## 只在已经回收甩篮、确有目标和冷却额度时启动一轮动作。
+## 空袭扩展的是玉米粒能力，不是黄油的投掷距离。
+const AIR_BUTTER: int = 1
+const AIR_KERNEL: int = 2
+var air_raid_enabled: bool = false
+var air_payloads: Callable
+var _local_target_at_windup: bool = true
+var _raid_available_at_windup: bool = true
+
+func can_throw_butter() -> bool:
+	return not air_raid_enabled or _local_target_at_windup
+
 func _begin_ready_swing() -> void:
 	if _swing_active or _ready_volleys == 0 or not is_attack_res or _owner_speed_product <= 0.0 \
 			or not is_instance_valid(owner) or owner.is_death or not is_inside_tree():
 		return
-	var target: Character000Base = _choose_pult_target() # 沿用原生瞄准或黄油日的三行入口。
-	if not is_instance_valid(target):
+	var blind: bool=phase_charges_unbound() # 学校原生装填不读取迷雾目标。
+	var target: Character000Base=null if blind else _choose_pult_target()
+	if not blind and not is_instance_valid(target):
 		_ready_volleys = 0
 		return
+	_local_target_at_windup=blind or not air_raid_enabled
+	_raid_available_at_windup=blind or not air_raid_enabled
+	if not blind and air_raid_enabled and air_payloads.is_valid():
+		var mask: int = int(air_payloads.call(target))
+		_local_target_at_windup = (mask & AIR_BUTTER) != 0
+		_raid_available_at_windup = (mask & AIR_KERNEL) != 0
+		# 目标优先级仍偏向本行黄油；空袭是全场独立载荷，不要求与黄油锁同一个敌人。
+		if not _raid_available_at_windup:
+			for candidate: Character000Base in detect_component.active_candidates():
+				if (int(air_payloads.call(candidate)) & AIR_KERNEL) != 0:
+					_raid_available_at_windup = true
+					break
+		if not _local_target_at_windup and not _raid_available_at_windup:
+			_ready_volleys = 0
+			return
 	last_target_enemy = target
-	last_target_enemy_global_pos = target.hurt_box_component.global_position
-	_aimed_lane = target.lane if target.lane >= 0 else owner.lane
+	last_target_enemy_global_pos=target.hurt_box_component.global_position if is_instance_valid(target) else owner.global_position
+	_aimed_lane=target.lane if is_instance_valid(target) and target.lane>=0 else owner.lane
 	_ready_volleys -= 1
 	_swing_active = true
 	_released = false
@@ -97,6 +124,9 @@ func _finish_swing(animation_name: StringName) -> void:
 
 ## 原生装填帧选择可见弹药，其他到期轮次仍独立抽取各自的原版弹种。
 func random_choose_butter_or_corn() -> void:
+	if external_payload_visual:
+		sprite_2d_butter_in_body.visible = false
+		return # 外部取弹策略决定真实弹种，不额外消耗原生随机数。
 	attack_bullet_type = _roll_native_payload()
 	var butter: bool = attack_bullet_type == BulletRegistry.BulletType.Bullet011Butter # 篮中只表现当前装填结果。
 	sprite_2d_butter_in_body.visible = butter
@@ -105,7 +135,9 @@ func random_choose_butter_or_corn() -> void:
 
 ## 每个原生普通轮次独立抽取黄油，绿色食品已将概率降为零。
 func _roll_native_payload() -> BulletRegistry.BulletType:
-	return BulletRegistry.BulletType.Bullet011Butter if randf() < p_butter else BulletRegistry.BulletType.Bullet010Corn
+	if air_raid_enabled and not _raid_available_at_windup and can_throw_butter():
+		return BulletRegistry.BulletType.Bullet011Butter
+	return BulletRegistry.BulletType.Bullet011Butter if can_throw_butter() and randf() < p_butter else BulletRegistry.BulletType.Bullet010Corn
 
 ## 原生离手帧先固定篮中弹体的真实中心，再兑现已经到期的炮弹轮次。
 func _shoot_bullet() -> void:

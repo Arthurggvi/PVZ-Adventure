@@ -4,6 +4,14 @@ class_name PlantPlacementUseContext
 
 ## 效果族到已消费的实体身份；列种植与范围重叠共用同一集合。
 var _claimed: Dictionary[StringName, Dictionary] = {}
+## Exact card instance for delayed effects; never a card from another battle.
+var _source_card: WeakRef
+
+func bind_source_card(card: Card) -> void:
+	_source_card = weakref(card)
+
+func source_card() -> Card:
+	return _source_card.get_ref() as Card if _source_card != null else null
 ## 地格实例身份到首次死亡记录；必须保存 null，不能在付血后改认新死者。
 var _death_records: Dictionary[int, PlantDeathRecord] = {}
 ## 已整体冻结的空间，确保同杯造成的跨格死亡也不会成为后来中心格的新目标。

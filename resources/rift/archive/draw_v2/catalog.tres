@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="RiftBuildCatalog" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/build/rift_build_catalog.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/rift/archive/draw_v2/affix_catalog.tres" id="2"]
+
+[ext_resource type="Resource" path="res://resources/rift/archive/draw_v2/ammunition_catalog.tres" id="3"]
+
+[ext_resource type="Resource" path="res://resources/rift/archive/draw_v2/loot_default.tres" id="4"]
+
+[ext_resource type="Resource" path="res://resources/rift/build/enemy_threat_catalog.tres" id="5"]
+
+[ext_resource type="Resource" path="res://resources/rift/build/enemy_affix_catalog.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+enemy_affixes = ExtResource("6")
+enemy_threat = ExtResource("5")
+loot = ExtResource("4")
+ammunition = ExtResource("3")
+bases = {
+"pea": {"intrinsic_score": 30, "drop_weight": 100, "name": "豌豆射手", "species": 1, "capacity": 2, "trajectory": "linear", "emission_sites": [0]},
+"starfruit": {"intrinsic_score": 38, "drop_weight": 100, "name": "杨桃", "species": 30, "capacity": 3, "trajectory": "linear", "emission_sites": [0, 1, 2, 3, 4]},
+"cactus": {"intrinsic_score": 36, "drop_weight": 100, "name": "仙人掌", "species": 27, "capacity": 3, "pierce": true, "trajectory": "linear", "emission_sites": [0]},
+"tallnut": {"intrinsic_score": 36, "drop_weight": 100, "name": "高坚果", "species": 24, "capacity": 3},
+"pea_dual": {"intrinsic_score": 34, "drop_weight": 100, "name": "双发射手", "species": 8, "capacity": 3, "trajectory": "linear", "emission_sites": [0, 0], "release_groups": {"0": [[0], [1]]}},
+"jalapeno": {"intrinsic_score": 34, "drop_weight": 100, "name": "火爆辣椒", "species": 21, "capacity": 2, "ash": true},
+"lob_probe": {"intrinsic_score": 32, "drop_weight": 100, "name": "卷心菜投手", "species": 33, "capacity": 2, "trajectory": "lob", "emission_sites": [0]},
+"puff_probe": {"intrinsic_score": 26, "drop_weight": 100, "name": "小喷菇", "species": 9, "capacity": 0, "trajectory": "linear", "emission_sites": [0], "range_bonus_cells": 1},
+"gatling": {"intrinsic_score":40,"drop_weight":100,"name":"机枪射手","species":41,"capacity":5,"trajectory":"linear","emission_sites":[0,0,0,0],"release_groups":{"0":[[0],[1],[2],[3]]}},
+"threepeater": {"intrinsic_score":38,"drop_weight":100,"name":"三线射手","species":19,"capacity":4,"trajectory":"linear","emission_sites":[0,1,2],"topology":"lanes"},
+"split_pea": {"intrinsic_score":30,"drop_weight":100,"name":"裂荚射手","species":29,"capacity":2,"trajectory":"linear","emission_sites":[0,1,1],"release_groups":{"0":[[0]],"1":[[1,2]]}},
+"fume": {"intrinsic_score":36,"drop_weight":100,"name":"大喷菇","species":11,"capacity":3,"trajectory":"linear","emission_sites":[0],"pierce":true,"armor_mode":2,"range_cells":3.5},
+"scaredy": {"intrinsic_score":34,"drop_weight":100,"name":"胆小菇","species":14,"capacity":1,"trajectory":"linear","emission_sites":[0],"attack_interval":0.9},
+"corn_pult": {"intrinsic_score":35,"drop_weight":100,"name":"玉米投手","species":35,"capacity":3,"trajectory":"lob","emission_sites":[0],"attack_interval":2},
+"melon_pult": {"intrinsic_score":38,"drop_weight":100,"name":"西瓜投手","species":40,"capacity":3,"trajectory":"lob","emission_sites":[0],"attack_interval":4,"damage_factor":2},
+"cattail": {"intrinsic_score":40,"drop_weight":100,"name":"香蒲","species":44,"capacity":5,"trajectory":"linear","emission_sites":[0],"topology":"tracking"},
+"bloomerang": {"intrinsic_score":40,"drop_weight":100,"name":"回旋镖射手","species":51,"capacity":4,"trajectory":"linear","emission_sites":[0],"topology":"returning","pierce":true,"attack_interval":2.9},
+"wallnut": {"intrinsic_score":26,"drop_weight":100,"name":"坚果","species":4,"capacity":2},
+"chomper": {"intrinsic_score":44,"drop_weight":100,"name":"大嘴花","species":7,"capacity":5,"native_damage":1800,"native_interval":5},
+"spikerock": {"intrinsic_score":36,"drop_weight":100,"name":"地刺王","species":47,"capacity":2,"native_damage":60,"native_interval":0.5},
+"garlic": {"intrinsic_score":36,"drop_weight":100,"name":"大蒜","species":37,"capacity":2},
+"magnet": {"intrinsic_score":40,"drop_weight":100,"name":"磁力菇","species":32,"capacity":3},
+"umbrella": {"intrinsic_score":38,"drop_weight":100,"name":"叶子保护伞","species":38,"capacity":2,"utility":{"kind":"area_guard","fraction":0.3}},
+"torch": {"intrinsic_score":44,"drop_weight":100,"name":"火炬树桩","species":23,"capacity":3,"utility":{"kind":"torch","fraction":0.5}},
+"plantern": {"intrinsic_score":42,"drop_weight":100,"name":"路灯花","species":26,"capacity":3,"utility":{"kind":"heal","fraction":0.04}},
+"sunflower": {"intrinsic_score":36,"drop_weight":100,"name":"向日葵","species":2,"capacity":2,"utility":{"kind":"sun","interval":5,"value":10,"cap":60}},
+"sunshroom": {"intrinsic_score":38,"drop_weight":100,"name":"阳光菇","species":10,"capacity":2,"utility":{"kind":"sun","interval":3,"value":5,"cap":80,"maturity":9,"mature_value":12}},
+"cherry": {"intrinsic_score":32,"drop_weight":100,"name":"樱桃炸弹","species":3,"capacity":2,"ash":true,"native_damage":1800,"blast_radius":1},
+"ice": {"intrinsic_score":40,"drop_weight":100,"name":"寒冰菇","species":15,"capacity":3,"ash":true,"freeze_seconds":4},
+"doom": {"intrinsic_score":46,"drop_weight":100,"name":"毁灭菇","species":16,"capacity":5,"ash":true,"native_damage":3600,"blast_radius":2,"permanent_crater":true},
+"squash": {"intrinsic_score":34,"drop_weight":100,"name":"窝瓜","species":18,"capacity":2,"ash":true,"native_damage":3000},
+"hypno": {"intrinsic_score":44,"drop_weight":100,"name":"魅惑菇","species":13,"capacity":4,"ash":true}
+}
+starter_bases = Array[String](["pea", "pea", "pea", "pea", "pea", "starfruit", "cactus", "tallnut", "tallnut", "pea_dual", "jalapeno", "jalapeno", "lob_probe", "pea_dual", "puff_probe", "puff_probe"])
+starter_projectiles = Array[String](["pea","pea","pea","pea","pea","fire_pea","fire_pea","star","spore","ice_pea","pea","pea","cabbage","corn","spike","butter","melon","winter_melon","electric","slime","parasite","sunder","seed","leech","shock"])
+capacity = 36
+affix_catalog = ExtResource("2")
+starter_affixes = {
+"B6": [{"id": "first_shot", "quality": 3}],
+"B10": [{"id": "death_spray", "quality": 0}],
+"P8": [{"id": "freeze_hit", "quality": 0}],
+"P11": [{"id": "lightweight", "quality": 0}],
+"P12": [{"id": "first_shot", "quality": 3}]
+}

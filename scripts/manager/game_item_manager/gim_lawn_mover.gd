@@ -11,11 +11,14 @@ enum E_LawnMoverType{
 }
 
 ## 小推车场景
-const LawnMoverSecneMap = {
-	E_LawnMoverType.LawnMover : preload("res://scenes/item/game_scenes_item/lawn_mover/lawn_mower.tscn"),
-	E_LawnMoverType.PoolCleaner : preload("res://scenes/item/game_scenes_item/lawn_mover/pool_cleaner.tscn"),
-	E_LawnMoverType.RoofCleaner : preload("res://scenes/item/game_scenes_item/lawn_mover/roof_cleaner.tscn")
+const LawnMoverScenePaths = {
+	E_LawnMoverType.LawnMover : "res://scenes/item/game_scenes_item/lawn_mover/lawn_mower.tscn",
+	E_LawnMoverType.PoolCleaner : "res://scenes/item/game_scenes_item/lawn_mover/pool_cleaner.tscn",
+	E_LawnMoverType.RoofCleaner : "res://scenes/item/game_scenes_item/lawn_mover/roof_cleaner.tscn"
 }
+
+## Cache only the mower types instantiated by this battle manager.
+var _mower_scenes: Dictionary[E_LawnMoverType, PackedScene] = {}
 
 @onready var lawn_movers: Node2D = %LawnMovers
 ## 小推车生成的全局x位置
@@ -112,7 +115,9 @@ func lower_spawn_positions(descent: float) -> void:
 func create_lawn_mover(lane:int, lawn_mover_type:E_LawnMoverType, global_pos:Vector2)->LawnMover:
 	if not game_item_manager.game_para.is_lawn_mover:
 		return null
-	var new_lawn_mover:LawnMover = LawnMoverSecneMap[lawn_mover_type].instantiate()
+	if not _mower_scenes.has(lawn_mover_type):
+		_mower_scenes[lawn_mover_type] = load(LawnMoverScenePaths[lawn_mover_type]) as PackedScene
+	var new_lawn_mover:LawnMover = _mower_scenes[lawn_mover_type].instantiate()
 	new_lawn_mover.lane = lane
 	new_lawn_mover.cheat_fixed_enabled = cheat_fixed_enabled
 	new_lawn_mover.started.connect(

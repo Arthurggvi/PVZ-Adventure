@@ -21,6 +21,8 @@ var _lane: int
 var _hit_origin: Vector2
 ## 追爆所用的世界表现中心。
 var _visual_origin: Vector2
+## 首爆冻结的转职色阶，追爆、恶果与余火在母株消失后继续沿用。
+var _promotion_rank: int = 0
 ## 爆心附近的实际网格间距，单位为世界像素。
 var _pitch: Vector2
 ## 原爆炸检测使用的碰撞层掩码。
@@ -73,6 +75,7 @@ func configure(plant: Plant000Base, bomb: BombComponentNorm, uid: String,
 	_lane = plant.lane
 	_hit_origin = collider.global_position
 	_visual_origin = bomb.bomb_effect.global_position
+	_promotion_rank = bomb.bomb_effect.promotion_visual_rank
 	_mask = bomb.area_2d_bomb.collision_mask
 	_death_burst_profiles.clear()
 	_statuses = bomb.can_attack_zombie_status
@@ -127,6 +130,8 @@ func _physics_process(delta: float) -> void:
 	if not _battle_active():
 		queue_free()
 		return
+	if not BattlePhasePolicy.execution_open(_game):
+		return
 	_repeat_left -= delta
 	if _repeat_left > 0.0:
 		return
@@ -167,7 +172,7 @@ func _blast_at(origin: Vector2, lane: int, profile: CombatExplosionProfile,
 		damage: int, ash: bool) -> Array[Character000Base]:
 	# 几何命中和生命结算共用植物爆炸入口。
 	var areas: Array[Area2D] = CombatExplosion.query_areas(_game.get_world_2d().direct_space_state, profile, origin)
-	return CombatExplosion.resolve_plant_blast(areas, lane, profile.lane_radius, _statuses, damage, ash, null, _boss_damage_cap)
+	return CombatExplosion.resolve_plant_blast(areas, lane, profile.lane_radius, _statuses, damage, ash, null, _boss_damage_cap, true)
 
 
 ## 迭代处理 [param casualties] 及恶果新增的击杀。每个身份至多进入一次奖励和死亡爆炸。
@@ -259,7 +264,7 @@ func _ignite_ground(cells: Array[PlantCell]) -> void:
 	var rule: Dictionary = _rules["cherry_combustion"] # 星级修正后的每跳伤害已在首爆冻结。
 	_burn_zone = AdventureCherryBurnZone.new()
 	_burn_zone.ignite(_game, _hit_origin, _lane, _blast, _burn_damage,
-		float(rule.interval), float(rule.duration), cells)
+		float(rule.interval), float(rule.duration), cells, _promotion_rank)
 
 
 ## 在 [param at] 播放原版爆炸表现，[param small] 表示恶果的小型烟团。
@@ -279,6 +284,7 @@ func _show_blast(at: Vector2, small: bool) -> void:
 
 ## 向 [param effect] 注入纯表现快照；[param echo] 区分子母雷的追爆，恶果仍保留小型预算。
 func _configure_visual(effect: BombEffectCherryBomb, echo: bool = false) -> void:
+	effect.promotion_visual_rank = _promotion_rank
 	effect.configure_presentation(_rules, _profile_size(_blast),
 		_profile_size(_shock) if _shock != null else Vector2.ZERO, echo)
 

@@ -42,7 +42,7 @@ func activate(board: BoardGridDefinition) -> void:
 	_update_phase()
 	set_process(true)
 
-## [param delta] 为引擎帧步长；暂停冻结，二倍速不加快云层和闪光。
+## [param delta] 为引擎帧步长；暂停冻结，云层和闪光按实际秒推进。
 func _process(delta: float) -> void:
 	elapsed_seconds += delta / maxf(Engine.time_scale, 0.001)
 	_update_phase()

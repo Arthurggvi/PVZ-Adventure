@@ -34,32 +34,41 @@ func drop_ladder():
 	move_component.update_move_factor(false, MoveComponent.E_MoveFactor.IsAnimGap)
 
 
-## 检测到可以搭梯子的植物,开始搭梯子,
-func start_ladder(plant:Plant000Base):
+## 对 [param plant] 开始搭梯动画，暂停啃食直到动作结算。
+func start_ladder(plant: Plant000Base) -> void:
+	if not Relations.can_target(self, plant):
+		return
 	plant_ladder = plant
 	is_place_ladder = true
 	attack_component.update_is_attack_factors(false, AttackComponentBase.E_IsAttackFactors.Anim)
 	is_fail_ladder = false
 	SoundManager.play_character_SFX(&"ladder_zombie")
 
-## 搭梯子,同时搭梯子动画结束
-func ladder_once():
-	# 动画期间可能被沉默，末端重新验证原生目标资格，不能把普通梯子搭在任意植物上。
-	if not are_tier_skills_active() and is_instance_valid(plant_ladder) \
-			and is_instance_valid(plant_ladder.plant_cell) \
-			and plant_ladder.plant_cell.get_plant_ladder() != plant_ladder:
-		is_fail_ladder = true
-		is_place_ladder = false
-		(attack_component as AttackComponentZombieLadder).is_can_ladder = not is_drop_ladder
-		attack_component.update_is_attack_factors(true, AttackComponentBase.E_IsAttackFactors.Anim)
+## 动画到达放梯帧时复核原目标；只有搭设成功才消耗身上的梯子。
+func ladder_once() -> void:
+	if not is_place_ladder or is_death:
 		return
-	if is_instance_valid(plant_ladder) and not plant_ladder.plant_cell.ladder and not is_drop_ladder:
-		var placed: Ladder = plant_ladder.plant_cell.be_ladder(
-				adventure_tier_id if are_tier_skills_active() else &"", plant_ladder)
-		if is_instance_valid(placed):
-			ladder_placed.emit(plant_ladder, placed)
-		hp_component.apply_unblocked_loss(hp_component.curr_hp_armor2, BulletRegistry.AttackMode.Norm, false, false, false)
+	var attack: AttackComponentZombieLadder = attack_component as AttackComponentZombieLadder # 攻击组件提供当前搭梯资格。
+	var target: Plant000Base = plant_ladder # 保留动画开始时的目标，避免动作末段换挂其他植物。
+	plant_ladder = null
+	is_place_ladder = false
+	var placed: Ladder # 格子成功接纳梯子时才会得到实体。
+	if not is_drop_ladder and Relations.can_target(self, target) and attack.get_plant_can_ladder(target) == target:
+		placed = target.plant_cell.be_ladder(adventure_tier_id if are_tier_skills_active() else &"", target)
+	is_fail_ladder = not is_instance_valid(placed)
+	if is_fail_ladder:
+		attack.is_can_ladder = not is_drop_ladder
 	else:
-		is_fail_ladder = true
+		ladder_placed.emit(target, placed)
+		hp_component.apply_unblocked_loss(hp_component.curr_hp_armor2, BulletRegistry.AttackMode.Norm, false, false, false)
+	attack.update_is_attack_factors(true, AttackComponentBase.E_IsAttackFactors.Anim)
+
+func _on_hypnotized() -> void:
+	super()
+	if is_place_ladder:
+		plant_ladder = null
 		is_place_ladder = false
-	attack_component.update_is_attack_factors(true, AttackComponentBase.E_IsAttackFactors.Anim)
+		is_fail_ladder = true
+		var attack := attack_component as AttackComponentZombieLadder
+		attack.is_can_ladder = not is_drop_ladder
+		attack.update_is_attack_factors(true, AttackComponentBase.E_IsAttackFactors.Anim)

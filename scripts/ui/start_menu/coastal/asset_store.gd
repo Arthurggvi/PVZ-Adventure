@@ -9,6 +9,12 @@ const RELIGHT_ALPHA_SOURCES := {
 var root := ""
 ## 逻辑输入名到原生Texture2D资源的显式映射。
 var catalog: Dictionary = {}
+## 局部纹理的原画像素矩形；制作源缺清单时使用全画布，正式包不读取像素。
+var regions: Dictionary = {}
+## 四组接收光共用单浮点图集的布局；旧原生包及制作源使用空字典。
+var receiver_atlas: Dictionary = {}
+## 权威母图尺寸，原画坐标不随局部资源的物理尺寸改变。
+const CANVAS_SIZE := Vector2i(1672, 941)
 ## 每宿主只加载一次相同贴图；宿主释放时随引用归零。
 var cache: Dictionary = {}
 
@@ -43,6 +49,21 @@ func configure(folder: String) -> void:
 	root=folder.trim_suffix("/")
 	cache.clear()
 	catalog=read_catalog(root)
+	regions.clear()
+	receiver_atlas = {}
+	var region_path: String = root.path_join("config/texture_regions.json") # 与资源包同时离线发布。
+	if not catalog.is_empty() and FileAccess.file_exists(region_path):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(region_path))
+		assert(data is Dictionary and int(data.get("schema_version",0)) in [1, 2])
+		if int(data.schema_version) == 2:
+			receiver_atlas = data.receiver_atlas
+		var dimensions: Array = data.get("canvas",[]) # JSON 数字为浮点，显式转换整数尺寸。
+		assert(dimensions.size()==2 and Vector2i(int(dimensions[0]),int(dimensions[1]))==CANVAS_SIZE)
+		for key: String in data.regions:
+			var values: Array = data.regions[key] # [x,y,w,h] 为整数源像素。
+			var rect := Rect2i(int(values[0]),int(values[1]),int(values[2]),int(values[3]))
+			assert(catalog.has(key) and rect.has_area() and Rect2i(Vector2i.ZERO,CANVAS_SIZE).encloses(rect),key)
+			regions[key] = rect
 	assert(not root.begins_with("res://") or not catalog.is_empty(),"Runtime menu pack missing catalog")
 
 ## [param path] 为逻辑图片路径，返回已缓存Texture2D；无额外颜色转换。
@@ -72,3 +93,40 @@ func floating(path: String, size: Vector2i) -> Texture2D:
 	var result := ImageTexture.create_from_image(image) # 同一纹理供多个材质共享。
 	cache[path]=result
 	return result
+
+## [param material] 的 [param uniform] 对应逻辑资源 [param path]；采样坐标始终是母图UV。
+## 全图制作目录使用单位变换；正式裁切包只传递实际区域及原格式纹理。
+func bind_region(material: ShaderMaterial, uniform: String, path: String) -> void:
+	var key: String = path.trim_prefix(root+"/") # 与发布清单一致的逻辑身份。
+	var rect: Rect2i = regions.get(key,Rect2i(Vector2i.ZERO,CANVAS_SIZE))
+	var image: Texture2D = floating(path,CANVAS_SIZE) if path.ends_with(".rgba32f") else texture(path)
+	assert(image != null and image.get_size() == Vector2(rect.size), key+" region size mismatch")
+	_bind_image_region(material, uniform, image, rect)
+
+## 给 [param material] 的 [param uniform] 绑定原生 [param image]，采样域由原画矩形 [param rect] 决定。
+func _bind_image_region(material: ShaderMaterial, uniform: String, image: Texture2D, rect: Rect2i) -> void:
+	material.set_shader_parameter(uniform,image)
+	var origin: Vector2 = Vector2(rect.position)/Vector2(CANVAS_SIZE) # 原画归一化起点。
+	var span: Vector2 = Vector2(rect.size)/Vector2(CANVAS_SIZE) # 原画归一化跨度。
+	material.set_shader_parameter(uniform+"_region",Vector4(origin.x,origin.y,span.x,span.y))
+
+## 向 [param material] 绑定 [param path] 的四组接收光，旧 RGBA 与新图集共用一个采样器。
+func bind_receiver(material: ShaderMaterial, path: String) -> void:
+	if receiver_atlas.is_empty():
+		material.set_shader_parameter("receiver_source_size",Vector2i.ZERO)
+		bind_region(material,"local_receiver_data",path)
+		return
+	var key := path.trim_prefix(root+"/") # 原生图集仍沿用制作源的逻辑名。
+	var rect: Rect2i = regions[key] # 旧 RGBA 场的母图采样范围，包括原先的 clamp 边界。
+	var image := texture(path) # 物理上只有一个 R32F 图集。
+	var atlas_size: Array = receiver_atlas["size"] # 资源尺寸核对在绑定时进行，不会读回像素。
+	assert(image.get_size() == Vector2(atlas_size[0], atlas_size[1]), key+" atlas size mismatch")
+	_bind_image_region(material,"local_receiver_data",image,rect)
+	material.set_shader_parameter("receiver_source_size",rect.size)
+	var channels: Array = receiver_atlas.channels # RGBA 顺序，每项为旧局部矩形和新图集起点。
+	assert(channels.size() == 4, key)
+	for index: int in channels.size(): # 四组布局只在绑定材质时传一次。
+		var values: Array = channels[index] # [x,y,w,h,dest_x,dest_y] 均以整数像素计量。
+		var suffix := str(index) # 着色器为每个通道公开定名的整数 uniform。
+		material.set_shader_parameter("receiver_rect_"+suffix,Vector4i(int(values[0]),int(values[1]),int(values[2]),int(values[3])))
+		material.set_shader_parameter("receiver_origin_"+suffix,Vector2i(int(values[4]),int(values[5])))

@@ -23,12 +23,10 @@ var _terrain_depth: float
 
 ## 当前冰道行
 var lane :int
-## 当前行植物格子(植物格子顺序为从左到右)
-var curr_lane_plant_cells : Array
-## 植物格子到达的位置即算覆盖该格子(覆盖格子1/3的位置)
-var x_plant_cell_target:Array[float]
-## 当前覆盖的格子索引(从size()到0,倒序)
-var curr_i_plant_cell := 0
+## 冰道的唯一覆盖状态由实时行查询及有界增量索引负责。
+const Coverage = preload("res://scripts/main_game_item/ice_road_coverage.gd")
+var _board: BoardRuntime
+var _coverage: Coverage
 ## 冰道最左边x值
 var left_x:float
 
@@ -39,21 +37,21 @@ signal signal_ice_road_disappear
 func ice_road_init(curr_lane: int) -> void:
 	self.lane = curr_lane
 	_zombie_manager = Global.main_game.zombie_manager
-	self.curr_lane_plant_cells = Global.main_game.plant_cell_manager.all_plant_cells[lane]
-	# plant_cell 是同行从左到右的种植格，冰面覆盖三分之二处即锁定种植。
-	for plant_cell:PlantCell in self.curr_lane_plant_cells:
-		x_plant_cell_target.append(plant_cell.global_position.x + plant_cell.size.x*2/3)
-	curr_i_plant_cell = x_plant_cell_target.size()
+	_board = _zombie_manager.main_game.board
+	_coverage = Coverage.new(_board,lane)
 	_zombie_manager.all_ice_roads[lane].append(self)
+	_board.combat_geometry_changed.connect(_refresh_coverage)
 	var terrain: MainGameSlope = Global.main_game.main_game_slope # 雪坡和僵尸共用多段高度采样。
-	if is_instance_valid(terrain) and terrain.sample_walking_height and not curr_lane_plant_cells.is_empty():
-		_bind_terrain(terrain)
+	var cells: Array[PlantCell] = _board.row_cells(lane)
+	if is_instance_valid(terrain) and terrain.sample_walking_height and not cells.is_empty():
+		_bind_terrain(terrain,cells.back())
 	left_x = texture_rect.global_position.x
+	_refresh_coverage()
 	extend_to(left_x - texture_rect.size.x * texture_rect.get_global_transform().x.length())
 
 ## [param world_x] 是当前车尾的世界 X 坐标。冰道固定右端并只向左铺设。
 func extend_to(world_x: float) -> void:
-	if world_x >= left_x:
+	if _coverage == null or is_queued_for_deletion() or world_x >= left_x:
 		return
 	left_x = world_x
 	if is_instance_valid(_terrain_slope):
@@ -62,17 +60,16 @@ func extend_to(world_x: float) -> void:
 		texture_rect.size.x = maxf(0.0,
 				(texture_rect.global_position.x - left_x) / texture_rect.get_global_transform().x.length() - TILE_START_OFFSET)
 		ice_cap.global_position = Vector2(left_x, texture_rect.global_position.y)
-	# 一帧跨过多格时逐格登记，直到左端尚未覆盖下一格。
-	while curr_i_plant_cell > 0 and left_x < x_plant_cell_target[curr_i_plant_cell - 1]:
-		curr_i_plant_cell -= 1
-		# plant_cell 是刚被冰道覆盖的地块。
-		var plant_cell:PlantCell = curr_lane_plant_cells[curr_i_plant_cell]
-		plant_cell.add_new_ice_road(self)
+	_coverage.extend(self,left_x)
+
+## 平台跨行、横移及拓扑提交才重新匹配覆盖；静态棋盘沿用增量延伸。
+func _refresh_coverage() -> void:
+	if _coverage != null and not is_queued_for_deletion():
+		_coverage.rebuild(self,left_x,texture_rect.global_position.x)
 
 ## 用本行右端的地格定位冰道。[param terrain] 提供冰道各处的实际高差。
-func _bind_terrain(terrain: MainGameSlope) -> void:
+func _bind_terrain(terrain: MainGameSlope, right_cell: PlantCell) -> void:
 	_terrain_slope = terrain
-	var right_cell: PlantCell = curr_lane_plant_cells.back() # 雪山最右格在平坦高台，可作整行基准。
 	var bounds: Rect2 = right_cell.get_global_rect() # 已随本局地板下沉的世界坐标及实际行高。
 	var center: Vector2 = bounds.get_center() # 冰道居中铺在同一行。
 	_terrain_depth = minf(bounds.size.y, texture_rect.size.y * get_global_transform().y.length())
@@ -123,7 +120,7 @@ func _draw_terrain_strip(texture: Texture2D, start_x: float, end_x: float,
 
 ## 冰道已经进入可种植区域时允许雪橇登场。
 func has_board_ice() -> bool:
-	return not is_queued_for_deletion() and curr_i_plant_cell < x_plant_cell_target.size()
+	return not is_queued_for_deletion() and _coverage != null and _coverage.has_ice()
 
 ## 开始计算消失计时器
 func start_disappear_timer():
@@ -141,7 +138,21 @@ func _on_ice_road_disappear_timer_timeout() -> void:
 	ice_road_disappear()
 
 func ice_road_disappear():
-	if is_instance_valid(_zombie_manager) and lane < _zombie_manager.all_ice_roads.size():
-		_zombie_manager.all_ice_roads[lane].erase(self)
+	if is_queued_for_deletion():
+		return
+	_release_coverage()
 	signal_ice_road_disappear.emit()
 	queue_free()
+
+## 即使由关卡直接清场，也不能留下禁种标记或管理器引用。
+func _exit_tree() -> void:
+	_release_coverage()
+
+func _release_coverage() -> void:
+	if _board != null and _board.combat_geometry_changed.is_connected(_refresh_coverage):
+		_board.combat_geometry_changed.disconnect(_refresh_coverage)
+	if _coverage != null:
+		_coverage.release(self)
+		_coverage = null
+	if is_instance_valid(_zombie_manager) and lane >= 0 and lane < _zombie_manager.all_ice_roads.size():
+		_zombie_manager.all_ice_roads[lane].erase(self)

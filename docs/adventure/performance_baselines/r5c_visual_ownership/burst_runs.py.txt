@@ -1,0 +1,10 @@
+from run_probe import *
+out={}
+for i in range(1,3):
+ for mode in ("native","proxy"):
+  name=f"r5c-burst-{mode}-{i}"
+  rec=run(name,"tools/performance/r5_proxy_lab/burst_probe.tscn",True,"R5C_BURST_COMPLETE",100,[str(w/name/"result.json"),mode])
+  out[name]=rec
+  (w/"burst-status.json").write_text(json.dumps(out,indent=2))
+  if not rec["ok"]:raise RuntimeError(name)
+print("BURST_DONE",flush=True)

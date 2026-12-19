@@ -34,7 +34,7 @@ func ready_norm():
 	cob_cannon_bright_dark()
 
 	charge_cd_timer = Timer.new()
-	charge_cd_timer.wait_time = charge_cd
+	charge_cd_timer.wait_time = charge_cd / character_skill_attack_rate
 	charge_cd_timer.one_shot = false
 	charge_cd_timer.autostart = false
 	add_child(charge_cd_timer)
@@ -77,14 +77,29 @@ func attack_start(target_global_pos:Vector2):
 	is_charge = false
 	charge_cd_timer.start()
 
+## 攻速只改变炮弹充能间隔，保留已经推进的充能比例。
+func refresh_character_skill_attack_rate() -> void:
+	if not is_instance_valid(charge_cd_timer):
+		return
+	var previous: float = charge_cd_timer.wait_time
+	var next: float = charge_cd / character_skill_attack_rate
+	if not charge_cd_timer.is_stopped() and previous > 0.0:
+		charge_cd_timer.start(maxf(0.001, charge_cd_timer.time_left / previous * next))
+	charge_cd_timer.wait_time = next
+
+## 专用玉米炮弹持有原生灰烬爆炸组件，资格由发射者提供。
+func _has_native_ash_attack() -> bool:
+	return true
+
 ## 发射子弹
 func shoot_bullet():
 	is_attack = false
 
 	var bullet_cob_cannon :Bullet016CobCannon =  Global.bullet_registry.get_bullet_scenes(BulletRegistry.BulletType.Bullet016CobCannon).instantiate()
-	bullet_cob_cannon.init_cannon(attack_target_global_pos, battle_damage_multiplier)
+	bullet_cob_cannon.init_cannon(attack_target_global_pos, battle_attack_damage_multiplier())
+	bullet_cob_cannon.configure_source(RepeaterShotContext.from_plant(self))
 	bullet_cob_cannon.position = Global.main_game.bullets.to_local(marker_2d_bullet.global_position)
-	Global.main_game.bullets.add_child(bullet_cob_cannon)
+	ProjectileRuntime.attach(Global.main_game.bullets, bullet_cob_cannon)
 
 	SoundManager.play_character_SFX(&"coblaunch", self, marker_2d_bullet.global_position, 3)
 

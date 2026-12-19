@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/MainGame00Base.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/adventure/haze/battle.gd" id="battle"]
+[ext_resource type="Script" path="res://scripts/adventure/haze/front.gd" id="night"]
+
+[ext_resource type="Script" path="res://scripts/adventure/haze/warning.gd" id="alarm"]
+
+[sub_resource type="RectangleShape2D" id="Door"]
+size = Vector2(40, 665)
+
+[node name="HazeBattle" node_paths=PackedStringArray("phase_presentation") instance=ExtResource("base")]
+script = ExtResource("battle")
+phase_presentation = NodePath("Night")
+
+[node name="Background" parent="CanvasLayerBG" parent_id_path=PackedInt32Array(710587300) index="0" unique_id=518558670]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CollisionShape2D" parent="CanvasLayerBG/Background/Home/Area2DHome" parent_id_path=PackedInt32Array(118183924) index="0" unique_id=2000876210]
+position = Vector2(-85, 305)
+shape = SubResource("Door")
+
+[node name="CanvasLayerCardSlot" parent="." unique_id=1183860696]
+battle_layer = 7
+
+[node name="UIRemindWord" parent="CanvasLayerUI" index="1" unique_id=1779350334]
+script = ExtResource("alarm")
+
+[node name="Night" type="CanvasLayer" parent="."]
+layer = -9
+script = ExtResource("night")

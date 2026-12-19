@@ -28,6 +28,8 @@ var _air_position: Vector2 = Vector2.ZERO
 var _lane: int = -1
 ## 是否为三叶草接管的风推，决定时钟和出屏清场。
 var _wind: bool = false
+## 实际风轨迹到达屏外才兑现其来源，取消或保护伞改道时释放。
+var _wind_exit_callback: Callable
 ## 本次风推的视野右界，其他场景切换后不再沿用。
 var _visible_right: float = INF
 ## 触地后继续持有行动锁，直到落地原帧播放完。
@@ -111,11 +113,13 @@ func _physics_process(delta: float) -> void:
 		finish_life()
 		return
 	_source.body.set_forced_lift(maxf(0.0, _source.global_position.y - _air_position.y))
-	if _elapsed >= _plan.duration:
+	if UmbrellaRepulsion.intercept_air(_source):
+		return
+	if _plan != null and _elapsed >= _plan.duration:
 		_arrive()
 
 ## 三叶草将余程替换成向右 [param cells] 格；保持当前空中脚点，成功返回 true。
-func redirect_wind(cells: int) -> bool:
+func redirect_wind(cells: int, on_exit: Callable = Callable()) -> bool:
 	if not belongs_to_battle() or not is_airborne():
 		return false
 	var replacement: SkiFlightPlan = SkiFlightPlan.for_wind(_source, _game, _air_position,
@@ -125,20 +129,40 @@ func redirect_wind(cells: int) -> bool:
 	_plan = replacement
 	_elapsed = 0.0
 	_wind = true
+	_wind_exit_callback = on_exit
 	var viewport: Viewport = _source.get_viewport() # 记录真实可见右界，非棋盘最右格。
 	_visible_right = (viewport.get_canvas_transform().affine_inverse()
 		* Vector2(viewport.get_visible_rect().size.x, 0.0)).x
 	started.emit(_air_position, _plan.landing_position, true)
 	return true
 
+## 禁止入内明确允许反弹滑雪僵尸；复用唯一的原生轨迹而不创建第二套飞行器。
+func redirect_umbrella(cells: float) -> bool:
+	if not belongs_to_battle() or not is_airborne():
+		return false
+	var replacement: SkiFlightPlan = SkiFlightPlan.for_wind(_source, _game, _air_position,
+		SkiObstacleQuery.cell_width(_source, _game), cells)
+	if replacement == null:
+		return false
+	_plan = replacement
+	_elapsed = 0.0
+	_wind = false
+	_wind_exit_callback = Callable()
+	started.emit(_air_position, _plan.landing_position, false)
+	return true
+
 ## 达到精确终点后恢复地面受击；吹出视野按现有三叶草规则退场。
 func _arrive() -> void:
 	if _wind and AdventureZombieWindGust.is_wind_elimination(true, _source.global_position.x, _visible_right):
+		if _wind_exit_callback.is_valid():
+			_wind_exit_callback.call()
 		_source.character_death_disappear()
 		return
 	_source.hp_component.damage_reduction.set_source(get_instance_id(), 0.0)
 	_source.anim_component.owner_update_speed(_source.speed_factor_product())
 	_plan = null
+	_wind_exit_callback = Callable()
+	UmbrellaRepulsion.clear_air(_source)
 	_landing = true
 	_source.body.set_forced_lift(0.0)
 	_source.curr_be_attack_status = _source.init_be_attack_status
@@ -176,9 +200,11 @@ func _clear_motion() -> void:
 		if is_instance_valid(_source.anim_component):
 			_source.anim_component.owner_update_speed(_source.speed_factor_product())
 	_plan = null
+	UmbrellaRepulsion.clear_air(_source)
 	_landing = false
 	_elapsed = 0.0
 	_wind = false
+	_wind_exit_callback = Callable()
 	_release_locks()
 
 ## 不使用全量启用开关；只归还起跳时确实取得的两个因素。

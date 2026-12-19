@@ -232,12 +232,12 @@ centered = false
 [node name="Marker2DBullet" type="Marker2D" parent="Body/BodyCorrect" index="22"]
 position = Vector2(30, -32)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_sp1kv")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_lqpdm")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
@@ -247,7 +247,7 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 2.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" node_paths=PackedStringArray("sprite_2d_butter_in_body", "markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" node_paths=PackedStringArray("sprite_2d_butter_in_body", "markers_2d_bullet")]
 script = ExtResource("24_t3okm")
 p_butter = 0.25
 sprite_2d_butter_in_body = NodePath("../Body/BodyCorrect/Cornpult_butter")
@@ -261,6 +261,7 @@ script = ExtResource("speed_timer")
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1"]
 script = ExtResource("25_btqik")
 can_attack_zombie_status = 5
+active_scope = 1
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0"]
 position = Vector2(0, -25)

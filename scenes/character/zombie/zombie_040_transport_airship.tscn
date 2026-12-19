@@ -92,7 +92,7 @@ body_change = Array[ExtResource("5_body_change")]([null])
 
 [node name="HpComponent" parent="." index="4"]
 position = Vector2(0, -133)
-max_hp = 3000
+max_hp = 6000
 
 [node name="CharredComponent" parent="." index="5"]
 script = ExtResource("4_charred")

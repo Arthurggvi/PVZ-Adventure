@@ -33,7 +33,7 @@ func _run() -> void:
 	assert(Asset.icon_uri("wonderland.psychedelic_current.terminal_key") ==
 		Asset.icon_uri("wonderland.psychedelic_current.nightmare_key"))
 	assert(ItemRegistry.get_item_definition("wonderland.psychedelic_current.nightmare_key").description ==
-		"致幻洋流普通阶段通关获得，消耗一把进入本局噩梦阶段。")
+		"通关蘑菇森林·噩梦获得。进入本关噩梦阶段时消耗一把。")
 	for id: String in ItemRegistry.ITEMS:
 		assert(not Asset.entry(id).is_empty(), "Missing item art mapping: " + id)
 		assert(not Asset.icon_uri(id).is_empty(), "Missing item icon: " + id)

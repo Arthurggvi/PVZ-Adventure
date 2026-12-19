@@ -1,0 +1,105 @@
+## Actual 60-actor synchronous invalidation burst, including native deaths and effect placement.
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Lease=preload("res://tools/performance/r5_proxy_lab/visual_lease.gd")
+var _battle:=Battle.new()
+var _lease: Node
+var _game: MainGameManager
+var _actors: Array[Zombie000Base]=[]
+var _hits: int=0
+var _deaths: int=0
+var _path: String
+var _rows: Array[Dictionary]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5c-burst"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==2)
+	_path=args[0]
+	var candidate: bool=args[1]=="proxy"
+	_game=await _battle.begin(get_tree())
+	_lease=Lease.new()
+	add_child(_lease)
+	for i: int in 60:
+		var actor: Zombie000Base=_battle.spawn(_game,1 if i%2==0 else 8,&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		actor.hp_component.received_attack.connect(_on_hit)
+		actor.signal_character_death.connect(_on_death)
+		_actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	if candidate:
+		for actor: Zombie000Base in _actors:assert(_lease.acquire(actor))
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),30)
+	get_tree().paused=true
+	await _capture("before")
+	# Use actual damage/control endpoints in a single synchronous game transaction.
+	var started: int=Time.get_ticks_usec()
+	for i: int in _actors.size():
+		var actor: Zombie000Base=_actors[i]
+		match i%6:
+			0:
+				actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false)
+				actor.be_attacked_bullet(20,BulletRegistry.AttackMode.Norm,true,false)
+			1:(actor.hp_component as HpComponentZombie).remove_magnetic_armor(true)
+			2:
+				actor.be_butter(1.0)
+				actor.be_stunned(0.25)
+			3:actor.apply_ice_freeze_control(0.75,0.5)
+			4:actor.be_hypno()
+			5:actor.be_bomb(1000000,true)
+	var elapsed: float=float(Time.get_ticks_usec()-started)/1000.0
+	if candidate:
+		assert(_lease.count()==0 and _lease.receipts.size()==60)
+		assert(_lease.admissions==60 and _lease.invalid==0)
+	await _capture("immediate")
+	get_tree().paused=false
+	for i: int in 120:
+		await get_tree().process_frame
+		if i in [0,4,20,59,119]:
+			get_tree().paused=true
+			await _capture("after_%d"%i)
+			get_tree().paused=false
+	assert(_deaths>=10 and _hits>0)
+	var report: Dictionary={"frames":_rows,"burst_ms":elapsed,"admissions":_lease.admissions,
+		"handoffs":_lease.receipts.size(),"hits":_hits,"deaths":_deaths,"invalid":_lease.invalid}
+	get_tree().current_scene=null
+	_actors.clear();_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	_lease.finish()
+	assert(not is_instance_valid(_game))
+	var file: FileAccess=FileAccess.open(_path,FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(report));file.close()
+	print("R5C_BURST_COMPLETE handoffs=",report.handoffs," ms=",elapsed)
+	get_tree().quit(0)
+
+func _capture(label: String) -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var states: Array=[]
+	for actor: Zombie000Base in _actors:
+		if not is_instance_valid(actor):
+			states.append(null);continue
+		var hp: HpComponentZombie=actor.hp_component
+		states.append([actor.global_position.x,actor.global_position.y,hp.curr_hp,hp.curr_hp_armor1,
+			hp.curr_hp_armor2,hp.bonus_armor,actor.is_death,actor.is_hypno,actor.is_stunned(),actor.is_cold_frozen()])
+	_rows.append({"label":label,"states":states,"hits":_hits,"deaths":_deaths})
+	assert(get_viewport().get_texture().get_image().save_png(_path.get_base_dir().path_join(label+".png"))==OK)
+
+func _on_hit(_damage: int) -> void:
+	_hits+=1
+
+func _on_death() -> void:
+	_deaths+=1

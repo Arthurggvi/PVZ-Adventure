@@ -1,0 +1,39 @@
+时空乱流 · 正式 UI 施工 V2
+日期：2026-11-25
+
+一、范围与权威
+仅改 scripts/rift/ui/production。继续使用 RiftRunScreen / RiftRunView /
+RiftRunRepository / RiftRunFlow，不增加 Autoload、存档结构、数值公式或资源预载。
+所有历史页数据由 history_page 提供，未来房间不预抽、不公开。
+
+二、交付清单
+1. RiftLobbyView：首局/续局/结束后重开/待恢复存档四种入口状态。
+2. RiftLedgerStrip：下局奖励效率、今日已结算局数、累计局数、累计已结算耗时。
+3. RiftHistoryView：每页四局、七列摘要、真实页数、边界禁用；不构造历史卡组。
+4. RiftContractsView：已签试炼、暂时封存及奇遇合同；单独纵向内容区。
+5. RiftRunView：子页独立页脚，仅显示返回；装配成功及仍合法的失败保留背包选择。
+6. RiftInventoryView：局外六卡/战场四卡；查看与提交分离；当前槽位、弹药归属、卸载。
+   RiftInventoryAmmoCard / RiftInventorySocketButton 原生拖放只传当前背包身份与弹药UID。
+   触屏可直接点选后确认，不强制拖拽。最终提交仍由原装配规则和仓库校验。
+7. RiftCardFacts / RiftCardText：从现有目录展示基础伤害、实际容量、原生能力和弹药效果；
+   不预测实际战斗伤害，也不增加第二套数值。
+8. 商店交易入口与标题合并，后期九格一页；铁匠改为四列两行加工入口。
+9. 共享样式短按钮/横向短标签不自动挤压换行；正文保留换行。
+   背包卡最小高度126，避免属性裁切。顶部状态与操作分区。
+10. 战斗HUD仍使用原结算桥与0.75秒提交后快速返回；不引入奖杯、奖励确认或等待动画。
+
+三、验收
+隔离 APPDATA：D:\Dev\PvZ\_review\rift_ui_20261125\v2
+capture3.out / capture3.err：Godot 4.7.2 Compatibility / RTX 5060 Laptop GPU，
+真实1066×600渲染、五次真实结束/重开、历史翻页、续局、构筑浏览不写档、
+显式装备保存、拖放身份隔离、契约页、备战四卡分页，RIFT_UI_V2_PASS。
+lobby.png / history.png / route.png / inventory.png / contracts.png 为引擎实机截图。
+rooms3.out / rooms3.err：六格与九格商店、详情与出售目标、铁匠与升级目标、
+奇遇、等级、试炼、Boss入口、主题、终局布局，RIFT_ROOM_UI_PASS。
+rooms4.out 增补满载六卡基座和弹药布局。
+所有测试存档仅写隔离目录；未重新打包或操作其他未提交改动。
+
+四、边界
+正式插画、卡牌美术、完整拖拽手势实测、手机真机、所有随机事件分支的视觉验收、
+完整真实战斗到胜利/失败的端到端测试尚不在本轮通过范围。
+本轮完成正式页面组织及交互可用性，不宣称最终美术验收。

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p033"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.recipe_p033"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p033"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p035"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.recipe_p035"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p035"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="launch_vine"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.launch_vine"
+rule = 1
+asset_kind = 1
+asset_id = &"launch_vine"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="plant_fiber"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.plant_fiber"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_fiber"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="unsaturated_fat"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.unsaturated_fat"
+rule = 1
+asset_kind = 1
+asset_id = &"unsaturated_fat"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.fertilizer_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.25
+
+[sub_resource type="Resource" id="growth_agent_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.snow_mountains.normal.drops.growth_agent_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.15
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.snow_mountains.normal.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p033"),
+SubResource("recipe_p035"),
+SubResource("launch_vine"),
+SubResource("plant_fiber"),
+SubResource("unsaturated_fat"),
+SubResource("fertilizer_lv3"),
+SubResource("growth_agent_lv3")
+])
+min_material_count = 12
+min_recipe_count = 1
+min_distinct_materials = 3
+weighted_draw_count = 1
+weighted_selection = 1

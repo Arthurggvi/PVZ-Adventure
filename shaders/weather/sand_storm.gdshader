@@ -42,11 +42,15 @@ float grains(vec2 pixel, float scale, float travel) {
     vec2 swept = vec2(pixel.x + travel, pixel.y + pixel.x * 0.075); // 右上至左下的飞行路径。
     vec2 cell = floor(swept / scale); // 独立粒子网格。
     float seed = hash21(cell); // 密度及亮度随机种子。
+    // 整个砂粒网格的密度门禁一致。未入选的网格原覆盖率严格为零，
+    // 无需再计算第二个随机值、砂粒中心、形状距离及软边。
+    if (seed > grain_density * (0.25 + intensity * 0.75)) {
+        return 0.0;
+    }
     vec2 center = vec2(0.2 + seed * 0.6, 0.2 + hash21(cell + 19.7) * 0.6); // 防止粒子被网格裁断。
     vec2 local = (fract(swept / scale) - center) * scale; // 粒子中心像素距离。
     float shape = length(local / vec2(1.7 + seed * 3.6 + gust * 2.0, 0.65 + seed * 0.6)); // 短促砂痕。
-    return (1.0 - smoothstep(0.25, 1.0, shape))
-        * step(seed, grain_density * (0.25 + intensity * 0.75));
+    return 1.0 - smoothstep(0.25, 1.0, shape);
 }
 
 void fragment() {
@@ -70,7 +74,7 @@ void fragment() {
         float sky = 1.0 - smoothstep(0.10, 0.48, uv.y); // 远景天空与栅栏受沙墙吞没。
         float edge = smoothstep(0.68, 1.0, uv.x) * 0.65; // 风沙从右侧土路卷入。
         float density = smoothstep(0.24, 0.78, body); // 留出沙团之间的空隙。
-        tint = mix(shadow_color.rgb, sunlit_color.rgb, smoothstep(0.24, 0.78, body));
+        tint = mix(shadow_color.rgb, sunlit_color.rgb, density);
         alpha = wall_opacity * intensity * (0.10 + storm * 0.9)
             * (0.12 + max(sky, edge) * 0.88) * (0.35 + density * 0.65);
         alpha += intensity * 0.07 * (1.0 - board * 0.5); // 低强度常态也有轻薄暖尘。
@@ -79,10 +83,14 @@ void fragment() {
         float folds = billow(ground_flow + vec2(0.0, sin(uv.x * 8.0 + drift) * 0.6)); // 蜿蜒沙脊。
         float ribbons = smoothstep(0.38, 0.74, folds); // 细沙流之间保持透明。
         float ground = smoothstep(0.17, 0.45, uv.y); // 主要沿地面掠过。
-        float cloud = billow(vec2(uv.x * 6.0 + drift * 2.4, uv.y * 6.0 - clock_seconds * 0.06)); // 近景翻卷尘团。
-        float skirt = pow(abs(uv.y - 0.5) * 2.0, 2.0); // 上下边缘浓、中央薄。
+        float cloud_cover = 0.0; // 普通低强度时原 storm 为零，近景三层噪声不会产生任何贡献。
+        if (storm > 0.0) {
+            float cloud = billow(vec2(uv.x * 6.0 + drift * 2.4, uv.y * 6.0 - clock_seconds * 0.06)); // 近景翻卷尘团。
+            float skirt = pow(abs(uv.y - 0.5) * 2.0, 2.0); // 上下边缘浓、中央薄。
+            cloud_cover = storm * smoothstep(0.25, 0.72, cloud) * (0.55 + skirt * 1.5);
+        }
         alpha = veil_opacity * intensity * (0.55 + gust * 0.45)
-            * (ribbons * ground * 1.8 + storm * smoothstep(0.25, 0.72, cloud) * (0.55 + skirt * 1.5))
+            * (ribbons * ground * 1.8 + cloud_cover)
             * (1.0 - board * 0.55);
         tint = mix(shadow_color.rgb, sunlit_color.rgb, 0.58 + folds * 0.4);
         float grit = grains(pixel, 31.0, wind_travel * 1.7) * 0.42

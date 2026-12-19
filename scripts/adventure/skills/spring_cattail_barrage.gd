@@ -1,4 +1,4 @@
-## 四次双圈仙人掌散射，弹道与 GPU 尖刺使用同一组发射参数。
+## 分级双圈仙人掌散射，弹道与 GPU 尖刺使用同一组发射参数。
 extends Node2D
 
 ## 原生仙人掌尖刺贴图，由整批针弹共享。
@@ -17,8 +17,8 @@ const BURST_GAP: float = 0.43
 const RING_GAP: float = 0.135
 ## 每圈均分十四个方向，内圈旋转半格。
 const NEEDLES_PER_RING: int = 14
-## 每支针可以命中多个不同实例，每次送入普通仙人掌伤害路由的基础伤害。
-const DAMAGE: int = 50
+## 每支针的本次施放等级伤害，由效果资源冻结。
+var _damage: int = 40
 ## 单支针的有限飞行战斗秒数。
 const FLIGHT_SECONDS: float = 1.71
 ## 已飞时间的二次项系数，控制尾段减速，GPU 与碰撞共用。
@@ -78,8 +78,9 @@ var _previous_age: float = 0.0
 var _started: bool = false
 
 ## 入树前冻结 [param battle] 的 [param cells]，用 [param random] 分别旋转两圈并轻微扰动速度。
-func configure(battle: RepeaterShotContext, cells: Array[PlantCell], random: RandomNumberGenerator) -> void:
+func configure(battle: RepeaterShotContext, cells: Array[PlantCell], random: RandomNumberGenerator, damage: int) -> void:
 	_battle = battle
+	_damage = damage
 	for burst_index: int in range(cells.size()): # 以抽中的原顺序保留前后三加一节奏。
 		var burst := Burst.new() # 每个爆点只保留一份棋盘身份和时间。
 		burst.cell = cells[burst_index]
@@ -144,7 +145,7 @@ func _submit_burst(index: int) -> void:
 	var burst: Burst = _bursts[index] # 光效和尖刺引用同一个格心。
 	var last: float = float(index == _bursts.size() - 1) # 末爆暖金色更强，不参与伤害计算。
 	_bloom_batch.multimesh.set_instance_transform_2d(index, Transform2D(0.0, burst.center))
-	_bloom_batch.multimesh.set_instance_custom_data(index, Color(burst.fired_at / INSTANCE_SCALE.x, last, index / 4.0, 1.0))
+	_bloom_batch.multimesh.set_instance_custom_data(index, Color(burst.fired_at / INSTANCE_SCALE.x, last, float(index) / maxf(1.0, float(_bursts.size() - 1)), 1.0))
 	var first: int = index * NEEDLES_PER_RING * 2 # 该落点的首支外圈尖刺。
 	for slot: int in range(first, first + NEEDLES_PER_RING * 2): # 内外圈常量一起提交给批次。
 		var needle: Needle = _needles[slot] # 方向变换和物理扫掠来自同一条数据。
@@ -245,7 +246,7 @@ func _sweep(needle: Needle, start: Vector2, finish: Vector2, targets: Array[Char
 		needle.contacted[target.get_instance_id()] = true
 		if needle.hit_scope == null:
 			needle.hit_scope = CombatHitScope.new()
-		target.be_attacked_bullet(DAMAGE, BulletRegistry.AttackMode.Norm, true, false, 0, -1, null, needle.hit_scope)
+		target.be_attacked_bullet(_damage, BulletRegistry.AttackMode.Norm, true, false, 0, -1, null, needle.hit_scope)
 
 ## [param _delta] 不作为额外时钟；两批渲染使用上一物理步的插值年龄。
 func _process(_delta: float) -> void:

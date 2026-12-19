@@ -11,16 +11,10 @@ const ATTACK_INTERVAL: Vector2 = Vector2(1.35, 1.5)
 const RELEASE_TIME: float = 4.0 / 30.0
 ## 暂无目标时的重查间隔，避免空闲植株每个物理帧都扫描全场。
 const TARGET_RECHECK_DELAY: float = 0.05
-## 电弧贴图在特效场景缩放后的参考长度，单位为像素。
-const BOLT_LENGTH: float = 104.0
-## 本场战斗共享的电弧、跳转和命中表现。
-const ReedEffects = preload("res://scripts/character/plant/lightning_reed_effect_pool.gd")
-## 每次普通放电都会播放的基础电击层。
-const FIRE_SFX = preload("res://assets/adventure/plants/lightning_reed/sfx/fire.tres")
-## 原版 Plant_Level_02 的额外音色层，映射到 3～5 星。
-const FIRE_TIER_02_SFX = preload("res://assets/adventure/plants/lightning_reed/sfx/fire_tier_02.tres")
-## 原版 Plant_Level_03 的额外音色层，映射到 6 星及以上。
-const FIRE_TIER_03_SFX = preload("res://assets/adventure/plants/lightning_reed/sfx/fire_tier_03.tres")
+## 独立相位载荷和原生表现共用既有执行器。
+const PhaseTask = preload("res://scripts/character/plant/lightning_reed_phase_task.gd")
+const Presentation = preload("res://scripts/character/plant/lightning_reed_presentation.gd")
+
 
 ## 间隔还剩多少游戏秒；归零后可以立即对进入范围的目标起手。
 var _cooldown: float = 0.0
@@ -62,14 +56,15 @@ func _physics_process(delta: float) -> void:
 	# 当前战斗提供共享索敌区域和特效容器。
 	var game: MainGameManager = Global.main_game
 	_attack.advance(game, delta, _animation.speed_scale)
-	if not _attack.can_fight(game) or _animation.speed_scale <= 0.0:
+	if not _attack.can_fight(game) or not phase_allows_attack() or _animation.speed_scale <= 0.0:
 		return
-	_cooldown = maxf(0.0, _cooldown - delta * _animation.speed_scale)
+	_cooldown = maxf(0.0, _cooldown - delta * _animation.speed_scale * character_skill_attack_rate)
 	if _release_pending and _animation.current_animation_position >= RELEASE_TIME:
 		_release_attack(game)
 	if _cooldown > 0.0 or _animation.current_animation == &"attack":
 		return
-	if not _attack.has_target(game):
+	var blind_charge: bool = is_instance_valid(battle_phase_policy) and battle_phase_policy.allows_unbound_actor_charge(self)
+	if not blind_charge and not _attack.has_target(game):
 		_cooldown = TARGET_RECHECK_DELAY
 		return
 	_cooldown = randf_range(ATTACK_INTERVAL.x, ATTACK_INTERVAL.y)
@@ -77,34 +72,30 @@ func _physics_process(delta: float) -> void:
 	_animation.play(&"attack")
 
 
+## 胶片暂停尚未离手的攻击帧；已经承诺的电弧由独立执行器推进。
+func phase_holds_animation() -> bool:
+	return _release_pending and not phase_allows_attack()
+
 ## 在原版动作帧触发 [param game] 中的放电。同一次起手只消费一次放电标记。
 func _release_attack(game: MainGameManager) -> void:
+	if not phase_allows_attack():
+		return
 	_release_pending = false
+	if is_instance_valid(battle_phase_policy) and not battle_phase_policy.allows_attack_execution():
+		var task: PhaseCombatTask = PhaseTask.capture(_attack, game, _bolt_origin.global_position, _sound_stars, _appearance_rank, _animation.speed_scale)
+		if task != null and battle_phase_policy.store_committed_attack(task):
+			return
 	_attack.release(game)
 
 
 ## 播放本次普通放电的原版音效。以 0 星对应原版 1 级，额外音色与基础电击同时播放。
 func _play_fire_sfx() -> void:
-	SoundManager.play_world_sfx(FIRE_SFX, _bolt_origin)
-	if _sound_stars >= 6:
-		SoundManager.play_world_sfx(FIRE_TIER_03_SFX, _bolt_origin, Vector2.INF, 0.0, 1.0, &"reed_accent")
-	elif _sound_stars >= 3:
-		SoundManager.play_world_sfx(FIRE_TIER_02_SFX, _bolt_origin, Vector2.INF, 0.0, 1.0, &"reed_accent")
+	Presentation.fire_sound(_bolt_origin, _bolt_origin.global_position, _sound_stars)
 
 
 ## 在 [param game] 中从 [param origin] 到 [param impact] 播放电弧，[param first_hit] 选择首段贴图。
 func _show_strike(game: MainGameManager, origin: Vector2, impact: Vector2, first_hit: bool) -> void:
-	var effects: ReedEffects = game.bullets.get_node_or_null(NodePath(ReedEffects.POOL_NAME)) as ReedEffects # 同场共享一个池。
-	if effects == null:
-		# 出战场景拥有已开始的效果，植株离场后仍可播完。
-		effects = ReedEffects.new()
-		effects.name = ReedEffects.POOL_NAME
-		game.bullets.add_child(effects)
-	var bolt: Node2D = effects.play(&"bolt_default" if first_hit else &"bolt", origin, _appearance_rank) # 首段和折射沿用各自原片段。
-	var direction: Vector2 = impact - origin # 电弧沿横向伸缩，使两端对准实际起点和落点。
-	bolt.global_rotation = direction.angle()
-	bolt.scale.x = maxf(direction.length(), 1.0) / BOLT_LENGTH
-	effects.play(&"hit", impact, _appearance_rank)
+	Presentation.strike(game, origin, impact, first_hit, _appearance_rank)
 
 
 ## [param anim_name] 为结束的片段，攻击完成后恢复待机。

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/test_fire_pea_impact_lifecycle.gd" id="1"]
+
+[node name="FirePeaImpactLifecycle" type="Node"]
+script = ExtResource("1")

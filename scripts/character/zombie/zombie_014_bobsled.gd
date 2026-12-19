@@ -185,6 +185,7 @@ func _crash() -> void:
 		E_ZInitAttr.Lane: lane,
 		E_ZInitAttr.CurrWave: curr_wave,
 		E_ZInitAttr.ParticipatesNaturalRefresh: participates_natural_refresh,
+		E_ZInitAttr.AllowsLootDrops: allows_loot_drops,
 	}
 	# crew 将接管雪橇在本波的剩余血量统计。
 	var crew: Array[Zombie000Base] = []
@@ -247,24 +248,13 @@ func character_death() -> void:
 	signal_zombie_hp_loss.emit(passengers, curr_wave)
 	queue_free()
 
-## 雪橇上的队员免疫寒冷。
-## [param _time] 为减速秒数。
-func be_ice_decelerate(_time: float) -> void:
-	pass
-
-## [param _time] 为冻结秒数，[param _new_time_ice_end_decelerate] 为解冻后的减速秒数。
-## [param _hit_scope] 为可选冻伤观察组，只有原生冻伤结算才使用。
-func be_ice_freeze(_time: float, _new_time_ice_end_decelerate: float,
-		_hit_scope: CombatHitScope = null) -> void:
-	pass
-
-## [param _butter_time] 为黄油停顿秒数，乘坐阶段不受黄油影响。
-func be_butter(_butter_time: float = 4.0) -> void:
-	pass
+## 载具免疫黄油；寒冷资格由 [method can_receive_cold] 独立决定。
+func can_receive_butter() -> bool:
+	return false
 
 ## 车上成员不接受魅惑，散队后各自按普通僵尸处理。
-func be_hypno() -> void:
-	pass
+func can_receive_hypnosis() -> bool:
+	return false
 
 
 ## 原生寒冷免疫同时约束冻结值；不得经独立移速来源绕过物种规则。

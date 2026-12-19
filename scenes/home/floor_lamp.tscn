@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/home/models/starter/floor_lamp.glb" id="1"]
+[ext_resource type="Shader" path="res://shaders/home/furniture_contact.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Contact"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="Foot"]
+material = SubResource("Contact")
+size = Vector2(0.77, 0.77)
+
+[sub_resource type="StandardMaterial3D" id="BulbGlass"]
+albedo_color = Color(1, 0.87, 0.67, 1)
+roughness = 0.59
+emission_enabled = true
+emission = Color(1, 0.73, 0.41, 1)
+emission_energy_multiplier = 0.32
+
+[sub_resource type="SphereMesh" id="Bulb"]
+material = SubResource("BulbGlass")
+radius = 0.038
+height = 0.104
+radial_segments = 16
+rings = 8
+
+[node name="HarborFloorLamp" type="Node3D"]
+
+[node name="Art" parent="." instance=ExtResource("1")]
+
+[node name="Contact" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.003, 0)
+cast_shadow = 0
+mesh = SubResource("Foot")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.49, 0)
+cast_shadow = 0
+mesh = SubResource("Bulb")
+
+[node name="Accent" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.39, 0)
+visible = false
+light_color = Color(1, 0.80, 0.58, 1)
+light_energy = 0.52
+light_specular = 0.28
+omni_range = 2.65
+omni_attenuation = 1.22

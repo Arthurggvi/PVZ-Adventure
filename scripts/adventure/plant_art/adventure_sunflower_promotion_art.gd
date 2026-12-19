@@ -1,5 +1,4 @@
-## One authoritative, source-pivot-based sunflower promotion appearance for battle, cards and books.
-## Never edits the canonical Idle animation or the original sprite assets.
+## 战斗、卡面与图鉴共用转职外观；静态纹理由表现层持有，原动画只拥有实际姿态。
 extends RefCounted
 class_name AdventureSunflowerPromotionArt
 
@@ -10,6 +9,8 @@ const SUNFLOWER_TYPE := 2
 const PETAL_LAYER := "PromotionPetal"
 const HEAD_LAYER := "PromotionFace"
 const STAR_LAYER := "PromotionStar"
+## 共享静态纹理所有权绑定，保留原始姿态和独立子层材质。
+const Binding = preload("res://scripts/adventure/plant_art/promotion_sprite_binding.gd")
 ## 把阳光原贴图的亮度映射为各转职的外观色。
 const SUN_PALETTE_SHADER = preload("res://shaders/adventure/sun_palette.gdshader")
 static var _manifest: Dictionary = {}
@@ -33,16 +34,22 @@ static func _tier_config(tier: int) -> Dictionary:
 static func sun_material_for_tier(tier: int) -> ShaderMaterial:
 	if _sun_materials.has(tier):
 		return _sun_materials[tier]
-	# 阳光配色和本体分件由同一条转职外观记录提供。
-	var palette: Dictionary = _tier_config(tier).get("sun_palette", {})
+	var material: ShaderMaterial = create_palette_material(tier, SUN_PALETTE_SHADER) # 阳光绘制层共享只读材质。
+	if material != null:
+		_sun_materials[tier] = material
+	return material
+
+## 将向日葵第 [param tier] 转的三档颜色写入 [param shader] 所用的材质。
+## 各部件可以按原画使用不同的明暗映射；未配置此档时返回 null。
+static func create_palette_material(tier: int, shader: Shader) -> ShaderMaterial:
+	var palette: Dictionary = _tier_config(tier).get("sun_palette", {}) # 阳光和同系部件共用一份色表。
 	if palette.is_empty():
 		return null
-	var material := ShaderMaterial.new() # 每阶只创建一次，之后由阳光精灵继承。
-	material.shader = SUN_PALETTE_SHADER
+	var material := ShaderMaterial.new() # 实际使用方按绘制部件和转职次数缓存。
+	material.shader = shader
 	material.set_shader_parameter(&"edge_color", Color.html(palette.edge))
 	material.set_shader_parameter(&"main_color", Color.html(palette.main))
 	material.set_shader_parameter(&"highlight_color", Color.html(palette.highlight))
-	_sun_materials[tier] = material
 	return material
 
 ## 返回 [param tier] 转外观实际使用的分件路径；零转或未配置时为空，不加载纹理。
@@ -85,26 +92,8 @@ static func _asset_set(tier: int) -> Dictionary:
 		assets[layer] = texture
 	return assets
 
-static func _ensure_layer(anchor: Sprite2D, layer_name: String) -> Sprite2D:
-	var layer := anchor.get_node_or_null(layer_name) as Sprite2D
-	if layer == null:
-		layer = Sprite2D.new()
-		layer.name = layer_name
-		layer.centered = anchor.centered
-		layer.offset = anchor.offset
-		layer.texture_filter = anchor.texture_filter
-		anchor.add_child(layer)
-	return layer
-
-static func _remove_layer(anchor: Sprite2D, layer_name: String) -> void:
-	var layer: Node = anchor.get_node_or_null(layer_name)
-	if layer != null:
-		anchor.remove_child(layer)
-		layer.free()
-
-## Uses the exact original animated Sprite2D pivots. Animated :texture tracks
-## still write to original nodes, so the replacement is drawn on a child layer.
-## self_modulate only hides the original sprite, never its replacement child.
+## 使用原动画枢轴及原子层顺序；静态花瓣/脸部纹理已退出运动轨道所有权。
+## [param tier] 为转职次数，0 恢复原图；重复切换不产生第二套图层。
 static func apply_to_body(body: Node2D, tier: int) -> bool:
 	if body == null or tier < 0 or tier > 4:
 		return false
@@ -126,23 +115,17 @@ static func apply_to_body(body: Node2D, tier: int) -> bool:
 		return false
 	for anchor: Sprite2D in anchors:
 		if tier == 0:
-			_remove_layer(anchor, PETAL_LAYER)
-			anchor.self_modulate.a = 1.0
+			Binding.restore(anchor, PETAL_LAYER)
 		else:
-			var layer := _ensure_layer(anchor, PETAL_LAYER)
-			layer.texture = prepared[anchor.name]
-			anchor.self_modulate.a = 0.0
+			Binding.replace(anchor, PETAL_LAYER, prepared[anchor.name])
 	if tier == 0 or not prepared.has(HEAD_LAYER):
-		_remove_layer(head, HEAD_LAYER)
-		head.self_modulate.a = 1.0
+		Binding.restore(head, HEAD_LAYER)
 	else:
-		var face := _ensure_layer(head, HEAD_LAYER)
-		face.texture = prepared[HEAD_LAYER]
-		head.self_modulate.a = 0.0
+		Binding.replace(head, HEAD_LAYER, prepared[HEAD_LAYER])
 	if tier == 0:
-		_remove_layer(head, STAR_LAYER)
+		Binding.remove_layer(head, STAR_LAYER)
 	else:
-		var star := _ensure_layer(head, STAR_LAYER)
+		var star := Binding.ensure_layer(head, STAR_LAYER)
 		star.texture = prepared[STAR_LAYER]
 		star.centered = false
 		var star_pos: Array = info.get("star_offset", [18.5, -13.0])

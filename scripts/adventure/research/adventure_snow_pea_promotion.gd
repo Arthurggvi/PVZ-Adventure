@@ -76,7 +76,7 @@ func _count_shot(shot: SnowPeaShot, origin: Vector2) -> void:
 		if is_instance_valid(zombie) and not zombie.is_hypno and is_instance_valid(zombie.move_component):
 			var pitch: Vector2 = shot.battle.pitch_at(zombie.global_position, lane) # 移动平台读取当前而非发射时的尺寸。
 			zombie.move_component.apply_forced_displacement(Vector2(pitch.x * cells, 0.0),
-				BLIZZARD_PUSH_SECONDS, 0.0, Callable(), true, shot.battle.is_active)
+				BLIZZARD_PUSH_SECONDS, 0.0, Callable(), MoveComponent.PushMode.SMOOTH_MERGE, shot.battle.is_active)
 	SnowPeaBlizzardVisual.spawn(shot.battle, origin, lane)
 	_volley = shot
 	_extra_left = int(_loadout.number(&"chione", &"shots"))

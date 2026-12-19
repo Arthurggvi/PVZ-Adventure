@@ -6,8 +6,6 @@ class_name ZB002BlackGeneral
 const FLAG_SCENE: PackedScene = preload("res://scenes/character/zombie_boss/black_general_flag_entity.tscn")
 ## 转场本体优先从第 3 路出击，内部行号从 0 开始。
 const PHASE_CHARGE_LANE: int = 2
-## 转场全明星出场顺序，每组内同时召唤。
-const PHASE_SUMMON_ROWS := [[0, 4], [1, 3], [2]]
 ## 动作执行状态；转阶段与死亡抢占普通动作，不依赖异步等待链。
 enum State { ENTER, OPENING, IDLE, RAISE, WINDUP, CHARGE, STOP,
 	CHANGE_LANE, PHASE_RAISE, PHASE_CHARGE_OUT, PHASE_CHARGE_IN,
@@ -46,8 +44,12 @@ var _phase_summon_elapsed: float = 0.0
 var _phase_summon_interval: float = 0.0
 ## 转场蓄力动画已播完，等最后一组全明星出场再起跑。
 var _waiting_for_phase_summons: bool = false
-## 等待起跑或正在扫掠的转场残影。
+## 等待起跑或正在扫掠的残影，由本体推进。
 var _charge_shadows: Array[BlackGeneralChargeShadow] = []
+## 试炼全明星距离下次入场的战斗秒数；INF 表示停用或尚未登场。
+var _all_star_wait: float = INF
+## 试炼剪影保持世界位置，并随本体清理。
+var _trial_ground_effects: Node2D
 
 ## 入树时连接已接入的动画事件，定位在管理器登记结束后进行。
 func ready_norm() -> void:
@@ -71,17 +73,27 @@ func _start_battle() -> void:
 	while ancestor != null and not ancestor is MainGameManager:
 		ancestor = ancestor.get_parent()
 	_game = ancestor as MainGameManager
-	if not _battle_active() or _game.plant_cell_manager.all_plant_cells.is_empty():
+	if not _battle_active() or _game.board == null or _game.board.extent.x == 0:
 		return
 	if not is_finite(boss_home_x):
 		place_boss_at_spawn(_game.zombie_manager, get_default_boss_spawn_position(_game.zombie_manager))
-	if lane < 0 or lane >= _game.plant_cell_manager.all_plant_cells.size():
+	if lane < 0 or lane >= _game.board.extent.x:
 		return
-	var row: Array = _game.plant_cell_manager.all_plant_cells[lane] # 初始行的场地范围。
+	var row: Array = _game.board.row_cells(lane) # 初始行的场地范围。
 	if row.size() < 2:
 		return
 	_apply_ground_height(_ground_height_at(global_position.x))
-	visual.bind_effects(self, self, _game, _shake_battle_camera, sampled_ground())
+	var ground_effects: Node2D = _game # 常驻剪影默认使用原有的关卡宿主。
+	if config.phase_two_action_shadow:
+		_trial_ground_effects = Node2D.new()
+		_trial_ground_effects.top_level = true
+		_trial_ground_effects.z_as_relative = false
+		add_child(_trial_ground_effects)
+		_trial_ground_effects.global_transform = Transform2D.IDENTITY
+		ground_effects = _trial_ground_effects
+	visual.bind_effects(self, self, ground_effects, _shake_battle_camera, sampled_ground())
+	if config.trial_presence_effect:
+		visual.enable_trial_presence()
 	signal_status_update.emit()
 	state = State.ENTER
 	visual.play_action(&"teleport_in")
@@ -99,6 +111,8 @@ func _physics_process(delta: float) -> void:
 		_clear_charge_shadows()
 		return
 	behavior.advance_flag_cooldown(delta * action_rate())
+	if is_finite(_all_star_wait):
+		_advance_all_star_summons(delta)
 	var step: float = delta * _speed # 经角色控制效果缩放的逻辑时间。
 	if step <= 0.0:
 		return
@@ -119,6 +133,8 @@ func _physics_process(delta: float) -> void:
 ## [param next] 已由行为树选择的普通动作；施法只在举旗关键帧执行一次。
 func _begin_action(next: BlackGeneralBehaviorTree.Action) -> void:
 	_action = next
+	if config.phase_two_action_shadow and boss_phase >= 2 and next != BlackGeneralBehaviorTree.Action.CHARGE:
+		_begin_action_shadow()
 	match next:
 		BlackGeneralBehaviorTree.Action.CHANGE_LANE:
 			boss_target_lane = _game.zombie_manager.choose_boss_lane(self)
@@ -149,6 +165,8 @@ func _action_interval() -> float:
 func _apply_boss_visual_phase(phase: int, animated: bool) -> void:
 	if phase != 2 or not is_instance_valid(visual):
 		return
+	if state != State.ENTER:
+		_reset_all_star_clock()
 	if not animated:
 		_enter_phase_two_look()
 		return
@@ -179,7 +197,13 @@ func _begin_windup() -> void:
 func _begin_charge() -> void:
 	charge.begin(0 if _transitioning or boss_phase >= 2 else config.phase_one_kill_limit)
 	state = State.CHARGE
-	var stop_x: float = charge.stop_line(_game.plant_cell_manager.all_plant_cells[lane]) # 本路冲锋的左侧边界。
+	var stop_x: float = charge.stop_line(_game.board.row_cells(lane)) # 本路冲锋的左侧边界。
+	if not is_finite(stop_x):
+		# 本路暂无完整路径，沿原动作终止状态继续，不能把无穷坐标传给演出。
+		charge.cancel()
+		state = State.STOP
+		visual.play_action(&"charge_stop")
+		return
 	visual.begin_charge_effects(stop_x, lane)
 	visual.play_action(&"charge")
 	if _transitioning:
@@ -189,7 +213,7 @@ func _begin_charge() -> void:
 func _advance_charge(step: float) -> void:
 	visual.sample_charge_trail(_cell_width())
 	var feet: Vector2 = global_position # 记录移动前的起点，用于在实际扫过的范围上铺开烟带。
-	var completed: bool = charge.advance(self, _game.plant_cell_manager.all_plant_cells[lane], step) # 伤害可能同步触发阶段中断。
+	var completed: bool = charge.advance(self, _game.board.row_cells(lane), step) # 伤害可能同步触发阶段中断。
 	if state != State.CHARGE or is_death:
 		return
 	visual.advance_charge_effects(feet)
@@ -218,11 +242,23 @@ func _begin_charge_shadows() -> void:
 			charge_shadow.setup(self, row, Vector2(boss_home_x, _row_y(row) + _ground_height_at(boss_home_x)), (group_index + 1) * interval)
 			_charge_shadows.append(charge_shadow)
 
+## 二阶段普通动作从本体当前行右端派出一个残影。换行时，残影走原来的行。
+func _begin_action_shadow() -> void:
+	var stop_x: float = charge.stop_line(_game.board.row_cells(lane)) # 与原生冲锋共用第二列保护线。
+	if stop_x >= boss_home_x or not is_instance_valid(_trial_ground_effects):
+		return
+	var origin := Vector2(boss_home_x, _row_y(lane) + _ground_height_at(boss_home_x)) # 本行右端的真实脚点。
+	var imprint_x: float = lerpf(origin.x, stop_x, randf_range(0.37, 0.63)) # 落在行中部，错开同路多次留下的位置。
+	var shadow := BlackGeneralChargeShadow.new() # 与本体动作并行结算，不占用行为树。
+	shadow.setup(self, lane, origin, 0.32)
+	shadow.leave_silhouette(_trial_ground_effects, imprint_x)
+	_charge_shadows.append(shadow)
+
 ## 用 [param step] 推进各路残影，扫到各自停止线后转入纯视觉退场。
 func _advance_charge_shadows(step: float) -> void:
 	for index: int in range(_charge_shadows.size() - 1, -1, -1): # 倒序删除已经结束的残影。
 		var charge_shadow: BlackGeneralChargeShadow = _charge_shadows[index] # 当前行的冲锋实例。
-		if charge_shadow.advance(self, _game.plant_cell_manager.all_plant_cells[charge_shadow.lane], step):
+		if charge_shadow.advance(self, _game.board.row_cells(charge_shadow.lane), step):
 			_charge_shadows.remove_at(index)
 			charge_shadow.finish()
 
@@ -235,21 +271,40 @@ func _clear_charge_shadows() -> void:
 ## 举旗后用 [param step] 推进各组出怪，到时立即生成整组。
 func _advance_phase_summons(step: float) -> void:
 	_phase_summon_elapsed += step
-	while _phase_summon_group < PHASE_SUMMON_ROWS.size() \
+	while _phase_summon_group < config.phase_summon_rows.size() \
 		and _phase_summon_elapsed >= _phase_summon_group * _phase_summon_interval:
-		for row: int in PHASE_SUMMON_ROWS[_phase_summon_group]: # 组内同时入场的全明星。
-			_summon(CharacterRegistry.ZombieType.Z026AllStar, row, &"base")
+		for row: int in config.phase_summon_rows[_phase_summon_group]: # 组内同时入场的全明星。
+			_summon(config.phase_summon_species,row,&"base")
 		_phase_summon_group += 1
-	if _phase_summon_group == PHASE_SUMMON_ROWS.size():
+	if _phase_summon_group == config.phase_summon_rows.size():
 		_phase_summon_group = -1
 		if state == State.WINDUP and _waiting_for_phase_summons:
 			_waiting_for_phase_summons = false
 			_begin_charge()
 
-## 二阶段传送真正现身时播放龙咆哮；初次登场和静默恢复不触发。
+## 传送现身时启动初次全明星计时，二阶段回场则播放龙咆哮。
 func _on_teleport_appeared() -> void:
-	if state == State.PHASE_IN and _battle_active():
+	if not _battle_active():
+		return
+	if state == State.ENTER:
+		_reset_all_star_clock()
+	elif state == State.PHASE_IN:
 		SoundManager.play_boss_phase_roar()
+
+## 现身和切换阶段时从完整的新间隔起算。[param carry] 保留周期触发当帧多走的时间。
+func _reset_all_star_clock(carry: float = 0.0) -> void:
+	var interval: float = config.phase_two_all_star_interval if boss_phase >= 2 else config.phase_one_all_star_interval # 当前阶段的独立战斗秒数。
+	_all_star_wait = interval + carry if interval > 0.0 else INF
+
+## [param delta] 为未乘本体行动速度的战斗秒数，受控期间仍可调来场外援军。
+func _advance_all_star_summons(delta: float) -> void:
+	_all_star_wait -= delta
+	if _all_star_wait > 0.0:
+		return
+	_reset_all_star_clock(_all_star_wait)
+	var tier: StringName = encounter_summon_tier(&"base") # 等阶随本次遭遇配置。
+	if admits_skill_summon(_game.zombie_manager, CharacterRegistry.ZombieType.Z026AllStar, tier):
+		_game.zombie_manager.zombie_wave_manager.zombie_wave_create_manager.spawn_boss_support(self, CharacterRegistry.ZombieType.Z026AllStar, tier)
 
 ## 举旗关键帧的唯一效果释放入口。
 func _on_flag_raised() -> void:
@@ -260,8 +315,8 @@ func _on_flag_raised() -> void:
 	match state:
 		State.OPENING:
 			SoundManager.play_boss_phase_roar()
-			for row: int in [1, 3]: # 策划第 2、4 路，内部使用零起始。
-				_summon(CharacterRegistry.ZombieType.Z026AllStar, row, &"base")
+			for row: int in config.opening_rows: # 原生默认第二、四路，独立遭遇可调整。
+				_summon(config.opening_species,row,&"base")
 		State.PHASE_RAISE:
 			SoundManager.play_boss_phase_roar()
 			var entry_speed: float = MoveComponent.DEFAULT_ORI_SPEED * Zombie026AllStar.CHARGE_SPEED # 基础全明星的无减速入场速度。
@@ -277,7 +332,7 @@ func _on_flag_raised() -> void:
 					_command()
 				BlackGeneralBehaviorTree.Action.LEAD:
 					SoundManager.play_boss_phase_roar()
-					_summon(CharacterRegistry.ZombieType.Z008Football, lane, &"elite", global_position.x - _cell_width())
+					_summon(config.lead_species,lane,&"elite",global_position.x-_cell_width())
 
 ## [param animation] 已结束的动画；状态与动画双重匹配，迟到回调不能推进新动作。
 func _on_animation_finished(animation: StringName) -> void:
@@ -384,24 +439,30 @@ func _forget_flag(instance_id: int) -> void:
 		if not is_instance_valid(_flags[index]) or _flags[index].get_instance_id() == instance_id:
 			_flags.remove_at(index)
 
-## 号令交由正式旗帜波入口播报和出怪；二阶段全批为 veteran（二阶）。
+## 号令交由正式旗帜波播报和出怪；独立遭遇可统一全批等阶并按行编队。
 func _command() -> void:
 	if config.command_types.is_empty():
 		return
 	var types: Array[CharacterRegistry.ZombieType] = [] # 按配置抽取整批援军的物种。
 	var count: int = _game.zombie_manager.all_zombie_rows.size() * config.command_per_lane # 保留原号令的援军总数。
+	if config.command_count_limit>0:
+		count=mini(count,config.command_count_limit)
+	behavior.mark_command(config.command_interval)
 	for index: int in range(count): # 每名援军各抽取一次。
 		types.append(config.command_types.pick_random())
+	if config.command_in_formation and not types.is_empty():
+		types[clampi(lane, 0, types.size() - 1)] = CharacterRegistry.ZombieType.Z002Flag
 	SoundManager.play_boss_phase_roar()
 	_game.zombie_manager.zombie_wave_manager.spawn_support_flag_wave(self, types,
-		encounter_summon_tier(&"veteran" if boss_phase >= 2 else &"base"))
+		encounter_summon_tier(&"veteran" if boss_phase >= 2 else &"base"), config.command_in_formation)
 
 ## [param type] 物种；[param row] 零起始行；[param tier] 等阶；[param x] 可选世界横坐标。
 func _summon(type: CharacterRegistry.ZombieType, row: int, tier: StringName, x: float = INF) -> void:
 	if not _battle_active() or row < 0 or row >= _game.zombie_manager.all_zombie_rows.size():
 		return
 	var zombie: Zombie000Base = _game.zombie_manager.zombie_wave_manager.zombie_wave_create_manager.wave_create_zombie(
-		type, row, -1, Callable(), false, AdventureZombieTierBinding.new(encounter_summon_tier(tier))) # 统一登记与等阶初始化。
+		type, row, -1, Callable(), false, AdventureZombieTierBinding.new(encounter_summon_tier(tier)),
+		summon_spawn_parameters()) # 保持原固定位置规则，统一来源权限。
 	if is_instance_valid(zombie) and is_finite(x):
 		var source_x: float = zombie.global_position.x # 出生标记处已应用对应的坡面高度。
 		zombie.global_position.x = x
@@ -486,6 +547,12 @@ func _set_invulnerable(enabled: bool) -> void:
 func _on_speed_changed(speed: float) -> void:
 	_speed = maxf(0.0, speed)
 
+## 独立模式采用原生终场时，等现有传送退场发出奖杯信号再展开结报。
+func delays_victory_for_defeat_presentation() -> bool:
+	return is_instance_valid(_game) and is_instance_valid(visual) and _game.game_para != null \
+		and _game.game_para.battle_policy != null \
+		and _game.game_para.battle_policy.uses_terminal_boss_presentation()
+
 ## 死亡抢占任意动作，清理冲锋与旗帜后传送退场，完成动画才请求结算。
 func character_death() -> void:
 	if is_death:
@@ -494,6 +561,8 @@ func character_death() -> void:
 	charge.cancel()
 	visual.retire_charge_effects()
 	_clear_charge_shadows()
+	if is_instance_valid(_trial_ground_effects):
+		_trial_ground_effects.queue_free()
 	_clear_flags()
 	super.character_death()
 	visual.play_action(&"teleport_out")
@@ -514,3 +583,10 @@ func _clear_flags() -> void:
 func _exit_tree() -> void:
 	charge.cancel()
 	_clear_flags()
+
+## [param configuration] 本物种独立遭遇技能配置，入树前安装，不影响共享场景。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if not configuration is BlackGeneralConfig or is_inside_tree():
+		return false
+	config=configuration.duplicate(true) as BlackGeneralConfig
+	return true

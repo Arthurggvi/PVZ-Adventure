@@ -75,6 +75,7 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	_observed_day = _service.stock_day()
+	Global.mobile.bind_modal(self, _fit)
 	resized.connect(_fit)
 	_fit()
 	_render()
@@ -85,6 +86,10 @@ func _ready() -> void:
 
 ## 按实际窗口尺寸等比居中，商品、戴夫与所有命中范围同步缩放。
 func _fit() -> void:
+	if Global.mobile.enabled:
+		var fit_scale: float = Global.mobile.fit(_view, Style.DESIGN, 8) # 商品内容与触点同步缩放。
+		_view.fill_background(Rect2(-_view.position / fit_scale, size / fit_scale))
+		return
 	var factor: float = maxf(0.1, minf(size.x / Style.DESIGN.x, size.y / Style.DESIGN.y)) # 固定设计画布不裁切按钮。
 	_view.scale = Vector2.ONE * factor
 	_view.position = (size - Style.DESIGN * factor) * 0.5
@@ -93,7 +98,7 @@ func _fit() -> void:
 func _is_current() -> bool:
 	return not _closing and Global.global_game_state != null and Global.global_game_state.adventure_state == _opened_state \
 		and Global.save_service != null and Global.save_service.is_current_profile_loaded() \
-		and not AdventureSession.owns_battle(Global.game_para)
+		and not AdventureCombatAccess.owns_combat(Global.game_para)
 
 ## 从服务查询全部展示状态，不在界面里重复计算价格或限购。
 func _render() -> void:
@@ -188,6 +193,7 @@ func _confirm_purchase() -> void:
 		request_close()
 		return
 	if result.ok:
+		Global.mobile.confirm()
 		_celebrating = true
 		_notice = "已购入 · %s" % result.title
 		Global.player_changed.emit()

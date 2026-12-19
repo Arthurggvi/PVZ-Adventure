@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/sunlit_stream/swimmer.gd" id="actor"]
+
+[node name="ZombieAngler" instance=ExtResource("base")]
+script = ExtResource("actor")
+zombie_type = 67
+
+[node name="HpComponent" parent="." index="4"]
+max_hp = 475
+max_hp_armor1 = 0

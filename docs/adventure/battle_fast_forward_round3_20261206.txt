@@ -1,0 +1,26 @@
+三倍速性能重构 第三轮 2026-12-06
+范围：四转电能豌豆矩阵与电球生命周期、平面棋盘几何查询。保留180Hz物理频率和原始伤害算法。
+
+实现：
+- electric_pea_matrix.gd：伤害脉冲按0.1游戏秒调度；表现按显示帧构建；空矩阵休眠并允许同帧重新登记。
+- electric_pea_field_candidates.gd / electric_pea_field_resolver.gd：抽离精确几何采样、碰撞、同源伤害去重及命中回调后失效机制。
+- electric_pea_matrix_presentation.gd：独立表现快照，不介入伤害结算。
+- electric_pea_projectile.gd：退役立即停止物理处理；平面旧式棋盘使用独立行几何缓存。
+- board_flat_lane_index.gd / board_runtime.gd：按物理步缓存平面格心，监听格子尺寸、可见性、退出；检查父层变换。斜坡和特殊棋盘继续走原路径。
+- 尝试矩阵空间粗筛索引，无观察者基准P50 95.947→97.576ms，未确认收益；已删除试验实现。
+
+回归：tests/adventure/test_matrix_fast_forward.tscn，隔离存档。
+原算法行投影对照，含同物理步格子移动、隐藏、恢复；每组约306点，零失败。
+真实电球和受击框，两组独立来源各三个球，关闭单球飞行/接触/放电以隔离矩阵。
+每0.1游戏秒每来源同一目标只结算一次；60步100伤害，重复1x/3x切换及实际10FPS三倍速通过。
+暂停保持脉冲时钟、非目标行不受伤、退役即停止、同帧清空重建、新矩阵脉冲与显示边数通过。
+test2.log: MATRIX_FAST_FORWARD_RESULT PASS failures=0，退出0。
+
+性能：tools/performance/speed_matrix_probe.tscn
+20株四转电能豌豆、5坚果、80只固定高血僵尸；RTX5060 Laptop，GL Compatibility，1066x600，限制60FPS。各采样约360物理步。
+同类同步伤害观察器开启：原始3x P50/P95/P99=106.978/131.786/145.533ms，墙钟4890.907ms，361步；最终97.529/126.673/133.608ms，4519.167ms，362步。
+关闭额外观察器（原生伤害路径）：矩阵分层后、独立棋盘缓存前3x 95.947/111.884/115.757ms，4281.578ms，361步；最终3x 90.465/115.006/123.211ms，4238.836ms，360步。
+最终原生1x 40.499/60.390/62.892ms，5989.065ms，361步；最终3x约1.42倍实际模拟加速。
+本轮初始与最终观察器版本各只有一轮采样；窗口有1-2步差异、生成球数量不同，性能对比为方向性估计，不能证明完整四转阵容伤害严格相同。严格伤害一致性由上述矩阵隔离回归验证。
+日志：C:\Dev\PvZ\review\speed-matrix\before3.log, final-observed3.log, pre-index-native3.log, final-native3.log, final-native1.log；回归：C:\Dev\PvZ\review\matrix-audit\test2.log。
+结论：收益有限，极端阵容仍严重失速。后续优先实测电球飞行、命中回调引起的几何失效与精确形状查询成本，再考虑共享碰撞批次。未证明其他特殊转职或Android实机表现；未提交、未发布安装包。

@@ -1,0 +1,50 @@
+## 仅截图后诊断。GPU读回不在生产候选或性能计时窗口内。
+extends RefCounted
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+var _fixture:=Fixture.new()
+var _phase:=Phase.new()
+var _tables: Dictionary={}
+
+func capture(actors: Array[Zombie000Base],lease: Node) -> Array:
+	var out: Array=[]
+	for actor: Zombie000Base in actors:
+		if not is_instance_valid(actor):out.append(null);continue
+		var body: Node2D=actor.get_node("Body")
+		var phase: Dictionary=_phase.current(actor)
+		var active: Dictionary=lease._active.get(actor.get_instance_id(),{})
+		var corners: Array=[];var uv: Array=[]
+		if active.is_empty():
+			for part: Dictionary in _fixture.parts(actor):
+				for v: Vector2 in part.corners:
+					var q: Vector2=body.transform.affine_inverse()*v
+					corners.append([q.x,q.y])
+				for v: Vector2 in part.uv:uv.append([v.x,v.y])
+		else:
+			var proxy: MultiMeshInstance2D=active.proxy
+			var material: ShaderMaterial=proxy.material
+			var table: ImageTexture=material.get_shader_parameter("pose_table")
+			var id: int=table.get_instance_id()
+			if not _tables.has(id):_tables[id]=table.get_image().get_data().to_float32_array()
+			var raw: PackedFloat32Array=_tables[id]
+			var width: int=table.get_width()
+			var values: Color=proxy.multimesh.get_instance_custom_data(0)
+			var a: int=int(values.r)
+			var b: int=mini(a+1,table.get_height()-1)
+			var weight: float=(values.g*1024+values.b)/1048576.0
+			var arrays: Array=proxy.multimesh.mesh.surface_get_arrays(0)
+			var vertices: PackedVector2Array=arrays[Mesh.ARRAY_VERTEX]
+			for i: int in vertices.size():
+				var point: Vector2=vertices[i]
+				for layer: int in 5:
+					var x: int=(a*width+((i>>2)*5+layer)*2)*4
+					var y: int=(b*width+((i>>2)*5+layer)*2)*4
+					var angle: float=lerp_angle(raw[x+2],raw[y+2],weight)
+					var offset:=Vector2(lerpf(raw[x],raw[y],weight),lerpf(raw[x+1],raw[y+1],weight))
+					var scale_:=Vector2(lerpf(raw[x+3],raw[y+3],weight),lerpf(raw[x+4],raw[y+4],weight))
+					point=Transform2D(angle,scale_,lerpf(raw[x+5],raw[y+5],weight),offset)*point
+				corners.append([point.x,point.y])
+			for v: Vector2 in arrays[Mesh.ARRAY_TEX_UV]:uv.append([v.x,v.y])
+		out.append({"species":int(actor.zombie_type),"phase":phase.phase,"clip":str(phase.clip),"state":str(phase.state),
+			"body":str(body.transform),"tint":str(body.modulate),"active":not active.is_empty(),"corners":corners,"uv":uv})
+	return out

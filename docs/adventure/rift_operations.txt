@@ -1,0 +1,437 @@
+PVZ-Adventure｜时空乱流运维手册
+修订：2026-11-25 / P0–P4 开发验证阶段
+适用工程：D:\Dev\PvZ\PVZ-Adventure（Godot 4.7.2）
+定位：维护、接入、排查和验收手册。不是玩家玩法说明，也不代表正式发布。
+
+一、现状与开放边界
+1. 已具备独立战斗模式宿主、构筑与原生战斗接入，以及 P3 Run 状态机、路线、房间事务、局内成长和开发检查点。所有尚未批准的内容数值只用于开发验证。
+2. 目前只开放编辑器开发验证入口：奇境大陆右上方「时空乱流 · 开发验证」→ P4 开发工作台。无当前开发 Run 时可进入单场 P2 机制验证。发行包不能进入此原型，不得删除 editor 特性门禁来发布半成品。
+3. 初始测试主题安息平原（原关卡 104，5×10），另有没落营地、墓地下游、蘑菇森林测试主题；乱流不登记该关通关，也不继承冒险阶段波次。初始 36 容量，14 张测试基座，25 张测试弹药（18种），8 条固定出场记录。均为原型配置，不是正式平衡数值。
+4. 当前目录注册豌豆射手、双发射手、杨桃、仙人掌、高坚果、火爆辣椒、卷心菜投手（弹道测试）及豌豆、火豌豆、寒冰豌豆、星弹、孢子弹药。高坚果和火爆辣椒零弹槽；杨桃复用五弹口；仙人掌赋予多目标贯穿（不自动改变防具伤害模式）。
+5. 阳光/经验、商店、铁匠附魔/洗炼/融合、事件、十节点层流程、等级奖励及房间检查点已接入开发验证。P4 层末试炼、跨层、主题/Boss 及局外结算候选已接入开发验证；正式发奖事务待审批后实现。未创建正式平衡表、正式玩法 UI、正式发行入口或 Android 包。
+
+二、权威路径及数据所有权
+scripts/battle/battle_mode_policy.gd
+  模式策略契约；默认 ResourceLevelData.battle_policy 为空，保持原版和冒险分支。策略随本局参数持有，绝非新 Autoload。
+scripts/resources/level/level_data.gd
+  battle_policy 是非导出运行时字段，不写共享 .tres。
+scripts/manager/main_game_manager.gd
+  宿主唯一初始化入口及 start_mode_battle / finish_mode_battle / allows_profile_battle_rewards。
+  独立模式跳过原生选卡与档案 HUD，不订阅旧奖杯、选卡开始和轮间推进事件。
+scripts/adventure/adventure_battle_environment_adapter.gd
+  project_environment() 仅从已注册环境建立新 ResourceLevelData；原 build() 保留原阶段投影和校验。
+scripts/adventure/world_map/wonderland_map.gd
+  只在 OS.has_feature("editor") 时生成开发按钮；点击后才动态加载 RiftRunEntry。
+scripts/rift/rift_entry.gd
+  通用战斗入口 open_battle()：主题环境投影、模式规则覆盖、资源路径计划、SceneTransition.change_scene()；open() 保留单场 P2 验证。
+  只在切场被接纳的回调提交 Global.game_para。失败不得改动来源会话。
+scripts/rift/build/rift_build_catalog.gd
+  静态定义及起始库存资源。目录资源不可在运行时改写。
+scripts/rift/build/rift_build_state.gd
+  权威构筑账本：独立卡实例由 RiftCardInventory 持有，本类只管理装配槽、部署和容量。所有 UI 操作调用 try_equip()/try_deploy()。
+  同一弹药只能有一个归属；候选事务全量计算容量后提交；失败不产生部分变更。
+scripts/rift/battle/rift_plant_spawn_modifier.gd
+  通过 PlantSpawnProfile 与现有 PlantPlacement 应用原版升星，并接管真实原生攻击动画的 shoot_override。
+  基座 ID 与槽位属于构筑；子弹生成时冻结当前弹药，已飞行弹不查询背包。换装不重置原生攻击时钟。
+scripts/rift/battle/rift_encounter_definition.gd
+  固定遭遇数据及真实棋盘坐标投影；场外列只用脚点加格距，不建虚假 PlantCell。
+scripts/rift/battle/rift_encounter_director.gd
+  单一队列、游标、有效游戏秒。复用 ZombieManager.create_skill_zombie()，不复制敌人列表。
+scripts/rift/battle/rift_battle_policy.gd
+  独立模式策略：环境、准备、胜负、退出；通过宿主安装 RiftBattleRuntime。
+scripts/rift/battle/rift_battle_runtime.gd
+  单局运行态。前五列部署，静态预览，整批树外准备与原生占格提交，固定遭遇推进。
+  不持有独立棋盘、不维护第二份僵尸存活数据。
+scripts/rift/ui/rift_battle_panel.gd
+  编辑器验证界面，发送选择/装配/开始/退出请求。禁止承载业务状态或自行修改余额。
+
+三、如何添加构筑内容（当前 P2 范围）
+编辑 resources/rift/build/prototype_catalog.tres。
+bases 的稳定 key 对应基座定义：
+  name：显示名称；species：CharacterRegistry.PlantType 原生物种编号；
+  slots：子弹槽数；capacity：基座容量成本；pierce（可选）：是否赋予弹体多单位贯穿。
+  emission_sites：有序原生弹口编号，可重复，数组长度为一轮实际发射位数量；trajectory：linear/lob；attack_interval 可选（秒，缺省原生攻击周期）；ash：是否一次性灰烬，须为零槽。禁止旧 schedule、slot_factors 字段及物种固定策略。
+projectiles 的稳定 key 对应弹药定义：
+  name：显示名称；bullet：BulletRegistry.BulletType 原生弹体编号；
+  capacity：弹药自身占用的战场点数；可选 pierce、range_cells、damage_mode、split_count、split_range_cells、split_factor。
+starter_bases / starter_projectiles：定义 ID 有序数组，同 ID 可重复；不同实例各有 B1/P1 等 UID。
+capacity：初始容量点数。进入单次构筑后只由 RiftBuildState.capacity_limit 持有。
+规则：C = 每个已部署基座的有效成本 + 其实际装备的弹药有效成本之和。有效成本由词条覆盖值及基础成本共同确定，不改变槽数。
+空槽不消耗弹药成本；未部署基座不消耗战场容量；高坚果零槽拒绝装配。
+目前死亡后保留部署记录，仍计算基座成本及其当前装备；灰烬每卡每场一次，成功预留并部署后本场继续计入容量，释放的是物理占格。最终跨房间重置由 P3 确定。
+只注册已经核验为单格、支持标准 AttackComponentBulletBase 的射击基座、无弹槽防御基座或已验证灰烬基座；
+仅注册 Bullet000NormBase 兼容弹体。特殊抛射、玉米炮、召唤、爆炸、跨格单位不可仅靠填写 ID 宣称接入。
+新增基座、弹药不能拷贝原角色脚本或贴图；优先复用注册表。特殊机制通过发射/命中适配及词条目录扩展。
+
+四、如何添加固定遭遇及主题
+资源：resources/rift/encounters/resting_plain_prototype.tres。
+encounter_id：稳定且唯一的遭遇 ID。
+enemies：顺序数组，每条包含 species（僵尸注册编号）、lane（零起始攻击行）、
+offset（相对最后逻辑列的偏移）、time（从开战起的游戏秒）、tier（现有等阶 ID），可选 affixes（ID/品质数组，使用 enemy 目标校验）。
+offset -2、-1、0 为后三列；1、2 为场外两列；同秒按数组顺序提交。
+time 必须有限、非负、单调不减；必须是真实存在的兼容行与出场格。
+tier 使用 base/veteran/elite/tier4/tier5，复用原有 AdventureZombieTierCatalog 及绑定。
+新增主题必须提供真实 BoardRuntime、环境资源、预定出场配置以及可用原生角色。
+当前支持已审核的规则单格棋盘、固定普通僵尸及 P4 明确配置的原生 Boss。石像、运输舰、蹦极及复杂平台仍需专属出生契约；
+不得用随机出生自动覆盖已配置的出场位置，不得伪造场外种植格。
+
+五、操作与故障定位
+A. 入口不出现：确认用 Godot 编辑器运行而非导出包，已登录玩家，进入奇境大陆。
+B. 点击未跳转：检查 SceneTransition.busy、当前档案、RiftEntry 返回值与 catalog.is_valid()。
+   不要改用同步 change_scene_to_file() 或提前写 Global.game_para。
+C. 备战时不出怪：正常。选基座→选择槽位及弹药→点击前五列真实格子；再次点同一落点撤下。
+   面板中选择具体 B/P UID；同定义多张卡不共享 UID。点击开始后才创建真实植物和敌人。
+D. 部署被拒：检查前五列、是否单格、原生种植条件、稳定 cell_id、格子占用及候选容量。
+   PlantPlacement.prepare() → commit() 是唯一实际植物放置协议。
+E. 不发射：检查基座已装备弹药、敌方索敌状态、真实动画 _shoot_bullet()、shoot_override、
+   是否正式 MAIN_GAME、冻结/睡眠/死亡等原生门禁。检查具体弹体注册是否存在。
+F. 出怪失败：检查 RiftEncounterDefinition.is_valid()、行是否开放、真实最后列、tier 以及固定时间；
+   director.failed 不跳过记录，不按正常胜利处理。原型显示遭遇配置错误并允许返回。
+G. 提前判胜：检查队列 pending_count() 与 ZombieManager.curr_zombie_num。队列和实际敌人均清空才可结算；
+   结算还须等待 RiftCombatEffects 派生事件队列清空。宿主只接受一次；P4 Boss 结算还须由原生遭遇确认击败及演出完成；复杂多形态 Boss 尚未验收。
+H. 钱币/材料/任务污染：检查 allows_profile_battle_rewards()、Global 的击杀/图鉴/任务门禁、
+   DropItemComponent、DIM_Coin 与 ZombieManager Boss 掉落。原型不得修改玩家正式档案。
+I. 退出卡死：暂停与回地图通过 SceneTransition，接受后才解除 TreePauseManager 暂停；
+   MainGameManager 离树撤销模式引用与匹配的 Global.game_para。不要清理其他场景的状态。
+
+六、存档与发布原则
+历史 P0–P2 单场原型不持久化 Run；退出原型后构筑重置。不能把此原型的返回行为当作正式复活/继续规则。
+开发检查点已在 SaveService 同一档案根字段 rift.development 下持久化；P4 再按 content_id 隔离。正式 active_run 与 settlement_receipts 尚未启用。
+最终奖励与 run_id 幂等回执必须同一次 save_now() 原子落盘；失败整体回滚。
+存档只保存纯数据 ID、状态及随机流，不保存 Resource/Node/Callable。
+房间级存档、路线/商店/奖励冻结、试炼选择和战斗中断政策必须先确定再开放发行。
+当前不执行正式导出、不变更版本号、不 push、不覆盖其他未提交修改。
+
+七、P0–P1 历史运维验收与证据
+Godot 4.7.2 导入/类注册：已完成。
+隔离档案的乱流诊断：两轮通过（使用真实切场、棋盘、原生植物及子弹，末尾强制清场仅用于结算验证）。
+诊断覆盖：准备阶段、5 株部署及 20/28 容量、越过前五列拒绝、弹药 UID 原子转移、
+真实射击、战斗中改装火豌豆、全部 8 条固定出场、单次结算、无局外冒险进度/金币变化、返回地图清除状态与暂停。
+证据目录 D:\Dev\PvZ\_review\rift_p0_20261125：import.log、smoke.log、smoke2.log。
+第一次诊断退出有 ObjectDB 与资源残留警告；第二轮修整后复跑未出现该警告，不代表完整压力测试通过。
+奇境原水面 Shader 在 headless 下仍输出 shader_compiler.cpp:1329 条件错误（world_map_water_effect.gd:130），
+非乱流脚本异常，未在本次修改水面。需另行图形复现判断，不能宣称全日志零错误。
+真实普通战斗完整自然击杀、失败进家、星级数值展示、杨桃/仙人掌组合的系统性验证、移动端视觉、显存与发行包未完成。
+本次只使用隔离 APPDATA/LOCALAPPDATA；正式用户存档不参与诊断。临时诊断源件不得进入发布工程。
+加载回归及后续验收结果以本手册末尾补录与实际日志为准。
+
+八、正式后续施工边界（不可直接视为已完成）
+P2：上述发射时钟、命中回执、派生攻击、词条及灰烬原型已接入；完整组合、正式 UI 及发行仍待后续验收。
+P3：上述 Run 基础状态机、随机流、十房间路线、事件、商店、铁匠、成长、三次容错及开发存档已接入。正式玩法规则另行审批。
+P4：试炼、三层额外 Boss、主题池及削弱配置、最终幂等结算。无原生 Boss 主题只从已审核兼容池抽取。
+P5：正式地图节点、完整 UI、美术、更多内容与实际 PC/Android 验收。
+新增脚本原则上不超过 200 行，中文文档注释；不建立第二战斗内核、全局事件总线、独立加载器或常驻全主题缓存。
+
+九、P0–P1 加载回归补录（2026-11-25）
+六项既有 headless 功能断言均 PASS：test_lazy_startup、test_lazy_audio、test_threaded_scene_loading、test_boot_to_menu、test_threaded_battle_route、test_lazy_toolbar_modal。
+Windows OpenGL Compatibility / RTX 5060 Laptop：test_boot_to_menu 图形验收 PASS（1157 ms，本次单次运行记录，不作为性能基线）；test_scene_transition_frames PASS（实际绘制的中间透明度帧达到既有断言）。
+启动菜单 headless 与图形运行均有退出时 6 个 ObjectDB 实例残留警告；尚未做基线对照，不宣称与本次改动无关或全部日志无错误。乱流第二轮诊断未复现其第一轮的退出残留警告。
+单独以 --check-only --script 加载 rift_entry.gd 时 Global Autoload 不可见，不能替代实际项目启动检查；两轮真实项目内乱流诊断及编辑器导入均完成。该命令的失败记录保留于 check.log。
+上述图形回归仅验证原有菜单与通用过渡，不等同乱流专属画面、交互和移动端验收。暂不开放发行。
+
+
+十、P2 权威接口与后续扩展约束
+scripts/character/components/attack_behavior_component/bullet_attack_cadence.gd
+  通用可选节奏契约。AttackComponentBulletBase.cadence 缺省为空；resume/suspend/tick/cancel_request 只安排现有 SpeedTimer。
+  原生 timeout 统一调用 request_attack_animation()；仙人掌仅覆盖形态动画，不复制时钟。持续脉冲原有接口不变，乱流当前只接标准射击组件。
+scripts/rift/battle/rift_fire_scheduler.gd
+  每株一个策略，所有弹槽只共享一个真实计时器。并发/随机共用逻辑周期，并行维护各槽基础秒剩余量。
+  仅在原生动画离手时按当前装备取待发槽；同一槽最多保留一次到期资格，动画来不及离手时合并，不堆积无限齐射。
+  暂停、零速、无目标及恢复沿用 SpeedTimer 与原生攻击门禁。动画请求长期未离手时，累计原有基础秒补请求，不新增计时器。
+  换装不改槽位时钟；随机使用每个基座独立 RNG，P3 需将 combat_seed 从本 Run/房间独立随机流传入。
+scripts/rift/build/rift_affix_catalog.gd / resources/rift/build/affix_catalog.tres（原 prototype_affixes.tres 已替换）
+  定义：稳定 ID -> name、targets（base/projectile/enemy）、qualities（有序效果字典）、可选 min_slots（基座限制）。
+  实例记录：{"id": "first_shot", "quality": 3}；品质从零开始，只有一个品质定义的词条固定为零。单卡不允许重复同 ID。
+  resolve() 校验目标、品质、基座槽数及已实现机制数值，返回独立效果快照；非法返回 null。
+  当前机制 damage_multiplier、capacity_override、first_damage、freeze_charge、death_spray、death_explosion。
+  multiplier 乘算，freeze_charge/death_spray/death_explosion 加算，capacity_override 取与基础成本相比的最小值。
+  同机制增加词条只填目录；新机制应先在相应执行边界扩展协议。不要为每条词条复制植物或弹体脚本。
+  starter_affixes 为开发验证预发附魔，正式获取/洗炼/融合只能由 P3 铁匠事务提交，战斗面板没有附魔写接口。
+scripts/rift/battle/rift_formation_deployment.gd
+  树外预检及单格部署复用 PlantPlacement，整批成功才开战，失败回滚只回收本批且禁止亡语。
+  灰烬备战为静态预览，正式开战才建立原生实体；战中只能部署未使用灰烬。先预检占格及容量，再预留 UID，提交失败回滚。
+scripts/rift/battle/rift_plant_spawn_modifier.gd
+  原成长目录和 HP 阶段初始化；基座属性修饰、挂载节奏策略和死亡订阅。破碎枪膛直接停用标准攻击组件。
+scripts/rift/battle/rift_shot_emitter.gd
+  将原生参数、弹药、词条、格宽及来源类别 ROOT/DEATH/SPLIT 冻结为离手快照，经 BulletRegistry 创建原生弹体。
+  母弹分裂在碰撞点沿原方向展开三个短程星，开发参数射程 1.6 格、伤害为常规伤害的 40%、缩放 0.6。
+  子弹不再递归分裂、无首发倍率，仍保留冻结等合法弹药效果；排除母弹接触者与实际承伤者。
+  孢子使用已有可见小喷菇弹体，赋予贯穿及 1.8 格射程和原生 Penetration 伤害模式；不复制隐形大喷菇弹体或美术。
+  乱流弹体禁止尚未接入的火炬升级转换，避免丢失离手快照。火豌豆原生溅射、寒冰豌豆原生减速保留。
+scripts/bullet/bullet_000_norm_base.gd / scripts/battle/combat_hit_scope.gd
+  可选 combat_hit_resolved 信号携带公共生命组件的真实命中回执、碰撞点、接触 ID；非订阅且无群组的普通弹不额外分配回执。
+  单颗贯穿或有排除名单的弹体持有实际承伤去重群组；保护者转伤先完成，再消费实际实体身份。重复回执不发布词条。
+  scope 也为贯穿命中特效保留母弹视觉；火焰死因与冰弹原有回执继续使用原生路由。
+scripts/rift/battle/rift_combat_effects.gd
+  本局唯一词条执行器，首发键 UID:affix_id，成功发射后消费。换装不重置词条；新局重建执行器。
+  冻结走 AdventurePlantNegativeEffects，敌方亡语走 AdventureZombieTierExplosionGeometry + CombatExplosion。
+  死亡前冻结装备或爆破参数，队列由现有 RiftBattleRuntime 物理步清空，不在碰撞回调中直接增加碰撞实体。
+  每步取队列快照；执行中新增事件留到下步。结束判定同时检查该队列、遭遇待生成记录与真实敌方数量。
+  不建立第二份攻击者/敌人存活表、伤害路由、全局事件总线、独立战斗 Timer 或 Loader。
+
+十一、P2 验收记录（2026-11-25）
+证据目录 D:\Dev\PvZ\_review\rift_p2_20261125。
+import.log：Godot 导入及类注册完成；真实运行第一轮暴露 PackedFloat64Array.min() 不兼容，已改用有类型 Array[float]。
+probe4.log：真实切场、隔离档案、起始词条目标/品质校验、容量 36、真实杨桃五弹口、仙人掌随机、独立并行槽、首弹 200 后恢复 20。
+转移附魔弹药保持已消费首发计数；免容量效果实际参与候选预算。
+实际 HP 受击、冻结、三个短程小星，重复接触不重复分裂；真实铁桶护卫代伤后冻结及分裂归于护卫，随后直接打护卫不重复承伤。
+亡语基座禁止普通攻击、死亡时排入 12 枚已装弹药；敌方爆炸复用原爆破组件，待处理事件阻止提前判胜。
+灰烬战前不提前生效，战中成功部署且第二次拒绝，原生引爆清理占格而不撤销使用记录。
+结算后局外数据未变化，返回地图释放战斗与暂停。最终 RIFT_P2_PASS。
+cactus-promotion.log、starfruit-promotion.log：既有仙人掌及杨桃转职回归均 PASS，failures=0。
+probe3.log 曾报告 1 个退出 ObjectDB 残留，probe4.log 未报告；headless 奇境水面 Shader 仍有前期记录的条件错误。不得宣称全部日志无错误。
+本次为开发诊断，部分词条及代伤使用真实角色/生命组件受控触发，不等同全自然遭遇或完整发行测试。
+P2 不修改启动链，未重跑 P0 六项启动回归；未进行真实图形、移动端、长时大规模弹幕、所有特殊弹体及 Boss 的验收。
+仍只开放编辑器验证入口。P3 负责 Run 状态、房间、商店、铁匠事务、成长、复活与落盘；本阶段没有正式 Run 存档及局外奖励。
+
+
+十二、P3 历史技术架构与开发内容隔离（2026-11-25）
+正式设计审批纪律：
+  测试模板只用于验证接口。resources/rift/development/run_probe_rules.tres 的 content_id 为 DEV_P3_PROBE_1，development_only=true。
+  与早期 prototype_catalog.tres、prototype_affixes.tres 及测试遭遇一样，严禁直接转作正式平衡、初始库存、关卡内容或发行 UI。
+  修改正式玩法前必须由作者批准具体规则。未批准的参数不应写成全局默认值；当前规则契约拒绝未知策略。
+  显式用户需求仅包括每层 10 常规节点、三选一、偶数全战斗类、奇数按权重抽取、初始 3 次容错、战斗通关基础 100 阳光、等级三选一、铁匠专属附魔等。其余一律视为未定。
+  P4 之前走到层末 FLOOR 状态即暂停，不能跳过试炼自动开下一层，也不能假造 Boss 或局外奖励。
+
+纯数据层：
+scripts/rift/build/rift_card_inventory.gd
+  卡 UID、kind、definition、stars、affixes（只含 ID/品质）和下一个序号。复用 RiftAffixCatalog.resolve()。
+  附魔效果是已校验的派生缓存，存档不写效果数值。相同物种不同卡 UID 独立；消费后不复用 UID。
+  JSON 键排序后列表按 UID 数值排序；容量由同一目录和已校验词条计算，不复制第二套价格或属性。
+scripts/rift/build/rift_build_state.gd / rift_build_codec.gd
+  原装配事务仍是唯一槽位写入入口，解码逐槽使用该入口，并拒绝同一弹药多处归属。
+  库存解码、装配、容量、部署身份全部校验后才返回候选。战后快照清除本场物理部署历史，保留卡、词条、星级、装配。
+scripts/rift/run/rift_run_rules.gd
+  规则契约与开发内容表解耦。rooms 记录 kind/label、固定 encounter 路径、stage 注册号、xp 或 actions。
+  weights 按房间类型抽取；偶数过滤 combat/elite。actions 是已配置操作，level_rewards 是已配置等级奖励。
+  initial_sun、experience_thresholds、loss_resolution、interrupted_battle、formation_between_rooms、noncombat_clear_reward 都由显式开发配置提供。
+  当前仅实现 replay_checkpoint、reset、explicit_only；战败可配置 advance/retry，现测试配置使用 advance。
+scripts/rift/run/rift_offer_generator.gd
+  Run seed + 用途 + 层/节点或等级派生独立随机流。路线按类型权重后在该类型内部均匀抽取房间，不放回抽取具体房间 ID。
+  等级奖励三选一，随机卡/书抽取使用独立 scope，洗炼使用房间/动作/目标/槽位专属 scope。战斗随机不改变路线。
+  已抽取 ID 写入快照；内容 ID 版本改变时不自动继续旧局。任何测试内容表或引用遭遇语义改动必须变更 content_id。
+scripts/rift/run/rift_run_state.gd
+  纯数据状态 ROUTE -> ROOM -> LEVEL（可连续多级）-> ROUTE/FLOOR，三次失败后 FINISHED。
+  记录 run_id、revision、seed、floor、room、sun、xp、level、lives、bonus_sun、wins/losses/cleared、路线/已选房间/已使用动作、等级选项、书目和构筑。
+  不保存节点、Resource、Callable、战斗计时、弹体、临时状态或 RNG 对象。整数及列表在 JSON 解码时规范化；未知内容版本拒绝恢复。
+scripts/rift/run/rift_run_flow.gd
+  唯一节点流转入口；选择已冻结路线，商店/铁匠行动、事件选择、等级领取、战斗结算。其他组件不得直接递增房间或生命。
+  战斗胜利基础 +100 阳光、按配置 XP、累计收入词条加成；失败仅扣 1 容错，无胜利奖励，三次耗尽终止。
+  P3 只接常规/精英，P4 增加 Boss 强制节点、Boss 失败立即终止、层末试炼及主题切换。
+  战斗返回的卡、词条、星级和容量必须与检查点一致，当前战斗仅允许修改装配；拒绝战斗中凭空发卡。
+scripts/rift/run/rift_reward_bundle.gd
+  统一奖励操作：sun、capacity、bonus_sun、xp、card、book、draw_cards、draw_books。
+  未知动作、非法定义、品质或数值失败；候选整体丢弃。发卡复用库存 grant，不自行分配 UID。
+scripts/rift/run/rift_room_transactions.gd
+  action_allowed() 是房间权限门禁；价格从配置读取，界面只提供 UID/书索引/待洗炼槽，不提供任意价格和奖励。
+  商店 reward/upgrade；铁匠 enchant/reroll/fusion/upgrade；事件与等级 reward。当前每个配置动作在该房间最多成功一次（仅验证策略）。
+  附魔验证目标和品质后消耗一本书；洗炼保留其他词条，只从允许且不同的候选中抽取；融合消费指定材料、保留主卡 UID，材料上装配的弹药仍归库存。
+  每项操作只修改候选；费用、发放、消耗、房间使用记录与持久化共同成功，否则全部不提交。
+
+场景与存档：
+scripts/rift/run/rift_run_entry.gd
+  使用原有 SceneTransition，不建立新 Loader。进入工作台后按需加载测试配置。
+  从已保存的 Run ID/revision 确定选中战斗，重新核对最新快照，创建独立战斗构筑。
+  通过 RiftEntry.open_battle() 安装现有战斗策略。结算回调只绑定仓库、run_id、revision，不引用已离场 UI。
+scripts/rift/battle/rift_battle_runtime.gd / rift_battle_policy.gd
+  使用 P2 战斗宿主结算锁。胜负锁定时调用持久化回调；失败保留同一份结果，返回前重试，不重复给奖励。
+  遭遇配置错误不扣容错；测试中主动中断从已保存房间检查点重试，不保存进行中的战斗。
+scripts/rift/run/rift_run_repository.gd
+  绑定当前玩家 profile_uid，并比较 Run ID/revision（CAS）后，从唯一已提交快照解码候选。
+  先完成候选操作与校验，再调用原有 SaveService.save_now()；保存失败恢复旧 rift 字段。
+  只读写 GlobalSaveGame.json 的 rift.development 子域，形如 {"development":{"schema_version":1,"active_run":{...}}}。
+  不创建正式 active_run 或 settlement_receipts，不覆盖其他 rift 子域。清除测试 Run 只删除 development 键，未知版本保留。
+  GlobalGameState 只持有纯 JSON 字典，SaveService 负责保存、读档、切档，未引入常驻 Rift 运行时或另一个文件写入器。
+  旧玩家档无 rift 字段按空字典处理；读取未知 JSON 合法子域后原样保存。非 JSON 或非字典 rift 字段拒绝覆盖。
+scripts/rift/ui/rift_run_probe.gd / rift_run_probe_view.gd / scenes/rift/development/rift_run_probe.tscn
+  仅开发控件，不是正式美术或交互。UI 通过请求调用仓库/流转服务，只显示成功提交结果。
+  局外装配复用 P2 RiftBattlePanel（隐藏战斗操作），没有重复实现装配控件或经济账本。
+  开发按钮和入口均要求 editor；未登录、非法配置或未知检查点拒绝创建。清除测试局需要显式确认。
+
+待作者正式批准（本轮不替作者做决定）：
+  初始卡、星级、槽位、初始阳光/容量、全部正式词条和数值；房间类型权重与具体遭遇阵容、精英差异。
+  经验与等级阈值、容量奖励数值、奖励池及品质分布；商店价格、库存数量、购买次数与是否刷新。
+  铁匠费用、附魔槽与叠加/互斥、洗炼规则、融合材料数量及成败机制；正式事件文本与奖励。
+  非战斗房间是否也有基础通关收益；失败推进还是重试；战斗中断/恢复、房间间阵容与灰烬保留方式。
+  层末试炼、每三层额外 Boss、主题池及兼容替换、局外结算公式与正式 UI/美术。
+
+
+十三、P3 验收记录（2026-11-25）
+证据目录：D:\Dev\PvZ\_review\rift_p3_20261125。
+最终 probe_final.log：RIFT_P3_PASS，实际进入奇境→开发工作台→安息平原战场→工作台。
+覆盖开发子域隔离（包含其他域占位数据，清除开发局后仍保留）、初始3容错、五个偶数房间的三战斗选项、路线冻结、真实商店购书与购卡、非法/重复/过期版本事务拒绝。
+真实战斗构筑与装备保持、固定五敌出场、受控清场后原生胜利锁一次性结算100阳光及测试经验；战斗结束再进入等级选择。
+铁匠非法附魔不扣书或费用、有效附魔消耗书、洗炼、融合消费基座并保留其弹药；事件奖励、十房间完整状态机、三次失败耗尽且无胜利奖励。
+JSON 实际落盘重读与切换到另一隔离档案后恢复，检查点完全一致；冒险金币、库存、图鉴、任务及进度的规范化 JSON 值无变化。
+初次读档发现整数/数组表示差异，乱流解码已规范化；原冒险任务进度由 0 解码为 0.0 的既有类型差异不改变数值，不修改无关系统。
+六项既有加载回归：test_lazy_startup、test_lazy_audio、test_threaded_scene_loading、test_boot_to_menu、test_threaded_battle_route、test_lazy_toolbar_modal 功能断言全部 PASS。
+图形启动 test_boot_to_menu（visual_check=passed）、test_scene_transition_frames（实际中间绘制帧）均 PASS。
+奇境水面 Shader 在 headless 下仍有 P0/P2 已记录的 shader_compiler.cpp:1329 条件错误；未改动该 Shader。未声称日志零警告。
+本轮真实战斗以受控击杀验证结算；其余节点及三次失败采用实际仓库流转事务，不是全自然十房间实战。没有组织长时性能、Android 或正式 UI 验收。
+测试模板仅限 editor，正式内容、玩法策略、数值和发行前须由作者确认，P4 层末与 Boss 不在本轮宣称完成范围内。
+
+十四、P4 技术架构与内容审批（2026-11-25）
+  正式设计审批清单独立维护于 docs/adventure/rift_pending_design.txt（43项）。每项先获得作者明确批准，才允许修改正式数值、资源及发布入口。
+  当前 resources/rift/development/run_probe_rules.tres 的 content_id=DEV_P4_PROBE_1、development_only=true，引用 cycle_probe.tres、boss_black_probe.tres、boss_white_probe.tres。全部属于测试夹具，不是正式平衡或正式地图。
+  试炼选择规则、主题池、敌方容量及结算档位由 RiftCycleRules 读取，禁止在 UI 或战斗宿主分散配置。正式试炼池与 Boss 削弱尚未批准。
+  每层普通节点10个；普通层末5选1，每3层强制额外第11房 Boss。开发模板配置 after_boss_only，胜后等级奖励处理完毕再从同批5选2并选择新主题。before_and_after 另支持第3层先5选1再挑战 Boss 后5选2；正式顺序以作者审批为准。
+  试炼选择、主题选择、Boss ID 均在房间边界冻结。已有选择不重复抽取；每批不允许重复选项。当前测试跨层重复累积、两个新主题候选均未获正式批准。
+
+scripts/rift/run/rift_cycle_rules.gd
+  主题 ID 对应已有 stage 注册号、可选专属房间池、本地 Boss 或显式兼容替换池。每主题必须有至少三个不同战斗房间。只验证元数据，不预加载全部主题和 Boss。
+  Boss ID 对应独立 BossEncounterDefinition、固定援军遭遇及经验。native_boss 非空优先；否则按 Run seed / floor / theme 专用随机流选择。缺少已配置兼容池拒绝创建。
+  试炼定义当前只支持普通本体/防具、Boss 生命倍率，以及低容量死亡爆破，未知机制拒绝；容量按明确物种表读取，未配置不推测。
+scripts/rift/run/rift_cycle_flow.gd / rift_cycle_codec.gd
+  层末、强制 Boss、胜后试炼和主题推进使用同一状态机与 CAS 仓库。BOSS / THEME 不属于普通房间三选一。
+  保存当前主题、Boss 胜场、冻结 Boss ID、试炼批次/候选/已选、累计试炼及结算预览收据。解码校验层号、第11房与三层边界、已完成轮数、试炼历史、当前冻结选择及终止原因。
+  Boss 失败直接 FINISHED/boss_defeat，不扣普通容错或给予胜利收益；测试胜利收益仍为100阳光及累计奖励增量、配置经验。正式 Boss 奖励策略另行确认。
+scripts/rift/battle/rift_trial_projection.gd
+  每场进入前编译累计试炼，不在物理帧遍历 Run；普通本体/防具倍率分开乘算，使用原生命组件、等阶缩放及破损阈值。Boss 配置复制后缩放，不修改冒险共享资源。
+scripts/battle/battle_mode_policy.gd / scripts/manager/zombie_manager/zombie_manager.gd
+  原生树外敌方出生统一增加可选模式回调 prepare_enemy_spawn；旧模式默认通过。乱流在已有等阶及特例初始化后、入树前应用一次试炼及词条。
+  普通固定出场与原生技能援军走同一回调；原生魅惑方不挂敌方试炼。词条/试炼的低容量爆破合并至同一 before_death 订阅和原生爆破派生队列。
+scripts/rift/battle/rift_encounter_director.gd
+  使用 AdventureBossEncounter.begin/encounter_exited，不复制 Boss AI、注册、分身、死亡演出和技能。只加载选定主题、Boss 及当场援军。
+  当前测试判胜需 Boss 原生确认击败、等待演出、固定队列/原生存活数及派生队列全部清空。撤退判负；配置失败允许返回且不扣容错。
+scripts/rift/run/rift_payout_plan.gd
+  FINISHED 后按测试档位计算确定的肥料/生长剂/金币候选，复用 ItemRegistry、AdventureState、AdventureInventoryService。只在独立副本中验证，不发布冒险对象，不修改真实金币，不发材料。
+  当前仅保存 preview_only 收据；run_id、revision 与 receipt 校验防重复领取。正式发放需批准奖励公式、发布权限及真实库存+金币+幂等回执同一次 save_now() 的提交与回滚，未开启。
+scripts/rift/run/rift_run_repository.gd
+  P4 格式 rift.development.runs_by_content[content_id]={schema_version:1,active_run:{...}}。原 P3 rift.development.active_run 保留；未知或坏格式拒绝覆盖，正式子域不触碰。
+  新版本不自动迁移旧测试局；清除仅删除当前 content_id 的快照。读盘还原半批试炼选择、主题及收据。仍使用原 SaveService，无独立存档文件或新增 Autoload。
+scripts/rift/ui/rift_run_probe.gd / rift_run_probe_view.gd
+  仅编辑器工作台添加冻结试炼、主题选择、强制 Boss、局外奖励预览；不等同正式 UI，不设置默认正式数据，不开放发行。
+
+十五、P4 验收记录（2026-11-25）
+  证据目录 D:\Dev\PvZ\_review\rift_p4_20261125。
+  import.log：Godot 4.7.2 导入通过。probe_final.log：RIFT_P4_PASS。
+  主诊断覆盖两轮三层循环、非法/重复试炼拒绝、不可绕过强制 Boss、主题切换及累计试炼、试炼半批选择实际落盘重读、旧测试局和正式域隔离。
+  安息平原黑将军实际原生登场，按原生最大生命配置缩放；原生技能援军应用生命试炼一次，低容量爆破进入既有派生队列。受控击杀后必须等待原生死亡演出并清理援军才允许结算，收益计入基础100与已取得的收入增量。
+  蘑菇森林白爵士实际登场，六行棋盘准备通过；受控宿主判负直接终止且不发胜利收益，不扣普通容错。
+  结束奖励只验证候选库存及金币、重复和过期 CAS 拒绝、真实冒险数据无变化。开发收据不是正式发放。
+  compat.log：RIFT_COMPAT_PASS；安息平原白爵士、蘑菇森林黑将军、没落营地黑将军、墓地下游白爵士四组原生登场及退出通过。加上主诊断的两组，当前六组测试组合均已检查登场。短时兼容性不代表完整技能、二阶段和自然战斗全流程。
+  主诊断中普通房间以实际状态机/仓库受控推进，并非玩家真实完成61个房间；Boss 受控击杀/判负用于核验结算，不等同自然实战通关。
+  已知奇境水面 headless Shader 条件错误仍出现。兼容性短时退出诊断报告 ObjectDB 残留，未将其视为功能失败或宣称零残留。后续以详细日志补录。
+  未完成正式数值设计、所有主题/特殊单位/完整 Boss 技能矩阵、正式局外发奖、正式 UI、移动端、长时性能、导出与发行；后续先审批再施工正式内容。
+  补充最终回归：compat_verbose.log 在退出后额外等待一秒，RIFT_COMPAT_PASS，未再出现 ObjectDB 残留警告；仍不视为长时内存验收。alternate 1+2 trial order round-trip 断言通过，另一种三层试炼顺序也能正确编码/恢复并进入第4层。
+  六项加载功能断言及两项图形回归均 PASS：test_lazy_startup、test_lazy_audio、test_threaded_scene_loading、test_boot_to_menu、test_threaded_battle_route、test_lazy_toolbar_modal、图形 test_boot_to_menu、test_scene_transition_frames。headless boot 另有 Parameter "t" is null 错误；不宣称全部日志无错误。
+  额外旧 test_p3_boss_encounter 未完成：其第10行访问当前 coastal_menu.gd 的 user 字段失败，未进入旧冒险 Boss 流程。该测试与菜单不在本轮改动内，单独保留日志，不将此项计为通过。
+
+十六、发射协议重构（2026-11-25）
+作者已确认：发射策略随机附着于基座实例，物种不固定策略；弹槽顺序与空槽具有玩法意义。
+  串行：每发射位消费一个物理槽并循环，ABCD 双发产生 AB/CD/AB/CD；A空CD 产生 A空/CD/A空/CD。
+  随机：每发射位独立在完整槽数组中有放回抽取，允许同槽重复、允许抽空；空发不重抽。
+  并发：每攻击轮消费一个物理槽，将该槽弹药复制到本轮全部发射位；空槽导致整轮空发。
+  基座自身发射位数量与弹槽数独立。发射位数组可重复引用同一弹口。杨桃仍使用五个原生方向；双发测试为两个同弹口发射位。
+  空发推进原取弹游标及正常攻击轮次，不生成弹体、不补射、不消费首发词条。战中更换装备不移动槽序或重置游标；实际离手时冻结整轮弹药。
+  发射策略为 serial/random/concurrent 稳定字符串。初次获得卡牌按 Run seed + UID 独立抽取并保存，强化、附魔、融合保留主卡策略，读档不重抽。均匀抽取概率、每场新游标、同弹口同帧发射仍为开发验证约定，不是正式平衡或表现设计。
+
+权威职责：
+scripts/rift/build/rift_fire_strategy.gd
+  实例策略身份、校验和发放随机流；不承担时钟、装备、弹道。RiftCardInventory 保存 strategy_seed 与卡实例 fire_strategy；非基座不得附带策略。
+scripts/rift/battle/rift_ammo_selector.gd
+  单株取弹游标与独立战斗随机流。select(equipped,count) 返回与发射位等长的数组（包括空字符串），不筛选或压缩槽位。
+scripts/rift/battle/rift_fire_scheduler.gd
+  移除原每槽独立周期及到期集合。单株唯一 SpeedTimer、待发门闩和动画重试；真正离手 take_round 仅消费一次，冻结/丢失目标不推进取弹；无无限攻击积压。
+scripts/rift/battle/rift_volley.gd
+  树外校验真实弹口，离手时将选择序列映射为原生发射坐标、方向、参数；只有这一阶段忽略空发，绝不把后面的弹移到空位置。
+scripts/rift/battle/rift_plant_spawn_modifier.gd / rift_combat_effects.gd
+  使用原生攻击动画、时钟、索敌、发射音效与已有成长/词条。先冻结本轮实际弹药，再依发射位顺序创建；首发仅在实际生成后消费。
+scripts/rift/battle/rift_shot_emitter.gd
+  基座决定直射/抛射几何及固有贯穿，弹药决定实际素材、伤害效果与明确的防具特例。直射默认 Norm，抛射默认 Real（原生绕二类防具），显式弹药 damage_mode 可覆盖；孢子云仍用 Penetration。禁止继承原生素材默认穿甲及隐式直射背击绕盾。溅射沿用同发显式伤害模式；派生径向分裂/亡语不自动继承抛射绕盾（此派生规则仍待正式确认）。
+scripts/bullet/component/movement/bullet_flight_binding.gd
+  可选运动适配，复用原生 BulletMovementLinear / BulletMovementParabola；同类直射无额外适配。保留原弹体素材、碰撞、伤害、命中回执和专有效果；抛射短程限制按水平射程，不让弧高消耗射程。原版默认不安装绑定，原版背击、溅射模式和投手瞄准时序保持原默认。
+  当前仅接纳标准线性及抛射弹体，尚未批准的追踪/回旋镖特殊运动、三线/裂荚特殊离手时序不假装兼容。正式卡池和兼容矩阵仍在待设计清单。
+resources/rift/build/prototype_catalog.tres
+  仅更新开发夹具：双发使用真实物种8、4槽和2发射位；B10 保留禁射亡语验证，新增 B14 无词条双发供普通取弹验证；B13 卷心菜投手为抛射验证。原初始库存仍非正式配置。
+  DEV_P4_FIRE_PROBE_2 独立存档版本；旧 DEV_P4_PROBE_1/P3 检查点保留，拒绝替旧卡猜测发射策略。不自动迁移，也不启用发行入口。
+
+验收边界：
+  Godot 4.7.2 编辑器导入及隔离档案开发场景脚本加载通过，最终 compile_final.log 无脚本编译错误。单独 --check-only 脱离 Autoload 无法解析 Global，改用实际开发场景完成编译加载核对。
+  本轮按照 AGENTS.md 未新增或运行正式测试套件；未声称真实战斗、逐发序列、跨弹道碰撞与防具伤害矩阵已实机验收。后续正式卡池审批前应使用有限战斗诊断覆盖空槽、重复 UID、换装、首发、抛射与防具。
+  本轮不变更正式版本、不开发行入口、不发正式卡牌、不改动其他未提交修改。
+
+十七、随机弹槽与弹药内容（2026-11-25）
+作者确认：射击基座获得时独立随机1–6槽，非射击/灰烬基座0槽；槽数不增加基础容量、伤害、攻速或发射位。低槽专精、高槽编排，不用数值补偿。槽数独立于 fire_strategy。当前均匀分布为实施默认，获得渠道/权重与完整基座池待审批。
+RiftBaseTraits 按 Run seed + UID + slot_count 抽取实例槽数，RiftCardInventory 保存 slot_count；RiftBuildCodec 按实例固定槽序恢复装配；强化/附魔/融合主卡保留槽数，空槽维持前轮协议。静态基座定义禁止 slots 字段。
+正式候选弹药定义唯一资源：resources/rift/build/ammunition_catalog.tres（RiftAmmoCatalog / RiftAmmoRules）。共18项；已批准卡池独立于开发路线和初始库存，未开启正式入口。
+  普通豌豆 1容量/20伤害；卷心菜 1/20；玉米粒 1/15。三者速度均300，普通防具路由一致，无原生投手绕盾。
+  寒冰豌豆 2/20，原生减速3秒；火焰豌豆 2/40，原生区域逐目标溅射10；星星 3/20，三颗小星、1.6格、0.4普通伤害；孢子云 2/20，2.5格、多单位贯穿、Penetration。
+  尖刺 2/20，防具倍率2；黄油 3/20，原生定身1.5秒；西瓜 3/60，原生区域逐目标20；冰西瓜 4/40，逐目标15溅射与3秒减速；电能豌豆 3/25，2格内向其他目标连锁2跳，每跳减半。
+  黏液弹 2/15，4秒移速×0.6、横向强制位移×0.5；不改啃咬/动作频率，不绕过免控、不改变换行或三叶草载具例外。
+  寄生孢子 2/20，附着10秒；感染者死后在2格内向最多2名普通敌人释放真实飞行孢子，普通伤害×0.5、传播深度2，逐代递减，不额外继承首发/附魔。
+  裂甲弹 2/15，后续装备防具伤害×1.5、5秒；易燃种子 2/15，8秒内实际火伤引爆，1.2格、40普通伤害；吸血弹 3/20，实际消耗血池40%治疗真实在场母株；震荡弹 3/20，水平击退0.35格，遵循免控及移动门禁。
+  以上容量及已有伤害沿作者认可候选；新增精确时限、比例、派生范围及机制弹基础伤害为实施默认，后续作者可直接调资源。附着刷新时限不无限叠加；未批准的 Boss 附着暂禁用。
+权威复用：
+  RiftShotEmitter 仍以原 BulletRegistry 为唯一素材源，RiftAmmoImpact 仅投影明确伤害/装甲/状态以及原 SpatterComponent 的可选结算回调；原生生命路由、护甲、真实命中收据、保护者、减伤、控制免疫及治疗不另建系统。
+  RiftAmmoRuntime / RiftAmmoMarks 管理本模式独有的附着，复用 MoveComponent 现有来源速率、HpComponentZombie 装备分流、AdventurePlantNegativeEffects、原生黄油及 heal；新增可选横向位移来源和装备易伤来源，均默认中性。实际火伤观察只连接带种子的目标；真实火伤（含已有灼烧）通过原 CombatHitScope 死因归因，不猜测贴图或扣血。
+  RiftAmmoPropagation 使用 CombatExplosion 真实形状查询、原生 HP 入口、已有 RiftCombatEffects 派生队列及 RiftShotEmitter；不另设战斗计时器，不允许递归无限连锁或传播。
+  RiftAmmoFlightArt 使用局部程序绘制，不增加图片、动画帧资源、物理节点或独立粒子系统；黏液绿色凝胶拉伸及滴落尾迹、寄生紫褐种荚和环绕孢尘独立造型。微动仅显示，不更改基座实际弹道；几何刷新约30Hz，变换跟随实弹。RiftAmmoFieldArt 共享战场画布，电链复用 ElectricPeaArcVisual 既有路径与绘制，爆炸视觉半径来自实际配置。短时效果视觉预算96，不影响伤害。
+  DEV_P4_AMMO_PROBE_3 保留独立开发版本，旧检查点原样隔离。14测试基座、25初始测试弹药覆盖18定义；旧正式候选基座数值未批量替换，正式经济和发布仍未打开。
+核验（仅有限实战诊断，未增加永久测试套件）：
+  Godot 4.7.2 导入及隔离用户档实战，18种弹药分别直射/抛射实例化（36组合），明确伤害与防具类型；随机1–6槽、零槽、JSON往返、空槽，真实豌豆/投手/双发部署；基础铁栅门直射打盾、抛射绕盾、尖刺装备双倍、裂甲、黏液移速、吸血、引燃、死亡传播真实孢子、电链、实际抛射移动、附着到期、退场均通过。
+  _review/rift_ammo_20261125/probe_graphics.log：真实图形场景、RIFT_AMMO_PASS 与 flight_sample.png，已观察程序弹与状态表现。probe2.log：headless 同一核心路径通过。probe_verbose.log：退出对象警告定位原城镇 AudioStreamPlaybackWAV / mus_town.wav，另有既存 headless 水面 shader 编译器警告；不宣称全局零警告。未进行所有弹药完整自然命中矩阵、手机/长期压力测试。
+
+十八、抛射视觉适配与真实战场验收（2026-11-25）
+作者明确：新增弹药必须兼容投掷视觉，不得仅凭弹体生成和伤害测试宣称通过。以后弹药注册时同时验证直射和抛射的实际外观；投手实装前明确原生装填载体、离手帧、遮挡层、飞行与撞地表现。
+  RiftLobPresentation 在原动画的真实装填 Sprite2D 同层插入纯视觉，原动画继续驱动载体变换、可见性、篮沿遮挡及离手事件；只隐藏原先固定卷心菜/玉米/黄油/西瓜的纹理。RiftHeldAmmoArt 复用原生弹药精灵或 RiftAmmoFlightArt 的装填态，无额外物理或图集。
+  RiftAmmoSelector.peek 读取下一次真实选择，完整恢复 RNG/游标；RiftBuildState.equipment_changed 只在成功提交后通知受影响的基座（含转移旧归属）。装填显示与实际离手一致，空槽不显示假弹、不产生子弹、不消费额外随机数。离手直接取动画载体的世界中心，收尾期间保持空篮，下一轮才恢复装填。玉米投手在外部装填模式不额外调用原生黄油随机。
+  当前支持已审核的单装填/单发射位投手；新增多位投手须按真实动画锚点显式扩展，不使用一张篮中素材假装多位装填。完整基座目录未批量实装。
+  BulletFlightBinding 仍使用 BulletMovementParabola 原生贝塞尔曲线，抛射速度由基座 lob_speed 配置（当前开发默认600像素/秒），而非原弹药素材的直射速度；不修改伤害、容量、槽位或攻速。弧高按实际射距缩放，原生下降段控制高度保留默认100，绑定模式按射距配置。短程弹未到目标时落点为实际行地面（含坡面），精确抵达曲线终点后给原受击区一个物理步完成碰撞，不制造命中。
+  抛射第一排采用场景常态战斗机位与逻辑上缘留白104，按贝塞尔控制权重界共同压低弧线，不依赖物理屏幕分辨率、UI逐帧裁剪或短时相机震动。该限制是当前视觉验收约定，其他正式主题仍需检查机位/遮挡，不能假定全部地图合格。地面影子保持真实行与斜坡投影，随高度缩小淡化。非旋转弹朝真实运动切向；原生旋转弹保留滚动。
+  程序黏液与寄生复用同一装填/飞行绘制器，篮中不带尾迹，离手后凝胶拉伸、滴落和孢尘按飞行方向表现。RiftAmmoFieldArt 仍为原唯一共享战场画布，复用原 impact_resolved 事件，落空也能产生贴地凝胶、孢子破散及其他明确颜色的冲击效果，状态附着不再重复播放第二个命中特效。没有新增贴图、粒子系统、碰撞模型或独立计时器。
+  原版冒险不安装外部装填或绑定弹道，仍保持原始动画、黄油抽取、投掷速度与伤害路由。
+实际图形验收：_review/rift_lob_visual_20261125/probe_final.log（RIFT_LOB_VISUAL_PASS），group_1.png 至 group_4.png 为真实图形战场截图裁切，不是合成弹道。
+  第一轮检查暴露冰西瓜原生升级种植资格（不是本轮批准基座），未绕开该限制。最终在安息平原用真实卷心菜、玉米、西瓜投手进行4组，共20次原生动画离手（18种弹药，黏液/寄生各额外一次）；逐发校验篮中身份、离手中心误差<0.15世界像素、实际原生碰撞/落空、飞行中地面投影、完整截图。孢子云在超过射程时准确落到地面，其他样本实击敌人；空槽实际空甩且预览不消费 RNG。
+  首次截帧发现第一排弧顶被 HUD 遮挡，未以仅日志通过判定视觉合格；收低弧线后重跑4组并重新肉眼审阅，18种弹药均观察到实际装填、空中形体及终点表现。测试采样中各弹中心最小视口Y>=95；黏液与寄生在不同投手中均可见。
+  未验证全部主题/全投手×全弹药笛卡尔组合、正式 Android 图形表现、长时间密集投掷或原生升级投手部署；没有改动正式发布、经济或存档 schema。退出仍有1条 ObjectDB 警告，前一轮 verbose 诊断确认城镇 WAV 播放资源曾泄漏，本轮未重复定位该警告；不宣称零警告。
+
+十九、卡实例最大附魔数（2026-11-25）
+作者确认：每张基座与每张弹药取得时独立随机最大附魔数0–5，包括零；与基座弹槽、发射策略、物种、星级、战场容量和书的品质解耦。当前均匀抽取为开发默认，正式分布权重待定。
+  RiftCardInventory 是唯一实例权威。新卡使用 strategy_seed + UID + affix_limit 独立随机流生成整数 affix_limit，持久化在卡记录中；定义/出生快照只读投影，不向静态基座或弹药定义写回。没有额外附魔槽节点、余额或随机管理器。
+  _install 统一验证整数区间及已安装词条数<=affix_limit，再调用原 RiftAffixCatalog.resolve 检查目标/品质/重复身份。发放、附魔、洗炼、JSON 解码均共用此边界。0上限可正常持有及使用卡但不能安装书；满额可等量洗炼，不能继续添加。星级成长、转移弹药、融合保留主卡的上限和已有词条，不重抽或增加上限；本轮未改既有重复词条/品质/融合材料等规则。
+  铁匠仍由 RiftRoomTransactions 执行候选事务。新增词条超限返回失败，既不消费书也不扣阳光；合法洗炼不增加词条数量。战斗仍禁止改动库存，原结算对账覆盖新属性。
+  开发 UI 的基座/弹药列表和铁匠目标显示已附魔数/最大数（包括0/0），不设计正式卡面或经济。
+  原 starter_affixes 仅为开发样例。正常随机发放全体初始卡后，仅当整组样例符合实例上限及既有词条条件时安装，否则保留未附魔卡，不删卡、不抬高上限、不截断、不重抽。普通预附魔奖励发放仍为严格事务，超限拒绝且不消耗 UID；正式预附魔奖励生成规则待作者确认。
+  DEV_P4_AFFIX_LIMIT_PROBE_4 独立开发内容版本，旧 DEV_P4_AMMO_PROBE_3 等检查点保留隔离，不擅自为旧卡重抽或补写上限。缺失、非整数、负数、超过5或词条数越限均拒绝解码。
+  有限隔离数据诊断 _review/rift_affix_limit_20261125/probe2.log，RIFT_AFFIX_LIMIT_PASS：24个种子下两类卡完整覆盖0–5，初始卡不丢失；使用仅存在于临时内存目录的6个不同测试词条检验0/0、连续5次合法铁匠附魔、第6本拒绝且书/阳光不变、5/5洗炼、融合/升星/换装保留、JSON往返及非法记录拒绝、失败发放不消费UID。未新增永久测试、正式词条或正式发行入口；未运行完整战斗/图形回归。
+
+二十、首批附魔程序及品阶（2026-11-25）
+  作者确认附魔书固定品质/可升级品质有别，禁止脏实现及重复造轮子。已接入42种玩家词条（37固定、5四档），旧敌方爆破单独保留；29种未形成完整机制闭环，明确留在施工清单，不开放抽取。明细、约定及未完成范围见 docs/adventure/rift_affix_design.txt。
+  resources/rift/build/affix_catalog.tres 为唯一词条资源，替换并删除旧 prototype_affixes.tres。RiftAffixCatalog 统一校验 quality_policy、品阶、适用类型和槽序；实例仍用 id/quality。RiftCardInventory 与 RiftRoomTransactions 使用原候选事务完成背包书/已装词条升档、附魔和洗炼，固定与满级拒绝，失败不消费；升档不额外占槽。开发抽取按词条身份再抽品阶，DEV_P4_AFFIX_PROGRAM_PROBE_5 隔离旧检查点。
+  RiftAffixProgram 为 RiftCombatEffects 持有的单场事件门面；Fire/FireCopies、Hits/Reactions/Status、Flight/Trajectory、Life 按职责分离。共用原弹药状态账本、原生物理步及唯一派生队列；Timeline 仅保存延时事件，退场清空，不增加每词条计时器。无相关词条时不建立相应死亡监听或额外弹组历史。
+  原生命中回执补充实际伤害标签、破甲事实及必要的命中前状态；治疗使用原 heal 回执及可选转移，位移使用原 MoveComponent，复生使用原 PlantRevivalArchive 事务，原生默认行为保留。回弹、追踪、陷阱通过真实弹体与原碰撞，使用明确的有限派生预算；套娃只增加一代。普通弹药不重放主弹计数或首发。
+  遗产阳光只暂存本场，胜利时通过原 Run CAS 结算原子入账；战败/退出不发。既有局外奖品和正式发行开关不改动。固定词条与可升级词条的经济及分布仍用开发配置。
+  核验：Godot 导入/开发场景加载；隔离实战 probe2.log 的 RIFT AFFIX PASS，覆盖42定义品质、固定升级拒绝/合法升级、真实回弹六次碰撞、死亡收益及原生涅槃、导体电击消费。回弹诊断显式赋予母弹回弹预算，未宣称每第三发原生全流程或全部词条组合逐项验收。未做完整图形/Android/长时压力回归；既有 headless 水面 shader 警告仍存在。
+
+## P4.6 经典构筑扩展（开发）
+DEV_P4_CLASSIC_PROBE_6：第二批52/60、全目录94玩家词条。经典参数校验、实际攻击组、生命成本、原生防护、冻结容量、临时吞噬配方、可重放亡语、胜利奖励与卡进度均接入原乱流程序和单场队列。详细数值、边界、剩余8种及实际验收见 rift_classic_affix_design.txt。旧检查点隔离，开发内容不发行。
+
+## P4.7 实时战斗与临时实体生命周期（开发）
+作者明确单关布阵后连续实时战斗直到实际结束，不存在全局回合。DEV_P4_CLASSIC_LIFECYCLE_PROBE_7：补齐守护者、援护、复仇、遗嘱、遗志、繁殖、替补、处决；第二批60/60、累计102玩家词条。共享原生承伤分配、实时攻击请求、有效配方、占格提交、临时容量及本体处决协议；详细实施决定与验收见 rift_classic_affix_design.txt P4.7。首批29种仍未注册。隔离实战通过，未发行。
+
+## P4.8 稀有度与独立进度曲线（开发）
+DEV_P4_RARITY_PROBE_8：现有8种基座、18种弹药全部接入统一评分、60/27/10/3基准获取权重、合法组合池与独立随机流；实例冻结评分。难度、掉率与成长按来源及楼层/房间/等级独立覆盖；战前投影及胜利奖励共用现有入口。详见 rift_rarity_progression_design.txt。旧开发检查点隔离，正式经济、曲线、商店与发行仍未批准。
+
+## P4.9 附魔书评分（开发）
+102种玩家附魔书、159个品质变体评分接入原 affix_catalog.tres；统一稀有度与查询/校验/书目显示。原163档战斗机制及其他定义数据不变，敌方专属不评分。当前只实装分数，不启用拟定书籍掉率及权重；存档结构、内容版本和原随机行为保持不变。详见 rift_rarity_progression_design.txt 第五节。静态核对通过，未运行引擎或实战测试。
+
+## P4.10 敌方固定词条（开发）
+DEV_P4_ENEMY_AFFIX_PROBE_9：独立20种敌方固定词条目录，取代玩家目录内旧四档敌方爆破；102种玩家书定义及评分原样保留。通过原生出生、生命、伤害归因、啃咬回执、移动、治疗、控制、爆炸、同一安全队列和时间线执行。备战显示实际闪现落点、出场序号、敌军词条与初始爆炸范围；三组开发遭遇覆盖20项。不启用正式敌方生成权重、词条数量与威胁预算。见 rift_enemy_affix_design.txt。Godot 隔离资源/脚本加载与目录校验通过，未运行实战行为验收。
+
+## P4.11 敌方威胁评分及独立预算（开发）
+DEV_P4_THREAT_PROBE_10：完整40物种×五阶评分、20种固定词条公式、9组比例溢价及阵亡机会联动；本体/预付内生子体/额外预计援军分离。评分与原敌方词条机制目录解耦，原生出生适配独立；替换旧开发敌方容量表。冻结遭遇形态及唯一账单接入现有难度配置/备战预览，正式预算上限仍禁用，不启用随机生成。详见 rift_enemy_threat_design.txt。隔离Godot纯数据诊断通过，未进行实际战斗回归。
+
+DEV_P4_BASE_ROSTER_PROBE_11：32种基座目录（新增24种）及固有分/容量已登记，保留18种独立弹药、102种玩家书和初始开发配置。接入多刻点原生离手、三线、追踪、往返、真实辅助/经济/灰烬投影；新功能不另建战斗循环。详情见 rift_base_roster_design.txt。隔离资源导入及32种原生植物离树适配加载通过，未完成真实战斗回归。
+
+DEV_RIFT_CURVE_V1_12：批准的前12层难度、开局6容量/60阳光、经验公式、保底成长、八试炼、独立卡/书掉率与价格、两类Boss技能曲线已接入开发Run。生成约束、13层后延伸、有限纯数据诊断及未验收边界见 rift_difficulty_curve_v1.txt。旧检查点保留；正式发布、特殊地图物种、实战淘汰率与局外经济待验收。
+
+DEV_RIFT_ECONOMY_V1_13：完整商店、刷新订购回收、铁匠、融合、附魔安装提取品质升级及两段式付费洗炼；独立阶段书池、战斗掉落与Boss额外书权重，保留普通书概率25%及4+层普通货架。依赖原Run CAS与冻结实例、单独报价政策和房间账本。贪婪收益封顶按批准曲线调整。详见 rift_economy_v1.txt。隔离加载及有限交易诊断通过，实际战斗与视觉/移动端仍待验收。旧内容检查点隔离保留，不发行。
+
+DEV_RIFT_EVENTS_V1_14：30项权重事件全部接入独立目录、纯计划、真实兑现、隐藏选择/揭晓/后续选择及持续合同账本；选择前净化UI，无概率、结果、费用或冻结候选展示。原稀有度池、库存、升星和品质门槛、Run CAS与试炼投影复用。见 rift_events_v1.txt。隔离加载及67个合法选项的有限事务诊断通过；未做实际战斗、全分支统计、图形及移动端回归。旧内容隔离保留，不发行。
+
+DEV_RIFT_THEMES_V1_15：五主题、28试炼、访问历史、重复倍率、特色卡包与原生阶段；明灯/妇人/苍穹公爵可选独立技能调参。主题卡包配置权威协议见 rift_theme_pack_configuration.txt（新增关卡先按此登记并验收）。旧内容入口与存档独立，保持开发模式；正式发行前须完成特殊物种、Boss、睡莲及UI实机验证。
+
+DEV_RIFT_SETTLEMENT_V1_16：正式候选评分曲线、终局真实金币及三档生长剂发放、日负荷衰减、实际前台计时、最近100局摘要及累计时长/局数均接入原玩家主档。一次主档事务提交回执、资产、历史和日负荷；正常中断回房间备战，旧内容版本隔离保留。配置与持久化权威说明见 rift_settlement_v1.txt。隔离实际保存与恢复诊断通过，真实战斗、保存失败注入及移动端待验收，未开放正式发行。
+
+正式UI V1 接管：正式入口 resources/rift/run_v1.tres，V16同身份迁移；地图第四卡、大厅与运行态、正式房间组件及极速战果返回详见 rift_ui_architecture_v1.txt。旧开发场景仅供非发奖验证。当前完整内容构建可用，裁剪发行包尚不开放。

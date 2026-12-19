@@ -1,162 +1,215 @@
-## 图鉴目录；角色头像只按可见范围装配，Buff 使用无资源依赖的符号卡。
+## 图鉴目录。先显示全名，角色缩略图按可见范围装配，状态按实际类别分组。
 extends Control
 
-## 选择条目时通知宿主；编号 0 保留给空目录。
+## 向宿主通知选中的稳定条目编号。
 signal selected(type_id: int)
-## 复用羊皮纸界面的文字与卡面素材。
-const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
-## 统一选择按钮与节点清理。
+
+## 阅读颜色及原生交互外观。
 const Style = preload("res://scripts/adventure/ui/almanac_style.gd")
-## 目录接受滚轮和直接滑动，排版前更新原生滚动范围。
-const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
 ## 无战斗行为的角色缩略图。
-const Preview = preload("res://scripts/adventure/ui/almanac_preview.gd")
-## Boss 头像读取沿用原独立目录。
-const BossData = preload("res://scripts/adventure/ui/boss_almanac_data.gd")
-## 三列头像卡的尺寸，预留滚动条后仍能放下三列。
-const TILE_SIZE: Vector2 = Vector2(121, 140)
-## Boss 四列卡片共用一行，给下方轶事留出空间。
-const BOSS_TILE_SIZE: Vector2 = Vector2(90, 140)
-## 当前目录类别决定头像呈现方式。
-var _kind: String = "plant"
-## 只在此范围内请求尚未装配的头像。
+const Preview = preload("res://scripts/adventure/ui/character_static_preview.gd")
+## 首领只读小图及战斗共用的铜框肖像。
+const BossArt = preload("res://scripts/adventure/ui/boss_portrait_art.gd")
+## 铜框肖像不会预加载战斗角色。
+const BossPortrait = preload("res://scripts/ui/boss_portrait.gd")
+## 目录滚动区延伸到左栏底边上方，给最后一个条目保留边距。
+const VIEW := Rect2(0, 0, 293, 592)
+## 横排条目给全名足够宽度。
+const ENTRY_SIZE := Vector2(280, 66)
+## 一列首领条目在常规视口仍可同时容纳八名。
+const BOSS_SIZE := Vector2(280, 60)
+## 和其他目录一样横向展开，保留铜框的完整方形构图。
+const BOSS_PORTRAIT := Rect2(10, 7, 46, 46)
+
+## 当前目录类别决定头像绘制方式。
+var _kind := "plant"
+## 接受滚轮、焦点导航及触摸拖动。
 var _scroll: ScrollContainer
-## 按目录顺序排列卡片。
+## 各分类共用单列扫描次序。
 var _grid: GridContainer
-## 空目录或搜索无结果时显示状态。
+## 无收录或搜索无结果时的状态。
 var _empty: Label
-## 目录底部的收录数量。
-var _count: Label
-## 按稳定编号索引的当前目录按钮。
+## 可单独移除的首阅胶囊；不动条目按钮或头像，保留滚动和焦点。
+var _reward_badges: Dictionary[int, Label] = {}
+## 一个目录的未读标签共享同一个样式，无常驻动画。
+var _reward_mark: StyleBoxFlat
+## 当前目录每个未读条目的金币数，0 表示无需呈现首阅提示。
+var _reward_coins: int = 0
+## 本轮目录的紧凑金额与无障碍提示，避免逐行拼装本地化文本。
+var _reward_caption: String
+## 条目供读屏使用的完整领取规则。
+var _reward_help: String
+## 按稳定编号访问当前的条目按钮。
 var _tiles: Dictionary[int, Button] = {}
-## 已处理头像的编号；失败项也登记，避免逐帧重复请求。
+## 当前已处理过头像的条目，失败也登记以免重复请求。
 var _drawn: Dictionary[int, bool] = {}
-## 头像容器与稳定按钮分开；滚出邻近区域即可释放视觉节点。
+## 可随滚动独立释放的头像节点。
 var _portraits: Dictionary[int, Control] = {}
 
-## 建立固定目录区域；条目数据由宿主稍后传入。
+## 建立目录滚动区，条目数据由宿主随后传入。
 func _ready() -> void:
-	size = Vector2(397, 500)
-	_scroll = ContentScroll.new()
-	_scroll.size = Vector2(397, 462)
-	add_child(_scroll)
+	size = VIEW.size
+	_scroll = Style.scroll(self, VIEW, false)
+	if Global.mobile.enabled:
+		_scroll.size.y = minf(VIEW.size.y, 797.0 - position.y)
 	_grid = GridContainer.new()
-	_grid.columns = 3
-	_grid.add_theme_constant_override("h_separation", 9)
-	_grid.add_theme_constant_override("v_separation", 9)
+	_grid.add_theme_constant_override(&"v_separation", 8)
 	_scroll.add_child(_grid)
-	_empty = Art.label(self, "", Vector2(0, 164), Vector2(397, 60), 24, Color("796347"))
+	_empty = Style.label(self, Rect2(0, 180, ENTRY_SIZE.x, 60), "", Style.BODY_SIZE, Style.MUTED)
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_count = Art.label(self, "", Vector2(5, 470), Vector2(385, 38), 20, Color("6a5035"))
+	_reward_mark = Style.surface(Style.REWARD_FILL, Style.REWARD_EDGE, 8)
+	_reward_mark.content_margin_left = 3
+	_reward_mark.content_margin_right = 3
+	_reward_mark.content_margin_top = 0
+	_reward_mark.content_margin_bottom = 0
 
-## 用 [param entries] 重建 [param kind] 的目录；[param search] 只影响空状态与计数文案，不修改玩家记录。
-func rebuild(entries: Array[Dictionary], kind: String, search: String) -> void:
+## 用 [param entries] 重建 [param kind] 目录。[param search] 区分筛选无结果和目录为空。
+## [param reward_coins] 为正时标注可首阅领取的条目。
+func rebuild(entries: Array[Dictionary], kind: String, search: String, reward_coins: int = 0) -> void:
 	Style.clear(_grid)
 	_kind = kind
 	_tiles.clear()
 	_drawn.clear()
 	_portraits.clear()
-	var boss_directory: bool = kind == "boss" # Boss 目录在轶事卡上方只占一行。
-	var tile_size: Vector2 = BOSS_TILE_SIZE if boss_directory else TILE_SIZE # 名称区与卡片共用宽度。
-	_grid.columns = 4 if boss_directory else 3
-	_count.text = ("已收录 %d 项效果" if kind == "buff" else "已收录 %d 种") % entries.size()
-	if not search.strip_edges().is_empty():
-		_count.text = "%d 项结果" % entries.size()
-	for entry: Dictionary in entries: # 仅为当前筛选结果创建按钮，不同步加载角色。
-		var type_id: int = int(entry.type_id) # 完整目录中的稳定编号不随搜索变化。
-		var title: String = str(entry.title) # 长名称仍可通过悬停与辅助功能读取。
-		var button: Button = Style.selection_button(_grid, "", "slots/plant_slot", selected.emit.bind(type_id)) # 卡面和名称共用点击目标。
-		button.mouse_filter = Control.MOUSE_FILTER_PASS # 从卡片开始滑动时交由目录接管。
-		button.custom_minimum_size = tile_size
-		button.tooltip_text = title
-		button.accessibility_name = title
-		var caption: Label = Art.label(button, str(entry.get("caption", title)), Vector2(10, 102), Vector2(tile_size.x - 20, 26), 18) # 名称在卡片底部居中。
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_tiles[type_id] = button
-		if kind == "buff":
-			_draw_buff_tile(button, entry)
-			_drawn[type_id] = true
-	# 新卡片全部挂载后再更新视口，分类变化时据新目录计算范围。
-	_scroll.size.y = 150 if boss_directory else 462
-	_scroll.queue_sort()
-	_empty.position.y = (_scroll.size.y - _empty.size.y) * 0.5
+	_reward_badges.clear()
+	_reward_coins = reward_coins
+	_reward_caption = "+%d" % reward_coins
+	_reward_help = Global.localization.format_text("almanac.reward.unread_help", "未读 · 首次查看可获得 {coins} 金币", {"coins": reward_coins})
+	var searching: bool = not search.strip_edges().is_empty() # 状态文案提示可清空搜索。
 	_empty.visible = entries.is_empty()
-	_empty.text = "暂无条目" if search.strip_edges().is_empty() else "无匹配结果"
+	_empty.text = Global.localization.text("almanac.empty.search" if searching else "almanac.empty.entries",
+			"没有匹配的条目" if searching else "暂未收录条目")
+	if kind == "buff":
+		_add_status_groups(entries)
+	else:
+		for entry: Dictionary in entries: # 角色仍沿用原有目录顺序。
+			_add_entry(entry)
+	_scroll.queue_sort()
 
-## 返回当前目录是否包含 [param type_id]，阻止失效的按钮选择影响详情。
+## 按 [param entries] 中各类别首次出现的顺序分组，组内保留原顺序和条目编号。
+func _add_status_groups(entries: Array[Dictionary]) -> void:
+	var groups: Dictionary[String, Array] = {} # 字典按插入顺序保留类别的阅读顺序。
+	for entry: Dictionary in entries: # 同类别可来自不同只读资料分册。
+		var category: String = str(entry.get("category", "")) # 使用已本地化的类别名。
+		if not groups.has(category):
+			groups[category] = []
+		groups[category].append(entry)
+	for category: String in groups: # 每个类别只出现一个小节标题。
+		if not category.is_empty():
+			_add_category(category)
+		for entry: Dictionary in groups[category]: # 条目保留目录提供的稳定编号。
+			_add_entry(entry)
+
+## 为状态目录放置不可交互的 [param category] 小节名。
+func _add_category(category: String) -> void:
+	var header: Label = Style.label(_grid, Rect2(), category, Style.META_SIZE, Style.MUTED, true) # 不与状态名称竞争主层级。
+	header.custom_minimum_size = Vector2(ENTRY_SIZE.x, 34)
+
+## 用 [param entry] 创建带完整可访问名称的点击目标。
+func _add_entry(entry: Dictionary) -> void:
+	var type_id: int = int(entry.type_id) # 稳定号不会随搜索结果变化。
+	var title: String = str(entry.title) # 始终用完整条目名称。
+	var bounds: Vector2 = BOSS_SIZE if _kind == "boss" else ENTRY_SIZE # 同一选中槽内对齐头像和全名。
+	if Global.mobile.enabled:
+		bounds.y = roundf(80.0 * Global.mobile.ui_scale)
+	var button: Button = Style.button(_grid, Rect2(Vector2.ZERO, bounds), "", selected.emit.bind(type_id), true) # 点击头像与标题选择同一条目。
+	button.custom_minimum_size = bounds
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.accessibility_name = title
+	Style.list_state(button, Style.accent_for(_kind))
+	var name_label: Label = Style.label(button, Rect2(72, 4, bounds.x - 82, bounds.y - 8), title, 23, Style.INK, true) # 横排中文全名可以用满行宽，不抢占头像位。
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.add_theme_constant_override(&"line_spacing", 1)
+	if _kind == "buff":
+		_draw_buff_symbol(button, entry)
+		_drawn[type_id] = true
+	if _reward_coins > 0 and entry.get("unread_reward", false):
+		# 奖励标记叠在头像下沿，保留完整名称及触摸点击范围。
+		var badge: Label = Style.label(button, Rect2(7, bounds.y - 23, 60, 22), _reward_caption, 18, Style.REWARD_GOLD)
+		badge.add_theme_stylebox_override(&"normal", _reward_mark)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.z_index = 1 # 延迟装配的头像不得盖住奖励提示。
+		button.accessibility_description = (button.accessibility_description + "\n" + _reward_help).strip_edges()
+		_reward_badges[type_id] = badge
+	_tiles[type_id] = button
+
+## 移除 [param type_id] 的未读提示，返回夹在当前滚动视口内的动画起点（全局画布坐标）。
+func remove_reward_badge(type_id: int) -> Vector2:
+	var badge: Label = _reward_badges.get(type_id) # 未出现标签时回到目录顶部的头像列。
+	if badge == null:
+		return _scroll.get_global_transform() * Vector2(36, 18)
+	var anchor: Vector2 = badge.get_global_rect().get_center() # 先记住标记中心，再从可见行移除。
+	var visible_bounds: Rect2 = _scroll.get_global_rect() # 键盘滚动未完成时，起点保持在目录范围内。
+	anchor.y = clampf(anchor.y, visible_bounds.position.y, visible_bounds.end.y)
+	var button: Button = _tiles[type_id] # 清除奖励说明，保留原有条目名称和类别。
+	button.accessibility_description = button.accessibility_description.trim_suffix(_reward_help).strip_edges()
+	_reward_badges.erase(type_id)
+	badge.hide()
+	badge.queue_free()
+	return anchor
+
+## 返回当前目录是否有 [param type_id]，屏蔽旧目录的点击。
 func has_type(type_id: int) -> bool:
 	return _tiles.has(type_id)
 
-## 高亮 [param type_id]；空目录传入 0 时所有卡片均取消选中。
+## 高亮 [param type_id]，传入 0 时清空全部选择态。
 func set_selected(type_id: int) -> void:
-	for candidate: int in _tiles: # 保留按钮节点与键盘焦点。
+	for candidate: int in _tiles: # 保留按钮实例和原生焦点。
 		_tiles[candidate].set_pressed_no_signal(candidate == type_id)
 
-## 分类或搜索改变时回到目录起点。
+## 在切换分类或过滤范围时滚回起点。
 func reset_scroll() -> void:
 	_scroll.scroll_vertical = 0
 
-## 返回首个可见且尚未处理的头像编号；0 表示当前视口已准备完成。
+## 搜索重排后，让仍选中的 [param type_id] 回到可见目录，焦点留在当前输入控件。
+func reveal_selected(type_id: int) -> void:
+	await get_tree().process_frame
+	var item: Button = _tiles.get(type_id) # 排版期间若切换了条目，忽略已经过期的请求。
+	if is_instance_valid(item) and item.button_pressed:
+		_scroll.ensure_control_visible(item)
+
+## 返回一个可见且尚未装配的头像编号；0 表示本视口不再需要资源。
 func next_portrait_id() -> int:
-	var bounds: Rect2 = _scroll.get_global_rect() # 视口外头像不创建资源请求。
-	var retain: Rect2 = bounds.grow(140.0 * _scroll.get_global_transform_with_canvas().get_scale().y) # 留一行避免抖动。
-	for id: int in _portraits.keys():
-		if not retain.intersects(_tiles[id].get_global_rect()):
-			_portraits[id].queue_free()
+	var bounds: Rect2 = _scroll.get_global_rect() # 请求限定在实际可见范围。
+	var row_height: float = BOSS_SIZE.y if _kind == "boss" else ENTRY_SIZE.y # 滚动留出一行缓冲。
+	var retained: Rect2 = bounds.grow((row_height + 8.0) * _scroll.get_global_transform_with_canvas().get_scale().y)
+	for id: int in _portraits.keys(): # 远离当前视口的头像释放，保留条目文字。
+		if not retained.intersects(_tiles[id].get_global_rect()):
+			var stale: Control = _portraits[id] # 当帧移除，重新进入视口时可安全装配。
+			_tiles[id].remove_child(stale)
+			stale.queue_free()
 			_portraits.erase(id)
 			_drawn.erase(id)
-	for type_id: int in _tiles: # 每次只交付一个候选，由宿主限制每帧装配次数。
+	for type_id: int in _tiles: # 每帧仍由宿主限制装配次数。
 		if not _drawn.has(type_id) and bounds.intersects(_tiles[type_id].get_global_rect()):
 			return type_id
 	return 0
 
-## 在 [param type_id] 卡片中装配已准备头像；[param loaded] 为 false 时保留名称并继续其他条目。
+## 为 [param type_id] 放置已经准备的头像；[param loaded] 为 false 时继续使用文字条目。
 func draw_portrait(type_id: int, loaded: bool) -> void:
 	if not _tiles.has(type_id):
 		return
 	_drawn[type_id] = true
 	if not loaded or _kind == "buff":
 		return
-	var button: Button = _tiles[type_id]
-	# 独立可释放容器不改变按钮、文字、焦点及点击范围。
-	var holder := Control.new()
+	var holder := Control.new() # 只持有可回收的美术，点击由列表项负责。
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(holder)
+	_tiles[type_id].add_child(holder)
 	_portraits[type_id] = holder
-	if _kind != "boss":
-		Preview.draw_thumbnail(holder, _kind, type_id, Rect2(15, 13, 91, 86))
-		return
-	var texture: Texture2D = BossData.portrait(type_id) # 只读小头像，不实例化战斗根。
-	if texture == null:
-		return
-	var portrait: TextureRect = TextureRect.new() # Boss 资源只在其头像进入视口后读取。
-	portrait.texture = texture
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(portrait)
-	portrait.position = Vector2(6, 13)
-	portrait.size = Vector2(BOSS_TILE_SIZE.x - 12, 86)
+	if _kind == "boss":
+		var portrait := BossPortrait.new() # 复用铜框和角色原画取景。
+		holder.add_child(portrait)
+		portrait.position = BOSS_PORTRAIT.position
+		portrait.size = BOSS_PORTRAIT.size
+		portrait.present(type_id, BossArt.texture_for(type_id))
+	else:
+		Preview.draw_thumbnail(holder, _kind, type_id, Rect2(10, 6, 54, 54))
 
-## 根据 [param entry] 的强调色、符号与类别绘制 [param button]；不创建角色或战斗对象。
-func _draw_buff_tile(button: Button, entry: Dictionary) -> void:
-	var accent: Color = entry.get("color", Color("7c7147")) # 每种状态沿用目录自己的视觉识别色。
-	var card: Panel = Panel.new() # 浅色底保证符号在木质按钮上清晰可读。
-	var surface: StyleBoxFlat = StyleBoxFlat.new() # 纯色样式不引入任何额外贴图请求。
-	surface.bg_color = accent.lightened(0.68)
-	surface.border_color = accent.darkened(0.18)
-	surface.set_border_width_all(2)
-	surface.set_corner_radius_all(12)
-	card.add_theme_stylebox_override("panel", surface)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(card)
-	card.position = Vector2(29, 13)
-	card.size = Vector2(63, 57)
-	var symbol: Label = Art.label(button, str(entry.get("symbol", "效")), Vector2(15, 14), Vector2(91, 55), 34, accent.darkened(0.4)) # 使用文字符号，不依赖角色图集。
+## 在 [param button] 使用 [param entry] 的原符号和颜色，类别另由小节名传达。
+func _draw_buff_symbol(button: Button, entry: Dictionary) -> void:
+	var cast: Color = entry.get("color", Style.BUFF_ACCENT) # 原状态色只保留在可辨认的小图章内。
+	var stamp: Color = cast.lerp(Style.TITLE_INK, 0.44) # 在暗面提亮笔划，避免纯色降低文字对比。
+	Style.panel(button, Rect2(13, 13, 40, 40), Style.tinted(stamp, 0.16), Style.tinted(stamp, 0.45), 5)
+	var symbol: Label = Style.label(button, Rect2(13, 13, 40, 40), str(entry.get("symbol", "效")), Style.META_SIZE, stamp, true) # 色弱时仍能从字形和分组辨认。
 	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	symbol.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var category: Label = Art.label(button, str(entry.get("category", "状态")), Vector2(8, 77), Vector2(105, 22), 15, Color("654b30")) # 分类作为短标签帮助区分同类效果。
-	category.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	category.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.tooltip_text = "%s · %s" % [str(entry.title), str(entry.get("category", "状态"))]
+	button.accessibility_description = str(entry.get("category", ""))

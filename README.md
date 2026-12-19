@@ -1,4 +1,12 @@
-# PVZ-Adventure
+# PVZ-Adventure v1.3.0
+
+[Windows x64 ZIP / Android APK](https://github.com/Arthurggvi/PVZ-Adventure/releases/tag/v1.3.0)
+
+Source snapshot from develop fedf47687133a1c9ca2aacddaa41473b5a9ad28f. See ASSET_PIPELINE.md for local assets.
+
+## Previous release documentation
+
+
 
 《植物大战僵尸》的非商业单机同人项目。从海滨港口启程，探索僵尸岛的六个关卡。
 

@@ -118,6 +118,7 @@ func _valid_target(cell: PlantCell) -> bool:
 ## [param origin] 周围 [param neighbors] 内由最近的路灯花独自吸收；否则所有活体植物承伤。
 ## 返回路灯花脚点和灯罩世界坐标。没有吸收时各自为 Vector2.INF。
 func _impact(origin: PlantCell, neighbors: Array[PlantCell]) -> Vector4:
+	_plant_hit.reset_aura_explosion() # 每束陨星是独立爆炸，不共享上次的路灯花保护费用。
 	var plants: Dictionary[Plant000Base, bool] = {} # 一束流光不会对同一棵多格植物重复扣血。
 	var protector: Plant026Plantern # 当前范围内最靠近格心的灯。
 	var nearest: float = INF # 到落点的平方距离。

@@ -1,0 +1,81 @@
+## 仅验证已知动作切换发生前的受控回退；不是生产自动门禁。
+extends "res://tools/performance/r5_proxy_lab/battle_walk_probe.gd"
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5-proxy-handoff"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==2)
+	_candidate=args[1]=="proxy"
+	seed(20261202)
+	Engine.max_fps=0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_game=await _battle.begin(get_tree())
+	var cases: Array[Dictionary]=[]
+	for species: int in [1,8]:
+		var actor: Zombie000Base=_battle.spawn(_game,species,&"tier5")
+		await _battle.wait_frames(get_tree(),75)
+		get_tree().paused=true
+		var tree: AnimationTree=actor.get_node("AnimationTree")
+		var player: AnimationPlayer=actor.get_node("AnimationPlayer")
+		var original: AnimationLibrary=player.get_animation_library(&"")
+		var old_mode: int=tree.callback_mode_process
+		tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		assert(_phase.admits(actor,_phase.current(actor)))
+		if _candidate:assert(_bind(actor))
+		for step: int in 90:
+			tree.advance([1.0/60.0,1.0/120.0,1.0/30.0][step%3])
+			if _candidate:_compiler.seek(_proxies[0].proxy,float(_phase.current(actor).phase))
+		var before: Dictionary=_phase.current(actor)
+		var ground: Vector2=actor.get_node("Body/BodyCorrect/_ground").position
+		var data: Dictionary={"species":species,"frames":[],"before":before}
+		await _capture(args[0],species,"walk_before",actor,data)
+		# Explicitly restore before the actual state mutation. No claim of automatic early warning.
+		if _candidate:
+			player.remove_animation_library(&"")
+			player.add_animation_library(&"",original)
+			tree.clear_caches()
+		tree.advance(0.0)
+		if _candidate:
+			actor.get_node("Body").show()
+			_proxies[0].proxy.free()
+			_proxies.clear()
+		assert(_phase.current(actor)==before and actor.get_node("Body/BodyCorrect/_ground").position.distance_to(ground)<0.00001)
+		await _capture(args[0],species,"restored",actor,data)
+		actor.is_attack=true
+		assert(not _phase.admits(actor,_phase.current(actor)))
+		for step: int in 30:
+			tree.advance(1.0/60.0)
+			if step in [0,3,6,12,29]:await _capture(args[0],species,"eat_%d"%step,actor,data)
+		actor.is_attack=false
+		for step: int in 30:
+			tree.advance(1.0/60.0)
+			if step in [0,3,6,12,29]:await _capture(args[0],species,"walk_%d"%step,actor,data)
+		data["restored_library"]=player.get_animation_library(&"")==original
+		cases.append(data)
+		tree.callback_mode_process=old_mode
+		get_tree().paused=false
+		actor.queue_free()
+		await _battle.wait_frames(get_tree(),12)
+	_recipes.clear();_libraries.clear()
+	get_tree().current_scene=null
+	_game.queue_free()
+	await _battle.wait_frames(get_tree(),60)
+	assert(not is_instance_valid(_game))
+	var file: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(file!=null)
+	file.store_string(JSON.stringify(cases));file.close()
+	print("R5_CONTROLLED_HANDOFF_COMPLETE")
+	get_tree().quit(0)
+
+func _capture(output: String,species: int,label: String,actor: Zombie000Base,data: Dictionary) -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image: Image=get_viewport().get_texture().get_image()
+	assert(image.save_png(output.get_base_dir().path_join("%d_%s.png"%[species,label]))==OK)
+	var state: Dictionary=_phase.current(actor)
+	state["label"]=label
+	state["ground"]=str(actor.get_node("Body/BodyCorrect/_ground").position)
+	state["attack"]=actor.is_attack
+	data.frames.append(state)

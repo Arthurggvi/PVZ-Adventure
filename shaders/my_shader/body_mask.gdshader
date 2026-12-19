@@ -1,5 +1,6 @@
 // 角色身体与蹦极绳子共用的水平裁切；默认保留原有隐藏下方的屏幕坐标行为。
 shader_type canvas_item;
+#include "res://shaders/adventure/wonderland/phase_mist.gdshaderinc"
 
 // 裁切边界的 Y，单位由 use_world_coordinates 决定，必须与调用方传入的坐标一致。
 uniform float cutoff_y = 0.0;
@@ -15,6 +16,7 @@ varying float world_y;
 
 // 仅记录世界位置，不修改顶点，让引擎继续处理原有的画布和相机变换。
 void vertex() {
+	phase_world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).y;
 }
 
@@ -30,4 +32,5 @@ void fragment() {
 		mask_alpha = smoothstep(0.0, fade_width, visible_distance);
 	}
 	COLOR.a *= mask_alpha;
+	COLOR = phase_surface(COLOR, UV);
 }

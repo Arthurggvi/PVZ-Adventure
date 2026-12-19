@@ -1,0 +1,28 @@
+from pathlib import Path
+from PIL import Image
+import numpy as np,json,statistics,shutil
+w=Path(r"D:\Dev\PvZ\_review")
+runs=w/"promotion_owner_runs_20261202"
+a=next((runs/"visual_before").rglob("owner_records.json"))
+b=next((runs/"visual_after").rglob("owner_records.json"))
+ra=json.loads(a.read_text("utf-8"));rb=json.loads(b.read_text("utf-8"))
+assert len(ra)==len(rb)==180
+rows=[]
+for i,(x,y) in enumerate(zip(ra,rb)):
+ assert x["rank"]==y["rank"] and x["time"]==y["time"] and x["mode"]==y["mode"]
+ orig=np.array(Image.open(a.parent/f"owner_{i:03d}.png").convert("RGBA"),dtype=np.int32)
+ new=np.array(Image.open(b.parent/f"owner_{i:03d}.png").convert("RGBA"),dtype=np.int32)
+ orig[:,:,:3]=(orig[:,:,:3]*orig[:,:,3:4]+127)//255
+ new[:,:,:3]=(new[:,:,:3]*new[:,:,3:4]+127)//255
+ d=np.abs(orig-new)
+ row={"index":i,"rank":x["rank"],"mode":x["mode"],"time":x["time"],"max":int(d.max()),"pixels_gt2":int((d.max(axis=2)>2).sum()),"pixels_gt8":int((d.max(axis=2)>8).sum()),"parts_match":x["parts"]==y["parts"],"joe_center_match":x["joe_center"]==y["joe_center"],"draw_delta":x["draw_count"]-y["draw_count"],"before_transparent":x["transparent_count"],"after_transparent":y["transparent_count"]}
+ rows.append(row)
+bad=[r for r in rows if r["pixels_gt2"] or not r["parts_match"] or not r["joe_center_match"]]
+summary={"pairs":len(rows),"max_channel":max(x["max"] for x in rows),"pixels_gt2":sum(x["pixels_gt2"] for x in rows),"pixels_gt8":sum(x["pixels_gt8"] for x in rows),"pose_mismatches":sum(not x["parts_match"] for x in rows),"joe_center_mismatches":sum(not x["joe_center_match"] for x in rows),"draw_deltas":sorted(set(x["draw_delta"] for x in rows)),"bad_examples":bad[:10],"rows":rows}
+(runs/"visual_comparison.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),"utf-8")
+print("VISUAL_COMPARE",json.dumps({k:v for k,v in summary.items() if k!="rows"},ensure_ascii=False))
+for path in [a,b]:
+ dest=runs/("visual_before" if path==a else "visual_after")
+ shutil.copy2(path,dest/"owner_records.json")
+ for i in (0,22,64,101,140):
+  shutil.copy2(path.parent/f"owner_{i:03d}.png",dest/f"representative_{i:03d}.png")

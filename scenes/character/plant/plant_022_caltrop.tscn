@@ -145,20 +145,20 @@ centered = false
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("9_taal7")]([SubResource("Resource_8g1ka")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_xhn8r")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_f6by2")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
-parameters/StateMachine/BlendTree/TimeScale/scale = 0.7
+parameters/StateMachine/BlendTree/TimeScale/scale = 0.75
 parameters/TimeScale/scale = 1.0
 
-[node name="DetectComponent" type="Node2D" parent="." index="10"]
+[node name="DetectComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("11_5b05c")
 
 [node name="Area2D" type="Area2D" parent="DetectComponent" index="0"]

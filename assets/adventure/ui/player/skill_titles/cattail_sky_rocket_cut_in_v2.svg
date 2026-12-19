@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="776" height="340" viewBox="0 0 388 170">
+  <title>火树银花</title>
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="12" y1="14" x2="30" y2="112">
+      <stop stop-color="#fff8cc"/>
+      <stop offset=".44" stop-color="#ffd49f"/>
+      <stop offset=".63" stop-color="#ff825b"/>
+      <stop offset="1" stop-color="#e74c6e"/>
+    </linearGradient>
+    <g id="strokes" fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+      <path transform="translate(13 18) skewX(-8)" d="M18 34 Q19 53 12 63 M71 30 58 49 M43 17 Q45 52 38 72 31 92 11 105 M42 65 Q53 90 79 104"/>
+      <path transform="translate(104 18) skewX(-8)" d="M6.8 45.9L28.4 42.4 M17.2 23.9L17.2 102.2 M15.6 50.3L6 77.6 M19.6 52.1L28.4 67 M33.2 38.9L50.8 37.1L50 63.5L41.2 83.8L27.6 97 M34.8 54.7L44.4 75.8L56.4 90.8 M54.8 55.6L80.4 52.1 M70.8 26.6L70 90.8L66.8 102.2L56.4 101.4 M56.4 65.3L62 75.8"/>
+      <path transform="translate(195 18) skewX(-8)" d="M18 23L12.4 38L6 52.1 M15.6 37.1L35.6 33.6 M10 53.8L34.8 50.3 M8.4 69.7L36.4 66.2 M22 56.5L22 100.5L34.8 90.8 M41.2 104L41.2 27.4L75.6 24.8L74 58.2L42.8 62.6 M44.4 43.3L74 39.8 M50.8 63.5L60.4 81.1L79.6 100.5 M77.2 67L62.8 80.2 M43.6 103.1L56.4 94.3"/>
+      <path transform="translate(286 18) skewX(-8)" d="M10 39.8L74.8 36.2 M26.8 26.6L26.8 52.1 M60.4 25.7L57.2 50.3 M28.4 55.6L19.6 71.4L8.4 82 M21.2 70.6L21.2 103.1 M47.6 55.6L46.8 94.3L52.4 101.4L70.8 100.5L76.4 96.1L78.8 89 M50 79.4L70 63.5"/>
+    </g>
+  </defs>
+  <path d="M17 51 33 25 25 47Z M104 134 114 140 99 150Z M207 31 220 19 216 37Z M350 139 373 127 366 138Z" fill="#ffd099"/>
+  <path d="M7 84 18 79 M367 43 381 38 M278 145 288 141" stroke="#fff1b6" stroke-width="2.2" stroke-linecap="round"/>
+  <use xlink:href="#strokes" x="1.7" y="6" stroke="#32122e" stroke-width="16"/>
+  <use xlink:href="#strokes" y="2.6" stroke="#9a3452" stroke-width="14"/>
+  <use xlink:href="#strokes" stroke="#32122e" stroke-width="12"/>
+  <use xlink:href="#strokes" stroke="#ffefd8" stroke-width="9.2"/>
+  <use xlink:href="#strokes" stroke="url(#face)" stroke-width="7.6"/>
+</svg>

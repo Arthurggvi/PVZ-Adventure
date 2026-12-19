@@ -17,8 +17,8 @@ func _init(shot: SnowPeaShot, contact: int) -> void:
 
 ## [param target] 为代伤路由确定的实际承伤者；在护甲、格挡及首次致死扣血前登记。
 ## 已消费的重复命中不续记来源；冰锥的接触序号为0，不会递归登记。
-func try_claim(target: Character000Base) -> bool:
-	if not super(target):
+func try_claim(target: Character000Base, check_relation: bool = true) -> bool:
+	if not super(target, check_relation):
 		return false
 	if target is Zombie000Base:
 		was_slowed = target.is_cold_slowed()

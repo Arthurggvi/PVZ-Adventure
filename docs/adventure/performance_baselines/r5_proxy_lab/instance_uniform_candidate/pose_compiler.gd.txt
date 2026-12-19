@@ -1,0 +1,141 @@
+## 验证用：把原始连续线性局部 TRS 放进共享浮点表，GPU 按同一层级重建几何。
+extends RefCounted
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const ShaderSource=preload("res://tools/performance/r5_proxy_lab/pose_proxy.gdshader")
+const DEPTH: int=5
+var fixture:=Fixture.new()
+
+## 只接纳已证明线性且静态绘制拓扑的片段。跨状态及不支持的轨道须走原生。
+func compile(reference: Node2D,clip: StringName) -> Dictionary:
+	var player: AnimationPlayer=reference.get_node("AnimationPlayer")
+	var animation: Animation=player.get_animation(clip)
+	var length: float=animation.length
+	var points: Dictionary={0.0:true,length:true}
+	for track: int in animation.get_track_count():
+		var property: StringName=animation.track_get_path(track).get_subname(0)
+		if property not in [&"position",&"rotation",&"scale",&"skew",&"texture",&"visible"]:
+			return {}
+		if animation.track_get_interpolation_type(track)!=Animation.INTERPOLATION_LINEAR or animation.value_track_get_update_mode(track)!=Animation.UPDATE_CONTINUOUS:
+			return {}
+		for k: int in animation.track_get_key_count(track):
+			if not is_equal_approx(animation.track_get_key_transition(track,k),1.0):
+				return {}
+			points[clampf(animation.track_get_key_time(track,k),0.0,length)]=true
+	var times:=PackedFloat64Array(points.keys())
+	times.sort()
+	fixture.seek(reference,clip,0.0)
+	var first: Array[Dictionary]=fixture.parts(reference)
+	if first.is_empty():
+		return {}
+	var atlas: Texture2D=first[0].texture
+	var uv:=PackedVector2Array()
+	var vertices:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var indices:=PackedInt32Array()
+	var chains: Array[Array]=[]
+	for part: Dictionary in first:
+		if not part.valid or part.texture!=atlas:
+			return {}
+		var sprite: Sprite2D=reference.get_node(NodePath(part.path))
+		var chain: Array[Node2D]=[]
+		var node: Node=sprite
+		while node!=reference:
+			if not node is Node2D or chain.size()>=DEPTH:
+				return {}
+			chain.append(node)
+			node=node.get_parent()
+		chains.append(chain)
+		var bounds: Rect2=sprite.get_rect()
+		var base: int=vertices.size()
+		vertices.append_array(PackedVector2Array([bounds.position,Vector2(bounds.end.x,bounds.position.y),bounds.end,Vector2(bounds.position.x,bounds.end.y)]))
+		uv.append_array(part.uv)
+		for j: int in 4:colors.append(part.color)
+		indices.append_array(PackedInt32Array([base,base+1,base+2,base,base+2,base+3]))
+	var n: int=times.size()
+	var width: int=first.size()*DEPTH*2
+	var raw:=PackedFloat32Array()
+	raw.resize(width*n*4)
+	var extents: Rect2=Rect2(first[0].corners[0],Vector2.ZERO)
+	for i: int in n:
+		fixture.seek(reference,clip,times[i])
+		var parts: Array[Dictionary]=fixture.parts(reference)
+		if parts.size()!=first.size():return {}
+		for j: int in parts.size():
+			var part: Dictionary=parts[j]
+			if not part.valid or part.path!=first[j].path or part.texture!=atlas or part.uv!=first[j].uv or part.color!=first[j].color:
+				return {}
+			for corner: Vector2 in part.corners:extents=extents.expand(corner)
+			for layer: int in DEPTH:
+				var idx: int=(i*width+(j*DEPTH+layer)*2)*4
+				if layer>=chains[j].size():
+					raw[idx+3]=1.0
+					raw[idx+4]=1.0
+					continue
+				var node: Node2D=chains[j][layer]
+				if node.scale.x<=0 or node.scale.y<=0:return {}
+				raw[idx]=node.position.x
+				raw[idx+1]=node.position.y
+				raw[idx+2]=node.rotation
+				raw[idx+3]=node.scale.x
+				raw[idx+4]=node.scale.y
+				raw[idx+5]=node.skew
+	var image: Image=Image.create_from_data(width,n,false,Image.FORMAT_RGBAF,raw.to_byte_array())
+	var table: ImageTexture=ImageTexture.create_from_image(image)
+	var mesh:=ArrayMesh.new()
+	var arrays: Array=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	arrays[Mesh.ARRAY_TEX_UV]=uv
+	arrays[Mesh.ARRAY_COLOR]=colors
+	arrays[Mesh.ARRAY_INDEX]=indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	extents=extents.grow(2.0)
+	mesh.custom_aabb=AABB(Vector3(extents.position.x,extents.position.y,-1),Vector3(extents.size.x,extents.size.y,2))
+	var material:=ShaderMaterial.new()
+	material.shader=ShaderSource
+	material.set_shader_parameter("pose_table",table)
+	material.set_shader_parameter("sample_count",n)
+	return {"mesh":mesh,"texture":atlas,"material":material,"table":table,"raw":raw,"times":times,
+		"clip":str(clip),"length":length,"samples":n,"vertices":vertices.size(),"parts":first.size(),"bytes":raw.size()*4,
+		"width":width,"local_vertices":vertices}
+
+func proxy(recipe: Dictionary) -> MeshInstance2D:
+	var node:=MeshInstance2D.new()
+	node.mesh=recipe.mesh
+	node.texture=recipe.texture
+	node.material=recipe.material
+	node.set_meta("key_times",recipe.times)
+	return node
+
+## 关键时刻不强行取整到统一频率；每演员独立的分段相位。
+func cursor(times: PackedFloat64Array,phase: float) -> float:
+	var b: int=clampi(times.bsearch(phase,false),1,times.size()-1)
+	return float(b-1)+clampf((phase-times[b-1])/maxf(0.000000001,times[b]-times[b-1]),0,1)
+
+func seek(node: MeshInstance2D,phase: float) -> void:
+	node.set_instance_shader_parameter(&"pose_cursor",cursor(node.get_meta("key_times"),phase))
+
+## CPU reference of the actual GPU local-TRS kernel, not a separately estimated animation.
+func compare_geometry(reference: Node2D,recipe: Dictionary,phase: float) -> float:
+	fixture.seek(reference,StringName(recipe.clip),phase)
+	var actual: Array[Dictionary]=fixture.parts(reference)
+	assert(actual.size()==int(recipe.parts))
+	var c: float=cursor(recipe.times,phase)
+	var a: int=floori(c)
+	var b: int=mini(a+1,int(recipe.samples)-1)
+	var weight: float=c-a
+	var raw: PackedFloat32Array=recipe.raw
+	var width: int=int(recipe.width)
+	var error: float=0.0
+	for j: int in actual.size():
+		for corner: int in 4:
+			var p: Vector2=recipe.local_vertices[j*4+corner]
+			for layer: int in DEPTH:
+				var left: int=(a*width+(j*DEPTH+layer)*2)*4
+				var right: int=(b*width+(j*DEPTH+layer)*2)*4
+				var rotation: float=lerp_angle(raw[left+2],raw[right+2],weight)
+				var position:=Vector2(lerpf(raw[left],raw[right],weight),lerpf(raw[left+1],raw[right+1],weight))
+				var scale_:=Vector2(lerpf(raw[left+3],raw[right+3],weight),lerpf(raw[left+4],raw[right+4],weight))
+				p=Transform2D(rotation,scale_,lerpf(raw[left+5],raw[right+5],weight),position)*p
+			error=maxf(error,p.distance_to(actual[j].corners[corner]))
+	return error

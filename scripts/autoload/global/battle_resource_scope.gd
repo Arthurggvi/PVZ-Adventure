@@ -26,6 +26,14 @@ func retain(owner: Node, resource: Resource) -> void:
 	_bind_owner(owner)
 	_resources[resource.resource_path] = resource
 
+## [param owner] 必须是当前租约的战场，[param paths] 已确认不再需要预热的根资源路径。
+## 只撤销指定强引用；实际角色和其他资源持有者不受影响。
+func release_paths(owner: Node, paths: PackedStringArray) -> void:
+	if not is_instance_valid(owner) or owner.get_instance_id() != _owner_id:
+		return
+	for path: String in paths: # 不修改原生 ResourceLoader 缓存或其他战场。
+		_resources.erase(path)
+
 ## [param owner] 绑定唯一的战斗身份，退出时撤销本局租约。
 func _bind_owner(owner: Node) -> void:
 	var id: int = owner.get_instance_id() # 重开时区分旧、新战斗。

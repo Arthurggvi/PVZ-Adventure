@@ -3,7 +3,6 @@ extends SceneTree
 const Recipes = preload("res://scripts/adventure/research/research_recipe_catalog.gd")
 const Promotions = preload("res://scripts/adventure/research/research_promotion_catalog.gd")
 const Enhancement = preload("res://scripts/adventure/research/research_enhancement_rules.gd")
-const Research = preload("res://scripts/adventure/research/research_service.gd")
 var save_ok := true
 
 func _initialize() -> void:
@@ -30,11 +29,9 @@ func _chance(star: int, amount: int, fodder_star: int, type_id: int = 1,
 
 func _run() -> void:
 	assert(OS.get_user_data_dir().contains("research-core-test"))
-	assert(Recipes.all_ids().size() == 52)
-	var three_material_plants: Array[int] = [3, 5, 6, 8, 13, 15, 16, 19, 20, 21, 23, 24, 28, 40, 49]
-	for plant_type: int in range(1, 50):
-		if plant_type > 40 and plant_type < 49:
-			continue # 紫卡配方保持原样，本次仅确认普通卡。
+	assert(Recipes.all_ids().size() == 64)
+	var three_material_plants: Array[int] = [3, 5, 6, 8, 13, 15, 16, 19, 20, 21, 23, 24, 28, 40]
+	for plant_type: int in range(1, 41): # 仅确认前 40 种普通卡，紫卡配方保持原样。
 		var rid: String = Recipes.recipe_id(plant_type)
 		assert(Recipes.definition(rid).materials.size() == (3 if three_material_plants.has(plant_type) else 2))
 	assert(Recipes.definition("recipe_potato_mine").materials.has("plant_fiber"))
@@ -49,13 +46,21 @@ func _run() -> void:
 			unique[material] = true
 	var state := AdventureState.new()
 	# 研究室业务用例从已领取首个任务奖励的档案开始，奖励库存仍由下方独立布置。
-	AdventureQuestService.record_event(state, "stage_cleared", "zombie_island.lawn/normal", "2026-11-07")
+	# --script 入口先于 Autoload 编译，等场景树初始化后再解析依赖正式经济时钟的服务。
+	var quests: Script = load("res://scripts/adventure/quests/quest_service.gd") # 设置研究室解锁资格。
+	var research: Script = load("res://scripts/adventure/research/research_service.gd") # 实际执行合成和强化事务。
+	quests.record_event(state, "stage_cleared", "zombie_island.lawn/normal", "2026-11-07")
 	state.quests.records["first_expedition"].status = "claimed"
 	var inventory := AdventureInventoryService.new(state)
 	var wallet := GlobalGameState.new()
 	wallet.adventure_state = state
 	wallet.coin_value = 30000
-	var service: RefCounted = Research.new(state, inventory, wallet, Callable(self, "_persist"))
+	state.equipment.profile_uid = "1".repeat(64) # 独立内存测试提供稳定的档案身份与一次强化的提交上下文。
+	var context := {"profile_uid": state.equipment.profile_uid, "session_epoch": 1,
+		"commit_id": "2".repeat(64), "next_commit_id": "3".repeat(64)} # 不调用真实存档或时钟策略。
+	var service: RefCounted = research.new(state, inventory, wallet, Callable(self, "_persist"),
+		func() -> Dictionary: return context,
+		func(request: Dictionary) -> bool: return request.commit_id == context.commit_id)
 	assert(inventory.add_item("recipe_wall_nut", 1))
 	assert(inventory.add_item("nut_fragments", 1))
 	assert(inventory.add_item("unsaturated_fat", 1))
@@ -174,5 +179,6 @@ func _run() -> void:
 		assert(inventory.get_item_count(id) == 0)
 	assert(wallet.coin_value == before_reed_coin - 2000)
 	assert(not service.execute("craft", reed_choice).ok)
-	print("RESEARCH_CORE_PASS 52 recipes, promotions, rollback, enhancement curve and settlement")
+	print("RESEARCH_CORE_PASS ", Recipes.all_ids().size(), " recipes, promotions, rollback, enhancement curve and settlement")
+	wallet.free()
 	quit(0)

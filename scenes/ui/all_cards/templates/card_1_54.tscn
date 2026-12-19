@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/all_cards/card.tscn" id="Card"]
+[ext_resource type="Texture2D" path="res://assets/image/ui/ui_card/SeedPacket_Larger.png" id="Packet"]
+[ext_resource type="Texture2D" path="res://assets/adventure/plants/dandelion/card.png" id="Portrait"]
+[ext_resource type="Script" path="res://scripts/resources/card/card_reference.gd" id="Reference"]
+
+[sub_resource type="Resource" id="CardReference_1_54"]
+script = ExtResource("Reference")
+card_type = 1
+content_id = 54
+
+[node name="DandelionCard" instance=ExtResource("Card")]
+layout_mode = 2
+card_reference = SubResource("CardReference_1_54")
+
+[node name="CardBg" parent="." index="0"]
+texture = ExtResource("Packet")
+
+[node name="Artwork" type="Sprite2D" parent="CardBg/CharacterStatic" index="0"]
+position = Vector2(0, 1)
+scale = Vector2(0.53, 0.53)
+texture = ExtResource("Portrait")

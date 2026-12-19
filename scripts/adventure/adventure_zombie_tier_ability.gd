@@ -114,13 +114,13 @@ func queue_tier_explosion(origin: Vector2, lane: int, damage: int, profile: Comb
 	if not tier_can_trigger() or not is_instance_valid(game):
 		return
 	_detonate_tier_explosion.call_deferred(game, game.curr_game_round,
-		AdventureSession.get_active_phase(game.game_para), origin, lane, damage, profile)
+		AdventureSession.get_active_phase(game.game_para), origin, lane, damage, profile, tier_owner.faction_revision)
 
 ## 执行 [param game] 的 [param round_id]、[param phase] 中已排队的等阶爆炸。
 ## [param origin]、[param lane]、[param damage]、[param profile] 保留原攻击数据。
 func _detonate_tier_explosion(game: MainGameManager, round_id: int, phase: StagePhaseDefinition,
-		origin: Vector2, lane: int, damage: int, profile: CombatExplosionProfile) -> void:
-	if not tier_can_trigger() or not battle_context_active(game, round_id, phase) \
+		origin: Vector2, lane: int, damage: int, profile: CombatExplosionProfile, revision: int) -> void:
+	if not tier_can_trigger() or tier_owner.faction_revision != revision or not battle_context_active(game, round_id, phase) \
 			or not tier_owner.is_inside_tree() or not game.is_ancestor_of(tier_owner):
 		return
 	CombatExplosion.detonate(game, origin, lane, tier_owner.get_instance_id(),

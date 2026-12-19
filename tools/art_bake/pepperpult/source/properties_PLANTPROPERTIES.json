@@ -1,0 +1,89 @@
+[
+  {
+    "objclass": "PepperpultProps",
+    "aliases": [
+      "PepperpultDefault"
+    ],
+    "objdata": {
+      "Cost": 200,
+      "BeghouledCost": 2000,
+      "Hitpoints": 300.0,
+      "PacketCooldown": 20.0,
+      "PlantGridType": "ground",
+      "PlantFoodPlayCount": 1,
+      "PlantFoodActivationSound": "Play_Plant_CabbagePult_Nitro",
+      "ArtCenter": {
+        "x": 110,
+        "y": 126
+      },
+      "ProjectileLobHeight": 500,
+      "ProjectileTimeOfFlight": 1.2,
+      "PlantfoodProjectilesToFire": 4,
+      "Actions": [
+        {
+          "Type": "projectile",
+          "Projectile": "RTID(PepperpultDefault@ProjectileTypes)",
+          "InitialMinCooldownTime": 1.0,
+          "CooldownTimeMin": 2.85,
+          "CooldownTimeMax": 3.0,
+          "SpawnOffset": {
+            "x": 15.0,
+            "y": -95.0
+          }
+        },
+        {
+          "Type": "special",
+          "Projectile": "RTID(PepperpultPlantfoodDefault@ProjectileTypes)",
+          "SpawnOffset": {
+            "x": 0.0,
+            "y": -40.0
+          }
+        }
+      ],
+      "PlantStats": [
+        {
+          "Type": "damage",
+          "Value": "damage3"
+        },
+        {
+          "Type": "range",
+          "Value": "lobbed"
+        },
+        {
+          "Type": "recharge",
+          "Value": "recharge2"
+        }
+      ],
+      "Powers": {
+        "List": [
+          {
+            "Type": "WarmingRadius",
+            "Context": "Normal",
+            "Props": "PepperpultNormalWarmingRadiusLvl1"
+          },
+          {
+            "Type": "WarmingRadius",
+            "Context": "Plantfood",
+            "Props": "PepperpultPFWarmingRadiusLvl1"
+          }
+        ]
+      },
+      "ZenGardenSproutWeight": 50,
+      "ZenGardenBoostCost": 10,
+      "ZenGardenSmallDurationOverrideSeconds": 1800,
+      "ZenGardenPlantDurationOverrideSeconds": 10800,
+      "Boosts": [
+        {
+          "PlantBoostProps": "RTID(BoostFirstStrike@PropertySheets)",
+          "Value": 1,
+          "CooldownDurationSeconds": 28800
+        }
+      ],
+      "SuggestionAlts": [
+        "firepeashooter",
+        "melonpult",
+        "cabbagepult"
+      ]
+    }
+  }
+]

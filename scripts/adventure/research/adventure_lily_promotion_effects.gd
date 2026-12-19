@@ -53,7 +53,7 @@ func _source_active() -> bool:
 	return is_instance_valid(_plant) and is_instance_valid(_game) \
 		and not _plant.is_death and not _plant.is_queued_for_deletion() and _plant.is_inside_tree() \
 		and _plant.can_process() and _plant.is_ancestor_of(self) \
-		and not _plant.has_node(NodePath(AdventurePlantNullification.NODE_NAME)) \
+		and not _plant.is_activity_blocked() \
 		and not _game.is_queued_for_deletion() and _game.is_inside_tree() and _game == Global.main_game \
 		and _game.get_tree().current_scene == _game and _game.is_ancestor_of(_plant) and _game.board != null \
 		and _game.main_game_progress == MainGameManager.E_MainGameProgress.MAIN_GAME \

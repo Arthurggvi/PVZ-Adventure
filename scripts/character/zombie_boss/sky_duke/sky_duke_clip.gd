@@ -28,9 +28,27 @@ func duration() -> float:
 	return float(frame_count) / FPS
 
 
-## 按 [param elapsed] 经过的动作秒数返回零起始帧，结束时取最后一帧。
-func frame_at(elapsed: float) -> int:
-	return mini(floori(elapsed * FPS + 0.00001), frame_count - 1)
+## 把 [param elapsed] 的动作秒数换成素材帧。若 [param reverse] 为真，从透明尾端起逆向采样。
+func frame_at(elapsed: float, reverse: bool = false) -> int:
+	var index: int = mini(floori(elapsed * FPS + 0.00001), frame_count - 1) # 动作已播过的零起始帧数。
+	return frame_count - 1 - index if reverse else index
+
+
+## 返回当前播放方向的动作标记秒。[param reverse] 将原消隐标记镜像为显形时点。
+func cue_at(reverse: bool) -> float:
+	return duration() - cue_seconds if reverse and cue_seconds > 0.0 else cue_seconds
+
+
+## 返回 [param frame_index] 所在的页与预取页。每个分量为 -1 时不请求对应页。
+## [param reverse] 在透明起手时预取最末可见页，[param loop] 仅配合正向循环。
+func page_window(frame_index: int, reverse: bool, loop: bool) -> Vector2i:
+	if visible_frame_count <= 0 or (not reverse and frame_index >= visible_frame_count):
+		return Vector2i(-1, -1)
+	var page: int = page_at(mini(frame_index, visible_frame_count - 1)) # 反向透明起手先锁定最后一张有内容的页。
+	var next_page: int = page - 1 if reverse else page + 1 # 预取实际播放方向的相邻页。
+	if not reverse and next_page * FRAMES_PER_PAGE >= visible_frame_count:
+		next_page = 0 if loop else -1
+	return Vector2i(page, next_page)
 
 
 ## 返回 [param frame_index] 所在的零起始图集页。

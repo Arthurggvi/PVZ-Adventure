@@ -18,6 +18,8 @@ var deposition_rate: float = 0.0
 var sample_seconds: float = 0.0
 ## 低频更新的 RGB 环境乘数，透明度恒为 1。
 var tint: Color = Color.WHITE
+## 本局角色共用的覆雪材质，只赋给符合条件的身体部件。
+var frost_material: ShaderMaterial
 ## 是否允许更多的抖雪颗粒。
 var high_quality: bool = false
 ## 本局地板颜色和风雪配置。
@@ -34,6 +36,9 @@ var footing: Footing
 ## 用本场 [param profile] 配置颜色，接触绘制读取 [param surface] 与 [param game] 的真实行。
 func configure(profile: SnowVisualProfile, surface: SnowSurface, game: MainGameManager) -> void:
 	_profile = profile
+	if profile.actor_frost_shader != null:
+		frost_material = ShaderMaterial.new()
+		frost_material.shader = profile.actor_frost_shader
 	_flurries = SnowPlantFlurries.new()
 	add_child(_flurries)
 	footing = Footing.new()
@@ -55,9 +60,9 @@ func begin_step(delta: float, snowfall: float, world_wind: Vector2, weather: Vec
 	sample_seconds = minf(_pending, 0.25)
 	_pending = 0.0
 	_sheds_left = MAX_SHEDS
-	deposition_rate = snowfall * (0.062 + snowfall * 0.025) if snowfall > 0.003 else -0.019
+	deposition_rate = snowfall * (0.062 + snowfall * 0.025)*_profile.actor_shed_gain if snowfall > 0.003 else -0.019
 	var cold: Color = _profile.actor_snow_tint.lerp(_profile.actor_storm_tint, weather.x) # 随现有能见度损失加深色温。
-	cold = Color.WHITE.lerp(cold, smoothstep(0.0, 0.20, snowfall + weather.x)) # 停雪时逐渐回到中性。
+	cold = Color.WHITE.lerp(cold, maxf(_profile.actor_tint_floor,smoothstep(0.0, 0.20, snowfall + weather.x))) # 停雪时逐渐回到中性。
 	var glow: float = minf(aurora.a, 0.055) * 0.35 # 沿用天空已衰减的权重，最多产生不到 2% 的偏色。
 	cold.g = lerpf(cold.g, 1.0, glow)
 	cold.r *= 1.0 - glow * (1.0 - aurora.r)

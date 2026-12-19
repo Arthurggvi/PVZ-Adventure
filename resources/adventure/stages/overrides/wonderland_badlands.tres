@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AdventureStageOverride" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="override"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/environments/wonderland_badlands.tres" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_badlands_normal.tres" id="normal"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_badlands_nightmare.tres" id="nightmare"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/badlands/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/badlands/nightmare.tres" id="MainlineNightmareDrops"]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/gravestone_wave_rules.gd" id="graves"]
+
+[sub_resource type="Resource" id="NormalGravestones"]
+script = ExtResource("graves")
+regular_interval = 3
+regular_count = Vector2i(1, 1)
+flag_count = Vector2i(1, 1)
+flag_summons_one_per_grave = true
+flag_zombie_delay_seconds = 1.0
+flag_summon_tier = &"veteran"
+
+[sub_resource type="Resource" id="NightmareGravestones"]
+script = ExtResource("graves")
+regular_interval = 3
+regular_count = Vector2i(1, 2)
+flag_count = Vector2i(1, 2)
+flag_summons_one_per_grave = true
+flag_zombie_delay_seconds = 1.0
+flag_summon_tier = &"veteran"
+
+[resource]
+script = ExtResource("override")
+battle_scene = "res://scenes/adventure/badlands_battle.tscn"
+environment = ExtResource("environment")
+normal_wave_profile = ExtResource("normal")
+nightmare_wave_profile = ExtResource("nightmare")
+normal_battle_music_path = "res://assets/adventure/wonderland/audio/badlands/normal.ogg"
+nightmare_battle_music_path = "res://assets/adventure/wonderland/audio/badlands/nightmare.ogg"
+normal_gravestone_rules = SubResource("NormalGravestones")
+nightmare_gravestone_rules = SubResource("NightmareGravestones")
+replace_normal_events = true
+replace_nightmare_events = true
+replace_nightmare_bosses = true
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

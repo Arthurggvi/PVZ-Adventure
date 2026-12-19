@@ -1,0 +1,274 @@
+[
+  {
+    "aliases": [
+      "pepperpult"
+    ],
+    "objclass": "PlantLevelStats",
+    "objdata": {
+      "FloatStats": [
+        {
+          "Name": "Cost",
+          "Values": [
+            200,
+            200,
+            175,
+            175,
+            175,
+            175,
+            175,
+            150,
+            150,
+            150,
+            150,
+            125,
+            125,
+            100,
+            100
+          ]
+        },
+        {
+          "Name": "Hitpoints",
+          "Values": [
+            300,
+            325,
+            350,
+            375,
+            400,
+            450,
+            500,
+            550,
+            600,
+            650,
+            700,
+            750,
+            800,
+            850,
+            900
+          ]
+        },
+        {
+          "Name": "PacketCooldown",
+          "Values": [
+            20,
+            19,
+            19,
+            19,
+            17,
+            17,
+            16,
+            16,
+            15,
+            15,
+            14,
+            14,
+            12,
+            12,
+            10
+          ]
+        },
+        {
+          "Name": "ActionDamage",
+          "SubType": "0",
+          "Values": [
+            50,
+            60,
+            70,
+            80,
+            90,
+            100,
+            110,
+            120,
+            130,
+            140,
+            150,
+            160,
+            170,
+            180,
+            200
+          ]
+        },
+        {
+          "Name": "ActionSplashDamage",
+          "SubType": "0",
+          "Values": [
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            40
+          ]
+        },
+        {
+          "Name": "ActionXVelocity",
+          "SubType": "0",
+          "Values": [
+            310,
+            310,
+            310,
+            410,
+            410,
+            410,
+            410,
+            410,
+            410,
+            510,
+            510,
+            510,
+            510,
+            510,
+            510
+          ]
+        },
+        {
+          "Name": "PlantTier",
+          "Values": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "LevelCap": 9,
+      "LevelCoins": [
+        1000,
+        2000,
+        4000,
+        6000,
+        8000,
+        10000,
+        15000,
+        20000,
+        60000,
+        75000,
+        100000,
+        150000,
+        200000,
+        250000
+      ],
+      "LevelXP": [
+        10,
+        50,
+        100,
+        125,
+        175,
+        250,
+        350,
+        450,
+        800,
+        1000,
+        1250,
+        1500,
+        1750,
+        2000
+      ],
+      "PlantTier": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "StringStats": [
+        {
+          "Name": "Range",
+          "Values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "Context": "Normal",
+          "Name": "Pepperpult_WarmingRadius",
+          "SubType": "WarmingRadius",
+          "Type": "Power",
+          "Values": [
+            "PepperpultNormalWarmingRadiusLvl1",
+            "PepperpultNormalWarmingRadiusLvl1",
+            "PepperpultNormalWarmingRadiusLvl1",
+            "PepperpultNormalWarmingRadiusLvl2",
+            "PepperpultNormalWarmingRadiusLvl2",
+            "PepperpultNormalWarmingRadiusLvl2",
+            "PepperpultNormalWarmingRadiusLvl3",
+            "PepperpultNormalWarmingRadiusLvl3",
+            "PepperpultNormalWarmingRadiusLvl3",
+            "PepperpultNormalWarmingRadiusLvl4",
+            "PepperpultNormalWarmingRadiusLvl4",
+            "PepperpultNormalWarmingRadiusLvl4",
+            "PepperpultNormalWarmingRadiusLvl5",
+            "PepperpultNormalWarmingRadiusLvl5",
+            "PepperpultNormalWarmingRadiusLvl6"
+          ]
+        },
+        {
+          "Context": "Plantfood",
+          "Name": "Pepperpult_WarmingRadiusPF",
+          "SubType": "WarmingRadius",
+          "Type": "Power",
+          "Values": [
+            "PepperpultPFWarmingRadiusLvl1",
+            "PepperpultPFWarmingRadiusLvl1",
+            "PepperpultPFWarmingRadiusLvl1",
+            "PepperpultPFWarmingRadiusLvl2",
+            "PepperpultPFWarmingRadiusLvl2",
+            "PepperpultPFWarmingRadiusLvl2",
+            "PepperpultPFWarmingRadiusLvl3",
+            "PepperpultPFWarmingRadiusLvl3",
+            "PepperpultPFWarmingRadiusLvl3",
+            "PepperpultPFWarmingRadiusLvl4",
+            "PepperpultPFWarmingRadiusLvl4",
+            "PepperpultPFWarmingRadiusLvl4",
+            "PepperpultPFWarmingRadiusLvl5",
+            "PepperpultPFWarmingRadiusLvl5",
+            "PepperpultPFWarmingRadiusLvl6"
+          ]
+        }
+      ],
+      "TypeName": "pepperpult"
+    }
+  }
+]

@@ -5,6 +5,7 @@ class_name BattleDropService
 
 ## 战场材料与结算保底共用的掉落物场景。
 const MaterialPickupScene := preload("res://scenes/item/game_scenes_item/drop/material_pickup.tscn")
+const DropGeometry = preload("res://scripts/battle/drops/battle_drop_geometry.gd")
 
 ## 实例化掉落物场景、挂到 [param parent]、定位到 [param origin]；调用方配置完外观后再 [method BattlePickup.launch]。
 ## [param target] 是收集动画的终点锚点（金币栏），可与掉落物处于不同画布。
@@ -37,7 +38,7 @@ static func throw_pickup(pickup: BattlePickup, target_offset := Vector2.ZERO) ->
 	if not is_instance_valid(pickup):
 		return
 	if target_offset == Vector2.ZERO:
-		target_offset = Vector2(randf_range(-50.0, 50.0), randf_range(80.0, 90.0))
+		target_offset = DropGeometry.landing_offset(pickup, Vector2(randf_range(-50.0, 50.0), randf_range(80.0, 90.0)))
 	pickup.launch(target_offset)
 
 ## 从 [param phase] 抽取材料，按 [param effects] 修正概率与数量，挂到 [param parent] 并定位到 [param origin]。
@@ -54,6 +55,8 @@ static func drop_material(phase: StagePhaseDefinition, parent: Node, target: Nod
 		return null
 	var quantity: int = PlayerEffects.scale_amount(int(pick["quantity"]), float(effects.loot_multiplier)) \
 		if effects != null else int(pick["quantity"]) # 单份掉落金额固定，拾取时不重新解析装备。
+	if effects != null:
+		quantity = effects.battle_item_quantity(str(pick["id"]), quantity)
 	if quantity < 1:
 		return null
 	var pickup := spawn(MaterialPickupScene, parent, target, origin) as MaterialPickup

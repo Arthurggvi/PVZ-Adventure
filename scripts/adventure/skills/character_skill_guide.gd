@@ -11,8 +11,8 @@ const PAUSE_REASON := TreePauseManager.E_PauseFactor.CharacterSkillTutorial
 var _game: MainGameManager
 ## 唯一技能运行时，仅查询输入资格与技能是否存在。
 var _runtime: CharacterSkillRuntime
-## 真实头像控件，位置和缩放由原战斗 HUD 决定。
-var _avatar: Control
+## 本端首次引导高亮的真实技能入口，安卓是大按钮，其他平台是头像。
+var _target: Control
 ## 创建时绑定的玩家档案，确认前再次核对归属。
 var _state: AdventureState
 ## 两个平台分别保存首次说明，跨端读档仍能了解本端操作。
@@ -28,14 +28,14 @@ var _finished := false
 ## 尚未开始时的资格轮询累计，单位为真实秒。
 var _poll_elapsed := 0.0
 
-## 绑定 [param game]、[param runtime]、[param avatar] 与可选 [param pointer_idle]，不参与角色配置。
-func setup(game: MainGameManager, runtime: CharacterSkillRuntime, avatar: Control,
+## 绑定 [param game]、[param runtime]、[param target] 与可选 [param pointer_idle]，不参与角色配置。
+func setup(game: MainGameManager, runtime: CharacterSkillRuntime, target: Control,
 		pointer_idle: Callable = Callable()) -> void:
 	_game = game
 	_runtime = runtime
-	_avatar = avatar
+	_target = target
 	_state = Global.global_game_state.adventure_state if Global.global_game_state != null else null
-	_step = "character_skill_mobile" if OS.has_feature("mobile") else "character_skill_desktop"
+	_step = "character_skill_mobile" if Global.mobile.touch else "character_skill_desktop"
 	_pointer_idle = pointer_idle
 
 ## 位于战斗 UI 上方、水下透镜和切场遮幕下方；暂停期间仍可确认或暂缓。
@@ -49,11 +49,11 @@ func _process(delta: float) -> void:
 	if _finished:
 		return
 	if not _same_profile() or not is_instance_valid(_game) or not is_instance_valid(_runtime) \
-			or not is_instance_valid(_avatar) or _game.is_queued_for_deletion():
+			or not is_instance_valid(_target) or _game.is_queued_for_deletion():
 		_finish()
 		return
 	if _pause_owned:
-		if get_tree().current_scene != _game or not AdventureSession.owns_battle(_game.game_para) \
+		if get_tree().current_scene != _game or not AdventureCombatAccess.owns_combat(_game.game_para) \
 				or _game.main_game_progress != MainGameManager.E_MainGameProgress.MAIN_GAME \
 				or not TreePauseManager.is_paused_for(PAUSE_REASON):
 			_finish()
@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	if _runtime.definition() == null and _game.main_game_progress == MainGameManager.E_MainGameProgress.MAIN_GAME:
 		_finish() # 没有角色技能时不展示、不写完成；以后装备有效技能仍可获得说明。
 		return
-	if not _runtime.is_input_enabled() or not _avatar.is_visible_in_tree() \
+	if not _runtime.is_input_enabled() or not _target.is_visible_in_tree() \
 			or not get_window().has_focus() or Input.is_anything_pressed() \
 			or (_pointer_idle.is_valid() and not bool(_pointer_idle.call())):
 		return # 等开场、弹窗和当前按压结束，不能在一次种植点按中途插入引导。
@@ -80,7 +80,7 @@ func _same_profile() -> bool:
 		and Global.save_service.is_current_profile_loaded() and Global.global_game_state != null \
 		and Global.global_game_state.adventure_state == _state
 
-## 高亮头像并暂停真实战斗；说明两端入口，开局冷却无需强迫试放。
+## 高亮本端的技能入口并暂停真实战斗，开局冷却仍可查看说明。
 func _present() -> void:
 	_spotlight = Spotlight.new()
 	_spotlight.allow_target_input = false
@@ -88,11 +88,15 @@ func _present() -> void:
 	_spotlight.postponed.connect(_finish)
 	_pause_owned = true # 暂停信号可能同步回调，先记录本组件的所有权。
 	TreePauseManager.start_tree_pause(PAUSE_REASON)
-	var message := "点击左上角头像释放角色技能。\n" # 桌面与手机共用头像入口说明。
-	if OS.has_feature("mobile"):
-		message += "也可双指向外张开（放大手势）。\n"
-	message += "技能冷却结束后可使用。"
-	_spotlight.present(message, _avatar, _acknowledge, "知道了")
+	var message: String # 安卓说明大按钮与剩余秒数，其他平台说明头像下方的学习槽。
+	if Global.mobile.enabled:
+		message = "点屏幕侧边的大按钮释放对应技能。\n初始技能也可点头像或双指张开。\n数字表示剩余冷却秒数。"
+	else:
+		message = "点击左上角头像释放初始技能。\n"
+		if Global.mobile.touch:
+			message += "也可双指向外张开（放大手势）。\n"
+		message += "在研究所学会新主动后，可点击头像下方对应按钮施放。每个技能独立冷却。"
+	_spotlight.present(message, _target, _acknowledge, "知道了")
 
 ## 用户确认后通过现有存档事务提交；失败保留重试与暂缓出口，不提前消耗首次提示。
 func _acknowledge() -> void:
@@ -102,7 +106,7 @@ func _acknowledge() -> void:
 		_finish()
 		return
 	if not Progress.mark_step(_state, Global.global_game_state, Global.save_service.save_now, _step):
-		_spotlight.present("暂时无法保存引导进度。\n请重试，或稍后继续。", _avatar, _acknowledge, "重试")
+		_spotlight.present("暂时无法保存引导进度。\n请重试，或稍后继续。", _target, _acknowledge, "重试")
 		return
 	_finish()
 

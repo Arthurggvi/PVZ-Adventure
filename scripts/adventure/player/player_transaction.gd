@@ -8,7 +8,7 @@ enum Action { EQUIP, UNEQUIP, GRANT, DISCARD_EXPIRED, GRANT_NUMBERED }
 static var _committing: bool = false
 
 ## 对 [param expected] 执行 [param action]；[param value] 为装备 UID 或授予定义 ID。
-## 授予编号装备时，[param edition_uid] 必须是定义已登记的发行编号。
+## [param edition_uid] 保留旧调用参数；编号授予必须使用证书导入入口。
 ## 仅操作当前已加载档案；返回错误文字，成功返回空字符串。发奖入口与 UI 共用保存边界。
 static func commit(expected: AdventureState, action: Action, value: String, edition_uid: int = 0) -> String:
 	if _committing:
@@ -16,12 +16,12 @@ static func commit(expected: AdventureState, action: Action, value: String, edit
 	if expected == null or Global.global_game_state.adventure_state != expected \
 			or not Global.save_service.is_current_profile_loaded():
 		return "玩家档案已变化，请重新打开角色。"
-	if AdventureSession.owns_battle(Global.game_para):
+	if AdventureCombatAccess.owns_combat(Global.game_para):
 		return "请返回地图后调整角色装备。"
-	if action == Action.GRANT_NUMBERED and not ProfileEquipmentBinding.allows(StringName(value), edition_uid, expected.equipment.profile_uid):
-		return "该编号已绑定指定存档。"
+	if action == Action.GRANT_NUMBERED:
+		return "编号 #%d 需导入有效的开发者签发凭证。" % edition_uid
 	_committing = true
-	var before: Dictionary = expected.equipment.to_dict() # 槽位、持有记录、发行编号和下一个装备 UID 一起恢复。
+	var before: PlayerEquipmentState = expected.equipment.copy_runtime_state() # 包括证书、使用资格和 UID 游标。
 	var service := PlayerEquipmentService.new(expected.equipment) # 每次绑定权威状态，不持有跨档服务。
 	var success: bool = false # 非法动作不能触发保存。
 	match action:
@@ -33,19 +33,24 @@ static func commit(expected: AdventureState, action: Action, value: String, edit
 			success = not service.grant(StringName(value)).is_empty()
 		Action.DISCARD_EXPIRED:
 			success = service.discard_expired(value)
-		Action.GRANT_NUMBERED:
-			success = not service.grant_numbered(StringName(value), edition_uid).is_empty()
 	var issue: String = "" if success else "装备不存在或当前操作无效。" # 界面只呈现业务结果。
-	if not success and action == Action.GRANT_NUMBERED and service.owns_numbered(StringName(value), edition_uid):
-		issue = "当前存档已持有这件编号装备（UID #%d）。" % edition_uid
 	if success and not Global.save_service.save_now():
-		expected.equipment.owned.assign(before.owned)
-		expected.equipment.equipped.assign(before.equipped)
-		expected.equipment.expires_at.assign(before.expires_at)
-		expected.equipment.edition_uids.assign(before.get("edition_uids", {}))
-		expected.equipment.next_id = int(before.next_id)
+		expected.equipment.copy_from(before)
 		issue = "保存失败，装备变更已撤销，请重试。"
 	_committing = false
 	if issue.is_empty():
 		Global.player_changed.emit()
 	return issue
+
+## 将 [param certificate] 导入仍在地图上使用的 [param expected] 档案，返回服务的状态码。
+static func import_reward_certificate(expected: AdventureState, certificate: Dictionary) -> String:
+	if (_committing or expected == null or Global.global_game_state.adventure_state != expected
+			or not Global.save_service.is_current_profile_loaded() or AdventureCombatAccess.owns_combat(Global.game_para)):
+		return "failed"
+	_committing = true
+	var service := PlayerEquipmentService.new(expected.equipment) # 同步事务持有权威装备状态。
+	var result: String = service.import_reward_certificate(certificate, Global.save_service.save_now) # 已安装的同包不写盘。
+	_committing = false
+	if result == "granted":
+		Global.player_changed.emit()
+	return result

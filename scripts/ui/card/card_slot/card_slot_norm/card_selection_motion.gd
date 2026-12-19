@@ -62,3 +62,7 @@ func _can_finish(owner: Node, card: Card, target: Control, card_id: int, revisio
 func _forget(card_id: int, revision: int) -> void:
 	if int(_active.get(card_id, -1)) == revision:
 		_active.erase(card_id)
+
+## 所有真实卡移动均已完成或撤销，才允许退役其候选归属。
+func is_idle() -> bool:
+	return _active.is_empty()

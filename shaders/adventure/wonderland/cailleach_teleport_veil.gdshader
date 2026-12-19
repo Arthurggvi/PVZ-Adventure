@@ -27,9 +27,11 @@ float mist_noise(vec2 p) {
 	return mix(top, bottom, blend.y);
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec2 crosswind = vec2(wind_axis.y, -wind_axis.x); // 与流向垂直的轴。
-	vec2 offset_px = SCREEN_UV * viewport_size - focus_px; // 以原画中心为局部雾心。
+	vec2 offset_px = game_uv(SCREEN_UV) * viewport_size - focus_px; // 以原画中心为局部雾心。
 	vec2 air = vec2(dot(offset_px, wind_axis), dot(offset_px, crosswind)) / fog_radius;
 	float travel = wind_travel / fog_radius.x; // 平流距离换成雾体局部尺度。
 	vec2 current = air - vec2(travel, 0.0); // 雾纹随真实风场推进。
@@ -49,7 +51,7 @@ void fragment() {
 	}
 
 	float focus_loss = clamp(diffusion * 1.19 + bloom * 0.24, 0.0, 1.0);
-	vec2 smear = wind_axis * (12.0 * focus_loss) / viewport_size;
+	vec2 smear = pvza_game_frame.zw * wind_axis * (12.0 * focus_loss) / viewport_size;
 	float lod = 4.05 * focus_loss; // 原画、地面和世界雪片一起散焦。
 	vec3 sharp = textureLod(battle_image, SCREEN_UV, 0.0).rgb;
 	vec3 soft = 0.54 * textureLod(battle_image, SCREEN_UV, lod).rgb

@@ -31,6 +31,12 @@ enum E_IsEnableFactor{
 	Garlic,		## 大蒜禁用攻击组件
 	GameMode,	## 游戏模式，我是僵尸禁用生产组件
 	Fear,		## 恐惧期间禁用攻击，独立于魅惑、睡眠及死亡。
+	BattleViewport,	## 正式战斗单位的受击框须与当前视口重叠。
+	BattlePhase,	## 独立的战斗相位许可。
+	LaneShift,	## 非大蒜来源的原生换行事务；完成后独立恢复攻击。
+	UrbanRecovery, ## Independent recovery state, not a reused death or garlic gate.
+	AttackSilence = 32, ## 仅锁住攻击与主动索敌，独立于生产、睡眠、相位和死亡。
+	TemporaryAbsence = 33, ## 临时离场时撤销碰撞与攻击，回场只恢复这一项。
 }
 
 ## 按原因记录的启用开关；所有已记录因素都为 true 时组件才可启用。

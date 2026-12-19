@@ -8,7 +8,7 @@ const PromotionDetails = preload("res://scripts/ui/card/card_slot/card_slot_norm
 ## 面板文字与高亮边框的共享绘制工具。
 const Art = preload("res://scripts/adventure/ui/inventory_skin.gd")
 ## 候选网格与其他列表共用滚动区。
-const ContentScroll = preload("res://scripts/ui/content_scroll.gd")
+const Face = preload("res://scripts/adventure/ui/research_card_face.gd")
 ## 槽位类型和当前选取状态。
 const Picker = preload("res://scripts/adventure/ui/research_slot_picker.gd")
 ## 生长剂的占位图按当前主卡星级选择对应档位。
@@ -21,6 +21,8 @@ const PLACEHOLDER_SHADER = preload("res://shaders/adventure/locked_stage.gdshade
 const EMPTY_ITEM_HINTS := {Picker.Slot.POT: "seedling_pot", Picker.Slot.FERTILIZER: "fertilizer_lv1"}
 ## 根据研究室面板边界铺设格子，避免预留已删除标题的高度。
 const Layout = preload("res://scripts/adventure/ui/research_panel_skin.gd")
+## 物品描述和技能顺序与背包的全文一致。
+const Data = preload("res://scripts/adventure/ui/inventory_data.gd")
 ## 合成材料槽和强化工作槽使用同一等比缩放。
 const COMPACT_SLOT_SCALE: float = 0.70
 ## 四列背包格，每列保留间距和滚动条空间。
@@ -30,64 +32,20 @@ const VISIBLE_ROWS: int = 6
 ## 相邻背包格之间的设计像素间距。
 const GRID_GAP: int = 8
 ## 展示行的美术依赖沿用窗口准备协议。
+const Paths = preload("res://scripts/adventure/ui/research_visual_paths.gd")
 const ResourcePaths = preload("res://scripts/adventure/ui/ui_resource_paths.gd")
 
-## 在 [param parent] 内绘制 [param rows] 的选择网格，点击后向 [param owner] 提交行索引。
-## [param picker] 指定格子类型与当前高亮。
-static func choices(owner: Control, parent: Control, rows: Array[Dictionary], picker: Picker) -> void:
-	var scroll := ContentScroll.new() # 道具较多时只滚动选择区，不影响工作槽。
-	var bounds: Rect2 = Layout.SELECTION_REGION.grow(-18.0) # 网格铺到面板上下内沿。
-	scroll.position = bounds.position
-	scroll.size = bounds.size
-	scroll.scroll_deadzone = 12 # 候选格较大，轻触时容许小幅手指抖动。
-	parent.add_child(scroll)
-	var grid := GridContainer.new() # 在不足一页时也展示空背包格。
-	grid.columns = COLUMNS
-	grid.mouse_filter = Control.MOUSE_FILTER_PASS # 候选格的触摸拖动可以上交滚动区。
-	grid.add_theme_constant_override("h_separation", GRID_GAP)
-	grid.add_theme_constant_override("v_separation", GRID_GAP)
-	scroll.add_child(grid)
-	var gutter: float = scroll.get_v_scroll_bar().get_combined_minimum_size().x # 滚动条出现时第四列也能完整显示。
-	var cell_size := Vector2(floorf((bounds.size.x - gutter - (COLUMNS - 1) * GRID_GAP) / COLUMNS),
-		floorf((bounds.size.y - (VISIBLE_ROWS - 1) * GRID_GAP) / VISIBLE_ROWS)) # 每格使用相同宽高，贴图在格内等比适配。
-	var plants: bool = Picker.is_plant_slot(picker.active_slot) # 空格采用当前槽位的类别样式。
-	var selected: String = picker.key_for(picker.active_slot, picker.active_index) # 按 ID 或 UID 高亮当前槽内容。
-	if plants:
-		# 滚动排版结束后，停在原处的鼠标也重新命中当前可见的卡格。
-		scroll.sort_children.connect(owner.get_viewport().update_mouse_cursor_state, CONNECT_DEFERRED)
-	for index: int in range(maxi(rows.size(), COLUMNS * VISIBLE_ROWS)): # 按候选顺序布满网格，空位补足首屏。
-		var record: Dictionary = rows[index] if index < rows.size() else {} # 超出库存的格子作为空位展示。
-		var cell := Control.new() # 容器尺寸独立于背包格内部等比缩放。
-		cell.custom_minimum_size = cell_size
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		grid.add_child(cell)
-		if record.is_empty():
-			var empty_tile: Control = _tile(cell, record, Rect2(Vector2.ZERO, cell_size), plants, false) # 空格只展示，不阻挡滚动。
-			empty_tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			continue
-		var key: String = str(record.get("uid", record.get("id", ""))) # 区分同物种的多张独立卡。
-		var paths := PackedStringArray() # 只在容器进入视口时请求这一格的卡面与物品图标。
-		ResourcePaths.inventory_rows(paths, [record])
-		owner.visual_queue.enqueue(cell, paths,
-			_build_choice.bind(owner, scroll, cell, record, cell_size, plants, not key.is_empty() and key == selected, index))
-
-## 在 [param cell] 内按 [param cell_size] 装配已准备的 [param record]。
-## [param plants] 指定底框样式，[param active] 控制高亮，[param scroll] 提供预览的水平参照。
-## 点击后向 [param owner] 提交 [param index] 对应的候选。
-static func _build_choice(owner: Control, scroll: ScrollContainer, cell: Control, record: Dictionary, cell_size: Vector2,
-		plants: bool, active: bool, index: int) -> void:
-	var tile: Tile = _tile(cell, record, Rect2(Vector2.ZERO, cell_size), plants, active) # 只在主线程构造背包格。
-	if record.is_empty():
-		return
-	if tile.plant_card != null:
-		PromotionDetails.set_hover_card(cell, tile.plant_card, scroll)
+## 研究室所有植物预览使用轻量卡面，浮层只接受冻结记录。
+static func register_hover(target: Control, record: Dictionary, side: Control = null) -> void:
+	if Global.mobile.enabled:
+		watch_details(target, record)
 	else:
-		tile.tooltip_text = str(record.get("title", ""))
-	tile.enable_scrollable_selection(cell)
-	var pick := func(_record: Dictionary) -> void: # 目标仍然有效时才向窗口提交索引。
-		if is_instance_valid(tile) and tile.is_inside_tree():
-			owner.call("choose_entry", index)
-	tile.chosen.connect(pick, Object.CONNECT_DEFERRED)
+		PromotionDetails.set_hover_record(target, record, side)
+
+## 让 [param target] 按住后可查阅 [param record] 的效果，拖动仍交给原滚动容器。
+static func watch_details(target: Control, record: Dictionary) -> void:
+	Global.mobile.reading.watch(target, func() -> void:
+		Global.mobile.reading.show_text(target, str(record.get("title", "")), Data.long_description(record)))
 
 ## 在工作面板中按 [param columns] 列、[param rows] 行划分空间，返回 [param index] 的槽位区域。
 ## [param scale_factor] 按原格中心等比缩放槽位区域，1 表示原始大小。
@@ -106,62 +64,94 @@ static func work_cell(columns: int, rows: int, index: int, scale_factor: float =
 static func work(owner: Control, parent: Control, mode: String, picker: Picker,
 		inventory: AdventureInventoryService, slot: Picker.Slot, bounds: Rect2, index: int = 0,
 		required_quantity: int = 0) -> void:
-	var button := TextureButton.new() # 透明点击区域，图案与边框由共享格子绘制。
+	var record: Dictionary = picker.slot_row(inventory, slot, index)
+	if required_quantity > 0 and not record.is_empty():
+		record["qty"] = required_quantity
+	var disabled: bool = inventory == null or not picker.can_focus(mode, slot, index)
+	var active: bool = picker.active_slot == slot and picker.active_index == index and not disabled
+	var hint_uri: String = _hint_uri(inventory, picker, slot) if record.is_empty() else ""
+	var key := "Slot_%d_%d" % [slot, index]
+	var signature: Array = [mode, record, disabled, active, hint_uri, required_quantity, bounds]
+	var previous: Node = parent.get_node_or_null(key)
+	if previous != null:
+		if previous.get_meta("signature") == signature:
+			return
+		owner.visual_queue.cancel_subtree(previous)
+		parent.remove_child(previous)
+		previous.queue_free()
+	var button := TextureButton.new()
+	button.name = key
+	button.set_meta("signature", signature)
 	button.ignore_texture_size = true
 	button.focus_mode = Control.FOCUS_NONE
-	button.disabled = inventory == null or not picker.can_focus(mode, slot, index)
-	button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
+	button.disabled = disabled
+	button.mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	parent.add_child(button)
 	button.position = bounds.position
 	button.size = bounds.size
-	var record: Dictionary = picker.slot_row(inventory, slot, index) # 仅用于展示当前填入的资产。
-	if required_quantity > 0 and not record.is_empty():
-		record["qty"] = required_quantity
-	var active: bool = picker.active_slot == slot and picker.active_index == index and not button.disabled # 当前接受选择的工作槽。
-	var plants: bool = Picker.is_plant_slot(slot) # 植物槽与道具槽分别沿用背包边框。
-	var tile: Tile = _tile(button, record, Rect2(Vector2.ZERO, bounds.size), plants, active) # 背包格只显示，由外层捕获点击。
-	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if record.is_empty():
-		var hint_item: String = EMPTY_ITEM_HINTS.get(slot, "") # 花盆槽和肥料槽按道具 ID 取图。
-		if slot == Picker.Slot.GROWTH_AGENT and inventory != null:
-			var main_record: Dictionary = inventory.get_card(picker.key_for(Picker.Slot.MAIN_CARD)) # 仅使用主卡实时星级。
-			var star: int = int(main_record.get("stars", -1)) # 未选主卡时不显示误导性的一级图标。
-			if star >= 0 and star < Enhancement.GROWTH_AGENTS.size():
-				hint_item = Enhancement.GROWTH_AGENTS[star]
-		var hint_uri: String = ItemArt.promotion_tier_uri(1) if slot == Picker.Slot.PROMOTION_BOOK else ItemArt.icon_uri(hint_item) # 空转职书槽使用灰显的一转书本。
-		if not hint_uri.is_empty():
-			var hint: TextureRect = Art.image(tile, hint_uri, Tile.ICON_POSITION, Tile.ICON_SIZE) # 跟随背包格等比缩放。
-			var gray := ShaderMaterial.new() # 灰度材质只作用于占位图，不影响填入的道具。
-			gray.shader = PLACEHOLDER_SHADER
-			hint.material = gray
-			hint.self_modulate.a = 0.56
-		if active:
-			Art.image(button, "slots/%s_slot_selected_frame.png" % ("plant" if plants else "item"), tile.position, tile.size * tile.scale)
-		if required_quantity > 0:
-			Art.count_badge(tile, "×%d" % required_quantity, tile.size - Vector2(4, 5))
+	var plants: bool = Picker.is_plant_slot(slot)
+	var paths := PackedStringArray()
+	Paths.rows(paths, [record])
+	ResourcePaths.append(paths, hint_uri)
+	owner.visual_queue.enqueue(button, paths, _draw_work.bind(button, record, bounds.size, plants, active, hint_uri, required_quantity))
+
 	button.pressed.connect(Callable(owner, "focus_slot").bind(slot, index))
 	button.tooltip_text = Picker.slot_title(slot, index)
-	if tile.plant_card != null:
-		PromotionDetails.set_hover_card(button, tile.plant_card)
+	if record.get("kind") == "plant":
+		# 真实卡面就绪后由绘制回调绑定浮层，避免悬停触发同步冷加载。
+		pass
 	elif not record.is_empty():
 		button.tooltip_text += "\n" + str(record.get("title", ""))
 	if required_quantity > 0:
-		button.tooltip_text += "\n本次需要 %d 个" % required_quantity
+		button.tooltip_text += Global.localization.revision_text("ui.adventure.ui.research_slot_view.work", "\n本次需要 %d 个") % required_quantity
 	if not button.disabled:
-		button.tooltip_text += "\n点击选择" if record.is_empty() else "\n点击替换"
+		button.tooltip_text += Global.localization.revision_text("ui.adventure.ui.research_slot_view.work", "\n点击选择") if record.is_empty() else Global.localization.revision_text("ui.adventure.ui.research_slot_view.work", "\n点击替换")
 	if not button.disabled and not record.is_empty() and slot != Picker.Slot.MAIN_CARD:
 		var clear: Callable = Callable(owner, "clear_slot").bind(slot, index) # 触摸与鼠标共用既有清空及保存流程。
-		if OS.has_feature("android"):
+		if Global.mobile.enabled:
 			var clear_size := Vector2(72, 68) # 设计坐标中的触摸区域，靠右上避开数量角标。
 			var clear_button: Button = Art.action_button(button, "×", "buttons/action_neutral",
 				Vector2(bounds.size.x - clear_size.x, 0), clear_size, clear)
 			clear_button.name = "ClearSlot"
+			clear_button.z_index = 2
 			clear_button.focus_mode = Control.FOCUS_NONE
 			clear_button.add_theme_font_size_override("font_size", 38)
-			clear_button.tooltip_text = "清空槽位"
+			clear_button.tooltip_text = Global.localization.revision_text("ui.adventure.ui.research_slot_view.work", "清空槽位")
 		else:
-			button.tooltip_text += "，右键清空"
+			button.tooltip_text += Global.localization.revision_text("ui.adventure.ui.research_slot_view.work", "，右键清空")
 		button.gui_input.connect(_clear_on_right_click.bind(button, clear))
+
+## 占位资源依据实际星级，不参与资产选择或报价。
+static func _hint_uri(inventory: AdventureInventoryService, picker: Picker, slot: Picker.Slot) -> String:
+	var hint_item: String = EMPTY_ITEM_HINTS.get(slot, "")
+	if slot == Picker.Slot.GROWTH_AGENT and inventory != null:
+		var main_record: Dictionary = inventory.get_card(picker.key_for(Picker.Slot.MAIN_CARD))
+		var star: int = int(main_record.get("stars", -1))
+		if star >= 0 and star < Enhancement.GROWTH_AGENTS.size():
+			hint_item = Enhancement.GROWTH_AGENTS[star]
+	return ItemArt.promotion_tier_uri(1) if slot == Picker.Slot.PROMOTION_BOOK else ItemArt.icon_uri(hint_item)
+
+## 只在该按钮的实际资源就绪时创建表现；旧按钮离树会取消任务。
+static func _draw_work(button: Control, record: Dictionary, dimensions: Vector2, plants: bool,
+		active: bool, hint_uri: String, required_quantity: int) -> void:
+	var tile: Tile = make_tile(button, record, Rect2(Vector2.ZERO, dimensions), plants, active)
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if record.get("kind") == "plant":
+		register_hover(button, record)
+	elif Global.mobile.enabled and not record.is_empty():
+		watch_details(button, record)
+	if not record.is_empty():
+		return
+	if not hint_uri.is_empty():
+		var hint: TextureRect = Art.image(tile, hint_uri, Tile.ICON_POSITION, Tile.ICON_SIZE)
+		var gray := ShaderMaterial.new()
+		gray.shader = PLACEHOLDER_SHADER
+		hint.material = gray
+		hint.self_modulate.a = 0.56
+	if active:
+		Art.image(button, "slots/%s_slot_selected_frame.png" % ("plant" if plants else "item"), tile.position, tile.size * tile.scale)
+	if required_quantity > 0:
+		Art.count_badge(tile, "×%d" % required_quantity, tile.size - Vector2(4, 5))
 
 ## [param event] 为工作槽输入，右键按下时由 [param button] 消费并调用 [param clear]。
 static func _clear_on_right_click(event: InputEvent, button: Control, clear: Callable) -> void:
@@ -171,10 +161,10 @@ static func _clear_on_right_click(event: InputEvent, button: Control, clear: Cal
 
 ## 在 [param parent] 中创建 [param record] 的背包格，等比适配 [param bounds]。
 ## [param plants] 决定空格样式，[param active] 决定选中边框。
-static func _tile(parent: Control, record: Dictionary, bounds: Rect2, plants: bool, active: bool) -> Tile:
+static func make_tile(parent: Control, record: Dictionary, bounds: Rect2, plants: bool, active: bool) -> Tile:
 	var tile: Tile = Tile.new() # 研究室选择格按固定顺序展示。
 	parent.add_child(tile)
-	tile.setup(record, -1, false, plants, active)
+	tile.setup(record, -1, false, plants, active, Face.mount)
 	var factor: float = minf(bounds.size.x / tile.size.x, bounds.size.y / tile.size.y) # 卡片、卷轴和道具统一等比缩放。
 	tile.scale = Vector2.ONE * factor
 	tile.position = bounds.position + (bounds.size - tile.size * factor) * 0.5

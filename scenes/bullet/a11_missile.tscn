@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bullet/a11/a11_missile.gd" id="1_a11"]
+
+[node name="A11Missile" type="Node2D"]
+z_index = 260
+script = ExtResource("1_a11")

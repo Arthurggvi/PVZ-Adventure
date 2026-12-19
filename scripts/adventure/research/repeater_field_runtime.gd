@@ -7,7 +7,11 @@ const STEP: float = 1.0 / 60.0
 ## 允许浮点整秒边界正确兑现最后一跳。
 const EPSILON: float = 0.000001
 ## 辉夜每次接触的基础伤害，不按星屑数或场数放大。
-const KAGUYA_DAMAGE: int = 10
+const KAGUYA_DAMAGE: int = 1
+## 辉夜每九个固定子步才结算一次，保留原有场寿命与表现。
+const KAGUYA_HIT_STEPS: int = 9
+## 本场辉夜伤害节拍，不因重叠场重复加速。
+var _kaguya_steps: int = 0
 ## 当前战场唯一节点名；新场只登记数据，不新建结算时钟。
 const NODE_NAME: StringName = &"RepeaterFields"
 ## 活跃场的时间、来源与同源视觉轨迹。
@@ -63,7 +67,12 @@ func _tick() -> void:
 			_drain(field)
 	# 全场只有黑洞时省掉所有辉夜的空间查询与形状分配。
 	if _kaguya_count > 0:
-		_apply_galaxy_damage()
+		_kaguya_steps += 1
+		if _kaguya_steps >= KAGUYA_HIT_STEPS:
+			_kaguya_steps = 0
+			_apply_galaxy_damage()
+	else:
+		_kaguya_steps = 0
 	for field: RepeaterFieldState in _fields.duplicate(): # 实际结束在末跳之后，视觉不再在此重复绘制。
 		if not field.shot.is_active() or field.age + EPSILON >= field.lifetime:
 			_retire(field)
@@ -97,7 +106,7 @@ func _drain(field: RepeaterFieldState) -> void:
 			break
 		if not _valid_enemy(target) or target is EnemyStructureBase:
 			continue
-		var damage: int = maxi(0, roundi(float(target.hp_component.max_hp) * 0.05)) # 只取本体上限，护甲不进入百分比分母。
+		var damage: int = mini(6, maxi(0, roundi(float(target.hp_component.max_hp) * 0.00075))) # 只取本体上限，护甲不进入百分比分母。
 		var receipt: Dictionary = {} # 保护者代伤也在原伤害链返回真实损失。
 		target.be_attacked_bullet(damage, BulletRegistry.AttackMode.Norm, true, false, 0, -1, receipt)
 		var actual_loss: int = int(receipt.get("actual_loss", 0)) # 无敌、格挡和过量伤害不能制造额外治疗。

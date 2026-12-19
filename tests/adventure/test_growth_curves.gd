@@ -28,13 +28,13 @@ func _run() -> void:
 	assert(Growth.modifiers(0).is_empty())
 	for star in [1, 3, 6, 10]:
 		var mods: Dictionary = Growth.modifiers(star)
-		assert(is_equal_approx(1.0 + float(mods.damage.percent), pow(1.20, star)))
-		assert(is_equal_approx(1.0 + float(mods.max_health.percent), pow(1.12, star)))
+		assert(is_equal_approx(1.0 + float(mods.damage.percent), pow(1.05, star)))
+		assert(is_equal_approx(1.0 + float(mods.max_health.percent), pow(1.04, star)))
 		assert(is_equal_approx(1.0 + float(mods.sun_production_rate.percent),
 			1.0 + 0.015 * float(star)))
-	assert(roundi(20.0 * (1.0 + float(Growth.modifiers(6).damage.percent))) == 60)
-	assert(roundi(1800.0 * (1.0 + float(Growth.modifiers(6).damage.percent))) == 5375)
-	assert(roundi(300.0 * (1.0 + float(Growth.modifiers(6).max_health.percent))) == 592)
+	assert(roundi(20.0 * (1.0 + float(Growth.modifiers(6).damage.percent))) == 27)
+	assert(roundi(1800.0 * (1.0 + float(Growth.modifiers(6).damage.percent))) == 2412)
+	assert(roundi(300.0 * (1.0 + float(Growth.modifiers(6).max_health.percent))) == 380)
 	assert(is_equal_approx(24.0 / (1.0 + float(Growth.modifiers(10).sun_production_rate.percent)),
 		24.0 / 1.15))
 	assert(Growth.modifiers(11).is_empty())

@@ -34,10 +34,12 @@ func launch(game: MainGameManager, origin: Vector2, landing: Vector2, lane: int,
 	if is_instance_valid(_visual):
 		add_child(_visual)
 		_visual.visible = false
-	game.bullets.add_child(self)
+	ProjectileRuntime.attach(game.bullets, self)
 	global_position = origin
 
 func _process(delta: float) -> void:
+	if not BattlePhasePolicy.execution_open(_game):
+		return # 已发出的独立耦合弹保留真实飞行进度。
 	if _impacted:
 		return
 	_elapsed = minf(FLIGHT_SECONDS, _elapsed + delta)
@@ -57,6 +59,8 @@ func _impact() -> void:
 			_visual.reparent(_game.bombs)
 			_visual.global_position = _destination
 			_visual.activate_bomb_effect()
-		SoundManager.play_character_SFX(&"PotatoMine")
+			if is_instance_valid(_game.battle_phase_policy):
+				_game.battle_phase_policy.register_execution_participant(_visual)
+		SoundManager.play_character_SFX(&"ChainPotato", _game, _destination)
 		AdventurePotatoExplosion.detonate.call_deferred(_game, _destination, _lane, _blast)
 	queue_free()

@@ -12,14 +12,17 @@ const MANIFEST_PATH: String = BAKED_ROOT + "manifest.json"
 static var _manifest: Dictionary = {}
 
 ## UI 首屏准备时包含静态回退图和当前星级的动画图集。
-static func resource_paths(rank: int) -> PackedStringArray:
+static func resource_paths(rank: int, animate: bool = true) -> PackedStringArray:
 	var clamped: int = clampi(rank, 0, 10)
 	var result := PackedStringArray()
 	if clamped == 0:
 		return result
 	result.append(_body_uri(clamped))
-	if clamped >= 5:
-		result.append(BAKED_ROOT + "star_%02d_atlas.png" % clamped)
+	if clamped >= 5 and animate:
+		var animation: String = BAKED_ROOT + "star_%02d_atlas.png" % clamped
+		# 可选资源缺失时静态星章仍可显示，不让整个候选卡准备失败。
+		if ResourceLoader.exists(animation):
+			result.append(animation)
 	return result
 
 ## 保留已经被其他界面依赖的主体路径生成规则。
@@ -31,13 +34,20 @@ static func body(rank: int) -> Texture2D:
 	if rank < 1 or rank > 10:
 		return null
 	var path: String = _body_uri(rank)
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _texture(path)
 
 ## 返回某星级原生 RGBA 动画图集；所有卡面共享 Godot 的 ResourceLoader 缓存。
 static func atlas(rank: int) -> Texture2D:
 	if rank < 5 or rank > 10:
 		return null
 	var path: String = BAKED_ROOT + "star_%02d_atlas.png" % rank
+	return _texture(path)
+
+## 先复用切场或同屏星章已持有的 [param path]，没有缓存时仍允许找不到可选图集并回退。
+static func _texture(path: String) -> Texture2D:
+	var texture := ResourceLoader.get_cached_ref(path) as Texture2D # 不新增常驻引用。
+	if texture != null:
+		return texture
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 ## 只在第一次需要动态角标时读取静态 manifest；失败时使用静态 PNG。

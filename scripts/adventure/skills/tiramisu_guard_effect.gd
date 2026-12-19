@@ -6,6 +6,26 @@ const BarrierScene: PackedScene = preload("res://scenes/adventure/skills/tiramis
 ## 挡在目标脚点靠屋的一侧，给正在移动的僵尸留出首帧碰撞空间。
 const LEAD_OFFSET: float = 49.0
 
+## [param rank] 的共享屏障生命上限。
+static func barrier_health(rank: int) -> int:
+	return roundi(CharacterSkillRoster.rank_value(200000.0, 800000.0, rank))
+
+## [param rank] 的屏障持续游戏秒。
+static func duration(rank: int) -> float:
+	return CharacterSkillRoster.rank_value(10.0, 20.0, rank)
+
+## [param rank] 的独立全场植物减伤比例。
+static func reduction(rank: int) -> float:
+	return CharacterSkillRoster.rank_value(0.3, 0.8, rank)
+
+## [param rank] 的说明与原生屏障结算共用读数。
+func rank_description(rank: int) -> String:
+	return "在最前方敌人面前升起横跨全行的屏障，共享%d点生命，持续至多%s秒；屏障存在期间全体植物受到的伤害降低%s%%。开战进入冷却。" % [barrier_health(rank), String.num(duration(rank), 2).trim_suffix(".0"), String.num(reduction(rank) * 100.0, 2).trim_suffix(".0")]
+
+## [param rank] 的等级对比。
+func rank_metrics(rank: int) -> Dictionary[String, String]:
+	return {"屏障生命": str(barrier_health(rank)), "持续时长": "%ss" % String.num(duration(rank), 2).trim_suffix(".0"), "植物减伤": "%s%%" % String.num(reduction(rank) * 100.0, 2).trim_suffix(".0")}
+
 ## [param context] 的棋盘、临时容器及敌人均可用时允许施放。
 func can_execute(context: CharacterSkillContext) -> bool:
 	return _can_place(context) and is_finite(_front_x(context))
@@ -21,7 +41,7 @@ func execute(context: CharacterSkillContext) -> bool:
 	if not bounds.has_area():
 		return false
 	var barrier: TiramisuGuardBarrier = BarrierScene.instantiate() # 全行共用一个实际受击实体。
-	barrier.prepare(context.state_source(), front - LEAD_OFFSET, bounds)
+	barrier.prepare(context.state_source(), front - LEAD_OFFSET, bounds, barrier_health(context.rank), duration(context.rank), reduction(context.rank))
 	context.game.bombs.add_child(barrier)
 	return true
 

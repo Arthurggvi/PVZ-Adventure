@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/rift/test_event_rework.gd" id="1"]
+
+[node name="EventReworkTest" type="Node"]
+script = ExtResource("1")

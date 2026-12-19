@@ -155,9 +155,11 @@ static func _is_recipe(item_id: StringName) -> bool:
 	return str(ItemRegistry.get_item_definition(str(item_id)).get("category", "")) == "recipe"
 
 ## 按 [param phase]、[param table]、[param claimed] 与 [param boss_defeated] 合并基础和首通奖励。
-## [param rng] 决定本次抽取，[param effects] 仅进入随机掉落计算，首通奖励不加成；不修改玩家资产。
+## [param rng] 决定本次抽取，[param effects] 的装备只影响随机掉落，每日双倍在合并后结算。
+## [param event_items] 为本阶段已抽取的事件账本；统一并入入账和展示计划，不再次抽取或修改玩家资产。
 static func prepare(phase: StagePhaseDefinition, table: DropTable,
-		claimed: Dictionary, boss_defeated: bool, rng: RandomNumberGenerator, effects: PlayerEffects = null) -> Dictionary:
+		claimed: Dictionary, boss_defeated: bool, rng: RandomNumberGenerator, effects: PlayerEffects = null,
+		event_items: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = roll(table, rng, effects, true) # 首轮结算材料、固定奖励与保底。
 	if not result.get("ok", false):
 		return {"ok": false}
@@ -185,6 +187,28 @@ static func prepare(phase: StagePhaseDefinition, table: DropTable,
 	result["first_clear_coins"] = {"diamond": 9 if phase.kind == StagePhaseDefinition.Kind.NIGHTMARE else 4,
 		"gold": 19, "silver": 5} if first else {}
 	result["claim_id"] = claim_id if first else ""
+	# 保底仍属于抽取合同；展示计划额外包含实际取得的事件奖励。
+	var display_items: Dictionary = floor_items.duplicate()
+	for item_id: String in event_items:
+		if not ItemRegistry.has_item(item_id) or not PlantCardInstance.is_positive_integer(event_items[item_id]):
+			return {"ok": false}
+		var quantity: int = int(event_items[item_id])
+		if int(items.get(item_id, 0)) > PlantCardInstance.MAX_JSON_INTEGER - quantity:
+			return {"ok": false}
+		_add(items, item_id, quantity)
+		_add(display_items, item_id, quantity)
+	if effects != null and effects.double_battle_rewards:
+		# 三份清单独立：只有 items 入账，展示和保底必须与实际发放保持同一倍率。
+		for bundle: Dictionary in [items, floor_items, display_items]: # 含本次新取得的首通物品和事件掉落。
+			for item_id: String in bundle: # 逐个按物品类别处理，钥匙和消耗品保持原数。
+				var amount := effects.battle_item_quantity(item_id, int(bundle[item_id])) # 不重抽，不修改运行时事件账本。
+				if amount < 1:
+					return {"ok": false}
+				bundle[item_id] = amount
+		if first:
+			# 将加成随钱堆保存，补领沿用首通时的价值，钱币数和演出时长不变。
+			result.first_clear_coins["double_value"] = true
+	result["display_items"] = display_items
 	return result
 
 ## 返回 [param phase] 对应的历史领取 ID，用于查重和定位未拾取钱币。
@@ -202,7 +226,7 @@ static func pending_first_clear_coins(state: AdventureState, claim_id: String) -
 static func set_pending_first_clear_coins(state: AdventureState, claim_id: String, coins: Dictionary) -> void:
 	var region: Dictionary = state.regions.get(AdventureStageCatalog.REGION_ID, {}) # 与通关进度一起写入全局存档。
 	var pending: Dictionary = region.get(PENDING_FIRST_CLEAR_COINS, {}) # 保留其他阶段的未拾取钱币。
-	if coins.is_empty():
+	if first_clear_coin_total(coins) == 0: # 最后一枚收完时一并清除双倍标记。
 		pending.erase(claim_id)
 	else:
 		pending[claim_id] = coins.duplicate()
@@ -215,6 +239,8 @@ static func set_pending_first_clear_coins(state: AdventureState, claim_id: Strin
 ## 从 [param state] 的 [param claim_id] 中扣除一枚 [param denomination]；没有余量时返回 false。
 ## 调用方在成功后立即更新钱包，使自动存档同时观察到这两项变化。
 static func take_first_clear_coin(state: AdventureState, claim_id: String, denomination: String) -> bool:
+	if not FIRST_CLEAR_COIN_VALUES.has(denomination):
+		return false
 	var coins: Dictionary = pending_first_clear_coins(state, claim_id) # 当前钱堆的独立余量。
 	var count: int = int(coins.get(denomination, 0)) # 此面额尚未领取的枚数。
 	if count <= 0:
@@ -226,11 +252,15 @@ static func take_first_clear_coin(state: AdventureState, claim_id: String, denom
 	set_pending_first_clear_coins(state, claim_id, coins)
 	return true
 
+## 返回 [param coins] 中一枚 [param denomination] 的实际金币价值，旧档钱堆按原面额领取。
+static func first_clear_coin_value(coins: Dictionary, denomination: String) -> int:
+	return int(FIRST_CLEAR_COIN_VALUES[denomination]) * (2 if coins.get("double_value", false) else 1)
+
 ## 计算 [param coins] 的总面额，供跳过奖杯演出的一键通关结算。
 static func first_clear_coin_total(coins: Dictionary) -> int:
 	var total := 0 # 钱包使用的统一金币单位。
 	for denomination: String in FIRST_CLEAR_COIN_VALUES: # 只统计三种已知面额。
-		total += int(coins.get(denomination, 0)) * int(FIRST_CLEAR_COIN_VALUES[denomination])
+		total += int(coins.get(denomination, 0)) * first_clear_coin_value(coins, denomination)
 	return total
 
 ## 整体预检成功才写入内存；失败时由调用方恢复事务快照。

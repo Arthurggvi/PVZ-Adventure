@@ -85,8 +85,19 @@ func _ready() -> void:
 	cancel.focus_neighbor_left = NodePath(".")
 	cancel.focus_neighbor_top = NodePath(".")
 	cancel.focus_neighbor_bottom = NodePath(".")
+	if Global.mobile.enabled:
+		Global.mobile.layout_changed.connect(_size_exit)
+		_size_exit()
 	panel.hide()
 	_sync()
+
+## 居中放大退出确认，长提示换行时给两个动作保留固定空间。
+func _size_exit() -> void:
+	var area := Global.mobile.safe_rect(12) # 左右遮挡不对称时也按可用区居中。
+	var ratio := minf(1.26 * Global.mobile.ui_scale, minf(area.size.x / panel.size.x, area.size.y / panel.size.y)) # 按面板的完整轮廓限制放大。
+	panel.scale = Vector2.ONE * ratio
+	panel.position = (area.get_center() - panel.size * ratio * 0.5).round()
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 ## 返回当前顶层状态，供工具栏和建筑输入同源阻断。
 func is_open() -> bool:
@@ -105,10 +116,10 @@ func open_exit_confirmation(has_profile: bool) -> void:
 		return
 	_previous_exit_focus = get_viewport().gui_get_focus_owner()
 	surface.move_child(_shade, selector.get_index())
-	title.text = "退出游戏？"
-	message.text = "退出前会自动存档。" if has_profile else "未选择存档，进度不会保存。"
-	cancel.text = "取消"
-	confirm.text = "保存并退出" if has_profile else "退出游戏"
+	title.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "退出游戏？")
+	message.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "退出前会自动存档。") if has_profile else Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "未选择存档，进度不会保存。")
+	cancel.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "取消")
+	confirm.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "保存并退出") if has_profile else Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.open_exit_confirmation", "退出游戏")
 	cancel.focus_next = cancel.get_path_to(confirm)
 	cancel.focus_previous = cancel.focus_next
 	cancel.focus_neighbor_right = cancel.focus_next
@@ -128,13 +139,29 @@ func close_panel() -> void:
 
 ## 在退出窗口内提示保存失败，并提供返回主菜单的操作。
 func show_save_error() -> void:
-	title.text = "进度保存失败"
-	message.text = "请返回主菜单后再试一次。"
-	cancel.text = "返回主菜单"
+	title.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.show_save_error", "进度保存失败")
+	message.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.show_save_error", "请返回主菜单后再试一次。")
+	cancel.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.show_save_error", "返回主菜单")
 	confirm.hide()
 	cancel.focus_next = NodePath(".")
 	cancel.focus_previous = cancel.focus_next
 	cancel.focus_neighbor_right = cancel.focus_next
+	cancel.grab_focus()
+
+## 主菜单秘钥事务结果提示；复用原有模态木框，不增加公开入口。
+func show_secret_notice(caption: String, detail: String) -> void:
+	if is_open():
+		return
+	_previous_exit_focus = get_viewport().gui_get_focus_owner()
+	title.text = caption
+	message.text = detail
+	cancel.text = Global.localization.revision_text("ui.ui.start_menu.coastal.menu_dialogs.show_secret_notice", "确定")
+	confirm.hide()
+	cancel.focus_next = NodePath(".")
+	cancel.focus_previous = NodePath(".")
+	cancel.focus_neighbor_right = NodePath(".")
+	panel.show()
+	_sync()
 	cancel.grab_focus()
 
 func _sync() -> void:
@@ -149,5 +176,8 @@ func _input(event: InputEvent) -> void:
 ## 其余未被控件消费的 [param event] 继续交由原档案选择器处理。
 func _unhandled_key_input(event: InputEvent) -> void:
 	if selector.visible and event.is_action_pressed("ui_cancel"):
-		selector._on_button_cancel_pressed() # 原选择器保持未选择档案时的拒绝逻辑。
+		if Global.mobile.enabled:
+			selector.mobile_back()
+		else:
+			selector._on_button_cancel_pressed() # 原选择器保持未选择档案时的拒绝逻辑。
 		get_viewport().set_input_as_handled()

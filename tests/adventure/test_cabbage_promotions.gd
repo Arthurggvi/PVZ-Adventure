@@ -67,7 +67,7 @@ func _plant_cabbage(address: Vector2i, choices: Array[int]) -> Plant033CabbagePu
 	var profile := PlantSpawnProfile.create(card.to_dict(), AdventureResearchBattleEffects.new()) # 实际数值和事件在入树前应用。
 	var plant := cell.create_plant(CABBAGE, false, false, false, false, profile) as Plant033CabbagePult # 原生实例。
 	if check(plant != null, "place cabbage"):
-		plant.attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+		plant.attack_component.bullet_attack_cd_timer.manual_paused = true
 	return plant
 
 ## 从真实动画离手验证裂叶选敌，再压排程的概率、去重和数量上限。
@@ -79,7 +79,7 @@ func _volleys() -> void:
 		extras.append(spawn(Vector2i(1, 4 + index % 4)))
 	var distant: Zombie000Base = spawn(Vector2i(4, 4)) # 物理最靠前也不允许隔行锁定。
 	await wait_frames(5)
-	check(plant._choose_split_primary() == primary, "empty native lane can find adjacent primary")
+	check(plant.attack_component.choose_detected_pult_target() == primary, "empty native lane can find adjacent primary")
 	check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.9),
 		"triple split again and black attack-rate modifiers")
 	var native_attacks: Array[int] = [] # 每轮普通动画事件与其余派生发数分开计。
@@ -89,12 +89,12 @@ func _volleys() -> void:
 			launched_rows.append(child.lane)
 	game.bullets.child_entered_tree.connect(observe)
 	plant.attack_component.signal_shoot_bullet.connect(func() -> void: native_attacks.append(Engine.get_physics_frames()))
-	plant.attack_component.enable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	plant.attack_component.bullet_attack_cd_timer.manual_paused = false
 	for _frame: int in range(150): # 只等待自动开火后产生的第一轮原生动画。
 		await wait_frames(1)
 		if not native_attacks.is_empty():
 			break
-	plant.attack_component.disable_component(ComponentNormBase.E_IsEnableFactor.Character)
+	plant.attack_component.bullet_attack_cd_timer.manual_paused = true
 	await wait_frames(30)
 	check(native_attacks.size() == 1 and launched_rows.size() >= 2,
 		"native animation emitted %d attack events and %d physical throws" % [native_attacks.size(), launched_rows.size()])

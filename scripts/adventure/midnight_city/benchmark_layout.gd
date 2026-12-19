@@ -1,0 +1,4 @@
+## Generated benchmark mappings, exact world anchors.
+extends RefCounted
+const ASSETS: Array = [{"source":"metro_cross_truss","mesh":"benchmark_metro_cross_truss","p":[-260,9.9,-55]},{"source":"metro_cross_portal","mesh":"benchmark_metro_cross_portal","p":[-260,0,-79]},{"source":"metro_cross_pier","mesh":"benchmark_metro_cross_pier","p":[-260,0,-31]},{"source":"metro_cross_approach","mesh":"benchmark_metro_cross_approach","p":[-260,0,0]},{"source":"metro_cross_near","mesh":"benchmark_metro_cross_near","p":[-260,0,0]},{"source":"metro_cross_support_far","mesh":"benchmark_metro_cross_support_far","p":[-260,0,0]},{"source":"metro_cross_support_near","mesh":"benchmark_metro_cross_support_near","p":[-260,0,0]},{"source":"metro_precinct_media_exit_near","mesh":"benchmark_metro_precinct_media_exit_near","p":[-484.0,0.0,0.0]}]
+const RECORDS: int = 164599

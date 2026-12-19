@@ -1,0 +1,22 @@
+[
+  {
+    "objclass": "PlantType",
+    "aliases": [
+      "applemortar"
+    ],
+    "objdata": {
+      "TypeName": "applemortar",
+      "PlantFramework": "PlantAppleMortar",
+      "PlantResourceGroups": [
+        "PlantAppleMortar",
+        "PlantAppleMortarAudio"
+      ],
+      "Properties": "RTID(AppleMortarDefault@PlantProperties)",
+      "AnimRigClass": "PlantAnimRig",
+      "AlmanacBackdropName": "premium",
+      "PopAnim": "POPANIM_PLANT_APPLEMORTAR",
+      "SeedChooserBigVerticalOffset": 0.48,
+      "SeedChooserBigScale": 1.15
+    }
+  }
+]

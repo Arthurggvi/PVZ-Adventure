@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "qa_status": "v6_preview_visual_reviewed_av_passed",
+  "qa_summary": "V6 final/continue captured; independent key-frame reviews report no blocking issues; both full/mobile AV reports passed. Controlled preview only: production death hook and combat performance remain unvalidated.",
+  "qa_notes": "QA_NOTES.md",
+  "install_prefix": "install/tests/adventure/joe_death_reconstruction",
+  "install": [
+    "README.md", "SOURCE_MANIFEST_notes.md", "QA_NOTES.md", "preview.tscn", "preview.gd", "score.gd",
+    "rig/*.gd", "rig/*.gdshader", "rig/*.gdshaderinc", "rig/*.py",
+    "stage/*.gd", "stage/README_environment.md",
+    "vfx/*.gd", "vfx/*.gdshader",
+    "assets/POSE_ASSET_NOTES.md", "assets/joe_asset_manifest.json",
+    "assets/joe_pose_anchors.json", "assets/joe_silhouette_polygons.json",
+    "assets/pose_meshes.json", "assets/rig_hinges.json",
+    "assets/joe_pose_??.png", "assets/joe_pose_??.webp",
+    "assets/joe_pose_??_anchors.json", "assets/joe_pose_??_regions.png",
+    "assets/rig_regions_??.png", "assets/render_regions_??.png",
+    "assets/skin_weights_??.png", "assets/skin_pack_??_?.png",
+    "fragments/player.gd", "fragments/physics.gd", "fragments/surface.gdshader",
+    "fragments/fragment_manifest.json", "fragments/*_tight.png", "fragments/total_delete_mask.png",
+    "fragments/README.md", "fragments/extract_fragments.py", "fragments/fragment_geometry.py",
+    "audio/*.py", "audio/*.md", "audio/*.json", "audio/joe_death_final.ogg", "audio/joe_death_continue.ogg",
+    "assets_work/*.py", "tools/*.py", "tools/source_whitelist.json", "docs/*.md", "docs/DESIGN_BLUEPRINT_D1.txt",
+    "docs/av_final.json", "docs/av_continue.json"
+  ],
+  "source_assets": ["README.md", "source_map.json", "original/*.png", "fragments/*.png"],
+  "required_install": [
+    "preview.tscn", "preview.gd", "score.gd", "rig/player.gd", "rig/skeleton.gd", "rig/skin.gd", "rig/parts.gd", "rig/underbody.gd",
+    "rig/body.gdshader", "rig/body_scene.gdshader", "assets/pose_meshes.json", "assets/rig_hinges.json",
+    "assets/joe_pose_03_anchors.json", "assets/joe_pose_04_anchors.json",
+    "stage/environment.gd", "stage/state.gd", "stage/camera.gd", "stage/lighting.gd", "stage/compositor.gd",
+    "vfx/energy.gd", "vfx/energy_volume.gd", "vfx/pressure_volume.gd", "vfx/optics.gdshader",
+    "fragments/player.gd", "fragments/physics.gd", "fragments/surface.gdshader", "fragments/fragment_manifest.json", "fragments/total_delete_mask.png",
+    "audio/joe_death_final.ogg", "audio/joe_death_continue.ogg", "audio/sources.json", "audio/timeline.json",
+    "tools/package_video.py", "tools/verify_video_audio.py", "docs/DESIGN_BLUEPRINT_D1.txt", "docs/REBUILD.md",
+    "QA_NOTES.md", "docs/av_final.json", "docs/av_continue.json"
+  ],
+  "required_source_assets": ["README.md", "source_map.json", "original/joe_idle_original.png", "original/joe_pose_board_original.png"],
+  "exclude": [
+    "project.godot", "rig_review.*", "review/**", "transfer/**", "delivery/**", "audio_work/**",
+    "**/.godot/**", "**/__pycache__/**", "*.import", "**/*.import", "*.pyc", "**/*.pyc", "PROGRESS.txt",
+    "fragments/check_runtime.gd", "fragments/runtime_qa.json", "fragments/qa_report.json",
+    "stage/environment_static_check.json", "vfx/INTEGRATION.md"
+  ]
+}

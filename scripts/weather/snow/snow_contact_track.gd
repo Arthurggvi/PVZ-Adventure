@@ -2,9 +2,9 @@
 extends RefCounted
 class_name SnowContactTrack
 
-## 同一段接触的模式。行走和滚动互斥；拖行只由移动组件告知。
-enum Mode { INACTIVE, WALK, ROLL, SLIDE }
-## 真实步段渲染与相邻坡点采样。
+## 同一段接触的扬雪模式，行走和滚动互斥。
+enum Mode { INACTIVE, WALK, ROLL }
+## 按步距和坡面采样扬雪位置。
 const Path = preload("res://scripts/weather/snow/snow_contact_path.gd")
 ## 植物与僵尸共用的环境色和抖雪记录。
 const ActorCover = preload("res://scripts/weather/snow/snow_actor_cover.gd")
@@ -15,7 +15,7 @@ const MAX_GAP: float = 56.0
 ## 换行到达新行前允许的最大脚点高度误差，单位世界像素。
 const LANE_TOLERANCE: float = 5.0
 
-## 接触配置：X 为地面步距，Y 和 Z 为足缘和载具雪槽的尺寸，均为世界像素。
+## 接触配置：X 为地面步距，Y 为足缘宽度，Z 为扬雪的横向尺度，均为世界像素。
 var _gait: Vector3
 ## 交替步距供步行扬雪与足缘脉冲使用。
 var _path: Path
@@ -39,8 +39,6 @@ var _landing: Vector2 = Vector2.INF
 var _landing_lane: int = -1
 ## 接触时上一跳杆落点；原地反复蓄跳只留首次。
 var _last_pogo: Vector2 = Vector2.INF
-## 待消费的强推扫掠，X/Y 为起末 X，Z 为攻击行，INF 表示无。
-var _slide: Vector3 = Vector3.INF
 
 ## 取 [param zombie] 物种和尺寸，只构造视觉脚型。
 func _init(zombie: Zombie000Base) -> void:
@@ -63,15 +61,10 @@ func reset_path() -> void:
 	_lane = -1
 	_path.reset()
 
-## 清除尚未提交的原生事件，防止选卡恢复后补写。
-func clear_events() -> void:
-	_landing = Vector2.INF
-	_slide = Vector3.INF
-
 ## 暂停跨阶段的历史和响应，同时还原已应用的场景颜色。
 func suspend() -> void:
 	reset_path()
-	clear_events()
+	_landing = Vector2.INF
 	_pulse = 0.0
 	cover.suspend()
 
@@ -87,22 +80,7 @@ func capture_landing(zombie: Zombie000Base, surface: SnowSurface) -> void:
 	_landing = point
 	_landing_lane = zombie.lane
 
-## 接收 [param zombie] 在 [param surface] 上从 [param from_x] 到 [param to_x] 的真实水平推移。
-func capture_slide(zombie: Zombie000Base, surface: SnowSurface, from_x: float, to_x: float) -> void:
-	var distance: float = absf(to_x - from_x) # 过滤瞬移和零位移，低速仍可跨物理子步合并。
-	if distance <= 0.001 or distance > MAX_GAP or not _can_touch(zombie) or zombie.move_component.curr_speed_product <= 0.0:
-		return
-	if not _on_lane(zombie, surface.ground_point(to_x, zombie.lane)):
-		return
-	# 仅合并没有中断且同方向的推移。
-	var same_route: bool = _slide.is_finite() and int(_slide.z) == zombie.lane \
-		and is_equal_approx(_slide.y, from_x) and signf(_slide.y - _slide.x) == signf(to_x - from_x)
-	if same_route and absf(to_x - _slide.x) <= MAX_GAP:
-		_slide.y = to_x
-	else:
-		_slide = Vector3(from_x, to_x, float(zombie.lane))
-
-## 从 [param zombie] 的世界脚点读取当前步段。[param surface] 接收连续雪槽，[param puffs] 接收步行、落地与滚动雪晶。
+## 从 [param zombie] 的世界脚点读取当前步段。[param surface] 查询坡面，[param puffs] 接收步行、落地与滚动雪晶。
 ## [param budget] 为本帧余量，[param delta] 为游戏秒，[param point] 为本帧共用的坡面脚点。[br]
 ## 超额也更新历史，返回已消费的输入次数。
 func sample(zombie: Zombie000Base, surface: SnowSurface, puffs: SnowContactPuffs, budget: int, delta: float,
@@ -118,22 +96,17 @@ func sample(zombie: Zombie000Base, surface: SnowSurface, puffs: SnowContactPuffs
 			_pulse = 1.0
 			used += 1
 		reset_path()
+		_landing = Vector2.INF
 	var mode: Mode = _contact_mode(zombie, point) # 有效的动作态与实际位移必须同时存在。
-	if _slide.is_finite() and lane == int(_slide.z) and not _landing.is_finite():
-		used += Path.sweep(surface, _slide.x, _slide.y, lane, _gait.z * 1.32, 0.45, budget - used)
-		mode = Mode.SLIDE
-	clear_events()
 	var change: float = x - _x # 只累加真实横向前进，不累加逐帧身体姿态。
 	if mode == _mode and lane == _lane and absf(change) > 0.001 and absf(change) <= MAX_GAP:
-		if mode == Mode.ROLL:
-			var segments: int = Path.sweep(surface, _x, x, lane, _gait.z * 1.68, 0.88, budget - used) # 原连续雪槽预算。
-			used += segments
-			if segments > 0 and _pulse <= 0.0:
-				_touch = point
-				_pulse = 0.82
-				var normal: Vector2 = surface.ground_tangent(x, lane).orthogonal() # 雪槽两侧各少量粉雪。
-				puffs.burst(point + normal * _gait.z * 0.65, false, true)
-				puffs.burst(point - normal * _gait.z * 0.65, false, true)
+		if mode == Mode.ROLL and used < budget and _pulse <= 0.0 and surface.allows_contact(point):
+			_touch = point
+			_pulse = 0.82
+			var normal: Vector2 = surface.ground_tangent(x, lane).orthogonal() # 朝滚动物两侧抛出粉雪。
+			puffs.burst(point + normal * _gait.z * 0.65, false, true)
+			puffs.burst(point - normal * _gait.z * 0.65, false, true)
+			used += 1
 		elif mode == Mode.WALK:
 			used += _path.walk(surface, puffs, surface.ground_point(_x, lane), point, lane, _shadow_offset(zombie), budget - used)
 			if _path.latest_step.is_finite():
@@ -162,7 +135,7 @@ func _contact_mode(zombie: Zombie000Base, point: Vector2) -> Mode:
 	if not _can_touch(zombie) or not _on_lane(zombie, point) or zombie.move_component.curr_speed_product <= 0.0:
 		return Mode.INACTIVE
 	if zombie.move_component.is_forced_moving():
-		return Mode.SLIDE
+		return Mode.INACTIVE
 	if not zombie.move_component.is_move or (zombie is Zombie019Pogo and (zombie as Zombie019Pogo).is_pogo):
 		return Mode.INACTIVE
 	if zombie is Zombie029LargeFusion and (zombie as Zombie029LargeFusion).rolling_attack.is_rolling_on_ground():

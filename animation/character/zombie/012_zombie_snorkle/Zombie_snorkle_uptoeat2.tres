@@ -48,7 +48,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3), Vector2(7.9, 170.3)]
+"values": [Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3), Vector2(47.9, 170.3)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -132,7 +132,7 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(20.5, 157), Vector2(20.5, 157), Vector2(20.5, 157), Vector2(12.6, 126.6), Vector2(13.2, 125.1), Vector2(12.9, 127.3), Vector2(12.6, 129.6), Vector2(12.6, 129.6), Vector2(12.5, 129.6), Vector2(12.5, 129.6), Vector2(12.5, 129.6), Vector2(12.5, 129.6)]
+"values": [Vector2(60.5, 157), Vector2(60.5, 157), Vector2(60.5, 157), Vector2(52.6, 126.6), Vector2(53.2, 125.1), Vector2(52.9, 127.3), Vector2(52.6, 129.6), Vector2(52.6, 129.6), Vector2(52.5, 129.6), Vector2(52.5, 129.6), Vector2(52.5, 129.6), Vector2(52.5, 129.6)]
 }
 tracks/9/type = "value"
 tracks/9/imported = false
@@ -216,7 +216,7 @@ tracks/15/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(8.1, 132.9), Vector2(7.3, 122.3), Vector2(6.5, 111.8), Vector2(5.7, 101.3), Vector2(5.7, 101.1), Vector2(5.7, 102.8), Vector2(5.7, 104.3), Vector2(5.7, 104.3), Vector2(5.8, 104.3), Vector2(5.8, 104.3), Vector2(5.8, 104.3), Vector2(5.8, 104.3)]
+"values": [Vector2(48.1, 132.9), Vector2(47.3, 122.3), Vector2(46.5, 111.8), Vector2(45.7, 101.3), Vector2(45.7, 101.1), Vector2(45.7, 102.8), Vector2(45.7, 104.3), Vector2(45.7, 104.3), Vector2(45.8, 104.3), Vector2(45.8, 104.3), Vector2(45.8, 104.3), Vector2(45.8, 104.3)]
 }
 tracks/16/type = "value"
 tracks/16/imported = false
@@ -300,7 +300,7 @@ tracks/22/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177), Vector2(25.4, 177)]
+"values": [Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177), Vector2(65.4, 177)]
 }
 tracks/23/type = "value"
 tracks/23/imported = false
@@ -384,7 +384,7 @@ tracks/29/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2), Vector2(32.6, 218.2)]
+"values": [Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2), Vector2(72.6, 218.2)]
 }
 tracks/30/type = "value"
 tracks/30/imported = false
@@ -468,7 +468,7 @@ tracks/36/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6), Vector2(24, 203.6)]
+"values": [Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6), Vector2(64, 203.6)]
 }
 tracks/37/type = "value"
 tracks/37/imported = false
@@ -552,7 +552,7 @@ tracks/43/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1), Vector2(38.6, 197.1)]
+"values": [Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1), Vector2(78.6, 197.1)]
 }
 tracks/44/type = "value"
 tracks/44/imported = false
@@ -636,7 +636,7 @@ tracks/50/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5), Vector2(36, 178.5)]
+"values": [Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5), Vector2(76, 178.5)]
 }
 tracks/51/type = "value"
 tracks/51/imported = false
@@ -720,7 +720,7 @@ tracks/57/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3), Vector2(12.6, 196.3)]
+"values": [Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3), Vector2(52.6, 196.3)]
 }
 tracks/58/type = "value"
 tracks/58/imported = false
@@ -804,7 +804,7 @@ tracks/64/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162), Vector2(26.4, 162)]
+"values": [Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162), Vector2(66.4, 162)]
 }
 tracks/65/type = "value"
 tracks/65/imported = false
@@ -888,7 +888,7 @@ tracks/71/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(16.2, 134.4), Vector2(13.5, 113.5), Vector2(13.2, 107.6), Vector2(12.9, 101.7), Vector2(12.9, 102.7), Vector2(12.9, 103.7), Vector2(12.9, 104.7), Vector2(12.9, 104.7), Vector2(12.9, 104.7), Vector2(12.9, 104.7), Vector2(12.9, 104.7), Vector2(12.9, 104.7)]
+"values": [Vector2(56.2, 134.4), Vector2(53.5, 113.5), Vector2(53.2, 107.6), Vector2(52.9, 101.7), Vector2(52.9, 102.7), Vector2(52.9, 103.7), Vector2(52.9, 104.7), Vector2(52.9, 104.7), Vector2(52.9, 104.7), Vector2(52.9, 104.7), Vector2(52.9, 104.7), Vector2(52.9, 104.7)]
 }
 tracks/72/type = "value"
 tracks/72/imported = false
@@ -960,7 +960,7 @@ tracks/77/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(2.6, 96.7), Vector2(1.9, 85.3), Vector2(1, 73.9), Vector2(0.2, 62.4), Vector2(2.9, 61.5), Vector2(1.5, 63.5), Vector2(0.2, 65.3), Vector2(0.2, 65.1), Vector2(0.2, 65.2), Vector2(0.2, 65.2), Vector2(0.2, 65.2), Vector2(0.2, 65.1)]
+"values": [Vector2(42.6, 96.7), Vector2(41.9, 85.3), Vector2(41, 73.9), Vector2(40.2, 62.4), Vector2(42.9, 61.5), Vector2(41.5, 63.5), Vector2(40.2, 65.3), Vector2(40.2, 65.1), Vector2(40.2, 65.2), Vector2(40.2, 65.2), Vector2(40.2, 65.2), Vector2(40.2, 65.1)]
 }
 tracks/78/type = "value"
 tracks/78/imported = false
@@ -1032,7 +1032,7 @@ tracks/83/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(-10, 67.3), Vector2(-12.5, 67.3), Vector2(-15, 67.3), Vector2(-12.4, 67.3), Vector2(-9.8, 67.3)]
+"values": [Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(30, 67.3), Vector2(27.5, 67.3), Vector2(25, 67.3), Vector2(27.6, 67.3), Vector2(30.2, 67.3)]
 }
 tracks/84/type = "value"
 tracks/84/imported = false
@@ -1104,7 +1104,7 @@ tracks/89/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)]
+"values": [Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0)]
 }
 tracks/90/type = "value"
 tracks/90/imported = false
@@ -1176,7 +1176,7 @@ tracks/95/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(-7.6, 67.4), Vector2(-1.4, 62.5), Vector2(5.8, 59.6), Vector2(11.5, 58.9), Vector2(17.3, 58.9)]
+"values": [Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(32.4, 67.4), Vector2(38.6, 62.5), Vector2(45.8, 59.6), Vector2(51.5, 58.9), Vector2(57.3, 58.9)]
 }
 tracks/96/type = "value"
 tracks/96/imported = false
@@ -1248,7 +1248,7 @@ tracks/101/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(24.5, 163.2), Vector2(23.7, 152.8), Vector2(22.9, 142.4), Vector2(22.1, 132), Vector2(21.3, 130.5), Vector2(21.7, 132.8), Vector2(22.1, 135), Vector2(22.1, 135), Vector2(22.1, 135), Vector2(22.1, 135), Vector2(22.1, 135), Vector2(22.1, 135)]
+"values": [Vector2(64.5, 163.2), Vector2(63.7, 152.8), Vector2(62.9, 142.4), Vector2(62.1, 132), Vector2(61.3, 130.5), Vector2(61.7, 132.8), Vector2(62.1, 135), Vector2(62.1, 135), Vector2(62.1, 135), Vector2(62.1, 135), Vector2(62.1, 135), Vector2(62.1, 135)]
 }
 tracks/102/type = "value"
 tracks/102/imported = false
@@ -1332,7 +1332,7 @@ tracks/108/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(36.5, 128.6), Vector2(35.7, 118.2), Vector2(34.9, 107.8), Vector2(34.1, 97.4), Vector2(34.1, 97.3), Vector2(34.1, 99), Vector2(34.1, 100.4), Vector2(34.1, 100.4), Vector2(34.1, 100.3), Vector2(34.1, 100.3), Vector2(34.1, 100.3), Vector2(34.1, 100.4)]
+"values": [Vector2(76.5, 128.6), Vector2(75.7, 118.2), Vector2(74.9, 107.8), Vector2(74.1, 97.4), Vector2(74.1, 97.3), Vector2(74.1, 99), Vector2(74.1, 100.4), Vector2(74.1, 100.4), Vector2(74.1, 100.3), Vector2(74.1, 100.3), Vector2(74.1, 100.3), Vector2(74.1, 100.4)]
 }
 tracks/109/type = "value"
 tracks/109/imported = false
@@ -1404,7 +1404,7 @@ tracks/114/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(31.8, 153.3), Vector2(31, 142.9), Vector2(30.2, 132.5), Vector2(29.4, 122.1), Vector2(30.1, 121), Vector2(29.8, 123.1), Vector2(29.4, 125.1), Vector2(29.4, 125.1), Vector2(29.4, 125.1), Vector2(29.4, 125.1), Vector2(29.4, 125.1), Vector2(29.4, 125.1)]
+"values": [Vector2(71.8, 153.3), Vector2(71, 142.9), Vector2(70.2, 132.5), Vector2(69.4, 122.1), Vector2(70.1, 121), Vector2(69.8, 123.1), Vector2(69.4, 125.1), Vector2(69.4, 125.1), Vector2(69.4, 125.1), Vector2(69.4, 125.1), Vector2(69.4, 125.1), Vector2(69.4, 125.1)]
 }
 tracks/115/type = "value"
 tracks/115/imported = false
@@ -1488,7 +1488,7 @@ tracks/121/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)]
+"values": [Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0), Vector2(40, 0)]
 }
 tracks/122/type = "value"
 tracks/122/imported = false
@@ -1572,7 +1572,7 @@ tracks/128/keys = {
 "times": PackedFloat32Array(0, 0.083333, 0.166667, 0.25, 0.333333, 0.416667, 0.5, 0.583333, 0.666667, 0.75, 0.833333, 0.916667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0.7, 131.7), Vector2(15.8, 132.8), Vector2(12.4, 131.9), Vector2(11.8, 130.6), Vector2(9.5, 131.6), Vector2(9.7, 132.2), Vector2(11.7, 131.2), Vector2(9.5, 131.6), Vector2(9.7, 132.2), Vector2(11.7, 131.2), Vector2(9.5, 131.6), Vector2(9.7, 132.2)]
+"values": [Vector2(40.7, 131.7), Vector2(55.8, 132.8), Vector2(52.4, 131.9), Vector2(51.8, 130.6), Vector2(49.5, 131.6), Vector2(49.7, 132.2), Vector2(51.7, 131.2), Vector2(49.5, 131.6), Vector2(49.7, 132.2), Vector2(51.7, 131.2), Vector2(49.5, 131.6), Vector2(49.7, 132.2)]
 }
 tracks/129/type = "value"
 tracks/129/imported = false
@@ -1644,75 +1644,63 @@ tracks/134/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-40, 0)]
+"values": [Vector2(0, 0)]
 }
 tracks/135/type = "value"
 tracks/135/imported = false
 tracks/135/enabled = true
-tracks/135/path = NodePath("SwimBoxComponent:position")
+tracks/135/path = NodePath("HurtBoxComponent:position")
 tracks/135/interp = 1
 tracks/135/loop_wrap = true
 tracks/135/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-40, 0)]
+"values": [Vector2(0, 0)]
 }
 tracks/136/type = "value"
 tracks/136/imported = false
 tracks/136/enabled = true
-tracks/136/path = NodePath("HurtBoxComponent:position")
+tracks/136/path = NodePath("AttackComponent:position")
 tracks/136/interp = 1
 tracks/136/loop_wrap = true
 tracks/136/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-40, 0)]
+"values": [Vector2(0, 0)]
 }
 tracks/137/type = "value"
 tracks/137/imported = false
 tracks/137/enabled = true
-tracks/137/path = NodePath("AttackComponent:position")
+tracks/137/path = NodePath("CharredComponent:position")
 tracks/137/interp = 1
 tracks/137/loop_wrap = true
 tracks/137/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-40, 0)]
+"values": [Vector2(0, 0)]
 }
 tracks/138/type = "value"
 tracks/138/imported = false
 tracks/138/enabled = true
-tracks/138/path = NodePath("CharredComponent:position")
+tracks/138/path = NodePath("Body/NodeDrop:position")
 tracks/138/interp = 1
 tracks/138/loop_wrap = true
 tracks/138/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(-40, 0)]
-}
-tracks/139/type = "value"
-tracks/139/imported = false
-tracks/139/enabled = true
-tracks/139/path = NodePath("Body/NodeDrop:position")
-tracks/139/interp = 1
-tracks/139/loop_wrap = true
-tracks/139/keys = {
 "times": PackedFloat32Array(0, 0.916667),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(-20, 80), Vector2(-20, 60)]
+"values": [Vector2(20, 80), Vector2(20, 60)]
 }
-tracks/140/type = "method"
-tracks/140/imported = false
-tracks/140/enabled = true
-tracks/140/path = NodePath(".")
-tracks/140/interp = 1
-tracks/140/loop_wrap = true
-tracks/140/keys = {
+tracks/139/type = "method"
+tracks/139/imported = false
+tracks/139/enabled = true
+tracks/139/path = NodePath(".")
+tracks/139/interp = 1
+tracks/139/loop_wrap = true
+tracks/139/keys = {
 "times": PackedFloat32Array(0.25),
 "transitions": PackedFloat32Array(1),
 "values": [{

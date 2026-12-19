@@ -42,7 +42,7 @@ func _check(ok: bool, message: String) -> bool:
 
 ## 使用实际新玩家、选卡、出怪管理器、僵王工厂和手持路径。
 func _run() -> void:
-	if not _check(is_equal_approx(POSTMAN.cooldown_seconds, 50.0), "postman cooldown 50s"):
+	if not _check(is_equal_approx(POSTMAN.cooldown_seconds, 60.0), "postman cooldown 60s"):
 		return
 	var username: String = "postman-clockmaker-%s" % Time.get_ticks_usec()
 	Global.save_service.stop_autosave()
@@ -127,19 +127,19 @@ func _run() -> void:
 	var expiry := Parcel.new()
 	expiry.configure(card, battle.card_manager)
 	card.add_child(expiry)
-	expiry._process(14.0)
+	expiry._process(7.0)
 	if not _check(battle.card_manager.curr_temp_cards.has(card) and not card.is_queued_for_deletion(),
-			"parcel still present before fifteen seconds"):
+			"parcel still present before eight seconds"):
 		return
 	battle.hand_manager._click_card(card)
 	if not _check(battle.hand_manager.hm_character.curr_card == card, "parcel can be held"):
 		return
 	expiry._process(1.01)
 	if not _check(card.is_queued_for_deletion() and not battle.card_manager.curr_temp_cards.has(card) 			and battle.hand_manager.curr_hm_status == HandManager.E_HandManagerStatus.Null 			and battle.hand_manager.hm_character.curr_card == null 			and not card.is_can_click and expiry.get_parent() == battle.canvas_layer_ui,
-			"at fifteen seconds parcel unregisters, cancels hand, and plays detached effect"):
+			"at eight seconds parcel unregisters, cancels hand, and plays detached effect"):
 		return
 	expiry._process(0.37)
 	if not _check(expiry.is_queued_for_deletion(), "vanish effect stops without a timer leak"):
 		return
-	print("PASS: postman 50s CD, strict 15s and held expiration. Clockmaker shared decay for late zombies and Boss, plus cleanup.")
+	print("PASS: postman 60s CD, strict 8s and held expiration. Clockmaker shared decay for late zombies and Boss, plus cleanup.")
 	get_tree().quit(0)

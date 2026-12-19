@@ -1,8 +1,11 @@
 ## 控制与行动状态的教学编排；只返回画面参数，不调用角色或战场接口。
 extends RefCounted
 
+## 只共享回溯节拍，不从状态演示创建战场载荷。
+const Warp = preload("res://scripts/battle/thymewarp_timing.gd")
+
 ## 这些条目使用行走、停顿、朝向或原生特殊姿态作对照。
-const IDS: Array[StringName] = [&"ice_slow", &"ice_freeze", &"deep_cold", &"freeze_charge", &"stun", &"butter", &"fear", &"silence", &"charm", &"nullification", &"action_slowdown", &"sleep", &"scaredy", &"airborne", &"knockback", &"garlic", &"entangled", &"speed_boost", &"awake", &"fearless", &"world_pause", &"negative_immunity"]
+const IDS: Array[StringName] = [&"ice_slow", &"ice_freeze", &"deep_cold", &"freeze_charge", &"stun", &"butter", &"fear", &"silence", &"charm", &"nullification", &"action_slowdown", &"sleep", &"scaredy", &"airborne", &"knockback", &"garlic", &"entangled", &"speed_boost", &"awake", &"fearless", &"world_pause", &"negative_immunity", &"time_warp"]
 
 ## 为 [param frame] 写入 [param entry] 在 [param time] 秒时的演示；[param affected] 区分对照组。
 ## 返回是否属于行动演示；全部位置、时钟和颜色只存在于预览节点内。
@@ -21,6 +24,24 @@ static func apply(frame: Dictionary, entry: Dictionary, time: float, affected: b
 	frame["metric"] = "动作 ×1.0"
 	frame["detail"] = "正常行动"
 	match id:
+		&"time_warp":
+			frame["health_visible"] = true
+			frame["health"] = 450.0
+			if active:
+				var returning := age >= Warp.RETURN_AT # 移到跑道右端后再让角色显形。
+				frame["alpha"] = Warp.opacity(age)
+				frame["health_visible"] = float(frame["alpha"]) > 0.25
+				frame["health"] = 1000.0 if returning else 450.0
+				frame["offset"] = Vector2(52, 0) if returning else Vector2.ZERO
+				frame["metric"] = "恢复生命" if returning else "暂时离场"
+				frame["detail"] = "回到原行右端" if returning else "停止行动与受击"
+				if age < Warp.FINISH_AT:
+					frame["rate"] = 0.0
+					frame["move"] = 0.0
+					if age < Warp.OUT_SECONDS or returning:
+						frame["effect"] = "time_warp"
+						frame["special"] = "warp_in" if returning else "warp_out"
+						frame["aux"] = Warp.progress(age)
 		&"ice_slow", &"action_slowdown", &"speed_boost":
 			if active:
 				frame["rate"] = float(values.get("rate", 2.0 if id == &"speed_boost" else 0.5))

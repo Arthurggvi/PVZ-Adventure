@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AdventureStageOverride" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/adventure_stage_override.gd" id="override"]
+[ext_resource type="Script" path="res://scripts/adventure/adventure_battle_environment.gd" id="environment"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/boards/wonderland_abandoned_school.tres" id="board"]
+[ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/abandoned_school/ruins.webp" id="art"]
+
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_abandoned_school_normal.tres" id="normal_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_abandoned_school_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/abandoned_school/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/abandoned_school/nightmare.tres" id="MainlineNightmareDrops"]
+
+[sub_resource type="Resource" id="SchoolEnvironment"]
+script = ExtResource("environment")
+board_definition = ExtResource("board")
+background_texture = ExtResource("art")
+accelerate_offscreen_zombies = true
+background = 1
+daytime = false
+daytime_sun = false
+lawn_mowers = false
+
+[resource]
+script = ExtResource("override")
+battle_scene = "res://scenes/adventure/abandoned_school_battle.tscn"
+environment = SubResource("SchoolEnvironment")
+normal_wave_profile = ExtResource("normal_waves")
+nightmare_wave_profile = ExtResource("nightmare_waves")
+normal_battle_music_path = "res://assets/adventure/wonderland/audio/abandoned_school/normal.ogg"
+nightmare_battle_music_path = "res://assets/adventure/wonderland/audio/abandoned_school/nightmare.ogg"
+replace_normal_events = true
+replace_nightmare_bosses = true
+replace_nightmare_events = true
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

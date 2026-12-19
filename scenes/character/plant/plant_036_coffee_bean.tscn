@@ -82,12 +82,12 @@ centered = false
 offset_top = -40.0
 offset_bottom = -40.0
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_lhahu")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 tree_root = SubResource("AnimationNodeBlendTree_rb7r5")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")

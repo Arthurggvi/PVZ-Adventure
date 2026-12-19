@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_table.gd" id="Table"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/drop_entry_definition.gd" id="Entry"]
+
+[sub_resource type="Resource" id="recipe_p036"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.recipe_p036"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p036"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="recipe_p032"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.recipe_p032"
+rule = 2
+asset_kind = 1
+asset_id = &"recipe_p032"
+quantity_min = 1
+quantity_max = 1
+weight = 1
+
+[sub_resource type="Resource" id="plant_starch"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.plant_starch"
+rule = 1
+asset_kind = 1
+asset_id = &"plant_starch"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="sun_nectar"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.sun_nectar"
+rule = 1
+asset_kind = 1
+asset_id = &"sun_nectar"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fungal_spores"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.fungal_spores"
+rule = 1
+asset_kind = 1
+asset_id = &"fungal_spores"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="rusted_scrap"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.rusted_scrap"
+rule = 1
+asset_kind = 1
+asset_id = &"rusted_scrap"
+quantity_min = 1
+quantity_max = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="fertilizer_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.fertilizer_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.4
+
+[sub_resource type="Resource" id="growth_agent_lv2"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.growth_agent_lv2"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv2"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.3
+
+[sub_resource type="Resource" id="fertilizer_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.fertilizer_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"fertilizer_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.35
+
+[sub_resource type="Resource" id="growth_agent_lv3"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.growth_agent_lv3"
+rule = 1
+asset_kind = 1
+asset_id = &"growth_agent_lv3"
+quantity_min = 1
+quantity_max = 2
+cap_quantity_at_max = true
+chance = 0.25
+
+[sub_resource type="Resource" id="seedling_pot"]
+script = ExtResource("Entry")
+entry_id = &"wonderland.mushroom_forest.nightmare.drops.seedling_pot"
+rule = 3
+asset_kind = 1
+asset_id = &"seedling_pot"
+quantity_min = 2
+quantity_max = 2
+
+[resource]
+script = ExtResource("Table")
+table_id = &"wonderland.mushroom_forest.nightmare.drops"
+entries = Array[ExtResource("Entry")]([
+SubResource("recipe_p036"),
+SubResource("recipe_p032"),
+SubResource("plant_starch"),
+SubResource("sun_nectar"),
+SubResource("fungal_spores"),
+SubResource("rusted_scrap"),
+SubResource("fertilizer_lv2"),
+SubResource("growth_agent_lv2"),
+SubResource("fertilizer_lv3"),
+SubResource("growth_agent_lv3"),
+SubResource("seedling_pot")
+])
+min_material_count = 14
+min_recipe_count = 2
+min_distinct_materials = 4
+weighted_draw_count = 1
+weighted_selection = 1

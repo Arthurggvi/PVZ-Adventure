@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RiftAmmoCatalog" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/build/rift_ammo_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+definitions = {
+"pea": {"intrinsic_score":30,"drop_weight":100,"name":"普通豌豆","bullet":1,"capacity":1,"damage":20,"speed":300},
+"cabbage": {"intrinsic_score":30,"drop_weight":100,"name":"卷心菜","bullet":9,"capacity":1,"damage":20,"speed":300},
+"corn": {"intrinsic_score":28,"drop_weight":100,"name":"玉米粒","bullet":10,"capacity":0,"damage":15,"speed":300},
+"ice_pea": {"intrinsic_score":34,"drop_weight":100,"name":"寒冰豌豆","bullet":2,"capacity":2,"damage":20,"effects":[{"kind":"slow","seconds":3}]},
+"fire_pea": {"intrinsic_score":36,"drop_weight":100,"name":"火焰豌豆","bullet":6,"capacity":2,"damage":40,"effects":[{"kind":"fire"},{"kind":"splash","damage":10}]},
+"star": {"intrinsic_score":40,"drop_weight":100,"name":"星星","bullet":8,"capacity":3,"damage":30,"split_count":3,"split_range_cells":2.5,"split_factor":0.6},
+"spore": {"intrinsic_score":40,"drop_weight":100,"name":"孢子云","bullet":3,"capacity":2,"damage":25,"pierce":true,"range_cells":2.5,"damage_mode":1,"skin":"spore","speed":340},
+"spike": {"intrinsic_score":34,"drop_weight":100,"name":"尖刺","bullet":7,"capacity":2,"damage":30,"effects":[{"kind":"armor","factor":2}]},
+"butter": {"intrinsic_score":38,"drop_weight":100,"name":"黄油","bullet":11,"capacity":3,"damage":30,"effects":[{"kind":"butter","seconds":1.5}]},
+"melon": {"intrinsic_score":38,"drop_weight":100,"name":"西瓜","bullet":12,"capacity":3,"damage":60,"effects":[{"kind":"splash","damage":20}]},
+"winter_melon": {"intrinsic_score":42,"drop_weight":100,"name":"冰西瓜","bullet":15,"capacity":4,"damage":50,"effects":[{"kind":"splash","damage":25},{"kind":"slow","seconds":3}]},
+"electric": {"intrinsic_score":40,"drop_weight":100,"name":"电能豌豆","bullet":1,"capacity":3,"damage":35,"skin":"electric","effects":[{"kind":"chain","count":3,"radius":2,"decay":0.7}]},
+"slime": {"intrinsic_score":36,"drop_weight":100,"name":"黏液弹","bullet":1,"capacity":2,"damage":25,"skin":"slime","speed":245,"effects":[{"kind":"slime","seconds":4,"move":0.4}]},
+"parasite": {"intrinsic_score":40,"drop_weight":100,"name":"寄生孢子","bullet":1,"capacity":2,"damage":25,"skin":"parasite","speed":270,"effects":[{"kind":"parasite","seconds":10,"radius":2,"count":2,"generations":2,"spread_factor":0.75}]},
+"sunder": {"intrinsic_score":36,"drop_weight":100,"name":"裂甲弹","bullet":7,"capacity":2,"damage":25,"skin":"sunder","effects":[{"kind":"sunder","seconds":5,"factor":1.25}]},
+"seed": {"intrinsic_score":38,"drop_weight":100,"name":"易燃种子","bullet":1,"capacity":2,"damage":25,"skin":"seed","effects":[{"kind":"seed","seconds":8,"radius":1.2,"damage":80,"death_damage":40}]},
+"leech": {"intrinsic_score":38,"drop_weight":100,"name":"吸血弹","bullet":1,"capacity":3,"damage":40,"skin":"leech","effects":[{"kind":"leech","fraction":0.6}]},
+"shock": {"intrinsic_score":38,"drop_weight":100,"name":"震荡弹","bullet":1,"capacity":3,"damage":35,"skin":"shock","effects":[{"kind":"push","cells":0.45}]},
+"explosive": {"intrinsic_score":44,"drop_weight":100,"name":"爆炸弹","bullet":1,"capacity":5,"damage":20,"skin":"explosive","effects":[{"kind":"blast","damage":180,"width":2,"rows":1,"primary":0}]},
+"cob_cannon": {"intrinsic_score":50,"fixed_score":100,"drop_weight":100,"name":"玉米加农炮","bullet":10,"capacity":10,"damage":400,"damage_mode":1,"skin":"cob_cannon","minimum_scale":1.0,"effects":[{"kind":"blast","damage":400,"width":3,"rows":3,"primary":1}]}
+}

@@ -2,6 +2,9 @@ extends Node2D
 ## 角色身体属性，用于管理body变换（发亮、颜色）
 class_name BodyCharacter
 
+## Native material changes notify optional stage presentation; no school-specific material ownership.
+signal render_surface_changed
+
 ## 模仿者材质
 const IMITATER = preload("res://shader_material/imitater.tres")
 
@@ -17,6 +20,9 @@ var _last_hit_flash_frame := -1
 ## 关闭时只合成短暂受击亮光。角色的独立演出仍使用自己的颜色。
 @export var show_status_tints := true
 
+## 伤害免疫的红色滤镜开关。附着基座通过形态显示常驻免疫。
+var show_damage_immunity_tint := true
+
 ## 角色自己的基础色，作为所有颜色通道的乘合起点。
 var base_color := Color(1, 1, 1)
 ## 本场环境乘色，只有 RGB 参与合成，白色表示环境通道关闭。
@@ -24,12 +30,21 @@ var _environment_color: Color = Color.WHITE
 
 ## 抛飞在身体父节点局部坐标系中的偏移。普通姿态通过 [member pose_position] 与其合成。
 var _forced_pose_offset: Vector2 = Vector2.ZERO
+## Visual-only relocation offset, independent of native pose and airborne lift.
+var relocation_pose_offset: Vector2 = Vector2.ZERO
 ## 入水、出土等动作使用的局部身体位置，独立于抛飞的高度。
 var pose_position: Vector2:
 	get:
-		return position - _forced_pose_offset
+		return position - _forced_pose_offset - relocation_pose_offset
 	set(value):
-		position = value + _forced_pose_offset
+		position = value + _forced_pose_offset + relocation_pose_offset
+
+
+## Keep the real plant root and collision shapes at the committed cell.
+func set_relocation_pose_offset(value: Vector2) -> void:
+	var base: Vector2 = pose_position
+	relocation_pose_offset = value
+	pose_position = base
 
 
 ## 将身体沿世界坐标向上抬 [param height] 像素。设为 0 后回到当前姿态，脚点和受击框保持在地面。
@@ -65,7 +80,48 @@ enum E_ChangeColors{
 	CrushContact, ## 碾压重叠的淡色和透明度，与受击及寒冷一起合成。
 	StarFruitLurk, ## 杨桃蛰伏时的半透明色，与战斗状态独立。
 	CornPoison, ## 玉米中毒使用独立紫色通道。
+	GarlicPoison, ## 蒜毒绿色独立滤镜，不覆盖已有颜色。
+	GraveBusterDigest, ## Grave-buster temporary visual alpha, independent of combat tints.
+	Stall, ## 非寒冷迟缓的独立紫色乘色。
+	Stun, ## 已真正生效的硬控眩晕的独立暖色乘色。
 }
+
+## 非寒冷迟缓和眩晕由权威速度因子投影到视觉，未接受的控制不着色。
+const STALL_TINT: Color = Color(0.89,0.72,1.0)
+const STUN_TINT: Color = Color(1.0,0.91,0.70)
+var _control_owner: Zombie000Base
+
+func _ready() -> void:
+	_control_owner = get_parent() as Zombie000Base
+	if is_instance_valid(_control_owner):
+		_control_owner.signal_update_speed.connect(_sync_control_colors)
+		_control_owner.signal_character_death.connect(_clear_control_colors)
+
+## 不再建立独立状态时钟，仅响应角色自身的状态速度变更。保留演出的透明度。
+func _sync_control_colors(_speed: float) -> void:
+	if not is_instance_valid(_control_owner):
+		return
+	var active: bool = show_status_tints and not _control_owner.is_death and not _control_owner.is_hypno and not _control_owner.negative_effects_suppressed()
+	var stalled: bool = active and _control_owner.influence_speed_factors.get(Character000Base.E_Influence_Speed_Factor.StallSlow,1.0) < 1.0
+	var stunned: bool = active and _control_owner.is_stunned()
+	var changed: bool = _assign_control_color(E_ChangeColors.Stall,STALL_TINT,stalled)
+	changed = _assign_control_color(E_ChangeColors.Stun,STUN_TINT,stunned) or changed
+	if changed:
+		_update_modulate(true)
+
+func _assign_control_color(kind: E_ChangeColors, tint: Color, active: bool) -> bool:
+	if active:
+		if change_color.get(kind,Color.WHITE) == tint:
+			return false
+		change_color[kind] = tint
+		return true
+	return change_color.erase(kind)
+
+func _clear_control_colors() -> void:
+	var changed: bool = change_color.erase(E_ChangeColors.Stall)
+	changed = change_color.erase(E_ChangeColors.Stun) or changed
+	if changed:
+		_update_modulate(true)
 
 ## 二阶段循环补间，与普通明暗交替互不占用。
 var boss_phase_tween: Tween
@@ -119,7 +175,8 @@ func _stop_white_flame_revival() -> void:
 
 
 ## [param enabled] 是否开启二阶段缓慢闪黑；停用时恢复本通道白色。
-func set_boss_phase_pulse(enabled: bool) -> void:
+## [param darkest_brightness] 为最低亮度乘数，[param half_cycle_seconds] 为一次压暗或回亮的秒数。
+func set_boss_phase_pulse(enabled: bool, darkest_brightness: float = 0.22, half_cycle_seconds: float = 1.25) -> void:
 	if is_instance_valid(boss_phase_tween):
 		boss_phase_tween.kill()
 	set_other_color(E_ChangeColors.BossPhaseTwo, Color.WHITE)
@@ -127,8 +184,15 @@ func set_boss_phase_pulse(enabled: bool) -> void:
 		return
 	boss_phase_tween = create_tween().set_loops()
 	boss_phase_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	boss_phase_tween.tween_method(_set_boss_phase_color, 1.0, 0.22, 1.25)
-	boss_phase_tween.tween_method(_set_boss_phase_color, 0.22, 1.0, 1.25)
+	boss_phase_tween.tween_method(_set_boss_phase_color, 1.0, darkest_brightness, half_cycle_seconds)
+	boss_phase_tween.tween_method(_set_boss_phase_color, darkest_brightness, 1.0, half_cycle_seconds)
+
+
+## 返回二阶段闪黑通道的压暗比例，受击、冰冻和环境光不影响取样。
+func get_boss_phase_dimming() -> float:
+	var pulse_color: Color = change_color.get(E_ChangeColors.BossPhaseTwo, Color.WHITE) # 中性灰通道任一 RGB 分量即为亮度。
+	return 1.0 - pulse_color.r
+
 
 ## [param brightness] 身体颜色乘数，透明度保持为 1。
 func _set_boss_phase_color(brightness: float) -> void:
@@ -141,7 +205,7 @@ func owner_be_hypno():
 
 ## [param enabled] 是否叠加无敌红色滤镜；解除时仅移除该颜色因素。
 func set_damage_immunity_tint(enabled: bool) -> void:
-	if enabled:
+	if enabled and show_damage_immunity_tint:
 		set_other_color(E_ChangeColors.DamageImmunity, Color(1.0, 0.35, 0.35))
 	elif change_color.erase(E_ChangeColors.DamageImmunity):
 		_update_modulate()
@@ -243,24 +307,59 @@ func imitater_update_material():
 	for child in get_children():
 		if child.owner == owner:
 			GlobalUtils.node_use_parent_material(child)
+	render_surface_changed.emit()
 
 
 #region 僵尸从地下\水下出现
-## 僵尸从地下出来
-## [param up_time] 身体从地下上浮到原高度的补间时长，单位为秒。
-func zombie_body_up_from_ground(up_time:float = 1.0):
-	body_mask_start()
-	## 泥土特效
-	var dirt_rise_effect:DirtRiseEffect = SceneRegistry.DIRT_RISE_EFFECT.instantiate()
-	owner.add_child(dirt_rise_effect)
-	dirt_rise_effect.start_dirt()
+## A ground-rise owns its pose and mask until a single terminal event.
+signal ground_rise_finished
+var _ground_rise_tween: Tween
+var _ground_rise_origin_y: float = 0.0
+var _ground_rise_uses_mask := false
 
-	pose_position.y += 100
-	# 本次身体上浮的补间，将下移后的身体恢复到原高度，结束后关闭遮罩。
-	var tween: Tween = (owner as Character000Base).create_action_tween(self)
-	tween.tween_property(self, ^"pose_position:y", pose_position.y - 100.0, up_time)
-	await tween.finished
-	body_mask_end()
+## [param up_time] is the duration in action seconds. Concurrent callers share the same operation.
+func zombie_body_up_from_ground(up_time:float = 1.0, from_above: bool = false):
+	if _ground_rise_tween != null:
+		await ground_rise_finished
+		return
+	_ground_rise_origin_y = pose_position.y
+	_ground_rise_uses_mask = not from_above
+	pose_position.y += -110.0 if from_above else 100.0
+	var rise: Tween = (owner as Character000Base).create_action_tween(self)
+	_ground_rise_tween = rise
+	var travel := rise.tween_property(self, ^"pose_position:y", _ground_rise_origin_y, up_time)
+	if from_above:
+		travel.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	rise.finished.connect(_finish_ground_rise, CONNECT_ONE_SHOT)
+	if _ground_rise_uses_mask:
+		body_mask_start()
+	# Mask notifications may synchronously terminate this action.
+	if _ground_rise_tween != rise:
+		return
+	if not from_above:
+		var dirt_rise_effect: DirtRiseEffect = SceneRegistry.DIRT_RISE_EFFECT.instantiate()
+		owner.add_child(dirt_rise_effect)
+		dirt_rise_effect.start_dirt()
+	if _ground_rise_tween == rise:
+		await ground_rise_finished
+
+## Death transfers ownership of the pose to the death presentation before another frame.
+func cancel_ground_rise() -> void:
+	if _ground_rise_tween == null:
+		return
+	_ground_rise_tween.kill()
+	_finish_ground_rise()
+
+## Resolve the original awaiter on either path; never leave a stale mask or pose.
+func _finish_ground_rise() -> void:
+	if _ground_rise_tween == null:
+		return
+	_ground_rise_tween = null
+	pose_position.y = _ground_rise_origin_y
+	if _ground_rise_uses_mask:
+		body_mask_end()
+	_ground_rise_uses_mask = false
+	ground_rise_finished.emit()
 
 ## 隐藏 [param cutoff_world_y] 以下的身体，省略时沿用脚点的屏幕坐标遮罩。
 ## [param unclipped] 中的水面部件保持完整绘制；每个身体使用独立遮罩。
@@ -276,10 +375,12 @@ func body_mask_start(cutoff_world_y: float = NAN, unclipped: Array[CanvasItem] =
 			GlobalUtils.node_use_parent_material(child)
 	for art: CanvasItem in unclipped: # 白浪可以横跨身体的裁切边界。
 		art.use_parent_material = false
+	render_surface_changed.emit()
 
 ## 结束身体在当前body节点以上的显示,以下透明
 func body_mask_end():
 	material = null
+	render_surface_changed.emit()
 
 #endregion
 

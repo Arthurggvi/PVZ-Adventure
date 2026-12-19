@@ -1,0 +1,710 @@
+{
+  "variant": "continue",
+  "duration_s": 5.0,
+  "main_at_s": 2.65,
+  "scope": "Decoded audio and stream timing; visual event positions still require final-frame review.",
+  "lag_sign": "Positive means encoded audio is late relative to source OGG.",
+  "thresholds": {
+    "duration_tolerance_s": 0.06,
+    "lag_ms": 10,
+    "search_ms": 80,
+    "min_correlation": 0.85
+  },
+  "media": {
+    "source": {
+      "file": "D:\\Dev\\PvZ\\PVZ-Adventure\\tests\\adventure\\joe_death_reconstruction\\audio\\joe_death_continue.ogg",
+      "bytes": 115916,
+      "sha256": "6d5946afc0302c4e51a329c9ed9b1e72e59bf252e23e07ae566532648eeed6f3",
+      "ffprobe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "vorbis",
+            "codec_long_name": "Vorbis",
+            "codec_type": "audio",
+            "codec_tag_string": "[0][0][0][0]",
+            "codec_tag": "0x0000",
+            "mime_codec_string": "vorbis",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 240000,
+            "duration": "5.000000",
+            "bit_rate": "192000",
+            "extradata_size": 3744,
+            "disposition": {
+              "default": 0,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "encoder": "Lavc63.1.102 libvorbis"
+            }
+          }
+        ],
+        "format": {
+          "filename": "D:\\Dev\\PvZ\\PVZ-Adventure\\tests\\adventure\\joe_death_reconstruction\\audio\\joe_death_continue.ogg",
+          "nb_streams": 1,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "ogg",
+          "format_long_name": "Ogg",
+          "start_time": "0.000000",
+          "duration": "5.000000",
+          "size": "115916",
+          "bit_rate": "185465",
+          "probe_score": 100
+        }
+      },
+      "audio": {
+        "decoded_samples_per_channel": 240000,
+        "decoded_duration_s": 5.0,
+        "sample_peak_dbfs": -2.0025,
+        "global_peak_time_s": 2.7110416666666666,
+        "clipped_samples": 0,
+        "rms_dbfs": -20.7207,
+        "main_window_s": [
+          2.5299791666666667,
+          3.0
+        ],
+        "main_peak_time_s": 2.7110416666666666,
+        "main_peak_dbfs": -2.0025,
+        "global_peak_near_main": true,
+        "oversampled_peak_4x_dbfs": -1.9877,
+        "oversampled_overload_samples": 0
+      }
+    },
+    "full": {
+      "file": "D:\\Dev\\PvZ\\_review\\furnace-review\\joe_reconstruction_20261128_v1\\delivery_v6\\Joe_Continue_full.mp4",
+      "bytes": 3788780,
+      "sha256": "d010dfb7fadc63d675f0f738ec1bb18f7b4071eebf8b0f6047bacf79fa2e76c6",
+      "ffprobe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "mime_codec_string": "avc1.64001f",
+            "width": 1066,
+            "height": 600,
+            "coded_width": 1066,
+            "coded_height": 600,
+            "has_b_frames": 2,
+            "sample_aspect_ratio": "1:1",
+            "display_aspect_ratio": "533:300",
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_transfer": "iec61966-2-1",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "30/1",
+            "avg_frame_rate": "30/1",
+            "time_base": "1/15360",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 76800,
+            "duration": "5.000000",
+            "bit_rate": "5916115",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "150",
+            "extradata_size": 52,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "encoder": "Lavc63.1.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "mime_codec_string": "mp4a.40.2",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 1024,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 240000,
+            "duration": "5.000000",
+            "bit_rate": "133891",
+            "nb_frames": "236",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler"
+            }
+          }
+        ],
+        "format": {
+          "filename": "D:\\Dev\\PvZ\\_review\\furnace-review\\joe_reconstruction_20261128_v1\\delivery_v6\\Joe_Continue_full.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "5.000000",
+          "size": "3788780",
+          "bit_rate": "6062048",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf63.1.102"
+          }
+        }
+      },
+      "audio": {
+        "decoded_samples_per_channel": 240000,
+        "decoded_duration_s": 5.0,
+        "sample_peak_dbfs": -2.1966,
+        "global_peak_time_s": 2.7207916666666665,
+        "clipped_samples": 0,
+        "rms_dbfs": -20.7918,
+        "main_window_s": [
+          2.5299791666666667,
+          3.0
+        ],
+        "main_peak_time_s": 2.7207916666666665,
+        "main_peak_dbfs": -2.1966,
+        "global_peak_near_main": true,
+        "oversampled_peak_4x_dbfs": -2.1486,
+        "oversampled_overload_samples": 0
+      },
+      "event_alignment": {
+        "brace": {
+          "window_s": [
+            0.16997916666666665,
+            0.62
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.998301,
+          "at_search_edge": false
+        },
+        "restrike": {
+          "window_s": [
+            1.02,
+            1.47
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.987861,
+          "at_search_edge": false
+        },
+        "main": {
+          "window_s": [
+            2.5699791666666667,
+            3.02
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.998438,
+          "at_search_edge": false
+        },
+        "ground": {
+          "window_s": [
+            3.77,
+            4.22
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.999284,
+          "at_search_edge": false
+        },
+        "poweroff": {
+          "window_s": [
+            4.32,
+            4.77
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.999727,
+          "at_search_edge": false
+        }
+      },
+      "lag_spread_ms": 0.0,
+      "main_peak_delta_ms": 9.75
+    },
+    "mobile": {
+      "file": "D:\\Dev\\PvZ\\_review\\furnace-review\\joe_reconstruction_20261128_v1\\delivery_v6\\Joe_Continue_mobile.mp4",
+      "bytes": 553802,
+      "sha256": "778b040f5a74137d1288d076e9cdd8004e7efe390b2059daff4ae56f999ff25a",
+      "ffprobe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "h264",
+            "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+            "profile": "High",
+            "codec_type": "video",
+            "codec_tag_string": "avc1",
+            "codec_tag": "0x31637661",
+            "mime_codec_string": "avc1.64001f",
+            "width": 854,
+            "height": 480,
+            "coded_width": 854,
+            "coded_height": 480,
+            "has_b_frames": 2,
+            "sample_aspect_ratio": "1:1",
+            "display_aspect_ratio": "427:240",
+            "pix_fmt": "yuv420p",
+            "level": 31,
+            "color_range": "tv",
+            "color_transfer": "iec61966-2-1",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "field_order": "progressive",
+            "is_avc": "true",
+            "nal_length_size": "4",
+            "id": "0x1",
+            "r_frame_rate": "30/1",
+            "avg_frame_rate": "30/1",
+            "time_base": "1/15360",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 76800,
+            "duration": "5.000000",
+            "bit_rate": "775483",
+            "bits_per_raw_sample": "8",
+            "nb_frames": "150",
+            "extradata_size": 51,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "VideoHandler",
+              "encoder": "Lavc63.1.102 libx264"
+            }
+          },
+          {
+            "index": 1,
+            "codec_name": "aac",
+            "codec_long_name": "AAC (Advanced Audio Coding)",
+            "profile": "LC",
+            "codec_type": "audio",
+            "codec_tag_string": "mp4a",
+            "codec_tag": "0x6134706d",
+            "mime_codec_string": "mp4a.40.2",
+            "sample_fmt": "fltp",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "bits_per_sample": 0,
+            "initial_padding": 1024,
+            "id": "0x2",
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "duration_ts": 240000,
+            "duration": "5.000000",
+            "bit_rate": "98710",
+            "nb_frames": "236",
+            "extradata_size": 5,
+            "disposition": {
+              "default": 1,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            },
+            "tags": {
+              "language": "und",
+              "handler_name": "SoundHandler"
+            }
+          }
+        ],
+        "format": {
+          "filename": "D:\\Dev\\PvZ\\_review\\furnace-review\\joe_reconstruction_20261128_v1\\delivery_v6\\Joe_Continue_mobile.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "5.000000",
+          "size": "553802",
+          "bit_rate": "886083",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf63.1.102"
+          }
+        }
+      },
+      "audio": {
+        "decoded_samples_per_channel": 240000,
+        "decoded_duration_s": 5.0,
+        "sample_peak_dbfs": -2.3563,
+        "global_peak_time_s": 2.7104375,
+        "clipped_samples": 0,
+        "rms_dbfs": -20.8132,
+        "main_window_s": [
+          2.5299791666666667,
+          3.0
+        ],
+        "main_peak_time_s": 2.7104375,
+        "main_peak_dbfs": -2.3563,
+        "global_peak_near_main": true,
+        "oversampled_peak_4x_dbfs": -2.2967,
+        "oversampled_overload_samples": 0
+      },
+      "event_alignment": {
+        "brace": {
+          "window_s": [
+            0.16997916666666665,
+            0.62
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.996418,
+          "at_search_edge": false
+        },
+        "restrike": {
+          "window_s": [
+            1.02,
+            1.47
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.982952,
+          "at_search_edge": false
+        },
+        "main": {
+          "window_s": [
+            2.5699791666666667,
+            3.02
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.993849,
+          "at_search_edge": false
+        },
+        "ground": {
+          "window_s": [
+            3.77,
+            4.22
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.997181,
+          "at_search_edge": false
+        },
+        "poweroff": {
+          "window_s": [
+            4.32,
+            4.77
+          ],
+          "lag_samples": 0,
+          "lag_ms": 0.0,
+          "correlation": 0.998889,
+          "at_search_edge": false
+        }
+      },
+      "lag_spread_ms": 0.0,
+      "main_peak_delta_ms": -0.60417
+    }
+  },
+  "checks": [
+    {
+      "media": "source",
+      "check": "48k_stereo",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "decoded_duration",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "container_duration",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "no_sample_clipping",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "no_4x_estimated_overload",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "largest_peak_near_main",
+      "passed": true
+    },
+    {
+      "media": "source",
+      "check": "exact_source_samples",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "48k_stereo",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "decoded_duration",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "container_duration",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "no_sample_clipping",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "no_4x_estimated_overload",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "largest_peak_near_main",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "h264_aac",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "dimensions",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "30fps",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "frame_count",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "audio_stream_duration",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "stream_starts_aligned",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "event_correlation",
+      "passed": true
+    },
+    {
+      "media": "full",
+      "check": "event_alignment",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "48k_stereo",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "decoded_duration",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "container_duration",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "no_sample_clipping",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "no_4x_estimated_overload",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "largest_peak_near_main",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "h264_aac",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "dimensions",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "30fps",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "frame_count",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "audio_stream_duration",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "stream_starts_aligned",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "event_correlation",
+      "passed": true
+    },
+    {
+      "media": "mobile",
+      "check": "event_alignment",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

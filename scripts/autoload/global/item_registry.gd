@@ -1,13 +1,20 @@
 extends Node
 class_name ItemRegistry
 
-## 肥料级别从 1 开始，名称按此顺序生成。
-const FERTILIZER_NAMES := ["一级", "二级", "三级", "四级", "五级"]
+## 两类强化道具共用六档显示名。第六档只能由家园实验台合成。
+const FERTILIZER_NAMES := ["一级", "二级", "三级", "四级", "五级", "S级"]
+## 实验台最高档化肥，存档沿用数字等级。
+const S_FERTILIZER := "fertilizer_lv6"
+## 仅供五星主卡升六星的保底道具。
+const S_GROWTH_AGENT := "growth_agent_lv6"
+## 按等级升序登记，供实验台与研究室共用。
+const FERTILIZER_IDS := ["fertilizer_lv1", "fertilizer_lv2", "fertilizer_lv3",
+	"fertilizer_lv4", "fertilizer_lv5", S_FERTILIZER]
 ## 转职阶数从 1 开始，技能名称和阶数取自转职目录。
 const PROMOTION_NAMES := ["一转", "二转", "三转", "四转"]
-## 五档生长剂的稳定 ID，数组索引对应主卡零至四星；其他等级无保底道具。
+## 六档生长剂的稳定 ID，数组索引对应主卡零至五星；其他等级无保底道具。
 const GROWTH_AGENT_IDS := ["growth_agent_lv1", "growth_agent_lv2", "growth_agent_lv3",
-	"growth_agent_lv4", "growth_agent_lv5"]
+	"growth_agent_lv4", "growth_agent_lv5", S_GROWTH_AGENT]
 
 ## 基础物品定义，不持有玩家数量；技能书自动从转职目录汇总，无须在此重复登记。
 const BASE_ITEMS: Dictionary = {
@@ -103,13 +110,34 @@ const BASE_ITEMS: Dictionary = {
 	"recipe_p046": {"subject": "吸金磁", "category": "recipe"},
 	"recipe_p047": {"subject": "地刺王", "category": "recipe"},
 	"recipe_p048": {"subject": "玉米加农炮", "category": "recipe"},
-	"recipe_p049": {"subject": "反向双发射手", "category": "recipe"},
 	"recipe_p050": {"subject": "闪电芦苇", "category": "recipe"},
 	"recipe_p051": {"subject": "回旋镖射手", "category": "recipe"},
 	"recipe_p052": {"subject": "电能豌豆", "category": "recipe"},
+	"recipe_p053": {"subject": "石楠花导弹", "category": "recipe"},
+	"recipe_p054": {"subject": "蒲公英", "category": "recipe"},
+	"recipe_p055": {"subject": "火龙草", "category": "recipe"},
+	"recipe_p056": {"subject": "充能柚子", "category": "recipe"},
+	"recipe_p057": {"subject": "魔术菇", "category": "recipe"},
+	"recipe_p058": {"subject": "机枪石榴", "category": "recipe"},
+	"recipe_p059": {"subject": "辣椒投手", "category": "recipe"},
+	"recipe_p060": {"subject": "阳光蓓蕾", "category": "recipe"},
+	"recipe_p061": {"subject": "火鸡投手", "category": "recipe"},
+	"recipe_p062": {"subject": "树脂投手", "category": "recipe"},
+	"recipe_p063": {"subject": "苹果迫击炮", "category": "recipe"},
+	"recipe_p064": {"subject": "尖刺秋葵", "category": "recipe"},
+	"recipe_p065": {"subject": "逆时草", "category": "recipe"},
 	"lawn_nightmare_key": {"subject": "草坪", "category": "key"},
-	"wonderland.psychedelic_current.nightmare_key": {"subject": "致幻洋流", "category": "key",
-		"description": "致幻洋流普通阶段通关获得，消耗一把进入本局噩梦阶段。"},
+	"haze.front.nightmare_key": {"subject": "阴霾", "category": "key",
+		"description": "守住阵地后取得。消耗一把，带着剩余的植物守到天亮。"},
+	"sunlit_stream.drift.nightmare_key": {"subject": "浮光", "category": "key",
+		"description": "白昼清场后获得。消耗一把，带着原来的睡莲与植物漂入暮色。"},
+	"clock_tower.ascent.nightmare_key": {"subject": "钟楼", "category": "key",
+		"description": "普通层清场时取得的校时钥匙。消耗一把，在同一座钟楼继续挑战噩梦。"},
+	"carnival.tonight.nightmare_key": {"subject": "今夜嘉年华", "category": "key",
+		"description": "今夜马戏团的深夜场门票。普通场清场后消耗一把，继续本次演出。"},
+	"midnight_city.boulevard.nightmare_key": {"subject": "不日城", "category": "key",
+		"description": "击败不日城普通阶段的白爵士获得，消耗一把在本次关卡继续噩梦追逐。"},
+	"wonderland.psychedelic_current.nightmare_key": {"subject": "致幻洋流", "category": "key"},
 	"wonderland.psychedelic_current.terminal_key": {"name": "致幻洋流终末钥匙", "category": "key",
 		"description": "致幻洋流噩梦阶段通关获得，消耗一把进入本局 Boss 阶段。"},
 	# 奇境大陆地区钥匙采用 wonderland.<地区ID>.nightmare_key，与地图地区标识对齐。
@@ -139,21 +167,31 @@ const BASE_ITEMS: Dictionary = {
 	"growth_agent_lv3": {"growth_agent_level": 3, "category": "consumable"},
 	"growth_agent_lv4": {"growth_agent_level": 4, "category": "consumable"},
 	"growth_agent_lv5": {"growth_agent_level": 5, "category": "consumable"},
+	S_GROWTH_AGENT: {"growth_agent_level": 6, "category": "consumable"},
 	"fertilizer_lv1": {"fertilizer_level": 1, "category": "consumable"},
 	"fertilizer_lv2": {"fertilizer_level": 2, "category": "consumable"},
 	"fertilizer_lv3": {"fertilizer_level": 3, "category": "consumable"},
 	"fertilizer_lv4": {"fertilizer_level": 4, "category": "consumable"},
 	"fertilizer_lv5": {"fertilizer_level": 5, "category": "consumable"},
+	S_FERTILIZER: {"fertilizer_level": 6, "category": "consumable"},
 }
 
-## 基础物品与转职书共用同一物品目录；转职书自动取自权威技能目录。
+## 转职书和角色晶石从各自的权威目录自动登记，与基础物品使用同一背包。
 static var ITEMS: Dictionary = _build_items()
 
-## 返回含全部转职书的目录，后续新书不再重复手工登记。
+## 根据植物转职与角色养成配置生成完整的静态物品目录。
 static func _build_items() -> Dictionary:
 	var items: Dictionary = BASE_ITEMS.duplicate(true) # 构造时复制，保留基础物品定义不变。
 	for book_id: String in AdventurePromotionCatalog.BOOKS: # 技能书存在即能被背包、研究室和修改器识别。
 		items[book_id] = {"category": "promotion_book"}
+	for character_id: StringName in CharacterSkillRoster.CHARACTERS: # 一名角色对应唯一的晶石物品 ID。
+		var crystal: String = CharacterSkillRoster.crystal_id(character_id)
+		if crystal.is_empty():
+			continue
+		var character: Dictionary = CharacterSkillRoster.CHARACTERS[character_id] # 名称由角色目录统一指定。
+		items[crystal] = {
+			"name": character.crystal, "category": "material", "character_crystal_tint": character.tint,
+			"description": "蕴含某种神器能量的晶石，可以用于角色升级"}
 	return items
 
 ## 返回 [param item_id] 是否属于当前静态目录，不读取或创建库存。
@@ -170,7 +208,13 @@ static func get_item_definition(item_id: String) -> Dictionary:
 		"key":
 			if definition.has("subject"):
 				definition["name"] = "钥匙-%s" % definition.subject
-				if not definition.has("description"):
+				var topology: Script = preload("res://scripts/adventure/wonderland_topology.gd") # 来源由唯一拓扑反查。
+				if topology.is_key(item_id):
+					var names := PackedStringArray() # 来源包含真实阶段。
+					for source: Dictionary in topology.key_sources(item_id.trim_suffix(topology.KEY_SUFFIX)):
+						names.append("%s·%s" % [str(BASE_ITEMS[topology.key_id(source.id)].subject), topology.phase_name(source.phase)])
+					definition["description"] = "通关%s获得。进入本关噩梦阶段时消耗一把。" % "或".join(names)
+				elif not definition.has("description"):
 					definition["description"] = "可以打开%s深处的大门，开启精英挑战。" % definition.subject
 		"promotion_book":
 			var skill: Dictionary = AdventurePromotionCatalog.definition(item_id) # 技能标题与效果共用同一份定义。
@@ -181,11 +225,16 @@ static func get_item_definition(item_id: String) -> Dictionary:
 				definition["description"] = skill.summary
 		"consumable":
 			var level: int = int(definition.get("fertilizer_level", 0)) # 其他消耗品没有肥料级别。
-			if level >= 1 and level <= FERTILIZER_NAMES.size():
+			if item_id == S_FERTILIZER:
+				definition["name"] = "S级化肥"
+				definition["description"] = "升星成功率 ×2，最高 100%。家园实验台专属。"
+			elif level >= 1 and level <= FERTILIZER_NAMES.size():
 				definition["name"] = "%s肥料" % FERTILIZER_NAMES[level - 1]
-				definition["description"] = "供研究室强化植物卡时使用的%s肥料，可以提高强化成功的机会。" % FERTILIZER_NAMES[level - 1]
+				definition["description"] = "提高植物升星成功率。"
 			var agent_level: int = int(definition.get("growth_agent_level", 0)) # 仅适用低一级的主卡星级。
 			if agent_level >= 1 and agent_level <= GROWTH_AGENT_IDS.size():
 				definition["name"] = "%s生长剂" % FERTILIZER_NAMES[agent_level - 1]
-				definition["description"] = "研究室强化%d星主卡时使用，成功率直接变为100%%；仍需正常耗材卡及金币。" % (agent_level - 1)
+				definition["description"] = "%d → %d 星必成。仍需耗材卡和金币。" % [agent_level - 1, agent_level]
+				if item_id == S_GROWTH_AGENT:
+					definition["description"] += "家园实验台专属。"
 	return definition

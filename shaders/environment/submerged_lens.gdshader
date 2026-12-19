@@ -23,14 +23,16 @@ vec2 source_uv(vec2 uv) {
     return clamp(uv + vec2(x, y) * lens_amplitude * edge, vec2(0.0), vec2(1.0));
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
-    vec2 uv = source_uv(SCREEN_UV); // 以同一个完整画面折射，界面不会像贴在水面外。
+    vec2 uv = game_sample(source_uv(game_uv(SCREEN_UV))); // 以同一个完整画面折射，界面不会像贴在水面外。
     vec2 bend = uv - SCREEN_UV; // 弯曲较强的部位才产生极小色散。
     vec2 fringe = bend * 0.065; // 红、蓝光的路径稍有不同，文字保留清晰绿色主通道。
     vec3 scene = texture(screen_image, uv).rgb;
     scene.r = texture(screen_image, clamp(uv + fringe, SCREEN_PIXEL_SIZE, vec2(1.0) - SCREEN_PIXEL_SIZE)).r;
     scene.b = texture(screen_image, clamp(uv - fringe, SCREEN_PIXEL_SIZE, vec2(1.0) - SCREEN_PIXEL_SIZE)).b;
-    float edge_depth = smoothstep(0.22, 0.67, length((SCREEN_UV - vec2(0.5)) * vec2(1.0, 0.85))); // 镜头周围的深水压力。
+    float edge_depth = smoothstep(0.22, 0.67, length((game_uv(SCREEN_UV) - vec2(0.5)) * vec2(1.0, 0.85))); // 镜头周围的深水压力。
     scene *= mix(vec3(1.0), vec3(0.90, 0.97, 1.0), immersion * (0.20 + edge_depth * 0.30)); // 深度主要由前序水体散射承担，不再统一压黑。
     scene *= 1.0 - edge_depth * immersion * 0.045;
     vec3 scatter = vec3(0.035, 0.38, 0.48) * current_energy * immersion * (0.012 + edge_depth * 0.024); // 同次流光穿过眼前的水层。

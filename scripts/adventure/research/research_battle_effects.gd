@@ -17,7 +17,7 @@ static func _record(snapshot: Dictionary) -> PlantCardInstance:
 
 static func _stats(record: PlantCardInstance) -> Dictionary:
 	var result: Dictionary = Promotions.effects(record).stats
-	var from_stars: Dictionary = Growth.modifiers(record.stars)
+	var from_stars: Dictionary = Growth.modifiers(record.stars, record.plant_type)
 	for stat: String in from_stars:
 		var addition: Dictionary = from_stars[stat]
 		var entry: Dictionary = result.get(stat, {"flat": 0.0, "percent": 0.0})
@@ -46,6 +46,19 @@ func selection_slot_cost(snapshot: Dictionary) -> int:
 
 ## 用 [param snapshot] 为 [param base_condition] 投影咖啡和寄生的种植资格。
 func placement_condition(snapshot: Dictionary, base_condition: ResourcePlantCondition) -> ResourcePlantCondition:
+	if base_condition != null and int(snapshot.get("plant_type", 0)) == CharacterRegistry.PlantType.P012GraveBuster:
+		var rules: Dictionary = {}
+		for event: Dictionary in Promotions.effects(_record(snapshot)).events:
+			rules[str(event.kind)] = event
+		if rules.has("grave_recycle") or rules.has("grave_cleanup"):
+			return preload("res://scripts/adventure/research/grave_buster_condition.gd").new(base_condition, rules)
+	if base_condition!=null and int(snapshot.get("plant_type",0))==CharacterRegistry.PlantType.P031Pumpkin \
+			and str(snapshot.get("promotion_1",""))==Promotions.PumpkinBooks.REPAIR_ID and Promotions.is_valid_chain(_record(snapshot)):
+		return preload("res://scripts/adventure/research/pumpkin_repair_condition.gd").new(base_condition,str(snapshot.get("uid","")))
+	if base_condition!=null and int(snapshot.get("plant_type",0))==CharacterRegistry.PlantType.P032MagnetShroom:
+		for event:Dictionary in Promotions.effects(_record(snapshot)).events:
+			if event.kind=="magnet_attachment":
+				return preload("res://scripts/adventure/research/magnet_attachment_condition.gd").new(base_condition)
 	if base_condition != null and int(snapshot.get("plant_type", 0)) == CharacterRegistry.PlantType.P020TangleKelp:
 		var record := _record(snapshot) # 与战斗出生共用同一份合法转职效果。
 		for event: Dictionary in Promotions.effects(record).events: # 仅寄生会开放额外落点。
@@ -67,8 +80,10 @@ func reinforce_placement(snapshot: Dictionary, cell: PlantCell, condition: Resou
 	if not is_instance_valid(target) or target.plant_cell != cell or not target.can_reinforce(card_uid) \
 			or condition == null or not condition.judge_is_can_plant(cell, CharacterRegistry.PlantType.P019ThreePeater, true):
 		return null
+	if not Promotions.is_valid_chain(_record(snapshot)):
+		return null
 	if commit:
-		if not Promotions.is_valid_chain(_record(snapshot)) or not target.reinforce(card_uid):
+		if not target.reinforce(card_uid):
 			return null
 	return target
 
@@ -120,6 +135,10 @@ func apply(plant: Plant000Base, snapshot: Dictionary) -> bool:
 	elif modifiers.has("sun_value"):
 		component.change_sun_value(roundi(Promotions.resolve_stat(
 			float(component.sun_value), modifiers.sun_value)))
+	if modifiers.has("sun_value"):
+		# 额外小阳光消费同一冻结产值修饰；恒星累计加值仍保持独立上限。
+		component.extra_small_sun_value = roundi(Promotions.resolve_stat(
+			float(component.extra_small_sun_value), modifiers.sun_value))
 	for event: Dictionary in resolved.events:
 		match str(event.get("kind", "")):
 			"sun_production":
@@ -132,7 +151,10 @@ func apply(plant: Plant000Base, snapshot: Dictionary) -> bool:
 				var reward: int = int(event.get("drop_sun", 0))
 				if reward > 0:
 					plant.signal_character_death.connect(
-						func(): component.spawn_specific_sun(reward), CONNECT_ONE_SHOT)
+						func() -> void:
+							# 铲除、替换与清场不兑现亡语。
+							if plant.can_trigger_death_reward():
+								component.spawn_specific_sun(reward), CONNECT_ONE_SHOT)
 	return true
 
 ## 主格种植成功后处理 [param cell] 的扩种能力；[param profile] 是本次冻结卡牌资料。
@@ -150,6 +172,7 @@ func _attach_root_badge(plant: Plant000Base, rank: int) -> void:
 	var root_position: Vector2 = shadow.position if shadow != null else Vector2.ZERO # 缺少阴影时用种植原点。
 	var badge: Control = StarBadge.new() # 作为植物根节点的子控件，随植株移动，独立于身体动画。
 	plant.add_child(badge)
+	badge.set_meta(&"plant_growth_badge",true) # 供实际附属基座避让宿主角标。
 	badge.configure(rank)
 	badge.pivot_offset = badge.size * 0.5
 	badge.position = root_position - badge.pivot_offset

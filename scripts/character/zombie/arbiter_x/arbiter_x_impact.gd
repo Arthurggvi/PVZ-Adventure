@@ -19,6 +19,12 @@ const FOLLOWUP_POWER: Vector3 = Vector3(0.87, 0.72, 0.62)
 const FOLLOWUP_PITCH: Vector3 = Vector3(1.17, 1.07, 0.89)
 ## 单次次爆火球的可见时长，单位为秒。
 const FOLLOWUP_BLOOM_SECONDS: float = 0.49
+## 仲裁者整机触地后的主爆，有独立的瞬态和低频余响。
+const GROUND_BLAST_SFX: AudioStream = preload("res://assets/adventure/zombies/arbiter_x/audio/heavy_impact.ogg")
+## 在普通战场增强仲裁者触地主爆的增益，单位为 dB。
+const GROUND_BLAST_GAIN_DB: float = 3.0
+## 仲裁者地面爆光、火球与冲击波相对于原效果的局部尺寸倍率。
+const GROUND_BLAST_SCALE: float = 1.45
 ## 离地碎片由擦滑结束后的短促爆声强调。
 const FOLLOWUP_SFX: AudioStream = preload("res://assets/adventure/zombies/arbiter_x/audio/impact_followup.ogg")
 ## 白热核心，复用工程已有的描边爆炸素材。
@@ -52,6 +58,8 @@ const RAYS: Texture2D = preload("res://assets/image/particles/BossExplosion3.png
 var _burst_center: Vector2
 ## 轻型机体的爆炸比例，同步衰减全屏闪光、镜头震动与次爆声。
 var _strength: float = 1.0
+## 触地时只放大局部爆炸，不影响已经在世界空间的擦滑轨迹。
+var _local_blast_scale: float = 1.0
 ## 空中击毁时相对主爆心的次爆偏移，以特效未缩放的局部像素计。
 var _airburst_offsets: PackedVector2Array = PackedVector2Array()
 ## 爆炸发生之前只显示擦地烟尘，不绘制火球。
@@ -72,7 +80,14 @@ func _ready() -> void:
 
 
 ## [param direction] 为擦滑的水平符号，火星沿相反方向拖出，起火点位于机头后方。
+## 同时为后续的整机爆炸设置专用混音与粒子密度。
 func begin_scrape(direction: float) -> void:
+	_local_blast_scale = GROUND_BLAST_SCALE
+	_blast.stream = GROUND_BLAST_SFX
+	_blast.volume_db += GROUND_BLAST_GAIN_DB
+	_smoke.amount = roundi(_smoke.amount * GROUND_BLAST_SCALE)
+	_sparks.amount = roundi(_sparks.amount * GROUND_BLAST_SCALE)
+	_fragments.amount = roundi(_fragments.amount * GROUND_BLAST_SCALE)
 	var behind: float = 1.0 if direction <= 0.0 else -1.0 # 正常左行时，碎屑拖在机体右后侧。
 	_burst_center = Vector2(behind * 46.0, -25.0)
 	_scrape_sparks.scale.x = behind
@@ -84,14 +99,15 @@ func begin_scrape(direction: float) -> void:
 
 ## 立即从 [param world_center] 起爆。[param size] 为正的特效缩放倍率。
 ## [param followup_offsets] 是相对主爆心的局部像素偏移，最多播放前三个次爆。
-func play_airburst(world_center: Vector2, size: float, followup_offsets: PackedVector2Array) -> void:
+## [param gain_db] 为主爆额外增益，燃烧声仍按体型衰减。
+func play_airburst(world_center: Vector2, size: float, followup_offsets: PackedVector2Array, gain_db: float = 0.0) -> void:
 	if _burst_started:
 		return
 	scale *= size
 	_strength = size
 	_burst_center = to_local(world_center)
 	_airburst_offsets = followup_offsets
-	_blast.volume_db += linear_to_db(size)
+	_blast.volume_db += linear_to_db(size) + gain_db
 	_fire.volume_db += linear_to_db(size)
 	for emitter: GPUParticles2D in [_sparks, _smoke, _fragments]: # 轻型机体同步缩减粒子数量。
 		emitter.amount = maxi(1, roundi(emitter.amount * size))
@@ -161,15 +177,16 @@ func _add_particle_burst(source: GPUParticles2D, center: Vector2, density: float
 
 ## [param center] 为次爆位置，[param power] 为相对强度，[param pitch] 为音高倍率。
 func _play_followup(center: Vector2, power: float, pitch: float) -> void:
+	var volume_db: float = -7.0 + linear_to_db(power * _strength * _local_blast_scale) # 触地的余爆随整机冲击一起增强。
 	if SoundManager.world_audio_for(self) != null:
-		SoundManager.play_world_sfx(FOLLOWUP_SFX, self, to_global(center), -7.0 + linear_to_db(power * _strength),
+		SoundManager.play_world_sfx(FOLLOWUP_SFX, self, to_global(center), volume_db,
 			pitch, &"vehicle_followup", false, 1)
 		return
 	var echo := AudioStreamPlayer2D.new() # 短爆声空间化，主爆和燃烧继续播放。
 	echo.stream = FOLLOWUP_SFX
 	echo.bus = _blast.bus
 	echo.position = center
-	echo.volume_db = -7.0 + linear_to_db(power * _strength)
+	echo.volume_db = volume_db
 	echo.pitch_scale = pitch
 	echo.max_distance = _blast.max_distance
 	add_child(echo)
@@ -181,7 +198,7 @@ func _play_followup(center: Vector2, power: float, pitch: float) -> void:
 func _shake_camera(amplitude: Vector2, span: float) -> void:
 	var game: MainGameManager = Global.main_game # 独立图鉴预览无需战斗镜头。
 	if is_instance_valid(game) and game.is_ancestor_of(self):
-		EventBus.push_event(MainGameCamera.SHAKE_EVENT, [amplitude * _strength, span, 21.0])
+		EventBus.push_event(MainGameCamera.SHAKE_EVENT, [amplitude * _strength * _local_blast_scale, span, 21.0])
 
 
 ## 返回主爆后 [param seconds] 时的光强，关联世界中的爆光与屏幕上的微光。
@@ -206,7 +223,7 @@ func _process(delta: float) -> void:
 	if not _airburst_offsets.is_empty():
 		fire_followups(_elapsed)
 	var flare: float = clampf(_elapsed / 0.24, 0.0, 1.0) # 近地闪光在四分之一秒内扩散并退去。
-	_glare.scale = Vector2(1.42, 0.96) * lerpf(0.55, 1.52, ease(flare, 0.44))
+	_glare.scale = Vector2(1.42, 0.96) * lerpf(0.55, 1.52, ease(flare, 0.44)) * _local_blast_scale
 	_glare.modulate.a = 0.82 * flash_at(_elapsed)
 	_screen_light.color.a = 0.065 * _strength * flash_at(_elapsed)
 	_screen_light.visible = _screen_light.color.a > 0.001
@@ -273,16 +290,18 @@ func _draw_followups() -> void:
 
 ## 绕 [param center] 展开半径 [param radius] 的椭圆，[param color] 与 [param width] 为线条外观。
 func _draw_wave(center: Vector2, radius: float, color: Color, width: float) -> void:
+	var reach: float = radius * _local_blast_scale # 波纹围绕各自的真实爆点扩张。
 	var points := PackedVector2Array() # 闭合的地面波纹。
 	for step: int in range(57): # 小段圆弧足以在棋盘尺寸下保持平滑。
 		var angle: float = TAU * float(step) / 56.0 # 当前点的弧度。
-		points.append(center + Vector2(cos(angle) * radius, sin(angle) * radius * 0.31))
-	draw_polyline(points, color, width, true)
+		points.append(center + Vector2(cos(angle) * reach, sin(angle) * reach * 0.31))
+	draw_polyline(points, color, width * _local_blast_scale, true)
 
 
 ## 绘制局部爆炸裁片。[param texture] 位于 [param center]，边长为 [param size]。
 ## [param angle] 控制角度，[param tint] 为火焰的颜色与透明度。
 func _draw_sprite(texture: Texture2D, center: Vector2, size: float, angle: float, tint: Color) -> void:
 	draw_set_transform(center, angle)
-	draw_texture_rect(texture, Rect2(Vector2.ONE * -size * 0.5, Vector2.ONE * size), false, tint)
+	var extent: Vector2 = Vector2.ONE * size * _local_blast_scale # 以当前火球锚点为中心增加覆盖范围。
+	draw_texture_rect(texture, Rect2(extent * -0.5, extent), false, tint)
 	draw_set_transform(Vector2.ZERO)

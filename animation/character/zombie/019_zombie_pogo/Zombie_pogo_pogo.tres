@@ -96,7 +96,7 @@ tracks/6/path = NodePath("Body/BodyCorrect/Anim_innerarm2:texture")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("1_fuck"), ExtResource("1_fuck")]
@@ -180,7 +180,7 @@ tracks/13/path = NodePath("Body/BodyCorrect/Anim_innerarm1:texture")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("2_fuck"), ExtResource("2_fuck")]
@@ -264,7 +264,7 @@ tracks/20/path = NodePath("Body/BodyCorrect/Zombie_innerleg_lower:texture")
 tracks/20/interp = 1
 tracks/20/loop_wrap = true
 tracks/20/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("3_fuck"), ExtResource("3_fuck")]
@@ -348,7 +348,7 @@ tracks/27/path = NodePath("Body/BodyCorrect/Zombie_innerleg_upper:texture")
 tracks/27/interp = 1
 tracks/27/loop_wrap = true
 tracks/27/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("4_fuck"), ExtResource("4_fuck")]
@@ -432,7 +432,7 @@ tracks/34/path = NodePath("Body/BodyCorrect/Zombie_innerleg_foot:texture")
 tracks/34/interp = 1
 tracks/34/loop_wrap = true
 tracks/34/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("5_fuck"), ExtResource("5_fuck")]
@@ -660,7 +660,7 @@ tracks/53/path = NodePath("Body/BodyCorrect/Zombie_outerleg_lower:texture")
 tracks/53/interp = 1
 tracks/53/loop_wrap = true
 tracks/53/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("3_fuck"), ExtResource("3_fuck")]
@@ -744,7 +744,7 @@ tracks/60/path = NodePath("Body/BodyCorrect/Zombie_outerleg_upper:texture")
 tracks/60/interp = 1
 tracks/60/loop_wrap = true
 tracks/60/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("8_fuck"), ExtResource("8_fuck")]
@@ -828,7 +828,7 @@ tracks/67/path = NodePath("Body/BodyCorrect/Zombie_outerleg_foot:texture")
 tracks/67/interp = 1
 tracks/67/loop_wrap = true
 tracks/67/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("5_fuck"), ExtResource("5_fuck")]
@@ -912,7 +912,7 @@ tracks/74/path = NodePath("Body/BodyCorrect/Zombie_body:texture")
 tracks/74/interp = 1
 tracks/74/loop_wrap = true
 tracks/74/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("9_fuck"), ExtResource("9_fuck")]
@@ -996,7 +996,7 @@ tracks/81/path = NodePath("Body/BodyCorrect/Head/Anim_head1:texture")
 tracks/81/interp = 1
 tracks/81/loop_wrap = true
 tracks/81/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("10_fuck"), ExtResource("10_fuck")]
@@ -1080,7 +1080,7 @@ tracks/88/path = NodePath("Body/BodyCorrect/Head/Anim_head2:texture")
 tracks/88/interp = 1
 tracks/88/loop_wrap = true
 tracks/88/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("11_fuck"), ExtResource("11_fuck")]
@@ -1164,7 +1164,7 @@ tracks/95/path = NodePath("Body/BodyCorrect/Head/Anim_head_glasses:texture")
 tracks/95/interp = 1
 tracks/95/loop_wrap = true
 tracks/95/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("12_fuck"), ExtResource("12_fuck")]
@@ -1248,7 +1248,7 @@ tracks/102/path = NodePath("Body/BodyCorrect/Head/Anim_hair:texture")
 tracks/102/interp = 1
 tracks/102/loop_wrap = true
 tracks/102/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("13_fuck"), ExtResource("13_fuck")]
@@ -1416,7 +1416,7 @@ tracks/116/path = NodePath("Body/BodyCorrect/Hand2/Zombie_outerarm_lower:texture
 tracks/116/interp = 1
 tracks/116/loop_wrap = true
 tracks/116/keys = {
-"times": PackedFloat32Array(0, 0.75),
+"times": PackedFloat32Array(0, 0.833333),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [ExtResource("16_fuck"), ExtResource("16_fuck")]
@@ -1580,7 +1580,7 @@ tracks/129/keys = {
 tracks/130/type = "value"
 tracks/130/imported = false
 tracks/130/enabled = true
-tracks/130/path = NodePath("Body/BodyCorrect:position")
+tracks/130/path = NodePath(".:pogo_pose_origin")
 tracks/130/interp = 1
 tracks/130/loop_wrap = true
 tracks/130/keys = {
@@ -1588,6 +1588,4 @@ tracks/130/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Vector2(-42, -129)]
-}
-]
 }

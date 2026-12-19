@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_024_gargantuar.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/carnival/atlas.gd" id="variant"]
+
+[node name="ZombieCarnivalStrongman" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 56
+variant_base_type = 24
+variant_health_factor = 1.5

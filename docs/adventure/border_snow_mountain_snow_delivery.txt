@@ -20,7 +20,7 @@ scripts/main_game_item/plant_cell.gd — living_plants 读占位、伴生与搬�
 scripts/autoload/sound_manager.gd — SFX 总线；连续风声以场景本地 AudioStreamPlayer 接入。
 assets/adventure/wonderland/battle/snow_mountains/ground.png — 1916×821 RGB。装配时提取原图黑底与雪面的交界，供天空与地板共用。
 assets/adventure/wonderland/battle/snow_mountains/sky_clouds.png 与 sky_mountains.png — 同画布 2172×724，最新无极光夜空保留固定远云，透明山体独立固定。
-assets/adventure/wonderland/battle/snow_mountains/aurora_atlas.png — 1122×1402 RGBA，独立条带入口使用图集首带的 1122×337 区域。
+assets/adventure/wonderland/battle/snow_mountains/aurora_ribbon.png — 1122×339 RGBA，原首带 1122×337 加两行采样保护；原始完整图集移至 docs/adventure/source_art/aurora_atlas.png，作为不参与导入与打包的美术源。
 
 实现与验收状态
 01 地图结构：已有 + 本次仅静态核对。复用 66 格、两个坡段和高台，右侧选卡保留环境延伸。
@@ -56,7 +56,7 @@ assets/adventure/wonderland/battle/snow_mountains/aurora_atlas.png — 1122×140
   scripts/weather/snow/{snow_contacts,snow_contact_track,snow_contact_puffs}.gd
   scripts/weather/snow/snow_plant_{cover,profiles,part,flurries}.gd 与 snow_plant_part.gdshader
   shaders/weather/snow_{atmosphere,layered_sky}.gdshader 与 snow_surface.gdshaderinc
-  assets/adventure/wonderland/battle/snow_mountains/{sky_clouds,sky_mountains,aurora_atlas}.png
+  assets/adventure/wonderland/battle/snow_mountains/{sky_clouds,sky_mountains,aurora_ribbon}.png
   docs/adventure/border_snow_mountain_snow_delivery.txt
 
 实际核对

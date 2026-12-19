@@ -36,7 +36,7 @@ static func condition_for(snapshot: Dictionary, base_condition: ResourcePlantCon
 
 ## 返回 [param target] 实际拥有的生产组件；不按物种白名单猜测生产能力。
 static func producer(target: Plant000Base) -> CreateSunComponent:
-	return target.get_node_or_null(^"CreateSunComponent") as CreateSunComponent
+	return CreateSunComponent.for_plant(target)
 
 ## [param target] 的合法对象范围为蘑菇；[param rules] 中光能亲和额外开放生产植物。
 static func accepts_target(target: Plant000Base, rules: Dictionary) -> bool:

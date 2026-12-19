@@ -2,14 +2,19 @@
 extends BombEffectBase
 class_name BombEffectCherryBomb
 
+## 一至四转的爆炸与本体共用金、蓝、紫、黑色表。
+const RankColors = preload("res://scripts/adventure/plant_art/adventure_promotion_colors.gd")
+
 ## 原版 POWIE 的螺旋烟团纹理，仅用于外围高速小烟团。
 const CLOUD_TEXTURE := preload("res://assets/image/particles/ExplosionCloud.png")
 ## 原版柔光让爆心有瞬时热亮，避免以实心色圆遮挡场景。
 const GLOW_TEXTURE: Texture2D = preload("res://assets/reanim/Zombie_boss_fireball_superglow.png")
 ## 原版爆炸卷云自带软明暗层次，作为主体，螺旋烟团只保留在外侧。
 const PLUME_TEXTURE: Texture2D = preload("res://assets/image/particles/BossExplosion2.png")
-## 原版白热爆心，短闪后让位给翻卷烟焰。
+## 爆心外沿带纹理的火舌，短闪后让位给翻卷烟焰。
 const CORE_TEXTURE: Texture2D = preload("res://assets/image/particles/BossExplosion3.png")
+## 灰阶柔光填补火舌贴图中心的空白，经同阶材质映射为爆心高光。
+const CORE_LIGHT_TEXTURE: Texture2D = preload("res://assets/image/particles/PotatoMineFlash.png")
 ## 原版火球尾焰图集，首片用于扩张火浪，避免串成一圈重复的螺旋图标。
 const FIRE_TEXTURE: Texture2D = preload("res://assets/image/particles/Zombie_boss_fireball_particles.png")
 ## 原版主爆时叠加的果肉迸裂声。
@@ -24,6 +29,9 @@ const CLOUD_LIMIT := 14
 const SMALL_CLOUD_LIMIT := 4
 ## POWIE 字样停留的原版粒子帧数。
 const WORD_TICKS := 50
+
+## 卷云顶点按贴图外沿顺时针排列，供每个烟团生成连续的受光面。
+static var _plume_uvs := PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
 
 ## 单颗烟团的发射状态。
 class BlastCloud:
@@ -104,6 +112,8 @@ func _ready() -> void:
 
 ## 在爆心播放两层烟团、POWIE 字样和原版幅度的短震。
 func _play_effect() -> void:
+	if cherry_presentation and promotion_visual_rank > 0:
+		material = RankColors.blast_material(promotion_visual_rank) # 字样作为独立子节点继续使用原材质。
 	_rng.randomize()
 	_emit_cloud_pair()
 	queue_redraw()
@@ -215,8 +225,24 @@ func _draw_clouds(clouds: Array[BlastCloud], green_range: Vector2) -> void:
 			tint = tint.lerp(Color(1.0, 0.95, 0.65, alpha), hot * 0.7)
 		draw_set_transform(cloud.position * spread, cloud.angle,
 			Vector2.ONE * cloud_scale * (0.72 if inner else 1.0) * (1.12 if _fear else 1.0))
-		draw_texture(texture, texture_origin, tint)
+		if inner and promotion_visual_rank > 0:
+			_draw_lit_plume(texture_origin, tint, cloud.angle)
+		else:
+			draw_texture(texture, texture_origin, tint)
 	draw_set_transform(Vector2.ZERO)
+
+## 用 [param origin] 的贴图左上角、[param tint] 的底色绘制卷云。[param angle] 是烟团旋转角。
+## 每团的高光和背光沿同一个方向过渡，翻卷时仍能从相邻烟团里读出形状。
+func _draw_lit_plume(origin: Vector2, tint: Color, angle: float) -> void:
+	var points := PackedVector2Array([origin, Vector2(-origin.x, origin.y), -origin,
+		Vector2(origin.x, -origin.y)]) # 与卷云 UV 对应的四个角。
+	var colors := PackedColorArray() # 顶点色由插值形成连续的亮面和暗面。
+	var direction: Vector2 = Vector2(-0.46, -0.89).rotated(-angle) # 光从左上落下，抵消烟团自身的旋转。
+	var highlight := Color(1.0, 0.99, 0.95, tint.a) # 着色器再把浅色卷边映射到同阶高光。
+	for uv: Vector2 in _plume_uvs: # 每个角按受光方向分配亮度，轮廓仍取自卷云原图。
+		var lighting: float = clampf(0.5 + (uv - Vector2(0.5, 0.5)).dot(direction), 0.0, 1.0)
+		colors.append(tint.lerp(highlight, lerpf(0.10, 0.96, lighting)))
+	draw_primitive(points, colors, _plume_uvs, PLUME_TEXTURE)
 
 ## 在伤害范围边缘抛出有纹理的火浪；震爆使用更外侧、较淡的尘浪。
 func _draw_pressure_front() -> void:
@@ -267,6 +293,11 @@ func _draw_core_bloom() -> void:
 	var size: float = lerpf(90.0, 190.0 if _fear else 150.0, smoothstep(0.0, 0.16, _elapsed)) # 先冲开，再由时间包络收暗。
 	draw_texture_rect(CORE_TEXTURE, Rect2(Vector2.ONE * -size * 0.5, Vector2.ONE * size), false,
 		Color(1.0, 0.91, 0.53, strength * 0.9))
+	if promotion_visual_rank > 0:
+		var light_size: Vector2 = Vector2(size * 0.66, size * 0.60) # 亮芯收在外缘火舌之内。
+		var light_alpha: float = strength * 0.82 # 柔光随爆心收拢，露出烟团的深浅和卷边。
+		draw_texture_rect(CORE_LIGHT_TEXTURE, Rect2(Vector2(-9.0, -8.0) - light_size * 0.5, light_size),
+			false, Color(1.0, 1.0, 1.0, light_alpha))
 
 ## 爆炸后半段残留少量灰褐烟团；短暂上升后淡出，给主爆增加重量。
 func _draw_trailing_smoke() -> void:

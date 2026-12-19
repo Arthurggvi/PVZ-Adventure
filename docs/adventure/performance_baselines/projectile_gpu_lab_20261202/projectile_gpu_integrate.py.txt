@@ -1,0 +1,132 @@
+from pathlib import Path
+import json
+root=Path(r"D:\Dev\PvZ\_review\projectile_kernel_gpu_20261202")
+w=root.parent
+originals={}
+def save(rel,s):
+ p=root/rel
+ if rel not in originals:originals[rel]=p.read_bytes().hex() if p.exists() else None
+ p.write_text(s,"utf-8",newline="\n")
+def edit(rel,a,b):
+ s=(root/rel).read_text("utf-8");assert s.count(a)==1,(rel,a,s.count(a));save(rel,s.replace(a,b))
+p="scripts/bullet/kernel/projectile_kernel.gd"
+edit(p,'const Visuals = preload("res://scripts/bullet/kernel/projectile_batch_visual.gd")','''const Visuals = preload("res://scripts/bullet/kernel/projectile_batch_visual.gd")
+const GpuVisuals = preload("res://scripts/bullet/kernel/projectile_gpu_visual.gd")
+const Geometry = preload("res://scripts/bullet/kernel/projectile_geometry_snapshot.gd")
+## 独立消融旗标；不进入正式运行代码。
+var shared_geometry := false
+var shadow_geometry := false
+var geometry: RefCounted
+var measure := false
+var meter_frames := 0
+var meter_motion_us := 0
+var meter_geometry_us := 0
+var meter_visual_us := 0
+var meter_visual_frames := 0''')
+edit(p,"\tfire_shape.size=Vector2(100,40)",'''\tfire_shape.size=Vector2(100,40)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	shared_geometry="--shared-geometry" in args
+	shadow_geometry="--geometry-shadow" in args
+	measure="--kernel-meter" in args
+	if shared_geometry or shadow_geometry:
+		geometry=Geometry.new()
+		geometry.configure(host,attack_shape,fire_shape)''')
+edit(p,"\t\tvisuals=Visuals.new()",'\t\tvisuals=GpuVisuals.new() if "--gpu-pose" in OS.get_cmdline_user_args() else Visuals.new()')
+edit(p,"func _install_areas(shot: Variant) -> void:\n\tshot.attack_area",'''func _install_areas(shot: Variant) -> void:
+	shot.splash_offset=40.0 if shot.direction.x>=0.0 else -40.0
+	shot.geometry_birth_frame=Engine.get_physics_frames()+1
+	shot.geometry_seen_attack.clear()
+	shot.geometry_seen_torch.clear()
+	shot.geometry_current_attack.clear()
+	shot.geometry_current_splash.clear()
+	if shared_geometry: return
+	shot.attack_area''')
+edit(p,"func _physics_process(delta: float) -> void:\n\tvar write: int = 0",'''func _physics_process(delta: float) -> void:
+	var started: int = Time.get_ticks_usec() if measure else 0
+	if geometry!=null:
+		geometry.capture(records)
+		# 先冻结全部在途记录当前接触，再发布真实事件；任何伤害都不会伪造下一帧的几何。
+		if shared_geometry:
+			for shot: RefCounted in records:
+				if not shot._projectile_retired() and Engine.get_physics_frames()>=shot.geometry_birth_frame:
+					shot.capture_geometry()
+			for shot: RefCounted in records:
+				if not shot._projectile_retired() and Engine.get_physics_frames()>=shot.geometry_birth_frame:
+					shot.dispatch_geometry()
+		elif shadow_geometry:
+			for shot: RefCounted in records:
+				if not shot._projectile_retired() and Engine.get_physics_frames()>=shot.geometry_birth_frame:
+					geometry.compare_shadow(shot)
+	if measure:
+		meter_geometry_us+=Time.get_ticks_usec()-started
+		started=Time.get_ticks_usec()
+	var write: int = 0''')
+edit(p,"\trecords.resize(write)\n\nfunc _process(delta: float) -> void:","\trecords.resize(write)\n\tif measure:\n\t\tmeter_motion_us+=Time.get_ticks_usec()-started\n\t\tmeter_frames+=1\n\nfunc _process(delta: float) -> void:\n\tvar started: int = Time.get_ticks_usec() if measure else 0")
+edit(p,"\tif is_instance_valid(visuals): visuals.present(records)","\tif is_instance_valid(visuals): visuals.present(records)\n\tif measure:\n\t\tmeter_visual_us+=Time.get_ticks_usec()-started\n\t\tmeter_visual_frames+=1")
+p="scripts/bullet/kernel/projectile_record_state.gd"
+edit(p,"var pending_torch_hit := false","""var pending_torch_hit := false
+## 共享几何快照当前与上一物理步的接触；入区只消费新增身份。
+var geometry_birth_frame := 0
+var geometry_seen_attack := PackedInt64Array()
+var geometry_seen_torch := PackedInt64Array()
+var geometry_current_attack: Array[Area2D] = []
+var geometry_current_splash: Array[Area2D] = []
+var geometry_current_torch: Array[Area2D] = []""")
+edit(p,"\tSplash.resolve(self,self,splash_area.get_overlapping_areas(),enemy,lane,Callable())","\tvar areas: Array[Area2D] = geometry_current_splash if kernel.shared_geometry else splash_area.get_overlapping_areas()\n\tSplash.resolve(self,self,areas,enemy,lane,Callable())")
+p="scripts/bullet/kernel/projectile_pea_record.gd"
+edit(p,"\treturn attack_area.global_transform * kernel.attack_shape.get_rect() if is_instance_valid(attack_area) else Rect2()","\tif kernel.shared_geometry: return kernel.geometry.attack_bounds(self)\n\treturn attack_area.global_transform * kernel.attack_shape.get_rect() if is_instance_valid(attack_area) else Rect2()")
+edit(p,"\tfor area: Area2D in attack_area.get_overlapping_areas():","\tvar areas: Array[Area2D] = geometry_current_attack if kernel.shared_geometry else attack_area.get_overlapping_areas()\n\tfor area: Area2D in areas:")
+# Keep contact transaction separate from record state, using exact native callback handler.
+p="scripts/bullet/kernel/projectile_pea_record.gd"
+s=(root/p).read_text("utf-8")
+s=s.replace("const Umbrella = preload","const GeometryContacts = preload(\"res://scripts/bullet/kernel/projectile_geometry_contacts.gd\")\nconst Umbrella = preload",1)
+s+='''
+## 共享几何的入区/离区账本独立于运动。
+func capture_geometry() -> void:
+	GeometryContacts.capture(self,kernel.geometry)
+
+func dispatch_geometry() -> void:
+	GeometryContacts.dispatch(self)
+'''
+save(p,s)
+p="scripts/bullet/kernel/projectile_geometry_contacts.gd"
+save(p,'''## 共享快照的接触边沿；只提交真实新增重叠，不将持续重叠误判为逐帧命中。
+extends RefCounted
+
+static func capture(shot: Variant, geometry: Variant) -> void:
+	shot.geometry_current_attack=geometry.attack(shot)
+	shot.geometry_current_splash=geometry.splash(shot)
+	shot.geometry_current_torch=geometry.torches(shot)
+
+## [param shot] 本物理步已冻结的真实区域；火炬锁定规则沿用原端口。
+static func dispatch(shot: Variant) -> void:
+	var next_torch := PackedInt64Array()
+	for area: Area2D in shot.geometry_current_torch:
+		if not is_instance_valid(area): continue
+		var id: int = area.get_instance_id()
+		next_torch.append(id)
+		if not shot.geometry_seen_torch.has(id):
+			var torch := area.owner as Plant023TorchWood
+			if is_instance_valid(torch): shot.torch_contact(torch)
+			if shot._projectile_retired(): break
+	shot.geometry_seen_torch=next_torch
+	if shot._projectile_retired(): return
+	var next_attack := PackedInt64Array()
+	for area: Area2D in shot.geometry_current_attack:
+		if not is_instance_valid(area): continue
+		var id: int = area.get_instance_id()
+		next_attack.append(id)
+		if not shot.geometry_seen_attack.has(id):
+			shot.contact(area)
+			if shot._projectile_retired(): break
+	shot.geometry_seen_attack=next_attack
+''')
+# Per-frame timing meters only in diagnostic command line.
+p="tools/performance/dense_barrage_probe.gd"
+edit(p,"\tvar metrics := Metrics.new()","\tvar kernel_before: Node = _battle.bullets.get_node_or_null(^\"ProjectileKernel\")\n\tif kernel_before!=null:\n\t\tkernel_before.meter_frames=0\n\t\tkernel_before.meter_motion_us=0\n\t\tkernel_before.meter_geometry_us=0\n\t\tkernel_before.meter_visual_us=0\n\t\tkernel_before.meter_visual_frames=0\n\tvar metrics := Metrics.new()")
+edit(p,'\t\tassert(not kernel._failed)','''		assert(not kernel._failed)
+		if kernel.geometry!=null: report["geometry"]=kernel.geometry.report()
+		if kernel.measure:
+			report["kernel_meter"]={"physics_frames":kernel.meter_frames,"motion_ms":float(kernel.meter_motion_us)/1000.0/maxi(1,kernel.meter_frames),"geometry_ms":float(kernel.meter_geometry_us)/1000.0/maxi(1,kernel.meter_frames),"visual_frames":kernel.meter_visual_frames,"visual_ms":float(kernel.meter_visual_us)/1000.0/maxi(1,kernel.meter_visual_frames)}''')
+(w/"projectile_gpu_changed_originals.json").write_text(json.dumps(originals),"utf-8")
+print("GPU_AND_GEOMETRY_INTEGRATED",len(originals))

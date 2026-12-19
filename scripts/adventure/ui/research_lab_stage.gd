@@ -28,6 +28,8 @@ func is_content_ready() -> bool:
 
 func _ready() -> void:
 	name = "ResearchLabStage"
+	if Global.mobile.enabled:
+		set_meta("covers_toolbar", true)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	clip_contents = true
@@ -65,6 +67,10 @@ func request_close() -> void:
 ## 将教学的 [param recipe_id] 交给窗口选择，返回真实合成按钮。
 func guide_recipe(recipe_id: String) -> Control:
 	return _window.guide_recipe(recipe_id) if is_instance_valid(_window) else null
+
+## [param data] 交给内部窗口的公开定位接口；成功返回 true，不能绕过实际可选条件。
+func focus_target(data: Dictionary) -> bool:
+	return not _closing and is_instance_valid(_window) and _window.focus_target(data)
 
 func _on_window_closed() -> void:
 	if _closing:

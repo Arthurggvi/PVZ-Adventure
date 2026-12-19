@@ -32,6 +32,8 @@ const STOMP_SOUND: AudioStream = preload("res://assets/audio/SFX/zombie/gargantu
 const CHARGE_TRAIL_OPACITY: float = 0.74
 ## 从起跑到停止线的距离比例，用于布置三个剪影。
 const SILHOUETTE_PATH_FRACTIONS := [0.22, 0.50, 0.78]
+## 每日试炼本体的局部烟焰，随骨架一起入场和传送。
+const TRIAL_PRESENCE_SHADER: Shader = preload("res://shaders/black_general_trial_presence.gdshader")
 
 ## 实战和图鉴共用的时间轴播放器。
 @onready var player: AnimationPlayer = $AnimationPlayer
@@ -59,10 +61,37 @@ var _silhouette_marks: Array[float] = []
 var _charge_lane: int = -1
 ## 本体首次冲锋时创建的践踏音轨，随冲锋中断或舞台关闭而停止。
 var _stomp_player: AudioStreamPlayer
+## 当前试炼本体才创建的烟焰材质。
+var _trial_presence: ShaderMaterial
+## 烟焰自启用起经过的战斗秒数，暂停时停止流动。
+var _trial_presence_time: float = 0.0
+## 0 为一阶段，1 为二阶段，转场后连续变化。
+var _trial_presence_fury: float = 0.0
 
 ## 默认应用一阶段美术。
 func _ready() -> void:
 	set_phase2(false)
+	set_process(false)
+
+## 给试炼本体安装一层局部烟焰，透过风沙呈现沉重的轮廓和贴地余火。
+func enable_trial_presence() -> void:
+	_trial_presence = ShaderMaterial.new()
+	_trial_presence.shader = TRIAL_PRESENCE_SHADER
+	var smoke := ColorRect.new() # 与着色器使用同一局部像素坐标，地面位于画布下缘附近。
+	smoke.position = Vector2(-170.0, -226.0)
+	smoke.size = Vector2(356.0, 274.0)
+	smoke.z_index = -3
+	smoke.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	smoke.material = _trial_presence
+	$Body.add_child(smoke)
+	set_process(true)
+
+## [param delta] 为未暂停的游戏秒数。二阶段提高烟焰高度和火纹亮度。
+func _process(delta: float) -> void:
+	_trial_presence_time += delta
+	_trial_presence_fury = move_toward(_trial_presence_fury, 1.0 if _phase2 else 0.0, delta * 1.9)
+	_trial_presence.set_shader_parameter(&"elapsed", _trial_presence_time)
+	_trial_presence.set_shader_parameter(&"fury", _trial_presence_fury)
 
 ## [param actor] 提供脚底坐标和绘制深度，[param motion_host]、[param ground_host] 持有对应特效。[br]
 ## [param shake_camera] 接收演出产生的镜头震动，可绑定战斗镜头或独立舞台镜头。
@@ -142,17 +171,17 @@ func advance_charge_effects(feet: Vector2) -> void:
 	_charge_wake.follow(_actor.global_position.x)
 	while not _silhouette_marks.is_empty() and _actor.global_position.x <= _silhouette_marks[0]:
 		var x: float = _silhouette_marks.pop_front() # 每个落点只生成一次，即使本帧越过多个。
-		_place_silhouette(x)
+		place_charge_silhouette(x, _charge_lane)
 
-## [param x] 是剪影的精确世界横坐标。展示模式沿用原设施美术及定格演出。
-func _place_silhouette(x: float) -> void:
+## [param x] 是剪影的精确世界横坐标；[param lane] 为实战行号，-1 时生成展示剪影。
+func place_charge_silhouette(x: float, lane: int) -> void:
 	var silhouette := SILHOUETTE_SCENE.instantiate() as BlackGeneralChargeSilhouette # 实战和展示共用的剪影场景。
-	if _charge_lane < 0:
+	if lane < 0:
 		silhouette.character_init_type = Character000Base.E_CharacterInitType.IsShow
 		silhouette.z_index = _actor.z_index - 6
 	else:
-		silhouette.lane = _charge_lane
-		silhouette.z_index = _charge_lane * 50 + 34
+		silhouette.lane = lane
+		silhouette.z_index = lane * 50 + 34
 	var feet := Vector2(x, _actor.global_position.y) # 默认沿用平地与图鉴的水平剪影。
 	var height: float = 0.0 # 剪影所在横坐标的真实坡面高度。
 	if is_instance_valid(_ground):

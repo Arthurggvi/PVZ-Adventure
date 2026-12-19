@@ -1,0 +1,91 @@
+## 仅开发机离线实验：真实入树外观，生成紧凑配方，不改变 R4 正式资产。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+const Signature=preload("res://tools/performance/r5_proxy_lab/appearance_signature.gd")
+var _battle:=Battle.new()
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _phase:=Phase.new()
+var _signature:=Signature.new()
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5e-bake"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	seed(20261202)
+	var game: MainGameManager=await _battle.begin(get_tree())
+	var actors: Array[Zombie000Base]=[]
+	for i: int in 150:
+		var actor: Zombie000Base=_battle.spawn(game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	var entries: Dictionary={}
+	var rejected: Dictionary={}
+	var libraries: Dictionary={}
+	var cases: Array[Dictionary]=[]
+	var start: int=Time.get_ticks_usec()
+	for actor: Zombie000Base in actors:
+		var species: int=int(actor.zombie_type)
+		var sig: Dictionary=_signature.identify(actor)
+		if sig.is_empty():
+			rejected[species]=int(rejected.get(species,0))+1
+			continue
+		if entries.has(sig.key):continue
+		var reference: Node2D=_fixture.from_actor(actor)
+		add_child(reference)
+		var body: Node2D=reference.get_node("Body")
+		body.transform=Transform2D.IDENTITY;body.modulate=Color.WHITE
+		var recipes: Dictionary={}
+		for clip: StringName in _phase.clips(species):
+			var recipe: Dictionary=_compiler.compile(reference,clip)
+			if recipe.is_empty():
+				cases.append({"species":species,"key":sig.key,"clip":str(clip),"accepted":false})
+				continue
+			# Off-grid geometry verification; compare to exact native source, not another bake.
+			var worst: float=0.0
+			for i: int in 97:
+				var phase: float=recipe.length*fposmod(float(i)*0.61803398875+0.000013,1.0)
+				worst=maxf(worst,_compiler.compare_geometry(reference,recipe,phase))
+			cases.append({"species":species,"key":sig.key,"clip":str(clip),"accepted":worst<0.001,"max_geometry_px":worst,"bytes":recipe.bytes})
+			if worst>=0.001:continue
+			recipe.erase("texture")
+			recipe.erase("raw")
+			recipe.erase("local_vertices")
+			recipes[clip]=recipe
+		reference.free()
+		var source: AnimationLibrary=actor.get_node("AnimationPlayer").get_animation_library(&"")
+		if not libraries.has(species):
+			libraries[species]=_phase.logic_library(source).library
+		entries[sig.key]={"species":species,"recipes":recipes}
+		print("R5E_BAKE ",species," recipes=",recipes.size()," key=",sig.key.left(12))
+	var compile_ms: float=float(Time.get_ticks_usec()-start)/1000.0
+	var bundle:=Resource.new()
+	bundle.set_meta("entries",entries)
+	bundle.set_meta("libraries",libraries)
+	bundle.set_meta("schema",1)
+	bundle.set_meta("engine",str(Engine.get_version_info().string))
+	assert(DirAccess.make_dir_recursive_absolute("res://tools/performance/r5_proxy_lab/baked")==OK)
+	var path: String="res://tools/performance/r5_proxy_lab/baked/pose_catalog.res"
+	assert(ResourceSaver.save(bundle,path,ResourceSaver.FLAG_COMPRESS)==OK)
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify({"entries":entries.size(),"cases":cases,"rejected":rejected,"compile_ms":compile_ms,"readbacks":_signature.readbacks,"sha256":FileAccess.get_sha256(path)}));f.close()
+	get_tree().current_scene=null
+	actors.clear();game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	assert(not is_instance_valid(game))
+	print("R5E_OFFLINE_BAKE_COMPLETE")
+	get_tree().quit(0)

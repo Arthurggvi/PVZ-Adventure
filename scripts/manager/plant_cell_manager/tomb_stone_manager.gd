@@ -4,6 +4,10 @@ class_name TombStoneManager
 
 ## 随机墓碑从逻辑第 3 列起可选，内部列号从 0 开始。
 const FIRST_RANDOM_GRAVE_COLUMN: int = 2
+## 白爵士的默认可用列从逻辑第 4 列开始，即玩家看到的第 5 列。
+const FIRST_BOSS_GRAVE_COLUMN: int = 4
+## 两类候选都存在时，默认有四分之一的选址意图指向占植格。
+const BOSS_GRAVE_CRUSH_CHANCE: float = 0.25
 ## 白爵士召出的墓碑使用的场景与存档种类。
 const WHITE_DUKE_GRAVE_KIND: StringName = &"white_duke"
 ## 可攻击墓碑的种类到场景映射，生成与读档共用。
@@ -13,6 +17,8 @@ const ATTACKABLE_GRAVE_PATHS: Dictionary[StringName, String] = {
 }
 ## 所属种植管理器，只通过空间查询取得实际地块。
 @onready var plant_cell_manager: PlantCellManager = %PlantCellManager
+## 本场实际预热的墓碑模板，揭幕后继续保留，随管理器离场释放。
+var _prepared_graves: Dictionary[StringName, PackedScene] = {}
 ## 墓碑数量由有效实例计算，死亡回调无需同步第二份计数。
 var tombstone_num: int:
 	get:
@@ -27,9 +33,13 @@ func _ready() -> void:
 	EventBus.subscribe("create_tombstone", create_tombstone)
 	EventBus.subscribe("create_pvz2_tombstone", create_pvz2_tombstone)
 
-## 保留管理器生命周期入口；空间已由 BoardSceneAdapter 完成，不得重新编号。
+## [param _game_para] 为本局参数。接管统一过渡已准备的墓碑模板，首次出土时直接复用。
 func init_tomb_stone_manager(_game_para: ResourceLevelData) -> void:
-	pass
+	for source: Resource in plant_cell_manager.main_game.get_meta(&"prepared_resources", []): # 直接启动战场时没有交接批次。
+		if source is PackedScene:
+			var kind: Variant = ATTACKABLE_GRAVE_PATHS.find_key(source.resource_path) # 只接管管理器登记的两种可攻击墓碑。
+			if kind != null:
+				_prepared_graves[kind] = source
 
 ## 判断 [param cell] 的真实墓碑占用，等待释放的旧实体不占位。
 func _has_grave(cell: PlantCell) -> bool:
@@ -43,12 +53,15 @@ static func scene_for_kind(kind: StringName) -> PackedScene:
 	return load(path) as PackedScene if not path.is_empty() else null
 
 ## 通过正式 PlantCell 事务在 [param cell] 生成 [param kind] 的墓碑。
-func _create_one_tombstone(cell: PlantCell, kind: StringName = &"legacy") -> void:
+## [param configure] 可在新墓碑初始化前设置本次召唤的属性。
+func _create_one_tombstone(cell: PlantCell, kind: StringName = &"legacy", configure: Callable = Callable()) -> void:
 	if cell == null or _has_grave(cell):
 		return
-	var source: PackedScene = scene_for_kind(kind) # 按归属选择模板，资源缺失时保留格内植物。
+	var source: PackedScene = _prepared_graves.get(kind) # 已预热模板与战场同寿命，存档和独立场景仍走原入口。
+	if source == null:
+		source = scene_for_kind(kind)
 	if source != null:
-		cell.create_tombstone(source)
+		cell.create_tombstone(source, configure)
 
 ## 随机生成最多 [param new_num] 个 [param kind] 墓碑。前两列受保护，合格格子优先用右侧六列。
 func create_tombstone(new_num: int, kind: StringName = &"legacy") -> void:
@@ -97,14 +110,19 @@ func create_pvz2_tombstone(new_num: int) -> int:
 	return tombstone_num - before
 
 ## 生成最多 [param count] 个白爵士墓碑，可顶掉植物并避开水体与障碍。
-## [param columns] 为空时使用所有合格列，前两列始终受保护。
-func spawn_boss_graves(count: int, columns: Array[int] = []) -> Array[TombStone]:
+## [param columns] 为空时使用所有合格列；[param first_column] 之前的列受保护，列号从零起算。
+## [param crush_chance] 为两池均有候选时选择占植格的概率；[param health_ratio] 为正时覆盖碑体最大生命倍率。
+## 每次生成尝试先抽空地/占植格意图，再从对应池无放回选格。
+## 无空地时必定从占植格选择；无占植格时必定从空地选择。
+func spawn_boss_graves(count: int, columns: Array[int] = [], first_column: int = FIRST_BOSS_GRAVE_COLUMN,
+		crush_chance: float = BOSS_GRAVE_CRUSH_CHANCE, health_ratio: float = 0.0) -> Array[TombStone]:
 	var result: Array[TombStone] = [] # 正式创建成功的实体。
 	if count <= 0 or not is_instance_valid(plant_cell_manager):
 		return result
-	var candidates: Array[PlantCell] = [] # 不在此阶段清除植物。
+	var empty_cells: Array[PlantCell] = [] # 没有存活植物的候选池。
+	var planted_cells: Array[PlantCell] = [] # 生成墓碑会清除真实植物（含伴生）的候选池。
 	for cell: PlantCell in plant_cell_manager.board.cells(): # 每个候选对应一个真实种植点。
-		if cell.row_col.y < FIRST_RANDOM_GRAVE_COLUMN \
+		if cell.row_col.y < first_column \
 				or (not columns.is_empty() and not columns.has(cell.row_col.y)) or _has_grave(cell) \
 				or cell.get_spawn_terrain_type() == CharacterRegistry.ZombieRowType.Pool \
 				or not cell.is_terrain_planting_allowed():
@@ -113,10 +131,26 @@ func spawn_boss_graves(count: int, columns: Array[int] = []) -> Array[TombStone]
 				or cell.curr_special_state_plant.get(PlantCell.E_SpecialStatePlant.IsIceRoad, false) \
 				or cell.curr_special_state_plant.get(PlantCell.E_SpecialStatePlant.IsPot, false):
 			continue
-		candidates.append(cell)
-	candidates.shuffle()
-	for cell: PlantCell in candidates.slice(0, count): # 仍走同一个实体/占用生成入口。
-		_create_one_tombstone(cell, WHITE_DUKE_GRAVE_KIND)
+		if cell.living_plants().is_empty():
+			empty_cells.append(cell)
+		else:
+			planted_cells.append(cell)
+	empty_cells.shuffle()
+	planted_cells.shuffle()
+	var configure: Callable = Callable() # 只为本批召唤的实例覆盖生命，沿用原有场景和存档种类。
+	if health_ratio > 0.0:
+		configure = func(stone: PvZ2AttackableTombstone) -> void: stone.white_duke_health_ratio = health_ratio
+	for _attempt: int in range(count): # 每次仅抽一次意图，失败消耗该次生成名额。
+		if empty_cells.is_empty() and planted_cells.is_empty():
+			break
+		var crush: bool = not planted_cells.is_empty() and (empty_cells.is_empty() or randf() < crush_chance) # 两池并存才抽签，空地耗尽时使用剩余有植格。
+		var pool: Array[PlantCell] = planted_cells if crush else empty_cells # 无占植格时允许正常空地召唤。
+		if pool.is_empty():
+			continue # 防御性检查：候选池为空时跳过。
+		var cell: PlantCell = pool.pop_back() # 同一批次不重复抽取地块。
+		if _has_grave(cell) or (not crush and not cell.living_plants().is_empty()):
+			continue # 死亡回调可能改变其他格的占用；空地意图不得误杀新植物。
+		_create_one_tombstone(cell, WHITE_DUKE_GRAVE_KIND, configure)
 		if _has_grave(cell):
 			result.append(cell.tombstone)
 	return result

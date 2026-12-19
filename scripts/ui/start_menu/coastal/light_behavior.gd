@@ -8,6 +8,10 @@ const Values=preload("res://scripts/ui/start_menu/coastal/effect_uniforms.gd")
 var groups: Dictionary={}
 ## 宿主独占材质；不持有宿主引用或全局计时器。
 var material: ShaderMaterial
+## 最后提交给局部灯光的四组实际倍率。
+var energy := Vector4.ONE
+## 新材质的默认参数也显式交给调参门面。
+var _submitted := false
 
 ## [param data] 为按组命名的配置；返回错误说明，空字符串表示可提交。
 static func validate(data: Variant) -> String:
@@ -52,5 +56,9 @@ func energies(seconds: float) -> Vector4:
 ## [param seconds] 统一驱动受光、窗灯与光晕；不会让只有地面呼吸而窗口不动。
 func set_elapsed(seconds: float) -> void:
 	var value: Vector4=energies(seconds) # 三层使用相同四通道倍率。
-	for uniform: String in ["local_group_energy","emission_group_energy","halo_group_energy"]:
-		material.set_shader_parameter(uniform,value)
+	if _submitted and value == energy:
+		return
+	_submitted = true
+	energy = value
+	for uniform: String in ["local_group_energy","emission_group_energy","halo_group_energy"]: # 三张光场同步。
+		material.set_shader_parameter(uniform, energy)

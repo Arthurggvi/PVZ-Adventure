@@ -1,0 +1,23 @@
+[
+  {
+    "objclass": "PlantType",
+    "aliases": [
+      "sapfling"
+    ],
+    "objdata": {
+      "TypeName": "sapfling",
+      "PlantFramework": "PlantSapfling",
+      "PlantResourceGroups": [
+        "PlantSapfling",
+        "PlantSapflingAudio"
+      ],
+      "Properties": "RTID(SapflingDefault@PlantProperties)",
+      "AnimRigClass": "PlantAnimRig_Sapfling",
+      "PopAnim": "POPANIM_PLANT_SAPFLING",
+      "SeedChooserBigVerticalOffset": 0.4,
+      "SeedChooserBigHorizontalOffset": -0.05,
+      "SeedChooserBigScale": 1.3,
+      "AlmanacBackdropName": "premium"
+    }
+  }
+]

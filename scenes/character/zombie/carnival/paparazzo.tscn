@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_001_norm.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/character/zombie/carnival/paparazzo.gd" id="variant"]
+
+[node name="ZombieCarnivalPhotographer" instance=ExtResource("base")]
+script = ExtResource("variant")
+zombie_type = 58
+variant_base_type = 1
+variant_health_factor = 2

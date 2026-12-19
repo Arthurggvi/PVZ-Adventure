@@ -19,3 +19,7 @@ func activate_bullet_effect(is_boss_hit: bool = false) -> void:
 	# 僵王命中使用绝对层级，避免容器的 z_index 再次叠加；普通命中保持相对层级。
 	z_as_relative = not is_boss_hit
 	z_index = BOSS_HIT_EFFECT_Z_INDEX if is_boss_hit else bullet_z_index
+
+## 实际环境撞击的独立表现入口；旧弹型仍沿用原命中演出。
+func activate_terrain_effect() -> void:
+	activate_bullet_effect()

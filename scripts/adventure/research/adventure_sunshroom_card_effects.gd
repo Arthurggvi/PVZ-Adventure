@@ -15,8 +15,8 @@ static func on_card_committed(card: Card, consumed_followup: bool, slots: CardSl
 			or card.plant_spawn_profile == null:
 		return
 	var snapshot: Dictionary = card.plant_spawn_profile.snapshot() # 实际使用的冻结卡牌配方。
-	var book: Dictionary = AdventurePromotionCatalog.definition(str(snapshot.get("promotion_2", ""))) # 二转书声明续种力度。
-	for effect: Dictionary in book.get("effects", []): # 代谢的另一项效果由植株出生时应用。
+	var record: PlantCardInstance = PlantCardInstance.from_dict(snapshot) # 与出生属性共用合法链检查。
+	for effect: Dictionary in AdventurePromotionCatalog.effects(record).events: # 代谢的另一项效果由植株出生时应用。
 		if effect.get("kind") != "card_followup_discount":
 			continue
 		var discount: int = int(effect.get("discount", 0)) # 下一次成功种植的固定阳光减免。

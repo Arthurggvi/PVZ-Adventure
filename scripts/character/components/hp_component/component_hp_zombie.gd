@@ -10,6 +10,12 @@ var armor1_reduction := DamageReductionEffect.new()
 ## Fragile equipment (balloons) takes exactly one hit per received attack,
 ## regardless of attack power. Forced scripted removal retains native behavior.
 var armor1_fixed_damage_per_hit := 0
+## 可选战斗规则；缺省为零，不改变原生血池。屏障是有限次命中而不是新增生命池。
+var hit_barrier_charges: int = 0
+## 单次本体伤害上限占最大生命比例；0为无限制。
+var body_hit_cap_fraction: float = 0.0
+## 实际范围伤害的独立减免比例；直击不受影响。
+var area_damage_reduction: float = 0.0
 
 func configure_fragile_armor1(hit_count: int) -> void:
 	if hit_count <= 0:
@@ -19,48 +25,72 @@ func configure_fragile_armor1(hit_count: int) -> void:
 	curr_hp_armor1 = hit_count
 	armor1_fixed_damage_per_hit = 1
 var armor2_reduction := DamageReductionEffect.new()
+## 独立限时来源对装备防具的易伤倍率，不参与本体、临时护盾或强制卸甲。
+var _gear_vulnerability_sources: Dictionary[int, float] = {}
+
+## [param source_id] 效果来源；[param factor] 防具伤害倍率，1 撤销。重复命中同来源覆盖而非叠乘。
+func set_gear_vulnerability_source(source_id: int, factor: float) -> void:
+	if not is_finite(factor) or factor < 1.0:
+		return
+	if is_equal_approx(factor, 1.0):
+		_gear_vulnerability_sources.erase(source_id)
+	else:
+		_gear_vulnerability_sources[source_id] = factor
 
 ## [param raw] 是进入防具前的伤害容量，[param armor_multiplier] 仅放大防具损伤。
 ## 返回未放大的剩余容量，防具减伤与破甲增伤不会污染向内层溢出的伤害。
-func _hit_armor2(raw: int, armor_multiplier: float = 1.0) -> int:
+func _hit_armor2(raw: int, armor_multiplier: float = 1.0, receipt: Variant = null, fixed_point: bool = false) -> int:
 	if raw <= 0 or curr_hp_armor2 <= 0:
 		return maxi(0, raw)
 	var before: int = curr_hp_armor2 # 防具破坏前的实际生命池。
 	var factor: float = _equipment_hit_factor(armor_multiplier) # 强制卸甲保留原生的一倍容量。
-	var mitigated: int = raw if _bypass_damage_block else armor2_reduction.reduce_gear(roundi(float(raw) * factor)) # 仅本层消耗翻倍。
+	var mitigated: int = raw if _bypass_damage_block or fixed_point else armor2_reduction.reduce_gear(roundi(float(raw) * factor)) # 仅本层消耗翻倍。
 	if mitigated < before:
 		curr_hp_armor2 = before - mitigated
 		return 0
+	if receipt is Dictionary and not _bypass_damage_block:
+		receipt["armor_broken"] = int(receipt.get("armor_broken", 0)) + 1 # 真实破甲边界，先于回调可能重新授甲。
 	curr_hp_armor2 = 0
-	var retained: float = 1.0 if _bypass_damage_block else (1.0 - armor2_reduction.raw_reduction()) * factor # 每点原始容量能消耗的防具生命。
+	var retained: float = 1.0 if _bypass_damage_block or fixed_point else (1.0 - armor2_reduction.raw_reduction()) * factor # 每点原始容量能消耗的防具生命。
 	return 0 if retained <= 0.0 else maxi(0, raw - ceili(float(before) / retained))
 
 ## [param raw] 与 [param armor_multiplier] 沿用二类防具的容量单位；气球固定命中次数不变。
-func _hit_armor1(raw: int, armor_multiplier: float = 1.0) -> int:
+func _hit_armor1(raw: int, armor_multiplier: float = 1.0, receipt: Variant = null, fixed_point: bool = false) -> int:
 	if raw <= 0 or curr_hp_armor1 <= 0:
 		return maxi(0, raw)
-	if armor1_fixed_damage_per_hit > 0 and not _bypass_damage_block:
+	if armor1_fixed_damage_per_hit > 0 and not _bypass_damage_block and not fixed_point:
+		if receipt is Dictionary and curr_hp_armor1 <= armor1_fixed_damage_per_hit:
+			receipt["armor_broken"] = int(receipt.get("armor_broken", 0)) + 1 # 固定受击次数防具同样有真实破坏边界。
 		curr_hp_armor1 = maxi(0, curr_hp_armor1 - armor1_fixed_damage_per_hit)
 		return 0 # The balloon absorbs the entire projectile even when it pops.
 	var before: int = curr_hp_armor1 # 一类防具破坏前的实际生命。
 	var factor: float = _equipment_hit_factor(armor_multiplier) # 仅数值防具接受额外消耗倍率。
-	var mitigated: int = raw if _bypass_damage_block else armor1_reduction.reduce_gear(roundi(float(raw) * factor)) # 本体不接收该倍率。
+	var mitigated: int = raw if _bypass_damage_block or fixed_point else armor1_reduction.reduce_gear(roundi(float(raw) * factor)) # 本体不接收该倍率。
 	if mitigated < before:
 		curr_hp_armor1 = before - mitigated
 		return 0
+	if receipt is Dictionary and not _bypass_damage_block:
+		receipt["armor_broken"] = int(receipt.get("armor_broken", 0)) + 1
 	curr_hp_armor1 = 0
-	var retained: float = 1.0 if _bypass_damage_block else (1.0 - armor1_reduction.raw_reduction()) * factor # 溢出仍以原始伤害容量计算。
+	var retained: float = 1.0 if _bypass_damage_block or fixed_point else (1.0 - armor1_reduction.raw_reduction()) * factor # 溢出仍以原始伤害容量计算。
 	return 0 if retained <= 0.0 else maxi(0, raw - ceili(float(before) / retained))
 
 ## [param multiplier] 是战斗攻击携带的防具增伤；脚本强制操作与非法数值均回退一倍。
 func _equipment_hit_factor(multiplier: float) -> float:
-	return 1.0 if _bypass_damage_block or not is_finite(multiplier) else maxf(1.0, multiplier)
+	if _bypass_damage_block or not is_finite(multiplier):
+		return 1.0
+	var factor: float = maxf(1.0, multiplier) # 真正承伤者装备易伤仅在此处组合。
+	for vulnerability: float in _gear_vulnerability_sources.values(): # 独立来源乘算，通常只有一个乱流裂甲来源。
+		factor *= vulnerability
+	return factor
 
 var _handling_transferred_hit := false
 var _resolving_hit := false
 var _armor_granted_in_hit := 0
 ## One positive attack attempt; emitted before reductions/shield routing.
 signal received_attack(raw_damage: int)
+## [param amount] 实际战斗血池损失；[param cause] 本击真实伤害归因。[param tags] 为最终承伤事务的类型位。
+signal combat_damage_resolved(amount: int, cause: CombatHitScope.DeathCause, tags: int)
 
 func grant_bonus_armor(amount: int) -> void:
 	if amount <= 0 or is_death:
@@ -215,6 +245,8 @@ func get_all_hp():
 func apply_unblocked_loss(amount: int,
 		mode: BulletRegistry.AttackMode = BulletRegistry.AttackMode.Norm,
 		drop: bool = true, sfx: bool = true, extra_drop: bool = true, hit_scope: CombatHitScope = null) -> void:
+	if not owner_character.phase_allows_forced_loss():
+		return # 拒绝旁路处决必须早于防具写入。
 	var full_elimination: bool = amount >= get_all_hp() # 必须在回调授甲前冻结本次是否请求清空全部血池。
 	if full_elimination and bonus_armor > 0:
 		bonus_armor = 0
@@ -224,6 +256,22 @@ func apply_unblocked_loss(amount: int,
 		bonus_armor = 0 # 报纸破损可能在本次旁路中授甲；死亡后不能留下幽灵生命池。
 		bonus_armor_changed.emit(0)
 
+
+## 磁力菇定向卸甲，不进入普通伤害分流；临时护甲、另一件装备及本体均保持原值。
+## 属性 setter 仍触发装备破坏回调；保留原有血量变化与防具外观更新通知。
+func remove_magnetic_armor(first_armor: bool) -> void:
+	if not owner_character.phase_allows_hit():
+		return
+	var removed: int = curr_hp_armor1 if first_armor else curr_hp_armor2
+	if removed <= 0:
+		return
+	if first_armor:
+		curr_hp_armor1 = 0
+		signal_hp_armor1_loss.emit(0, curr_hp, true)
+	else:
+		curr_hp_armor2 = 0
+		signal_hp_armor2_loss.emit(0, curr_hp, true)
+	signal_zombie_hp_loss.emit(removed)
 
 ## [attack_value:int] 掉血的值
 ## [bullet_mode:AttackMode]: 伤害类型
@@ -254,13 +302,17 @@ func apply_hit(attack_value: int, bullet_mode: BulletRegistry.AttackMode,
 		is_drop_on_death: bool, trigger_be_attack_SFX: bool, is_drop_2: bool = true,
 		armor_multiplier: float = 1.0, bonus_damage: int = 0, bonus_cap: int = -1,
 		receipt: Variant = null, hit_scope: CombatHitScope = null, pre_resolved_damage: int = -1) -> Zombie000Base:
-	var has_receipt: bool = receipt is Dictionary # 矩阵等高频伤害可省略回执。
+	var has_receipt: bool = receipt is Dictionary # 只在完成命中资格和代伤分流后才发布接收者。
 	if has_receipt:
-		reset_hit_receipt(receipt, owner_character)
-	# A protector receives the raw hit and re-runs its own block -> DR -> armor.
-	# Scripted forced loss and nested transfers never redirect.
+		reset_hit_receipt(receipt, null)
+	if not _can_receive_battle_view_hit():
+		return null
+	if hit_scope != null and not hit_scope.permits_target(owner_character):
+		return null
+	# 护卫接收原始伤害，再独立结算格挡、减伤和护甲。
+	# 强制扣血、已转移的伤害和锁定中毒者的周期伤害不能再次转移。
 	if not _bypass_damage_block and not _handling_transferred_hit and damage_transfer.has_sources() and not is_damage_immune() \
-			and owner_character is Zombie000Base:
+			and owner_character is Zombie000Base and (hit_scope == null or hit_scope.allow_zombie_transfer):
 		var protector: Zombie000Base = damage_transfer.select_protector(owner_character)
 		if protector != null:
 			var protector_hp: HpComponentZombie = protector.hp_component as HpComponentZombie
@@ -271,6 +323,22 @@ func apply_hit(attack_value: int, bullet_mode: BulletRegistry.AttackMode,
 		if has_receipt:
 			receipt["duplicate_hit"] = true
 		return null
+	if has_receipt:
+		receipt["recipient"] = owner_character
+		if curr_hp_armor2 > 0:
+			receipt["had_armor2"] = true # 被本击破甲也能保留命中前的阻挡资格。
+	if hit_scope != null and hit_scope.adjust_damage.is_valid() and not _bypass_damage_block:
+		var adjusted: Vector2i=hit_scope.adjust_damage.call(attack_value,bonus_damage,owner_character)
+		attack_value=adjusted.x
+		bonus_damage=adjusted.y
+		pre_resolved_damage=-1
+	# 附魔反应必须采样实际承伤者的命中前状态，而非接触到的护卫对象。
+	if has_receipt and hit_scope != null and hit_scope.capture_reactions:
+		receipt["was_frozen"] = owner_character.is_cold_frozen()
+		receipt["was_cold"] = owner_character.is_cold_slowed()
+		if owner_character is Zombie000Base:
+			var movement: MoveComponent = owner_character.move_component # 已存在的真实强制轨迹。
+			receipt["forced_direction"] = movement.horizontal_forced_direction() if is_instance_valid(movement) else 0.0
 	# 只有本次受击产生的状态变化算击杀，已死亡的角色不重复回报。
 	var was_alive: bool = not is_death
 	var raw_damage: int = attack_value + maxi(0, bonus_damage) # 附伤不另发攻击事件，也不另扣一次脆弱防具。
@@ -285,27 +353,36 @@ func apply_hit(attack_value: int, bullet_mode: BulletRegistry.AttackMode,
 	# Immunity and a separate temporary shield still take precedence.
 	var fragile_hit: bool = armor1_fixed_damage_per_hit > 0 \
 			and curr_hp_armor1 > 0 and raw_damage > 0 \
-			and not is_damage_immune() and not _bypass_damage_block
+			and not is_damage_immune() and not _bypass_damage_block \
+			and (hit_scope == null or not (hit_scope.ignore_equipment or hit_scope.maximum_health_loss))
 	var is_regular_hit: bool = bullet_mode != BulletRegistry.AttackMode.BowlingFront \
 		and bullet_mode != BulletRegistry.AttackMode.BowlingSide and bullet_mode != BulletRegistry.AttackMode.Hammer # 特殊模式在分流时决定伤害。
 	if is_regular_hit:
-		if pre_resolved_damage >= 0 and bullet_mode == BulletRegistry.AttackMode.Real:
+		if hit_scope != null and hit_scope.direct_health_loss and not _bypass_damage_block:
+			attack_value = 0 if is_damage_immune() else maxi(0,attack_value)
+		elif pre_resolved_damage >= 0 and bullet_mode == BulletRegistry.AttackMode.Real:
 			attack_value = pre_resolved_damage
 		else:
 			attack_value = resolve_damage(attack_value, bonus_damage, bonus_cap)
+		if hit_scope == null or not hit_scope.maximum_health_loss:
+			attack_value = reduce_area_damage(attack_value,hit_scope) # 实际范围份额在原减伤后单独结算。
 		if fragile_hit:
 			attack_value = maxi(1, attack_value)
 		# 无实际扣血时保持受击事件与波次报告，省去空的护甲分流。
 		if attack_value <= 0 and not is_death and not _resolving_hit:
 			signal_zombie_hp_loss.emit(0)
 			return null
+	if has_receipt:
+		receipt["resolved_damage"] = attack_value # 进入护甲路由前的实际容量，用于溢出弹换回来源容量。
 	var flag_loss: int # 1 为本体受击，2 和 4 分别为两类防具受击。
 	var loss_hp: int # 本击真实损失，供后续原有信号按顺序派发。
+	var previous_scope: CombatHitScope = active_body_hit_scope # 死亡前观察与扣血后通知应读取同一事务。
+	active_body_hit_scope = hit_scope
 	var remaining_hp: int = curr_hp - attack_value # 命中前回调与减伤已经完成，以当前血量判定。
 	if (bullet_mode == BulletRegistry.AttackMode.Real and attack_value > 0
 			and remaining_hp > maxi(0, death_hp) and not is_death
-			and not has_receipt and hit_scope == null
-			and curr_hp_armor1 == 0 and bonus_armor == 0
+			and not has_receipt and hit_scope == null and not combat_body_filter.is_valid()
+			and curr_hp_armor1 == 0 and bonus_armor == 0 and hit_barrier_charges == 0 and body_hit_cap_fraction <= 0.0
 			and not _bypass_damage_block and not _handling_transferred_hit and not _resolving_hit
 			and not is_visible_in_tree() and get_script() == HpComponentZombie):
 		# 此时只写入本体血量，血条与死亡通知均不会在写入期间触发。
@@ -316,8 +393,6 @@ func apply_hit(attack_value: int, bullet_mode: BulletRegistry.AttackMode,
 		var ori_hp = get_all_hp() # 受击监听已运行，开始记录本次实际血池损失。
 		_resolving_hit = true
 		_armor_granted_in_hit = 0
-		if is_regular_hit:
-			attack_value = _absorb_bonus_armor(attack_value)
 		flag_loss = ZombieDamageRouter.route(self, bullet_mode, attack_value, armor_multiplier, receipt, hit_scope)
 		var res_hp = get_all_hp() # 破甲回调可能授甲，实际掉血需要加回同击新授生命。
 		loss_hp = maxi(0, ori_hp - res_hp + _armor_granted_in_hit)
@@ -332,6 +407,9 @@ func apply_hit(attack_value: int, bullet_mode: BulletRegistry.AttackMode,
 
 	if combat_loss and loss_hp > 0 and combat_health_lost.has_connections():
 		combat_health_lost.emit(loss_hp) # 已扣除减伤、过量伤害并补回本击新授护甲，保护者在自己的组件报告。
+	if combat_loss and loss_hp > 0 and combat_damage_resolved.has_connections():
+		combat_damage_resolved.emit(loss_hp, hit_scope.death_cause if hit_scope != null else CombatHitScope.DeathCause.NORMAL, hit_scope.hit_tags if hit_scope != null else 0)
+	active_body_hit_scope = previous_scope
 	## 组件发射掉血信号,僵尸发射僵尸掉血信号给僵尸管理器处理残半刷新
 	signal_zombie_hp_loss.emit(loss_hp)
 	if flag_loss & 1:
@@ -362,3 +440,50 @@ func update_mini_zombie_hp():
 	curr_hp = max_hp
 	curr_hp_armor1 = max_hp_armor1
 	curr_hp_armor2 = max_hp_armor2
+
+## 在无外部回调的连续结算区间，提交经过原生审计、不破甲、不致死的真实伤害。
+## [param amount] 为本次本体减伤结果。一类防具沿用正式减伤及取整，实扣单独计算。
+## [param scope] 是本次普通真实伤害的独立命中群组。承伤去重和两级通知仍逐击发生。
+## [param receipt] 仅在直击与放电时传入，保留真实承伤者、重复命中和各血池实扣。
+## 仅供已核验视口、监听、分流、刷新及阶段边界的调用方使用，其他命中使用 [method apply_hit]。
+func apply_verified_real_hit(amount: int, scope: CombatHitScope, receipt: Variant = null) -> void:
+	if receipt != null:
+		reset_hit_receipt(receipt, owner_character)
+	if not scope.try_claim(owner_character):
+		if receipt != null:
+			receipt["duplicate_hit"] = true
+		return
+	var armor_before: int = curr_hp_armor1 # 审计保证防具不会耗尽、溢出或跨过换装线。
+	var actual: int = amount # 无防具时全部进入本体。
+	if armor_before > 0:
+		_hit_armor1(amount, 1.0, receipt)
+		actual = armor_before - curr_hp_armor1
+	else:
+		apply_body_loss(amount, scope.death_cause)
+	if receipt != null:
+		receipt["resolved_damage"] = amount
+		receipt["body_loss"] = 0 if armor_before > 0 else actual
+		receipt["actual_loss"] = actual
+	signal_zombie_hp_loss.emit(actual)
+	if armor_before > 0:
+		signal_hp_armor1_loss.emit(curr_hp_armor1, curr_hp, true)
+	else:
+		signal_hp_loss.emit(curr_hp, true)
+
+
+## [param amount] 实际进入本体的非负伤害，[param fraction] 可处决存活生命比例。
+## 不越过原生免疫、特殊换体及阶段保护；返回同击最终本体伤害，仍走原生死亡与回执。
+func resolve_execution(amount: int,fraction: float) -> int:
+	if fraction<=0.0 or amount<=0 or _bypass_damage_block or is_death or is_damage_immune() or combat_minimum_hp>death_hp:
+		return amount
+	if not owner_character is Zombie000Base or owner_character.is_hypno or not owner_character.can_receive_negative_effects() or not would_die_from_damage(curr_hp):
+		return amount
+	var remaining: int=maxi(0,curr_hp-amount-death_hp)
+	var maximum: int=maxi(1,max_hp-death_hp)
+	return maxi(amount,curr_hp-death_hp) if float(remaining)/maximum<=fraction else amount
+
+## [param damage] 已原生减伤的伤害，[param scope] 实际份额语义。仅 AREA 受独立抗爆保护。
+func reduce_area_damage(damage: int,scope: CombatHitScope) -> int:
+	if _bypass_damage_block or scope==null or not (scope.hit_tags & CombatHitScope.HitTag.AREA) or area_damage_reduction<=0.0:
+		return damage
+	return maxi(0,roundi(damage*(1.0-clampf(area_damage_reduction,0.0,1.0))))

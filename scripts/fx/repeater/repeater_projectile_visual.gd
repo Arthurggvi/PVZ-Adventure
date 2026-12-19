@@ -53,6 +53,14 @@ static func attach(bullet: Node2D, kind: StringName, generation: int = 0, color_
 		return previous.get_ref() as Node2D
 	if bullet.get_parent() == null:
 		return null
+	# 学校采用集中尾迹宿主；其他地图暂保留已验收原生路径。
+	var game: MainGameManager = Global.main_game
+	if is_instance_valid(game) and game.is_ancestor_of(bullet) and is_instance_valid(game.battle_phase_policy) and game.battle_phase_policy.uses_shared_repeater_trails():
+		var runtime: Node2D = (load("res://scripts/fx/repeater/repeater_shared_trails.gd") as GDScript).for_game(game)
+		if is_instance_valid(runtime):
+			runtime.add_native(bullet,kind,generation,color_index)
+			bullet.set_meta(&"repeater_visual",weakref(runtime))
+			return runtime
 	var visual := RepeaterProjectileVisual.new() # 每枚弹体的时间及材质独立。
 	visual.name = &"RepeaterVisual"
 	visual._bullet = bullet
@@ -70,6 +78,8 @@ static func attach(bullet: Node2D, kind: StringName, generation: int = 0, color_
 	if kind == &"ember" or kind == &"hell":
 		var impact: Node = bullet.get_node_or_null(^"BulletEffect") # 原生火豆退场动画保留同一色系。
 		if impact != null:
+			if impact is BulletEffect006PeaFire:
+				impact.ensure_visual() # 保留变种原生命中素材的独立调色。
 			visual._paint(impact)
 	visual.top_level = true
 	visual.z_index = bullet.z_index - 1

@@ -7,9 +7,10 @@ const SCENES: Dictionary[String, String] = {
 	"plant": "res://scenes/character/plant/plant_001_pea_shooter_single.tscn",
 	"mushroom": "res://scenes/character/plant/plant_014_scaredy_shroom.tscn",
 	"sunflower": "res://scenes/character/plant/plant_002_sun_flower.tscn",
+	"fungal": "res://scenes/character/zombie/zombie_044_fungal_body.tscn",
 }
 ## 动画仅能修改这些纯画面属性，方法调用、声音和战斗轨道全部丢弃。
-const VISUAL_PROPERTIES: PackedStringArray = ["position", "rotation", "scale", "skew", "texture", "visible", "modulate", "self_modulate", "frame", "offset"]
+const VISUAL_PROPERTIES: PackedStringArray = ["position", "rotation", "scale", "skew", "transform", "texture", "visible", "modulate", "self_modulate", "frame", "offset"]
 ## 保留原 Body 路径的视觉根，统一取景与染色。
 var _visual: Node2D
 ## 仅含已筛选属性轨道的独立播放器，由舞台手动推进。

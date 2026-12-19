@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/sunlit_stream/stream.gd" id="stream"]
+
+[node name="SunlitStream" type="CanvasLayer"]
+layer = -9
+script = ExtResource("stream")

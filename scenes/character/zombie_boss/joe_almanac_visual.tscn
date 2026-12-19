@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/joe/joe_presentation.gd" id="1"]
+
+[node name="JoeAlmanacVisual" type="Node2D"]
+script = ExtResource("1")

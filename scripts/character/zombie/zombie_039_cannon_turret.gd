@@ -2,7 +2,7 @@
 extends Zombie000Base
 class_name Zombie039CannonTurret
 
-## 从炮车停稳开始计算的基础发射间隔，单位为战斗秒。
+## 停车后首发与后续射击共用的发射间隔，单位为战斗秒。
 const FIRE_INTERVAL: float = 5.0
 ## 入场先用短斜率接上滚动，再保持匀速，单位为秒。
 const ROLL_ACCEL_END: float = 0.24
@@ -16,10 +16,12 @@ const SETTLE_END: float = 2.75
 const ROLL_INTEGRAL: float = BRAKE_START - ROLL_ACCEL_END * 0.5 + (BRAKE_END - BRAKE_START) * 0.5
 ## 花园飞艇的出生船和末格甲板之间没有连续路面。
 const AIRSHIP_BOARD_ID: StringName = &"wonderland.garden_airship"
-## 只在炮塔场景被实例化时载入导弹依赖。
-const MISSILE_SCENE: PackedScene = preload("res://scenes/bullet/cannon_turret_missile.tscn")
+## 炮塔原生弹体和四格目标规则，供同型弹体的发射者使用。
+const Ordnance := preload("res://scripts/character/zombie/cannon_turret/cannon_turret_ordnance.gd")
+## 地面炮塔发射的原生场景。
+const MISSILE_SCENE: PackedScene = Ordnance.MISSILE_SCENE
 ## 每株位于命中四格内的植物承受的基础爆炸伤害。
-@export_range(1, 2000, 1) var missile_damage: int = 1000
+@export_range(1, 2000, 1) var missile_damage: int = Ordnance.DEFAULT_DAMAGE
 
 ## 炮口坐标及底盘、炮身的分层演出。
 @onready var _rig: CannonTurretPresentation = $Body/CannonRig
@@ -114,8 +116,6 @@ func _physics_process(delta: float) -> void:
 		if was_rolling:
 			_crush_along_entry(game, previous_x)
 			return
-	if is_hypno:
-		return
 	_fire_wait -= delta
 	if _fire_wait <= 0.0:
 		_fire_wait += FIRE_INTERVAL
@@ -205,53 +205,24 @@ func _launch(game: MainGameManager) -> void:
 	if cells.is_empty():
 		return
 	var missile := MISSILE_SCENE.instantiate() as CannonTurretMissile # 与发射车寿命独立。
+	missile.tracking_speed_multiplier = 2.0
 	var muzzle: Transform2D = _rig.fire() # 后坐前的世界发射位置和朝向。
 	var axis: Vector2 = muzzle.basis_xform(CannonTurretPresentation.BARREL_AXIS).normalized() # 按炮管方向出膛。
 	missile.configure(game, cells, _cell_pitch, muzzle.origin, axis, hp_component.outgoing_damage(missile_damage), self)
-	game.bullets.add_child(missile)
+	ProjectileRuntime.attach(game.bullets, missile)
 	CannonTurretBurst.play(game, CannonTurretBurst.Kind.Launch, muzzle.origin, axis)
 
 
 ## 枚举 [param game] 棋盘中同平台的完整 2×2 方块，优先有植物并分散在途锁定。
 ## 返回四个格子的快照。洞口、断行和不足两行或两列的棋盘不会构造残缺目标。
 func _pick_footprint(game: MainGameManager) -> Array[PlantCell]:
-	var board: BoardRuntime = game.board # 当前战斗的合法地块与行拓扑。
-	var planted: Array[Array] = [] # 至少一格被植物占用的方块。
-	var vacant: Array[Array] = [] # 四格全空的备用候选。
-	for origin: PlantCell in board.cells(): # 每个方块按起始逻辑地址只枚举一次。
-		var address: Vector2i = origin.row_col # X 为逻辑行，Y 为逻辑列。
-		var surface: StringName = origin.board_definition.surface_id # 独立运动的平台不能拼成方块。
-		# 从同一起始地址取出双行双列对应的四个格子。
-		var cells: Array[PlantCell] = [origin, board.cell_at(address + Vector2i(0, 1)),
-			board.cell_at(address + Vector2i(1, 0)), board.cell_at(address + Vector2i(1, 1))]
-		if not cells.all(func(cell: PlantCell) -> bool: # 当前候选必须仍完整且可见。
-			return is_instance_valid(cell) and not cell.is_queued_for_deletion() \
-				and cell.is_visible_in_tree() and cell.board_definition.surface_id == surface \
-				and game.zombie_manager.is_lane_open(cell.combat_lane)):
-			continue
-		if cells.any(func(cell: PlantCell) -> bool: return not cell.living_plants().is_empty()):
-			planted.append(cells)
-		else:
-			vacant.append(cells)
-	var candidates: Array[Array] = planted if not planted.is_empty() else vacant # 有植物是第一优先级。
+	var targets := Ordnance.collect_targets(game, combat_faction(), get_instance_id()) # 有植物是第一优先级，空方块为备用候选。
+	if is_hypno and targets.planted.is_empty():
+		return []
+	var candidates: Array[Array] = targets.planted if not targets.planted.is_empty() else targets.vacant # 维持炮车的目标偏好。
 	if candidates.is_empty():
 		return []
-	var pressure: Dictionary[StringName, int] = {} # 每格当前被几枚在途弹体锁定。
-	for bullet: Node in game.bullets.get_children(): # 沿用弹体所有权，拦截后的脱锁即时生效。
-		if bullet is CannonTurretMissile:
-			(bullet as CannonTurretMissile).collect_target_pressure(pressure)
-	var choices: Array[Array] = [] # 优先级相同时保留重叠数最低的候选。
-	var lowest: int = 2147483647 # 等到读取首个方块后再收紧阈值。
-	for cells: Array in candidates: # 有多个相同最低重叠数的方块时随机抽样。
-		var overlap: int = 0 # 重叠格受到的在途锁定次数之和。
-		for cell: PlantCell in cells: # 使用稳定 ID，兼容运动中的平台。
-			overlap += pressure.get(cell.cell_id, 0)
-		if overlap < lowest:
-			lowest = overlap
-			choices.clear()
-		if overlap == lowest:
-			choices.append(cells)
-	return choices.pick_random()
+	return Ordnance.pick_target(candidates, Ordnance.collect_pressure(game, combat_faction()))
 
 
 ## 本体击毁时播放分段爆炸，停止射击并注销登记。已发射导弹仍由当前战局处置。
@@ -260,7 +231,7 @@ func character_death() -> void:
 		return
 	_death_processed = true
 	set_physics_process(false)
-	if character_init_type == E_CharacterInitType.IsNorm and not retiring_from_battle:
+	if character_init_type == E_CharacterInitType.IsNorm and not retiring_from_battle and hp_component.death_effects_allowed():
 		var burst_id: int = _rig.play_death_blast(self) # 主爆保留原位置，炮弹仍自行结算。
 		var death_visuals: Node = airship_death_presentation() # 底盘快照承接今后的部件爆点。
 		if death_visuals != null:
@@ -272,3 +243,13 @@ func character_death() -> void:
 ## 载具被爆炸击毁时沿用独立退场。
 func _preserves_blast_death_animation() -> bool:
 	return true
+
+func _on_hypnotized() -> void:
+	super()
+	_check_spawn_contact = false
+	_entry_crushed.clear()
+	if _entry_seconds < SETTLE_END:
+		_stop_x = global_position.x
+		_entry_seconds = SETTLE_END
+		_rig.pose_entrance(SETTLE_END, _entry_x - global_position.x, 0.0)
+	_fire_wait = maxf(_fire_wait, 0.001)

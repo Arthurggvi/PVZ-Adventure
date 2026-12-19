@@ -46,6 +46,7 @@ func _on_death() -> void:
         Zombie000Base.E_ZInitAttr.IsPotZombie: _imp.is_pot_zombie,
         Zombie000Base.E_ZInitAttr.ParticipatesNaturalRefresh:
             _imp.participates_natural_refresh,
+        Zombie000Base.E_ZInitAttr.AllowsLootDrops: _imp.allows_loot_drops,
         Zombie000Base.E_ZInitAttr.StartsHypnotized: _imp.is_hypno,
     }
     # Deferred call belongs to the long-lived zombie manager, never this

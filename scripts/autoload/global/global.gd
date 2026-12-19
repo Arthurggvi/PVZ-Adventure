@@ -1,5 +1,23 @@
 extends Node
 
+## 本地化使用现有全局门面，不新增 Autoload 或首屏资源依赖。
+const LocalizationService = preload("res://scripts/localization/game_localization.gd")
+## 桌面实例在子节点入树前共享该写入门，移动端使用既有应用会话。
+const WriterGate = preload("res://scripts/persistence/local_writer_gate.gd")
+## 首次成功初始化后不重复注册定时器或自动登录。
+var _profile_services_started := false
+## 当前自动登录未能读取玩家档案，首屏允许重试或主动恢复。
+var profile_start_failed := false
+## 游戏启动后固定的展示语言服务。
+var localization := LocalizationService.new()
+## 设备布局和交互偏好统一跟随当前进程，设置值由 ConfigService 在每次切档时恢复。
+var mobile := preload("res://scripts/ui/mobile/mobile_ui.gd").new()
+
+## 在任何子节点的 _ready 前确定发行语言；中文版不修改引擎 locale。
+func _enter_tree() -> void:
+	localization.initialize()
+	WriterGate.acquire()
+
 ## 任务状态、日期或成长条件变化后通知界面刷新。
 signal quests_changed
 ## 当前档案的装备或成长提交成功后刷新角色表现。
@@ -8,6 +26,8 @@ signal player_changed
 signal almanac_changed
 ## 战斗击杀已记入内存，等待任务时钟合并通知界面。
 var _zombie_defeat_pending_refresh := false
+## 每次绑定档案只核对一次天梯日常历史；若时钟暂不可用则延后到首次有效经济日。
+var _ladder_daily_reconcile_pending := false
 
 ## Android 系统返回键进入现有的取消输入链，由当前弹窗或场景处理。
 func _notification(what: int) -> void:
@@ -16,6 +36,8 @@ func _notification(what: int) -> void:
 
 ## 模拟完整的一次 Esc 按下与释放，让现有按键回调共享同一消费顺序。
 func _dispatch_android_back() -> void:
+	if mobile.consume_back():
+		return
 	var pressed := InputEventKey.new() # Android 的返回动作交给 [code]ui_cancel[/code] 所绑定的按键。
 	pressed.keycode = KEY_ESCAPE
 	pressed.pressed = true
@@ -26,6 +48,8 @@ func _dispatch_android_back() -> void:
 
 ## 仅由实战角色调用；[param kind] 和 [param type_id] 标识物种，展示和原版战斗不记录。
 func record_almanac_encounter(kind: String, type_id: int) -> void:
+	if is_instance_valid(main_game) and not main_game.allows_profile_battle_rewards():
+		return # 独立模式不通过战斗发现写入局外图鉴。
 	if save_service == null or not save_service.is_current_profile_loaded() \
 			or not AdventureSession.owns_battle(game_para):
 		return
@@ -57,14 +81,25 @@ func record_almanac_encounter(kind: String, type_id: int) -> void:
 ## 全局只读数据（图鉴数据、刷怪白名单、罐子白名单等）
 @onready var global_read_data: GlobalReadData = %GlobalReadData
 
-
-
 func _ready() -> void:
+	mobile.name = "MobileUI"
+	add_child(mobile)
+	if WriterGate.held():
+		start_profile_services()
 
-	## 读取当前用户名
+## 首屏重试先取得门再重试登录；任一步失败都不进入玩法。
+func start_profile_services() -> bool:
+	if not WriterGate.acquire():
+		return false
+	if _profile_services_started:
+		if profile_start_failed:
+			profile_start_failed = not reload_session_for_current_user()
+		return not profile_start_failed
+	_profile_services_started = true
+	# 第一次成功拿到门才读取索引。
 	var is_have_user := user_manager.load_current_user()
 	if is_have_user and not user_manager.curr_user_name.is_empty():
-		reload_session_for_current_user()
+		profile_start_failed = not reload_session_for_current_user()
 	## 创建全局数据自动存档计时器（由 SaveService 负责）
 	save_service.start_autosave(60.0)
 	# 周期检查使用真实时间，暂停游戏时仍跨日刷新。
@@ -75,26 +110,43 @@ func _ready() -> void:
 	quest_clock.timeout.connect(refresh_quests)
 	add_child(quest_clock)
 	quest_clock.start()
+	return not profile_start_failed
 
 
 ## 在 `user_manager.curr_user_name` 已更新后，加载该用户下的全局存档与配置（与启动时一致）。
 func reload_session_for_current_user() -> bool:
 	if user_manager.curr_user_name.is_empty() or not save_service.load_global_game_data():
 		return false
+	rebind_loaded_profile()
+	return true
+
+## 成功加载或受控恢复后，把依赖服务一次绑定到刚发布的领域对象。
+func rebind_loaded_profile() -> void:
+	profile_start_failed = false
 	_zombie_defeat_pending_refresh = false
-	adventure_inventory = AdventureInventoryService.new(global_game_state.adventure_state)
+	_ladder_daily_reconcile_pending = true
+	var state: AdventureState = global_game_state.adventure_state # 绑定成功后才读取该玩家的历史。
+	adventure_inventory = AdventureInventoryService.new(state)
+	var growth: bool = AdventureQuestService.History.observe_growth(state) # 限制为载入一次和交易写入。
+	var modes: bool = AdventureQuestService.observe_modes(state, global_game_state.ladder_checkpoint, global_game_state.rift_checkpoint) # 仅在此处读取跨模式历史。
+	if growth or modes:
+		save_service.mark_dirty()
 	refresh_quests()
 	config_service.load_and_apply_config()
-	return true
 
 ## 同步当前玩家的任务与商店日期，并合并这一秒内的任务界面通知。
 func refresh_quests() -> void:
 	if not save_service.is_current_profile_loaded():
 		return
 	var state: AdventureState = global_game_state.adventure_state # 仅校正已加载档案的限购日期。
-	var today: String = AdventureQuestService.today() # 同一次同步共用本机自然日。
+	var today: String = AdventureQuestService.today() # 同一次同步共用已确认的经济日。
+	if not today.is_empty():
+		save_service.retry_pending_equipment_lifetimes()
 	var shop_day_corrected: bool = state.shop.correct_future_day(today) # 登录或运行期间都可恢复未来日期的档案。
 	var tasks_changed: bool = AdventureQuestService.synchronize(state, today) # 检测跨日与新开放的任务。
+	if _ladder_daily_reconcile_pending and not today.is_empty():
+		_ladder_daily_reconcile_pending = false
+		tasks_changed = AdventureQuestService.reconcile_ladder_daily(state, global_game_state.ladder_checkpoint, today) or tasks_changed
 	if tasks_changed or shop_day_corrected:
 		save_service.mark_dirty()
 	if tasks_changed or _zombie_defeat_pending_refresh:
@@ -102,6 +154,8 @@ func refresh_quests() -> void:
 
 ## 当前有效战斗上报 [param event] 与 [param target]；调用方负责确认真实玩法事实。
 func record_quest_event(event: String, target: String = "") -> void:
+	if is_instance_valid(main_game) and not main_game.allows_profile_battle_rewards():
+		return
 	if not save_service.is_current_profile_loaded():
 		return
 	if AdventureQuestService.record_event(global_game_state.adventure_state, event, target, AdventureQuestService.today()):
@@ -110,6 +164,8 @@ func record_quest_event(event: String, target: String = "") -> void:
 
 ## 记录由战斗管理器确认的一次击杀，并将普通存档交由 SaveService 合并。
 func record_zombie_defeat() -> void:
+	if is_instance_valid(main_game) and not main_game.allows_profile_battle_rewards():
+		return
 	if not save_service.is_current_profile_loaded():
 		return
 	if AdventureQuestService.record_zombie_defeat(global_game_state.adventure_state, AdventureQuestService.today()):
@@ -147,4 +203,3 @@ var game_para:ResourceLevelData
 
 ## 游戏倍速
 var time_scale := 1.0
-

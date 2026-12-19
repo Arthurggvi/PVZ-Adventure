@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/rift/test_cactus_formal_deployment.gd" id="1"]
+
+[node name="CactusFormalDeploymentAudit" type="Node"]
+script = ExtResource("1")

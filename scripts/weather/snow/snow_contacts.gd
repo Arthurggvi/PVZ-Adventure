@@ -13,7 +13,7 @@ const MAX_CONTACTS: int = 48
 
 ## 所属雪山战斗；准备选卡、结算与阶段切换期间停止写入。
 var _game: MainGameManager
-## 本关专属地表坐标和压痕接收器。
+## 本关专属坡面坐标和积雪查询。
 var _surface: SnowSurface
 ## 只用实例 ID 记录活跃演员；地表和待提交片段均不持有僵尸对象。
 var _tracks: Dictionary[int, SnowContactTrack] = {}
@@ -68,7 +68,6 @@ func _register(zombie: Zombie000Base) -> void:
 	ZombieProfiles.bind_shed_sources(zombie, track.cover)
 	track.observe(zombie.signal_character_death, _forget.bind(id))
 	track.observe(zombie.tree_exiting, _on_exit.bind(id))
-	track.observe(zombie.move_component.signal_ground_slide, _capture_slide.bind(id))
 	track.observe(zombie.move_component.signal_forced_landed, _capture_landing.bind(id))
 	var jump: JumpComponent = zombie.get_node_or_null(^"JumpComponent") as JumpComponent # 撑杆、海豚等原生起跳的共用组件。
 	if jump != null:
@@ -93,14 +92,6 @@ func _capture_landing(id: int) -> void:
 	if _is_live(zombie):
 		_tracks[id].capture_landing(zombie, _surface)
 
-## 保存 [param id] 确实发生的水平推移；[param from_x] 和 [param to_x] 均为世界坐标。
-func _capture_slide(from_x: float, to_x: float, id: int) -> void:
-	if not _is_active() or not _tracks.has(id):
-		return
-	var zombie: Zombie000Base = instance_from_id(id) as Zombie000Base # 在移动组件完成坡面求解后取脚点。
-	if _is_live(zombie):
-		_tracks[id].capture_slide(zombie, _surface, from_x, to_x)
-
 ## 仅真正离树才释放 [param id]；大蒜换行的临时离树由下一帧观察新行重置。
 func _on_exit(id: int) -> void:
 	var zombie: Zombie000Base = instance_from_id(id) as Zombie000Base # 换行标记只在重挂时同步设置。
@@ -108,7 +99,7 @@ func _on_exit(id: int) -> void:
 		return
 	_forget(id)
 
-## 删除 [param id] 的路径、天气表现和连接。已提交的连续雪槽继续自然回填。
+## 删除 [param id] 的移动采样、天气表现和连接。
 func _forget(id: int) -> void:
 	var track: SnowContactTrack = _tracks.get(id) # 离树和死亡可以同时触发。
 	if track == null:

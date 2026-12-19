@@ -14,12 +14,15 @@ var curr_crater_1:Sprite2D
 ## 初始化坑洞，等待两个显示阶段结束后通知所属格子并释放自身。[br]
 ## [param cell_type] 是背景子节点索引：0/1 为陆地白天/黑夜，2/3 为泳池白天/黑夜，4/5 为屋顶中间/左边。[br]
 ## [param plant_cell] 是所属种植格子，调用时须传入有效实例，以便寿命结束后解除坑洞占用状态。
-func init_crater(cell_type:int, plant_cell:PlantCell=null):
+## [param permanent] 本场不自动恢复种植能力。
+func init_crater(cell_type:int, plant_cell:PlantCell=null,permanent: bool=false):
 	curr_crater = get_child(cell_type)
 	curr_crater.visible = true
 	curr_crater_0 = curr_crater.get_child(0)
 	curr_crater_1 = curr_crater.get_child(1)
 	curr_crater_0.visible = true
+	if permanent:
+		return
 	# 前半段显示完整坑洞；计时器随场景树暂停。
 	await get_tree().create_timer(creater_time/2, false).timeout
 	curr_crater_0.visible = false

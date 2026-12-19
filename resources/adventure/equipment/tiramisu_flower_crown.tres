@@ -16,4 +16,3 @@ description = "橙棕长发与花环，穿着饰有花朵的白色长裙。"
 slot = 0
 icon = SubResource("Avatar")
 portrait = ExtResource("3")
-active_skill_id = &"tiramisu_flower_guard"

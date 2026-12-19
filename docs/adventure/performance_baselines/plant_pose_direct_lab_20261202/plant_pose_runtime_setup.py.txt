@@ -1,0 +1,28 @@
+from pathlib import Path
+w=Path(r"D:\Dev\PvZ\_review")
+root=w/"plant_pose_compile_20261202"
+s=(w/"promotion_owner_dense_setup.py").read_text("utf-8").replace("promotion_visual_owner_20261202","plant_pose_compile_20261202")
+exec(compile(s,"dense_setup","exec"))
+p=root/"tools/performance/dense_barrage_probe.gd"
+s=p.read_text("utf-8")
+marker='report["sunflower"]={"count":sun_count,"pose_anchors":anchor_count,"drawing_anchors":anchor_draws,"visible_nonzero_sprites":nonzero_sun}'
+assert marker in s
+s=s.replace(marker,marker+'''
+	var admitted: Dictionary={}
+	for cell: PlantCell in _battle.board.cells():
+		for plant: Plant000Base in cell.living_plants(true):
+			if plant.plant_type not in [2,29]: continue
+			var component: AnimComponentNorm=plant.anim_component
+			var library: AnimationLibrary=plant.get_node(^"AnimationPlayer").get_animation_library(&"")
+			var key_: String=str(plant.plant_type)
+			var rec: Dictionary=admitted.get(key_,{"count":0,"curves_bound":0,"tracks":0})
+			rec.count+=1
+			if library.resource_path.ends_with("_logic_library.tres"): rec.curves_bound+=1
+			rec.tracks+=library.get_animation(&"SunFlower_idle" if plant.plant_type==2 else &"SplitPea_idle").get_track_count()
+			admitted[key_]=rec
+	report["pose_admission"]=admitted''')
+p.write_text(s,"utf-8",newline="\n")
+s=(w/"promotion_owner_runner.py").read_text("utf-8")
+s=s.replace("promotion_visual_owner_20261202","plant_pose_compile_20261202").replace("promotion_owner_runs_20261202","plant_pose_runtime_runs_20261202").replace("promotion_visual_originals.json","plant_pose_install_originals.json").replace("promotion_visual_candidate.json","plant_pose_install_candidate.json")
+(w/"plant_pose_runtime_runner.py").write_text(s,"utf-8")
+print("POSE_RUNTIME_FIXTURE")

@@ -46,16 +46,27 @@ func _ready() -> void:
 func watch(target: Control) -> void:
 	assert(_target == null)
 	_target = target
+	if Global.mobile.enabled:
+		Global.mobile.reading.watch(target, open_reading)
+		return
 	_target.mouse_entered.connect(_restart)
 	_target.mouse_exited.connect(dismiss)
 	_target.gui_input.connect(_target_input)
 	_target.visibility_changed.connect(dismiss)
 
+## 对加成文字使用 Godot 已解析的纯文本，避免把颜色标签显示给触摸用户。
+func open_reading() -> void:
+	if not Global.mobile.enabled:
+		return
+	var lines := _text.get_parsed_text().split("\n") # 首行用作阅读窗口标题，余下内容保留原数值与单位。
+	if lines.size() >= 2:
+		Global.mobile.reading.show_text(self, lines[0], "\n".join(lines.slice(1)))
+
 ## 更新 [param value] 的 BBCode 摘要；已显示的旧信息随快照变化收起。
 func set_text(value: String) -> void:
 	_text.text = value
 	dismiss()
-	if is_instance_valid(_target) and get_viewport().gui_get_hovered_control() == _target:
+	if not Global.mobile.enabled and is_instance_valid(_target) and get_viewport().gui_get_hovered_control() == _target:
 		_restart()
 
 ## 取消等待和显示；离树前调用仍安全。

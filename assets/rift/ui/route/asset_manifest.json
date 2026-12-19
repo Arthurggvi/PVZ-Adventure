@@ -1,0 +1,143 @@
+[
+  {
+    "file": "back_blacksmith.webp",
+    "bytes": 212310,
+    "sha256": "7b45ed9c8be8dc936b5c1920284f31415d0e4c7d7471f59468f13d263442a2e9",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "back_combat.webp",
+    "bytes": 212974,
+    "sha256": "07c4d666cbb45b4b1c8b356d488631a351b3663d96a7ed5ea5ae0ab36e7de56f",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "back_elite.webp",
+    "bytes": 214416,
+    "sha256": "e3f8808c507095ebdcfdaa197175a32f3f5fea82b3bf27ec6340a8f60c66c6a7",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "back_event.webp",
+    "bytes": 212898,
+    "sha256": "a41f1112c8b4789995c18e57d026d894c340de222b1089deb770ef40bbc94ad2",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "back_shop.webp",
+    "bytes": 212390,
+    "sha256": "d963714aa466042958258ece79578602dbf9e0049db29448fe912661ddac1a1a",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "front_blacksmith.webp",
+    "bytes": 279428,
+    "sha256": "281b602d5c581cf189b28a5bf3540e3f65f58c52ba31ec583528d7aa0ecec29e",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "front_combat.webp",
+    "bytes": 358548,
+    "sha256": "37cac9af69b10e603bb4a502bd683ad7b49f45a420591f9b5b22af4e6ec0200e",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "front_elite.webp",
+    "bytes": 334400,
+    "sha256": "624a127f0e250443b0e08a79e25c02ca9ba8cc3d0f731a1141d2d5fe202b043b",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "front_event.webp",
+    "bytes": 351284,
+    "sha256": "f14fc5dfaff800e503b172030ab47bb98c7524a25b89f57a35759ab69a1a58ea",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "front_shop.webp",
+    "bytes": 337336,
+    "sha256": "2fc98ccbbb77edbe3e50727113e075e270c8fe6fd27af4361e353ba3385782e3",
+    "width": 700,
+    "height": 1050,
+    "mode": "RGBA"
+  },
+  {
+    "file": "shadow.webp",
+    "bytes": 9096,
+    "sha256": "955172e891d56d490d481018e50c478fbe88cdac4f0750ceee1cb0fd5f616901",
+    "width": 860,
+    "height": 1210,
+    "mode": "RGBA"
+  },
+  {
+    "file": "table.webp",
+    "bytes": 172046,
+    "sha256": "b19fb03c7ee57bdba39a015d5c351c3bd9ef4d2af1fa65f2dc124247f48d8133",
+    "width": 1536,
+    "height": 864,
+    "mode": "RGB"
+  },
+  {
+    "file": "route_flip.ogg",
+    "bytes": 11791,
+    "sha256": "1747228e24daf27de8eddf314a81c457a5174620b2bea7cf5ff78e1b7a628245"
+  },
+  {
+    "file": "route_hover.ogg",
+    "bytes": 6951,
+    "sha256": "792d064c484eeefc61cac6d459d7a7b460e41063836d2ab77590b3d716edab70"
+  },
+  {
+    "file": "route_materialize.ogg",
+    "bytes": 11066,
+    "sha256": "793ef4fe52ee27fccf20b05573d2bdf2d06d12d2a9f8b73a841bb773ea480330"
+  },
+  {
+    "file": "route_slam.ogg",
+    "bytes": 8079,
+    "sha256": "8e5d9e5fa7d77e03fbf21405d8fa343c2ce6709648b880b9990012644ea1616d"
+  },
+  {
+    "file": "icon_back.svg",
+    "bytes": 235,
+    "sha256": "d5823ebca4e0be6d31d294fcf10d9030164cd490a5014eed73258c5634858480"
+  },
+  {
+    "file": "icon_bag.svg",
+    "bytes": 326,
+    "sha256": "5cb7552ae9b5be323a618d5e0b1588033cd9ac1aaaf9951d0fac0e16f5b992e6"
+  },
+  {
+    "file": "icon_journey.svg",
+    "bytes": 340,
+    "sha256": "c4fb26b7ca0799c76b3a027dc89e05991a121f10a437ac7c8212622f4da7eeb7"
+  },
+  {
+    "file": "icon_pause.svg",
+    "bytes": 228,
+    "sha256": "3132a9ae331711dc038f41ae4add46eab07eda31d471190621a4075f20889750"
+  },
+  {
+    "file": "icon_trial.svg",
+    "bytes": 354,
+    "sha256": "44f1465c34bdc8cb30459a42ec53514a7f6c14b1a19e158eb7c45dd861f0e981"
+  }
+]

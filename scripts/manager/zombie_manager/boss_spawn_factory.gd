@@ -27,13 +27,26 @@ static func create(manager: ZombieManager, boss_type: CharacterRegistry.ZombieBo
 	encounter: BossEncounterDefinition = null, on_registered: Callable = Callable()) -> ZB000Base:
 	if not manager.can_summon_boss(boss_type) or (spawn_position != Vector2.INF and not spawn_position.is_finite()):
 		return null
+	var director:Node=manager.main_game.get_node_or_null("FurnaceDirector")
+	var probe:Node=director.get("_cpu_profile") if is_instance_valid(director) else null
+	var started:int=Time.get_ticks_usec() if probe!=null else 0
 	var boss := _prepare_boss_instance(boss_type) # 与整批增援共用角色、生命和初始模式校验。
 	if boss == null:
 		return null
-	if encounter != null and encounter.max_health_multiplier != 1.0:
+	if probe!=null:probe.record(&"boss_spawn_tree_out",Time.get_ticks_usec()-started);started=Time.get_ticks_usec()
+	if encounter != null:
+		var mainline: bool = AdventureSession.owns_battle(manager.game_para) # 只认真实主线会话，不用场景名称推断模式。
+		var skills: Resource = encounter.mainline_skill_configuration if mainline and encounter.mainline_skill_configuration != null else encounter.skill_configuration # 选取本模式技能配置，保持其他模式原值。
+		if not boss.apply_spawn_tuning(skills, encounter.ash_damage_fraction_cap):
+			boss.free()
+			return null
+		boss.encounter_summon_admission = encounter.skill_summon_admission
 		var health: HpComponent = boss.get_node("%HpComponent") as HpComponent # 树外使用工厂已校验的本体生命组件。
-		# 入树后以遭遇实际生命初始化满血和阶段门槛，与图鉴读取同一换算。
-		health.set_spawn_max_health(encounter.resolve_max_health(health.max_hp))
+		health.incoming_damage_factor = encounter.mainline_damage_taken_factor if mainline else 1.0
+		var resolved: int = encounter.resolve_max_health(health.max_hp, mainline) # 统一换算本局生命基准和倍率。
+		if resolved != health.max_hp:
+			# 入树前初始化最大生命及阶段门槛，之后仍由原逻辑应用登场血量比例。
+			health.set_spawn_max_health(resolved)
 	# 先连接信号并计数，再触发角色 _ready，避免初始化期间发出的通知被遗漏。
 	if not manager.register_boss(boss, boss_type, count_as_new):
 		boss.free()
@@ -56,7 +69,9 @@ static func create(manager: ZombieManager, boss_type: CharacterRegistry.ZombieBo
 			if default_home == Vector2.ZERO:
 				default_home = boss.get_default_boss_spawn_position(manager, boss.lane)
 			boss.boss_home_x = manager.zombie_boss_root.to_global(default_home).x
+	if probe!=null:probe.record(&"boss_spawn_register_place",Time.get_ticks_usec()-started);started=Time.get_ticks_usec()
 	manager.zombie_boss_root.add_child(boss)
+	if probe!=null:probe.record(&"boss_spawn_ready",Time.get_ticks_usec()-started);started=Time.get_ticks_usec()
 	# 入场回调可以同步释放角色。登记时已接入的观察者负责其离场，不再访问失效节点。
 	if not is_instance_valid(boss):
 		return null
@@ -68,9 +83,13 @@ static func create(manager: ZombieManager, boss_type: CharacterRegistry.ZombieBo
 	if is_instance_valid(boss) and not boss.is_death and not boss.is_queued_for_deletion() and encounter != null:
 		boss.configure_adventure_encounter(encounter.initial_health_ratio,
 			encounter.retreat_after_phase_two, encounter.skill_summon_tier)
+	# 正式新生成有独立入场；读档等恢复路径直接还原当前姿态。
+	if count_as_new and is_instance_valid(boss) and not boss.is_death and not boss.is_queued_for_deletion():
+		boss.play_spawn_entrance()
 	# 登记发生在入树前，音乐通知必须等入树完成，存活快照才能包含本次实例。
 	if is_instance_valid(boss):
 		manager.publish_boss_spawns([boss])
+	if probe!=null:probe.record(&"boss_spawn_publish_entrance",Time.get_ticks_usec()-started)
 	return boss if is_instance_valid(boss) else null
 
 

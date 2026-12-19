@@ -57,10 +57,17 @@ func _ready() -> void:
 	set_process(false)
 	if character_init_type != E_CharacterInitType.IsNorm:
 		return
+	init_random_speed()
 	if _cargo_mouth.is_finite():
 		_start_cargo_launch()
 	else:
 		fighter_attack.activate(self, fighter_visual)
+
+
+## 在计算出舱曲线前确定巡航倍率；基类延迟调用时保留第一次抽取或克隆恢复的值。
+func init_random_speed() -> void:
+	if not influence_speed_factors.has(E_Influence_Speed_Factor.InitRandomSpeed):
+		super()
 
 
 ## 先从真实货舱起步，最后一段切线贴合当前巡航速度，避免切换到匀速移动时顿一下。
@@ -153,7 +160,7 @@ func character_death() -> void:
 		return
 	_death_processed = true
 	set_process(false)
-	var should_blast: bool = not retiring_from_battle # 只在正常击毁时爆炸。
+	var should_blast: bool = not retiring_from_battle and hp_component.death_effects_allowed() # 只在正常击毁时爆炸。
 	var burst_id: int = 0 # 首次爆心保留原位置，结算后将次爆接到真实残骸。
 	if is_instance_valid(fighter_attack):
 		fighter_attack.finish_life()

@@ -1,0 +1,141 @@
+{
+  "frame_size": [
+    512,
+    576
+  ],
+  "atlas_columns": 4,
+  "atlas_rows": 2,
+  "frame_order": "row-major, atlas 01 then 02 then 03",
+  "pivot_pixels": [
+    225,
+    263
+  ],
+  "direction": "left",
+  "animations": {
+    "death": {
+      "fps": 20,
+      "loop": false,
+      "frame_count": 24,
+      "atlases": [
+        "rocket_death_01.webp",
+        "rocket_death_02.webp",
+        "rocket_death_03.webp"
+      ],
+      "duration_seconds": 1.2,
+      "flame_out_frame_index_zero_based": 7,
+      "root_motion": {
+        "units": "source frame pixels; positive x right, positive y down; scale with displayed sprite",
+        "offsets": [
+          [
+            0,
+            0
+          ],
+          [
+            1.13,
+            -1.5
+          ],
+          [
+            2.78,
+            -3.7
+          ],
+          [
+            4.28,
+            -5.51
+          ],
+          [
+            8.72,
+            -10.27
+          ],
+          [
+            10.4,
+            -9.73
+          ],
+          [
+            12.0,
+            -7.0
+          ],
+          [
+            12.95,
+            -4.73
+          ],
+          [
+            14.0,
+            0.1
+          ],
+          [
+            15.15,
+            7.48
+          ],
+          [
+            16.4,
+            17.4
+          ],
+          [
+            17.75,
+            29.88
+          ],
+          [
+            19.2,
+            44.9
+          ],
+          [
+            20.75,
+            62.48
+          ],
+          [
+            22.4,
+            82.6
+          ],
+          [
+            24.15,
+            105.28
+          ],
+          [
+            26.0,
+            130.5
+          ],
+          [
+            27.95,
+            158.28
+          ],
+          [
+            30.0,
+            188.6
+          ],
+          [
+            32.15,
+            221.47
+          ],
+          [
+            34.4,
+            256.9
+          ],
+          [
+            36.75,
+            294.88
+          ],
+          [
+            39.2,
+            335.4
+          ],
+          [
+            41.75,
+            378.47
+          ]
+        ],
+        "after_last_frame": {
+          "hold_last_frame": true,
+          "initial_velocity_px_per_s": [
+            52,
+            887
+          ],
+          "acceleration_px_per_s2": [
+            40,
+            1020
+          ],
+          "despawn": "when complete visual bounds are below viewport, or owning scene exits"
+        }
+      }
+    }
+  }
+}

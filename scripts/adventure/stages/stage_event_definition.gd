@@ -2,11 +2,11 @@
 extends Resource
 class_name StageEventDefinition
 
-## 明确区分波次边界、战斗起止与场景复光；elapsed 为本阶段有效战斗累计秒数。
+## 明确区分波次边界、战斗起止、场景复光与独立雕像刷新；elapsed 为本阶段有效战斗累计秒数。
 enum Trigger {
 	UNSET, BATTLE_START, WAVE_BEFORE, WAVE_STARTED, WAVE_CLEARED,
 	ELAPSED_TIME, ZOMBIE_COUNT, PLANT_PLACED, BOSS_HP_THRESHOLD, BOSS_EXITED, BATTLE_END,
-	LIGHTS_RESTORED,
+	LIGHTS_RESTORED, STATUE_REFRESH,
 }
 ## 阈值从不满足跨到满足时触发；重复策略不等于每帧执行。
 enum Comparison { UNSET, LESS_OR_EQUAL, GREATER_OR_EQUAL }
@@ -32,6 +32,8 @@ enum BattleResult { UNSET = 0, DEFEAT = 2 }
 @export var order: int = -1
 ## 显式重复规则。
 @export var repeat_rule: RepeatRule = RepeatRule.UNSET
+## 从本阶段最后一面旗帜开波起暂停复光出怪，场上有存活 Boss 时解除限制。
+@export var relight_pause_at_final_flag: bool = false
 ## 波次型触发使用的 1 起点波次。
 @export var wave: int = 0
 ## elapsed 触发的阶段有效战斗秒数，-1 为未使用。
@@ -60,6 +62,14 @@ enum BattleResult { UNSET = 0, DEFEAT = 2 }
 @export var action_tier_id: StringName = &""
 ## 生成动作的正数量；复光出怪从一只起随自然波进度增长，本字段为单次上限。
 @export var action_count: int = 0
+## 雕像事件的场上总量和单行上限，零为不附加限制。
+@export_range(0, 60, 1) var action_statue_live_cap: int = 0
+@export_range(0, 60, 1) var action_statue_lane_cap: int = 0
+## Preserve the first-wave setup window before relight support starts.
+@export var relight_after_first_wave: bool = false
+## Optional transport-only stations: signed one-based (row, column); negative counts from the far edge.
+## Station list order is deployment order; empty uses the ordinary support spawn path.
+@export var action_transport_stations: Array[Vector2i] = []
 ## 请求掉落动作使用的独立静态表，不在校验期间结算。
 @export var action_drop_table: DropTable
 ## 设置地区标记动作的显式值。
@@ -75,7 +85,9 @@ enum BattleResult { UNSET = 0, DEFEAT = 2 }
 @export var cooldown_duration_seconds: float = 0.0
 
 ## [param wave_count] 是阶段总波数；[param known_tier_ids]、[param encounter_ids] 是显式引用目录。
-func validate(wave_count: int = 0, known_tier_ids: Array[StringName] = [], encounter_ids: Array[StringName] = []) -> PackedStringArray:
+## [param allow_non_wave_relight] 仅供独立讨伐的固定数量复光事件，主线维持原有波次限制。
+func validate(wave_count: int = 0, known_tier_ids: Array[StringName] = [], encounter_ids: Array[StringName] = [],
+		allow_non_wave_relight: bool = false) -> PackedStringArray:
 	var errors := PackedStringArray() # 返回校验结果，不执行任何动作。
 	if str(event_id).strip_edges().is_empty() or order < 0:
 		errors.append("事件必须指定稳定 ID 与非负排序。")
@@ -130,8 +142,13 @@ func validate(wave_count: int = 0, known_tier_ids: Array[StringName] = [], encou
 	# 终局事件发生在胜负已确定、资产结算尚未落盘之间；只能写结算账本。
 	if trigger == Trigger.BATTLE_END and action not in [Action.REQUEST_DROP, Action.SET_REGION_FLAG]:
 		errors.append("BATTLE_END 只允许写入掉落或地区标记，不能重启/修改战斗。")
-	if trigger == Trigger.LIGHTS_RESTORED and (wave_count < 2 or action != Action.SPAWN_ZOMBIES):
+	if trigger == Trigger.LIGHTS_RESTORED and ((wave_count < 2 and not allow_non_wave_relight) or action != Action.SPAWN_ZOMBIES):
 		errors.append("复光出怪必须配置在有自然波次的阶段，并指定生成僵尸动作。")
+	if trigger == Trigger.STATUE_REFRESH and (action != Action.SPAWN_ZOMBIES \
+			or action_zombie_type != CharacterRegistry.ZombieType.Z028StoneStatue):
+		errors.append("雕像刷新事件必须指定生成雕像动作。")
+	if relight_pause_at_final_flag and (trigger != Trigger.LIGHTS_RESTORED or wave_count < 2):
+		errors.append("末波暂停出怪仅适用于有自然波次的复光事件。")
 	errors.append_array(_validate_action(known_tier_ids, encounter_ids))
 	return errors
 
@@ -149,6 +166,22 @@ func _validate_action(known_tier_ids: Array[StringName], encounter_ids: Array[St
 			errors.append("墓碑生成事件只能配置正数量，不能设置僵尸物种或等阶")
 	elif action_zombie_type != CharacterRegistry.ZombieType.Null or action_tier_id != &"" or action_count != 0:
 		errors.append("非生成动作不能残留僵尸生成参数。")
+	if action_statue_live_cap < 0 or action_statue_lane_cap < 0:
+		errors.append("Statue spawn caps cannot be negative.")
+	if action_statue_live_cap > 0 or action_statue_lane_cap > 0 or relight_after_first_wave:
+		if action != Action.SPAWN_ZOMBIES or trigger not in [Trigger.LIGHTS_RESTORED, Trigger.STATUE_REFRESH] \
+				or action_zombie_type != CharacterRegistry.ZombieType.Z028StoneStatue \
+				or (relight_after_first_wave and trigger != Trigger.LIGHTS_RESTORED):
+			errors.append("雕像数量限制只用于雕像事件，首波保护只用于复光雕像。")
+	if not action_transport_stations.is_empty():
+		if action != Action.SPAWN_ZOMBIES or action_zombie_type != CharacterRegistry.ZombieType.Z040TransportAirship \
+				or action_count != action_transport_stations.size() or trigger != Trigger.WAVE_STARTED:
+			errors.append("Transport stations require a wave-start transport spawn with matching count.")
+		var seen: Dictionary = {}
+		for station: Vector2i in action_transport_stations:
+			if station.x == 0 or station.y == 0 or seen.has(station):
+				errors.append("Invalid or duplicate transport station: " + str(station))
+			seen[station] = true
 	if action == Action.BEGIN_BOSS_ENCOUNTER:
 		if not encounter_ids.has(action_target_id):
 			errors.append("遭遇动作引用了不存在的 Boss 遭遇。")

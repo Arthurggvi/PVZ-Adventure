@@ -40,6 +40,38 @@ const PHASE_TWO_INTERVAL: float = 4.5
 const PHASE_ONE_DAMAGE_REDUCTION: float = 0.2
 ## 二阶段替换一阶段来源的伤害减免比例。
 const PHASE_TWO_DAMAGE_REDUCTION: float = 0.4
+## 仅覆盖指定原生参数的遭遇资源。
+const EncounterRules = preload("res://scripts/character/zombie_boss/cailleach/cailleach_encounter_rules.gd")
+## 由本次出战独占的参数副本。
+var _encounter_rules: Resource
+
+## [param configuration] 为独立遭遇参数或基类支持的技能配置。非法值拒绝安装。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if configuration is EncounterRules:
+		if not configuration.is_valid():
+			return false
+		_encounter_rules = configuration.duplicate(true)
+		return true
+	return super.install_skill_configuration(configuration)
+
+## 按 [param key] 读取本遭遇的技能数值，极光追加到调用方给出的 [param fallback] 枚数上。
+func skill_int(key: String, fallback: int) -> int:
+	if _encounter_rules != null:
+		match key:
+			"shell_hp":
+				if _encounter_rules.ice_shell_hp > 0:
+					return _encounter_rules.ice_shell_hp
+			"stars1", "stars2", "death_stars":
+				return fallback + _encounter_rules.aurora_bonus
+			"rest_either_status":
+				return int(_encounter_rules.rest_either_status)
+	return super.skill_int(key, fallback)
+
+## [param key] 为当前遭遇的二阶段减伤时采用其配置，否则按原生路径回退到 [param fallback]。
+func skill_float(key: String, fallback: float) -> float:
+	if key == "dr2" and _encounter_rules != null:
+		return _encounter_rules.phase_two_damage_reduction
+	return super.skill_float(key, fallback)
 ## 二阶段仰望的随机极光数。
 const PHASE_TWO_AURORAS: int = 9
 ## 二阶段每发极光叠加的悲寒层数。
@@ -109,7 +141,7 @@ var _phase_two_clock: SpeedTimer
 ## 保留角色原有初始化；屏幕变化时独立调整半身原画大小。
 func _ready() -> void:
 	super._ready()
-	hp_component.damage_reduction.set_source(get_instance_id(), damage_reduction_for_phase(boss_phase))
+	hp_component.damage_reduction.set_source(get_instance_id(), skill_float("dr2" if boss_phase>=2 else "dr1",damage_reduction_for_phase(boss_phase)))
 	set_process(false)
 	signal_action_rate_changed.connect(_on_action_rate_changed)
 	get_viewport().size_changed.connect(_layout_phase_two)
@@ -152,7 +184,7 @@ static func damage_reduction_for_phase(phase: int) -> float:
 
 ## 进入二阶段时替换原减伤来源，再按 [param animated] 执行基类的阶段切换。
 func _enter_phase_two(animated: bool) -> void:
-	hp_component.damage_reduction.set_source(get_instance_id(), PHASE_TWO_DAMAGE_REDUCTION)
+	hp_component.damage_reduction.set_source(get_instance_id(),skill_float("dr2",PHASE_TWO_DAMAGE_REDUCTION))
 	super._enter_phase_two(animated)
 
 ## [param damage] 已按来源修正的灰烬伤害，奇数向下取整；随后仍按阶段减伤结算。
@@ -220,7 +252,7 @@ func _apply_boss_visual_phase(phase: int, animated: bool) -> void:
 ## 传送退场后，等待 [param battle] 的雪山沉降结束，再开始显现。
 func _after_phase_two_departure(battle: MainGameManager) -> void:
 	var collapse := battle.get_node_or_null(^"TerrainCollapse") as TerrainCollapse # 雪山的专用地形演出。
-	if collapse != null and collapse.begin(self):
+	if encounter_tuning==null and collapse != null and collapse.begin(self):
 		collapse.finished.connect(_after_terrain_collapse, CONNECT_ONE_SHOT)
 		return
 	_start_phase_two_reveal(battle)
@@ -302,14 +334,14 @@ func _arm_phase_two_clock() -> void:
 		_phase_two_clock = SpeedTimer.new()
 		_phase_two_clock.name = "PhaseTwoActionClock"
 		_phase_two_clock.one_shot = true
-		_phase_two_clock.base_wait_time = PHASE_TWO_INTERVAL
+		_phase_two_clock.base_wait_time = skill_float("phase_two_interval",PHASE_TWO_INTERVAL)
 		_phase_two_clock.set_speed_scale(action_rate())
 		_phase_two_clock.timeout.connect(_draw_phase_two_skill)
 		add_child(_phase_two_clock)
 	if _phase_two_clock.is_stopped():
 		_phase_two_clock.start_scaled()
 
-## 按当前场况随机抽取一项。「安息吧」只有满悲寒与冻结同时在场时入池。
+## 按当前场况随机抽取一项。「安息吧」依当前遭遇的状态条件入池。
 func _draw_phase_two_skill() -> void:
 	if not is_instance_valid(_phase_two_effects) or not _phase_two_effects.is_active():
 		_arm_phase_two_clock()
@@ -322,9 +354,9 @@ func _draw_phase_two_skill() -> void:
 	if not perform_anger(choices.pick_random()):
 		_arm_phase_two_clock()
 
-## 星爆后引发九次极光冲击，最后一发命中后允许收势，已经凝成的星河冰继续消散。
+## 星爆后按当前遭遇的枚数引发极光冲击，最后一发命中后允许收势。
 func _phase_two_aurora() -> void:
-	var barrage: Node2D = _phase_two_effects.aurora(PHASE_TWO_AURORAS, PHASE_TWO_AURORA_GRIEF) # 只等待实际落星。
+	var barrage: Node2D = _phase_two_effects.aurora(skill_int("stars2",PHASE_TWO_AURORAS),PHASE_TWO_AURORA_GRIEF) # 只等待实际落星。
 	if is_instance_valid(barrage):
 		await Signal(barrage, &"impacts_finished")
 

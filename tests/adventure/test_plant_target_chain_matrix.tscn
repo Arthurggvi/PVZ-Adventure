@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/test_plant_target_chain_matrix.gd" id="1"]
+
+[node name="PlantTargetChainMatrixTest" type="Node"]
+script = ExtResource("1")

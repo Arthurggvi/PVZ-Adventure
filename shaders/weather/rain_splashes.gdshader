@@ -35,6 +35,8 @@ float splash_at(vec2 px, vec2 offset) {
     return active * max(ring * ring_fade * 0.65, spike * 0.52);
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
     vec2 uv = UV;
     vec2 bounds_end = ground_bounds.xy + ground_bounds.zw;
@@ -43,6 +45,6 @@ void fragment() {
     vec2 px = uv * canvas_size;
     float splash = max(splash_at(px, vec2(0.0)), 0.7 * splash_at(px, vec2(0.46, 0.41)));
     float alpha = clamp(splash * intensity * splash_strength * 0.72 * field, 0.0, 0.58);
-    vec3 light = has_light_field ? texture(light_field, SCREEN_UV).rgb : vec3(0.0);
+    vec3 light = has_light_field ? texture(light_field, game_uv(SCREEN_UV)).rgb : vec3(0.0);
     COLOR = vec4(clamp(splash_color.rgb * 0.85 + light * light_response, vec3(0.0), vec3(1.0)), alpha);
 }

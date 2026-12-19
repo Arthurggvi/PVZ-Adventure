@@ -1,0 +1,45 @@
+import os,sys,subprocess,time,pathlib,json
+from dense_actor_native_sampler import Sampler
+root=pathlib.Path(r"D:\Dev\PvZ\_review\dense_actor_root_20261202")
+out=root.parent/"dense_actor_runs_20261202"
+exe=pathlib.Path(r"C:\Users\Arthu\Desktop\Godot_v4.7.2-stable_win64.exe")
+label,mode=sys.argv[1:3]
+work=out/label;work.mkdir(parents=True,exist_ok=False)
+app=work/"furnace-review-actor-appdata";local=work/"local";app.mkdir();local.mkdir()
+env=dict(os.environ,APPDATA=str(app),LOCALAPPDATA=str(local),XDG_DATA_HOME=str(app),XDG_CONFIG_HOME=str(local))
+engine=work/"engine.log";console=work/"console.log"
+cmd=[str(exe),"--path",str(root),"--audio-driver","Dummy","--log-file",str(engine),"--resolution","1066x600","--fixed-fps","60","res://tools/performance/dense_barrage_probe.tscn","--","--actor-mode="+mode]
+sampler=None
+report=None
+failure=None
+with console.open("wb") as f:
+ p=subprocess.Popen(cmd,env=env,stdout=f,stderr=subprocess.STDOUT)
+ started=time.monotonic()
+ try:
+  while p.poll() is None:
+   if time.monotonic()-started>150 or any(q.exists() and q.stat().st_size>8*1024*1024 for q in [engine,console]):
+    p.kill();failure="timeout or log limit";break
+   log=engine.read_text("utf-8",errors="replace") if engine.exists() else ""
+   if "ACTOR_SAMPLE_START " in log and sampler is None and report is None:
+    sampler=Sampler(p.pid)
+   if sampler and "ACTOR_SAMPLE_END" in log:
+    report=sampler.finish();sampler=None
+    (work/"native_profile.json").write_text(json.dumps(report,indent=2),"utf-8")
+   if sampler:
+    sampler.sample()
+    # Avoid fixed cadence locking to animation/physics; deterministic bounded jitter.
+    time.sleep(0.008+(sampler.calls%7)*0.001)
+   else:time.sleep(.03)
+ except Exception as e:
+  failure=repr(e);p.kill()
+ finally:
+  if sampler:
+   report=sampler.finish();(work/"native_profile.json").write_text(json.dumps(report,indent=2),"utf-8")
+  rc=p.wait()
+print("NATIVE_RUN",label,"exit",rc,"error",failure,flush=True)
+if report:
+ print("NATIVE_PROFILE",json.dumps(report),flush=True)
+for l in engine.read_text("utf-8",errors="replace").splitlines():
+ if l.startswith("DENSE_REPORT ") or "DENSE_PASS" in l or "SCRIPT ERROR" in l:
+  print(l[:8000],flush=True)
+assert not failure and rc==0 and report is not None

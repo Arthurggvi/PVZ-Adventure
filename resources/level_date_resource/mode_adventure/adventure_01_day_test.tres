@@ -10,21 +10,11 @@ script = ExtResource("card_reference")
 card_type = 1
 content_id = 1001
 
-[sub_resource type="Resource" id="CardReference_1_1002"]
-script = ExtResource("card_reference")
-card_type = 1
-content_id = 1002
-
-[sub_resource type="Resource" id="CardReference_1_1003"]
-script = ExtResource("card_reference")
-card_type = 1
-content_id = 1003
-
 [resource]
 script = ExtResource("1_0covv")
 monster_mode = 0
 max_wave = 10
 max_choosed_card_num = 15
 start_sun = 5210
-prechosen_cards = Array[ExtResource("card_reference")]([SubResource("CardReference_1_1001"), SubResource("CardReference_1_1002"), SubResource("CardReference_1_1003")])
+prechosen_cards = Array[ExtResource("card_reference")]([SubResource("CardReference_1_1001")])
 metadata/_custom_type_script = "uid://bjt3l56exxmdw"

@@ -4,7 +4,9 @@ extends ComponentNormBase
 ## 列外:全局攻击组件同时使用全局检测组件
 class_name AttackComponentBase
 
-@onready var detect_component: DetectComponent = $DetectComponent
+## 原生检测位置；独立动画武器可复用角色根节点已有检测。
+@export var detection_path: NodePath=^"DetectComponent"
+@onready var detect_component: DetectComponent = get_node_or_null(detection_path) as DetectComponent
 
 ### 是否正在攻击
 #var is_attack := false
@@ -34,11 +36,25 @@ func set_requires_target(required: bool) -> void:
 	_requires_target = required
 	_refresh_attack_state()
 
+## 重新计算相位许可，不改写原生索敌配置。
+func refresh_phase_permissions() -> void:
+	_refresh_attack_state()
+
+## 武器自身声明目标依赖；未声明的非投射组件默认不支持无目标生产。
+func supports_unbound_phase_charge() -> bool:
+	return false
+
+## 是否可以无真实敌人生产攻击。
+func phase_charges_unbound() -> bool:
+	return owner is Character000Base and is_instance_valid(owner.battle_phase_policy) \
+		and owner.battle_phase_policy.allows_unbound_charge(self)
+
 ## 统一合成真实组件状态，离树后不能因恢复配置而重新启动攻击时钟。
 func _refresh_attack_state() -> void:
-	is_attack_res = is_enabling and is_inside_tree()
+	is_attack_res = is_enabling and is_inside_tree() \
+		and (not owner is Character000Base or owner.phase_allows_attack())
 	for factor: E_IsAttackFactors in is_attack_factors: # 只允许持续模式排除原生目标因素。
-		if factor != E_IsAttackFactors.RayEnemy or _requires_target:
+		if factor != E_IsAttackFactors.RayEnemy or (_requires_target and not phase_charges_unbound()):
 			is_attack_res = is_attack_res and is_attack_factors[factor]
 	if is_attack_res:
 		attack_start()
@@ -49,6 +65,8 @@ signal signal_change_is_attack(value:bool)
 
 func _ready() -> void:
 	super()
+	if owner is Zombie000Base:
+		owner.register_faction_participant(self)
 	detect_component_init()
 
 func detect_component_init():
@@ -82,8 +100,9 @@ func attack_end():
 	signal_change_is_attack.emit(false)
 
 ## 被魅惑
-func owner_be_hypno():
-	detect_component.owner_be_hypno()
+func apply_owner_faction() -> void:
+	is_attack_factors[E_IsAttackFactors.RayEnemy] = false
+	_refresh_attack_state()
 
 @abstract
 func owner_update_speed(speed_product:float)

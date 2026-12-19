@@ -2,6 +2,8 @@
 extends AdventureZombieTierAbility
 class_name AdventureZombieTierField
 
+const FactionRules = preload("res://scripts/battle/combat_relations.gd")
+
 ## 位置变化的复查间隔，单位为游戏秒。
 const INTERVAL := 0.12
 
@@ -33,13 +35,13 @@ func setup(source: Zombie000Base, manager: ZombieManager, rule: Dictionary) -> v
 	_redirect = bool(rule.get("redirect", false))
 	_manager.signal_zombie_created.connect(_on_spawned)
 	_source.signal_character_death.connect(clear)
-	_source.signal_character_be_hypno.connect(clear)
+	_source.signal_character_be_hypno.connect(_on_faction_changed)
 	_tier_state_changed(tier_enabled())
 
 
 ## 给刚完成战场登记的 [param zombie] 补上保护。现有目标由周期复查更新。
 func _on_spawned(zombie: Zombie000Base) -> void:
-	if not tier_enabled() or not _source_active() or zombie.is_death or zombie.is_hypno \
+	if not tier_enabled() or not _source_active() or zombie.is_death or not FactionRules.are_allies(_source, zombie) \
 			or absi(zombie.lane - _source.lane) > 1:
 		return
 	# 已初始化光环沿用最近一次邻域复查采用的范围。
@@ -53,7 +55,7 @@ func _source_active() -> bool:
 		and _source.is_inside_tree() and not _source.is_queued_for_deletion() \
 		and is_instance_valid(_manager.main_game) and _manager.main_game == Global.main_game \
 		and _manager.main_game.is_inside_tree() and not _manager.main_game.is_queued_for_deletion() \
-		and _manager.main_game.is_ancestor_of(_source) and not _source.is_death and not _source.is_hypno
+		and _manager.main_game.is_ancestor_of(_source) and not _source.is_death
 
 
 ## 为新进入的 [param ally] 写入来源，转伤以 [param width] 世界像素作为一格。
@@ -62,6 +64,8 @@ func _apply(ally: Zombie000Base, width: float) -> void:
 	if _tracked.has(id):
 		return
 	_tracked[id] = ally
+	if ally != _source:
+		ally.signal_character_be_hypno.connect(_remove.bind(id))
 	ally.hp_component.damage_reduction.set_source(get_instance_id(),
 		_self_dr if ally == _source else _neighbor_dr)
 	if _redirect and ally != _source:
@@ -99,6 +103,9 @@ func _refresh() -> void:
 func _remove(id: int) -> void:
 	var zombie: Variant = _tracked.get(id) # 排队销毁后的节点引用可能失效。
 	if is_instance_valid(zombie) and is_instance_valid(zombie.hp_component):
+		var callback: Callable = _remove.bind(id)
+		if zombie.signal_character_be_hypno.is_connected(callback):
+			zombie.signal_character_be_hypno.disconnect(callback)
 		zombie.hp_component.damage_reduction.set_source(get_instance_id(), 0.0)
 		if _redirect:
 			zombie.hp_component.damage_transfer.set_source(get_instance_id(), null)
@@ -136,6 +143,11 @@ func _tier_state_changed(active: bool) -> void:
 
 
 ## 换行迁移保留同一光环实例，离开战场时清理。
+func _on_faction_changed() -> void:
+	_remove_all_sources()
+	if tier_enabled():
+		_refresh()
+
 func _exit_tree() -> void:
 	if is_instance_valid(_source) and _source.is_changing_lane:
 		return

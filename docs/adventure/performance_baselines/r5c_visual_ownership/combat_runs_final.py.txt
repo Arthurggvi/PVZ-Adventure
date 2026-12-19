@@ -1,0 +1,11 @@
+from run_probe import *
+out={}
+for cohort in ("two","six"):
+ for i in range(1,3):
+  for mode in ("native","proxy"):
+   name=f"r5c-combat-final-{cohort}-{mode}-{i}"
+   rec=run(name,"tools/performance/r5_proxy_lab/combat_probe.tscn",True,"R5C_COMBAT_COMPLETE",120,[str(w/name/"result.json"),mode,cohort])
+   out[name]=rec
+   (w/"combat-final-status.json").write_text(json.dumps(out,indent=2))
+   if not rec["ok"]:raise RuntimeError(name)
+print("R5C_COMBAT_RUNS_DONE",flush=True)

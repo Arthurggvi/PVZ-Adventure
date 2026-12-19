@@ -1,0 +1,21 @@
+PVZ-Adventure 戴夫剧情与大陆权限专项重构
+2026-12-05
+
+1. 权威条件
+新档必须实际击败埃德加神殿终末博士，并成功保存 edgar_escape 后才能进入奇境大陆。普通、噩梦、快捷终末均不能单独开放航线。
+AdventureStageCatalog.wonderland_unlocked 是航海图、任务导航和正式关卡的共用权限；已有大陆普通通关事实的旧档保留资格，默认迁移产生的根节点不算通关证据。正式大陆主线任务随大陆资格开放。全关卡开发开关保留。
+致幻洋流普通首胜后由持久通关事实派生 teleporter_accident 待播资格，不再依赖“鬼使神差”领奖。已开放乱流的历史档不重复补播事故。
+
+2. 剧情生命周期
+资格由 quest_onboarding_service.eligible 独立计算，story_step 仅负责当前宿主的待播顺序。演出接受时绑定档案对象、玩家名和来源场景，完成时不得因队列首项变化卡死。
+已完成节点继续使用 tutorial_steps。待播由持久里程碑反推，重载不需要额外队列文件。播放期间独占输入；安全地图在下一次战斗入口处同步检查待播剧情，不依赖 250ms 计时器抢占玩家点击。
+原生对话入口幂等：进场回调丢失4秒后启动；惨叫最短保护1.75秒；传送事故末句保护时间后自动提交；普通离场等待最多3秒。保存失败不伪造完成，原对话可重试；保留演员的终章镜头不使用普通离场超时。
+家园礼包使用 home_opening_gift_granted 独立收据，home_opening 仍表示剧情完成及正式入口开放。旧版 home_opening 同时证明旧礼包已发放。初始赠卡与完成开场校验当前档案身份。
+
+3. 回归与限制
+Godot 4.7.2，隔离 APPDATA/LOCALAPPDATA，--headless --fixed-fps 60，运行 res://tests/adventure/test_wonderland_story.tscn。
+本轮最终进程退出码0，PASS: new/legacy access, real Dave dialogue, missing animation callbacks, automatic final, claim rollback, home gift replay and reload。
+故意禁用真实演员 AnimationTree：分别覆盖末句、离场以及入场回调缺失，验证自动提交和幂等入场；真实逐句播放、实际保存、旧档证据、航海图目录、任务奖励回滚、家园礼包重复领取和重载均通过。
+日志：.godot/wonderland-story-final-144701/test-story.log。
+此测试使用真实对话资源与控制器，但不代表已完成安卓真机触屏、完整地图往返及终章画面观感验收。修改了旧的航海图与冒险入口测试夹具以符合新权限，不以其未运行结果声称通过。
+保留原本的商店和天梯领奖解锁规则；这些是独立玩法门槛，不再与传送事故混合。

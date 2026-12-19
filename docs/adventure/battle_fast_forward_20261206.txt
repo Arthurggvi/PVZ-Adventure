@@ -1,0 +1,45 @@
+三倍速专项：第一轮攻击时序重构（2026-12-06）
+
+问题复现：
+Godot 4.7.2，Engine.time_scale=3，physics_ticks_per_second=180，max_fps=10。
+0.08 游戏秒循环 Timer；墙钟 4.025 秒，实际物理模拟约 5.35 秒。
+Idle Timer 39 次；Physics Timer 66 次。证明低渲染帧率会压缩短周期的 Idle Timer 事件，
+而不只是视觉卡顿。该实验不是安卓整局性能实测。
+原始日志：C:\Dev\PvZ\review\speed-clock\probe.log。
+
+实现：
+1. attack_release_clock.gd：逻辑刻点与恢复期限，重叠轮次独立持有事件程序。
+   到期提交后执行；跨步长结算全部刻点；取消使旧代失效；冻结不推进。
+   空闲停止物理回调；未达到最早期限时不扫描事件。
+2. component_attack_bullet_base.gd：已迁移武器的冷却使用物理 Timer。
+   保留原有攻击入口、伤害上下文、弹体、转职、相位权限及速度合成。
+3. 原生攻击资源中移除负责释放伤害的 Method Track，保留原视觉轨道与刻点数值；
+   9 种：豌豆、寒冰豌豆、双发、小喷菇、大喷菇、胆小菇、海蘑菇、机枪射手、忧郁菇。
+   忧郁菇仍调用原 attack_once；大喷菇原粒子开关保留在表现动画。
+4. 双发额外弹刻点由原生首末弹等分生成；删除不再使用的私有动画复制模块。
+   保留现有转职概率、伤害权重及学校阶段存储路径。没有调整植物数值配置。
+
+验收：
+tests/adventure/test_attack_release_clock.gd
+固定步长、跨刻点、冻结/恢复、重叠轮次、快照及重入取消：PASS。
+tests/adventure/test_attack_release_native.tscn
+实际泳池战场，九种植物的原生释放计数：
+[1,1,6,1,1,1,1,4,4]（双发为四转）。
+1x/60 FPS、3x/60 FPS、3x/10 FPS、3x/10 FPS且关闭攻击动画：一致。
+另以独立新战场、相同固定攻速、240 个模拟步运行连续攻击：
+-- --continuous          1x/60 FPS：豌豆 8，四转双发 48，PASS。
+-- --continuous --fast   3x/10 FPS：豌豆 8，四转双发 48，PASS。
+隔离测试日志：C:\Dev\PvZ\review\speed-native\isolated-base.log
+              C:\Dev\PvZ\review\speed-native\isolated-fast.log
+单轮矩阵日志：C:\Dev\PvZ\review\speed-native\native2.log
+注意该日志后半连续测试在重复使用旧战场时出现不一致，不能作为通过记录；
+独立连续场景已通过，但长局混合状态和重复切速仍需进一步复现。
+测试使用隔离用户数据，不读写玩家正式档案。
+
+尚未完成：
+三倍速仍维持 180 Hz，保留原碰撞精度；未直接降频、提高步数上限或暗中降速。
+投掷类、仙人掌、裂荚、杨桃、三线、电豌豆、特殊技能及 Rift 独立调度协议
+未作全量迁移或专项回归。未证明所有命中数/伤害总量等价。
+真实安卓满场 P95/P99、碰撞与弹道广度审计、渲染和物理开销分离，
+属于后续性能验收；不能把发射一致性测试当作整局卡顿已解决的证据。
+没有提交混合工作树，也未进行发布。

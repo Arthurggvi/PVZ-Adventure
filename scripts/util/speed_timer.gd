@@ -15,6 +15,18 @@ var _speed_scale: float = 1.0
 var _applied_speed_scale: float = 1.0
 ## 业务主动暂停意图；与零速暂停合成原生 paused，恢复速度时仍保留此意图。
 var _manual_paused := false
+## 相位暂停与业务主动暂停、零速冻结相互独立。
+var _phase_paused: bool = false
+var phase_paused: bool = false:
+	get:
+		return _phase_paused
+	set(value):
+		if value == _phase_paused:
+			return
+		if not _phase_paused and _speed_scale > 0.0:
+			_manual_paused = paused
+		_phase_paused = value
+		paused = _manual_paused or _phase_paused or _speed_scale == 0.0
 
 @export_group("变速计时")
 ## 正常倍率下的完整周期，单位为秒且必须为有限正数；重置进度需调用 start_scaled()。
@@ -45,15 +57,15 @@ var _manual_paused := false
 	# value 是调用方写入该属性的新值，需经过下方处理再更新内部状态。
 	set(value):
 		_manual_paused = value
-		paused = value or _speed_scale == 0.0
+		paused = value or _phase_paused or _speed_scale == 0.0
 
 
 ## 在原生 READY 自动启动之前设置周期；兼容场景保存的非零速 paused 状态。
 func _enter_tree() -> void:
-	if _speed_scale > 0:
+	if _speed_scale > 0 and not _phase_paused:
 		_manual_paused = _manual_paused or paused
 	wait_time = _base_wait_time / _applied_speed_scale
-	paused = _manual_paused or _speed_scale == 0.0
+	paused = _manual_paused or _phase_paused or _speed_scale == 0.0
 
 
 ## 启动/重启完整动作周期。-1 使用当前基础周期，正参数同时更新基础周期。
@@ -69,11 +81,11 @@ func start_scaled(time_sec: float = -1.0) -> void:
 		push_error("SpeedTimer：start_scaled() 的时长及换算结果必须为有限正数，或使用默认参数 -1。")
 		return
 	# 非零速时也尊重外部对原生 paused 的操作；零速时则保留明确的手动暂停意图。
-	if _speed_scale > 0:
+	if _speed_scale > 0 and not _phase_paused:
 		_manual_paused = paused
 	_base_wait_time = duration
 	wait_time = duration / _applied_speed_scale
-	paused = _manual_paused or _speed_scale == 0.0
+	paused = _manual_paused or _phase_paused or _speed_scale == 0.0
 	super.start()
 
 
@@ -98,7 +110,7 @@ func set_speed_scale(value: float) -> void:
 	if not _is_valid_duration(next_period) or (running and not _is_valid_duration(next_remaining)):
 		push_error("SpeedTimer：该倍率使周期或剩余时间超出有效浮点范围。")
 		return
-	if _speed_scale > 0:
+	if _speed_scale > 0 and not _phase_paused:
 		_manual_paused = paused
 	_speed_scale = value
 	_applied_speed_scale = next_applied_speed
@@ -106,7 +118,7 @@ func set_speed_scale(value: float) -> void:
 		# start(剩余量) 同时改写 wait_time，随后必须恢复完整周期，供原生循环下一轮使用。
 		super.start(next_remaining)
 	wait_time = next_period
-	paused = _manual_paused or value == 0.0
+	paused = _manual_paused or _phase_paused or value == 0.0
 
 
 ## 返回正常速度下的剩余动作时间；零速时仍有效，原生 stop() 后自然返回零。

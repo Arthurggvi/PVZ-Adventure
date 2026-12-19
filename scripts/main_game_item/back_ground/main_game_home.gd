@@ -136,6 +136,20 @@ func get_defeat_front_x() -> float:
 			front_x = maxf(front_x, (collision.global_transform * corner).x)
 	return front_x
 
+## 迷雾没有战斗区域，按现有房屋几何前沿独立判负。
+func check_phase_breach(zombie: Zombie000Base) -> bool:
+	if not _is_home_active() or not is_instance_valid(zombie) or zombie.is_death \
+			or zombie.is_hypno or zombie.retiring_from_battle or zombie.is_queued_for_deletion() \
+			or not Global.main_game.is_ancestor_of(zombie):
+		return false
+	if not is_instance_valid(zombie.battle_phase_policy) or not zombie.battle_phase_policy.uses_mist_motion(zombie):
+		return false
+	var front: float = get_defeat_front_x() # 使用现有房屋形状的前沿。
+	if not is_finite(front) or zombie.global_position.x > front:
+		return false
+	_report_defeat(zombie)
+	return true
+
 ## 提交 [param zombie] 的进家事件，先关闭重复提交以防事件处理期间重入。
 func _report_defeat(zombie: Zombie000Base) -> void:
 	_defeat_reported = true

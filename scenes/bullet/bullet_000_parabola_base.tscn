@@ -6,6 +6,7 @@
 
 [node name="Bullet000ParabolaBase" instance=ExtResource("1_l41ri")]
 script = ExtResource("2_4yv73")
+linear_flight = false
 speed = 600.0
 
 [node name="MovementComponent" parent="." index="4"]

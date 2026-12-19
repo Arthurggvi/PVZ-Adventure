@@ -4,17 +4,16 @@ class_name UnemployedReaperBurn
 
 ## 独立状态槽，植物的百分比灼烧不会覆盖此定额来源。
 const REAPER_BURN_NODE: StringName = &"UnemployedReaperBurn"
-## 灼烧持续的战斗秒数，结算到第六跳。
-const BURN_SECONDS: float = 3.0
 ## 每半战斗秒送入既有伤害管线的基础整数。
 const TICK_DAMAGE: int = 20
 ## 火焰共享无参数的紫色材质，灼烧淡出由各自的画布颜色控制。
 const TINT_MATERIAL: ShaderMaterial = preload("res://resources/adventure/skills/unemployed_reaper_burn_material.tres")
 
-## 在 [param battle] 内为仍存活的 [param target] 登记定额灼烧。
-static func ignite(target: Character000Base, battle: RepeaterShotContext) -> void:
+## 在 [param battle] 内为 [param target] 施加 [param seconds] 战斗秒的定额灼烧。
+## 同源重施只刷新为较长的剩余时长，保留半秒跳伤的节拍。
+static func ignite(target: Character000Base, battle: RepeaterShotContext, seconds: float) -> void:
 	var source_active: Callable = func() -> bool: return battle.is_active() # 捕获战局快照，斩击画布离树后仍可结算剩余灼烧。
-	AdventurePeriodicDamageEffect.grant(target, BURN_SECONDS, Callable(), REAPER_BURN_NODE,
+	AdventurePeriodicDamageEffect.grant(target, seconds, Callable(), REAPER_BURN_NODE,
 		UnemployedReaperBurn, false, {"source_active": source_active})
 
 ## [param _max_hp] 不影响冥镰的定额伤害。

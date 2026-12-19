@@ -1,0 +1,29 @@
+## 仅隔离测试：开发机来源与离线包的强校验。无许可/旧包直接拒绝。
+extends RefCounted
+const ROOT: String="res://tools/performance/r5_proxy_lab/baked/"
+var entries: Dictionary={}
+var libraries: Dictionary={}
+var verify_ms: float=0.0
+var load_ms: float=0.0
+
+func open() -> bool:
+	var started: int=Time.get_ticks_usec()
+	var parser:=JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(ROOT+"manifest.json"))!=OK:return false
+	var data: Variant=parser.data
+	if not data is Dictionary or data.get("schema")!=1 or not data.get("sources") is Dictionary:return false
+	for path: String in data.sources:
+		if not path.begins_with("res://") or not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=data.sources[path]:return false
+	var path: String=ROOT+"pose_catalog.res"
+	if FileAccess.get_sha256(path)!=data.get("sha256",""):return false
+	verify_ms=float(Time.get_ticks_usec()-started)/1000.0
+	started=Time.get_ticks_usec()
+	var bundle: Resource=ResourceLoader.load(path)
+	if bundle==null or bundle.get_meta("schema",0)!=1 or bundle.get_meta("engine","")!=str(Engine.get_version_info().string):return false
+	var a: Variant=bundle.get_meta("entries",null)
+	var b: Variant=bundle.get_meta("libraries",null)
+	if not a is Dictionary or not b is Dictionary:return false
+	entries=a
+	libraries=b
+	load_ms=float(Time.get_ticks_usec()-started)/1000.0
+	return true

@@ -1,0 +1,549 @@
+{
+  "date": "2026-12-02",
+  "disposition": "R1-R4 retain delivered scope; R5 frozen, production gate not passed; no automatic R6",
+  "source_head": "6e2d559dd7c7332d9bd790fbdadf15a205d85ba3",
+  "source_status_sha256": "aefce4656ff5cf8a64c7370a93ab1e6422794509c736bc363897ca2d00a555a7",
+  "snapshot_manifest_sha256": "6e5bb020452e054e5e02ce9ec9df435e529ba955884bacbc0297a0e265486f68",
+  "preimport_fingerprint": "ee5d324c657d095f5be2d749a618eec2a1d2f7bfbf5ce1808319e833c9855d5d",
+  "preimport_runtime_file_count": 17035,
+  "postimport_audit_fingerprint": "48725b8b30a4dc647599bfe91d3716aeb6a790f03bade5648f3d180818ede2e1",
+  "generated_import_sidecars": [
+    "assets/adventure/wonderland/battle/badlands/dry_twig.wav.import",
+    "assets/adventure/wonderland/battle/badlands/fence_rattle.wav.import",
+    "assets/adventure/wonderland/battle/badlands/grit_loop.ogg.import",
+    "assets/adventure/wonderland/battle/badlands/wind_loop.ogg.import",
+    "scripts/adventure/badlands/ambience.gd.uid",
+    "scripts/adventure/badlands/dry_grass.gd.uid",
+    "scripts/adventure/badlands/dust_field.gd.uid",
+    "scripts/adventure/badlands/environment.gd.uid",
+    "scripts/adventure/badlands/tumbleweed.gd.uid",
+    "scripts/adventure/badlands_battle.gd.uid",
+    "scripts/adventure/data/adventure_snapshot_protocol.gd.uid",
+    "scripts/adventure/research/heath_seeker_volley.gd.uid",
+    "scripts/adventure/research/research_heath_seeker_promotion_books.gd.uid",
+    "scripts/character/plant/snapdragon_wave_art.gd.uid",
+    "scripts/fx/bullet_effect/heath_seeker_blast_visual.gd.uid",
+    "scripts/manager/zombie_manager/battle_frame_work_budget.gd.uid",
+    "scripts/ui/transitions/resource_load_checkpoint_store.gd.uid",
+    "scripts/ui/transitions/resource_load_native_pool.gd.uid",
+    "scripts/ui/transitions/resource_load_policy.gd.uid",
+    "shaders/adventure/wonderland/badlands_art.gdshader.uid",
+    "shaders/adventure/wonderland/badlands_dust.gdshader.uid",
+    "shaders/adventure/wonderland/badlands_grass.gdshader.uid",
+    "tools/performance/checkpoint_probe.gd.uid",
+    "tools/performance/r3c_battle_probe.gd.uid",
+    "tools/performance/r3c_save_probe.gd.uid",
+    "tools/performance/r3d_save_probe.gd.uid",
+    "tools/performance/r5_attack_probe.gd.uid"
+  ],
+  "diagnostic_added": [
+    "tools/performance/r5_closeout_stage_audit.gd",
+    "tools/performance/r5_closeout_stage_audit.gd.uid",
+    "tools/performance/r5_closeout_stage_audit.tscn"
+  ],
+  "original_runtime_inputs_changed": [],
+  "r4_sources_verified": 990,
+  "r4_artifacts_verified": 45,
+  "r5_original_scope_hashes": {
+    "scripts/character/character_000_base.gd": "826c070756c7bc9aeba17803b29f75abf1daf31cf7d287bf0db325b0496b532d",
+    "scripts/character/zombie/zombie_000_base.gd": "0a474f99c226db166366e0ceb8fe3850d8ac73c84471be25c43b8d320c0190c5",
+    "scripts/character/components/hp_component/component_hp_zombie.gd": "574f8b13ea24e524375adf455b6795b504ab70229d1f18d99294fafed7ae7288",
+    "scripts/character/components/body_character.gd": "6a7a2bf1e13366279b6b18612efe1b7b22a3a93f2c7f78c2d81a253f30dd1aa3",
+    "scripts/character/components/component_move.gd": "df9e83a6810c1ff6e64f87af15f468c42eb93b64b0a95fa5ac0c6643a9d52b9f",
+    "scripts/resources/resource_body_change.gd": "d2139e082d1694d05ccdb2bfc53eff0e88bf38fca5d069b299b5f00e7b678227",
+    "scripts/character/components/hp_component/component_hp_stage_change.gd": "9260146ec391edf2036a62c55f74fa60c29050a8ab3497a516cdaf6ee869c6a2",
+    "scripts/manager/zombie_manager/zombie_atlas_work.gd": "241deb6b588fc966cc617db320a92a6f44b4e54138a51ac81d274d5292e0c1f6",
+    "scripts/ui/transitions/battle_resource_plan.gd": "2c327e45a3dc6b6cb64868f41a51b2cf600b406d37fee6c315c7f818c7f65157",
+    "scripts/manager/zombie_manager/zombie_manager.gd": "0d23d80d4e68a3cc13ee3f49138bb68eb8f4b082378c8f3d1a7ac69d986d3c02"
+  },
+  "stage_audit": [
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.lawn",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 1
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.lawn",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_base.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 1
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.fallen_camp",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/3_base.res",
+        "res://resources/adventure/baked_zombie_appearance/5_base.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 2
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.fallen_camp",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 2
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.grave_upstream",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/2_base.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 3
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.grave_upstream",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/6_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/2_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 3
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.grave_downstream",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 4
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.grave_downstream",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/6_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 4
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.sewer",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_base.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 5
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.sewer",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/1_elite.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_elite.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 5
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.edgar_temple",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 6
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.edgar_temple",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/6_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 6
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "zombie_island.edgar_temple",
+      "phase": 3,
+      "r4_roots": [],
+      "r5g_companions": [],
+      "shipping_region": true,
+      "stage": 6
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.psychedelic_current",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 101
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.psychedelic_current",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/6_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 101
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.zombie_church",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 102
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.zombie_church",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 102
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.snow_mountains",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 103
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.snow_mountains",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 103
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.resting_plain",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 104
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.resting_plain",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/6_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 104
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.garden_airship",
+      "phase": 1,
+      "r4_roots": [],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 105
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.garden_airship",
+      "phase": 2,
+      "r4_roots": [],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 105
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.mushroom_forest",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 106
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.mushroom_forest",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 106
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.abandoned_school",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_base.res",
+        "res://resources/adventure/baked_zombie_appearance/3_base.res",
+        "res://resources/adventure/baked_zombie_appearance/5_base.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 107
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.abandoned_school",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_elite.res",
+        "res://resources/adventure/baked_zombie_appearance/3_elite.res",
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 107
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.frozen_tundra",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 108
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.frozen_tundra",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/3_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/1_elite.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 108
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.john_furnace",
+      "phase": 1,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/7_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/8_veteran.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 109
+    },
+    {
+      "has_supported_tier5_wave": false,
+      "id": "wonderland.john_furnace",
+      "phase": 2,
+      "r4_roots": [
+        "res://resources/adventure/baked_zombie_appearance/1_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/5_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/7_veteran.res",
+        "res://resources/adventure/baked_zombie_appearance/1_elite.res"
+      ],
+      "r5g_companions": [],
+      "shipping_region": false,
+      "stage": 109
+    }
+  ],
+  "editor_import": {
+    "ok": true,
+    "exit": 0,
+    "errors": []
+  },
+  "stage_audit_status": {
+    "ok": true,
+    "exit": 0,
+    "failure": "",
+    "errors": []
+  },
+  "regression_first": {
+    "closeout-lazy-startup": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-lazy-audio": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-adventure-persist-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-r2-phase-handoff": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-r3b-native-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-rift-event-audit": {
+      "ok": false,
+      "exit": 0,
+      "failure": "",
+      "errors": [
+        "WARNING: 36 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+        "ERROR: 16 resources still in use at exit (run with --verbose for details)."
+      ]
+    },
+    "closeout-startup-boot-test": {
+      "ok": false,
+      "exit": 0,
+      "failure": "",
+      "errors": [
+        "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+        "ERROR: 1 resources still in use at exit (run with --verbose for details)."
+      ]
+    },
+    "closeout-startup-toolbar-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-startup-battle-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-r4-boundary": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-r2b-atlas-test": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "regression_detailed_retries": {
+    "closeout-rift-event-audit-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    },
+    "closeout-startup-boot-test-verbose": {
+      "ok": true,
+      "exit": 0,
+      "failure": "",
+      "errors": []
+    }
+  },
+  "blockers": [
+    "No R5-G supported tier5 roots in registered phase preparation.",
+    "Different-load same-frame event order and flash mismatch.",
+    "Candidate and native intermittent exit warnings unresolved.",
+    "No Android device validation or actual export.",
+    "Full free-running attack gate and three-repeat acceptance incomplete."
+  ],
+  "no_new_runtime_change": true
+}

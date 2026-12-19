@@ -2,6 +2,9 @@
 extends Node
 class_name HM_Character
 
+## 共享静态视觉快照入口，不复制角色行为。
+const VisualSnapshot = preload("res://scripts/adventure/plant_art/visual_snapshot.gd")
+
 ## 所属手持管理器。
 @onready var hand_manager: HandManager = %HandManager
 ## 鼠标角色预览与格子虚影的临时挂载节点。
@@ -58,11 +61,8 @@ func click_card(card: Card) -> bool:
 	curr_card = card
 	characte_static = static_preview
 	characte_static.get_child(0).scale = Vector2.ONE
-	characte_static_shadow = characte_static.get_child(0).duplicate() as Node2D
-	characte_static_shadow.modulate.a = 0
 	characte_static.z_index = 1
 	temporary_character.add_child(characte_static)
-	temporary_character.add_child(characte_static_shadow)
 	match curr_card.card_reference.card_type:
 		ResourceCardReference.CardType.Plant:
 			plant_condition = Global.character_registry.get_plant_info(curr_card.card_reference.content_id, CharacterRegistry.PlantInfoAttribute.PlantConditionResource)
@@ -72,10 +72,34 @@ func click_card(card: Card) -> bool:
 				start_preplant_purple_light(plant_condition, curr_card.card_reference.content_id)
 		ResourceCardReference.CardType.Zombie:
 			zombie_row_type = Global.character_registry.get_zombie_info(curr_card.card_reference.content_id, CharacterRegistry.ZombieInfoAttribute.ZombieRowType)
+	characte_static_shadow = _create_placement_shadow()
+	temporary_character.add_child(characte_static_shadow)
 	if is_mode_column and curr_card.card_reference.card_type != ResourceCardReference.CardType.ZombieBoss:
 		click_card_column()
 	EventBus.push_event("hm_character_hand_card", [curr_card])
 	return true
+
+## 创建单个独立落点虚影。普通角色只复制画片；条件专属绘制器由原条件工厂创建。
+## 主虚影和整列虚影共用入口，不复制运行中的脚本或节点引用。
+func _create_placement_shadow() -> Node2D:
+	var shadow: Node2D = VisualSnapshot.capture(characte_static.get_child(0) as Node2D) # 冻结角色外观与层级。
+	shadow.modulate.a = 0.0
+	if plant_condition == null:
+		return shadow
+	var special: Node2D = plant_condition.create_placement_preview(curr_card.promotion_tier()) # 独立初始化专用视觉。
+	if special == null:
+		return shadow
+	var variants := Node2D.new() # 普通与伴生落点共用透明度，按实际格子切换。
+	variants.name = &"PlacementVariants"
+	variants.set_meta(&"placement_variants", true)
+	variants.modulate.a = 0.0
+	shadow.modulate.a = 1.0
+	variants.add_child(shadow)
+	variants.add_child(special)
+	special.position.y = 6.0
+	special.hide()
+	return variants
+
 
 ## 让 [param curr_plant_condition] 为 [param plant_type] 找到的预置植物开始明暗提示。
 func start_preplant_purple_light(curr_plant_condition: ResourcePlantCondition, plant_type: CharacterRegistry.PlantType) -> void:
@@ -133,6 +157,10 @@ func _update_cell_shadow(plant_cell: PlantCell, curr_characte_static_shadow: Nod
 					and _reinforce_placement(plant_cell, false) == null:
 				return false
 			anchor = plant_cell.get_new_plant_static_shadow_global_position(plant_condition.placement_slot(plant_cell))
+			if curr_characte_static_shadow.has_meta(&"placement_variants"):
+				var attached:bool=plant_condition.uses_companion_slot(plant_cell)
+				(curr_characte_static_shadow.get_child(0) as Node2D).visible=not attached
+				(curr_characte_static_shadow.get_child(1) as Node2D).visible=attached
 		ResourceCardReference.CardType.Zombie:
 			if not hand_manager.main_game.zombie_manager.can_place_zombie_at_cell(
 				curr_card.card_reference.content_id, plant_cell):
@@ -191,19 +219,25 @@ func click_cell(plant_cell: PlantCell) -> bool:
 	if not is_shadow_in_cell:
 		SoundManager.play_other_SFX("buzzer")
 		return false
+	var used_card: Card = curr_card # 本次同步事务的实际来源，不从后来手持状态重新读取。
+	if not used_card.begin_placement():
+		SoundManager.play_other_SFX("buzzer")
+		return false
 	_placement_use_context = PlantPlacementUseContext.new()
+	_placement_use_context.bind_source_card(used_card)
 	_placement_cooldown_extension = 0.0
 	if not _create_character_at_cell(plant_cell):
+		used_card.cancel_placement()
 		_placement_use_context = null
 		SoundManager.play_other_SFX("buzzer")
 		return false
 	if is_mode_column and curr_card.card_reference.card_type != ResourceCardReference.CardType.ZombieBoss:
 		_click_cell_column(plant_cell)
 	# 模式专属附加种植只响应本次玩家主操作，内部复制不重复通知或结算。
-	if curr_card.card_reference.card_type == ResourceCardReference.CardType.Plant \
-			and curr_card.plant_spawn_profile != null:
-		curr_card.plant_spawn_profile.player_placement_committed(plant_cell)
-	curr_card.complete_placement(_placement_cooldown_extension)
+	if used_card.card_reference.card_type == ResourceCardReference.CardType.Plant \
+			and used_card.plant_spawn_profile != null:
+		used_card.plant_spawn_profile.player_placement_committed(plant_cell)
+	used_card.complete_placement(_placement_cooldown_extension)
 	_placement_use_context = null
 	_placement_cooldown_extension = 0.0
 	return true
@@ -266,9 +300,8 @@ func click_card_column() -> void:
 			row_count = Global.main_game.zombie_manager.all_zombie_rows.size()
 	# 虚影数组索引与行号一致，当前行由主虚影展示。
 	for lane: int in range(row_count):
-		# 独立副本只用于该行的预览。
-		var column_shadow: Node2D = characte_static_shadow.duplicate() as Node2D
-		column_shadow.modulate.a = 0
+		# 同列虚影独立创建；专用落点绘制器不会因静态复制丢失脚本。
+		var column_shadow: Node2D = _create_placement_shadow()
 		temporary_character.add_child(column_shadow)
 		characte_static_shadow_colum.append(column_shadow)
 

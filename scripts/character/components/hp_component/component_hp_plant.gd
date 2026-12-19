@@ -5,16 +5,48 @@ class_name HpComponentPlant
 
 ## 临时护甲池；所有植物均可被守护技能授予护甲。
 var bonus_armor: int = 0
+## 独立战斗实例的脆体规则：减伤/免疫后仍有有效伤害时消耗全部真实血池。
+## 已部署保护伞的实际范围减伤，独立于其他原生减伤。
+var area_damage_reduction: float=0.0
+## 独立场景范围承伤倍率，原生默认1。
+var area_damage_taken_factor: float=1.0
+var combat_fragile: bool = false
 ## 单次实际战斗伤害上限占最大生命的比例；0 表示不限制。
 var max_single_hit_fraction: float = 0.0
+## 独立非碾压单次上限；在实际范围承伤修饰后结算，原生秒杀/强制调整不受限。
+var non_crush_hit_cap_fraction: float = 0.0
 ## 该株可以承接身后一格的战斗伤害。
 var guards_rear_cell: bool = false
+## 独立的原始伤害分担比例；原生全额守护优先，默认0不改变原版行为。
+var share_rear_fraction: float=0.0
+## 可选即时致死保护资格；已经消费的保护不能再把原生必杀变成普通伤害。
+var combat_lethal_available: Callable
 ## 免疫直接爆炸并承接附近其他植物的爆炸伤害。
 var intercepts_explosions: bool = false
 ## 原生即死碾压转为该比例的本体最大生命伤害；0 沿用原来规则。
 var crush_health_fraction: float = 0.0
+## 可选有限数值碾压伤害上限；仅主动声明该能力的物种启用。
+var scoped_crush_cap_fraction: float = 0.0
+## Shell-only protection and final per-hit cap; normal plants keep zero defaults.
+var shell_transfer_multiplier: float = 0.0
+var shell_negative_immunity: bool = false
+var shell_hit_cap_fraction: float = 0.0
+
+## Resolve the live same-cell shell for its actual normal-slot host only.
+static func shell_guard_for(victim: Plant000Base) -> HpComponentPlant:
+	if not is_instance_valid(victim) or not is_instance_valid(victim.plant_cell):
+		return null
+	var cell: PlantCell=victim.plant_cell
+	if cell.plant_in_cell.get(CharacterRegistry.PlacePlantInCell.Norm)!=victim or victim.is_floor_companion():
+		return null
+	var shell: Variant=cell.plant_in_cell.get(CharacterRegistry.PlacePlantInCell.Shell)
+	if not is_instance_valid(shell) or shell.is_death or shell.is_queued_for_deletion() or shell.is_being_relocated:
+		return null
+	return shell.hp_component as HpComponentPlant
 ## 将实际消耗的血池反击给来源。
 var reflects_damage: bool = false
+## 独立反伤比例，原生反伤默认一倍。
+var reflect_damage_fraction: float = 1.0
 ## 护甲变化信号；与生命损失分开，不触发坚果破损外观。
 signal bonus_armor_changed(amount: int)
 ## 护甲数值指示，仅存在护甲时显示，跟随生命值显示设置。
@@ -48,8 +80,16 @@ func has_persistent_ice_shell() -> bool:
 	return _ice_shell.is_persistent()
 
 ## 在植物完成资格检查后准备持久冰壳，返回是否首次授予；不会补满已有壳。
-func begin_persistent_ice_shell() -> bool:
-	return _ice_shell.begin_persistent()
+func begin_persistent_ice_shell(durability: int=PlantIceShell.MAX_HP) -> bool:
+	return _ice_shell.begin_persistent(durability)
+
+## 热源消融普通冰壳的 [param fraction] 最大耐久比例；不对本体、临时护甲或深寒造成伤害。
+## 返回本次实际消耗的冰壳耐久。破壳继续由唯一冰壳对象负责。
+func melt_ice_shell(fraction: float) -> int:
+	if not is_finite(fraction) or fraction <= 0.0 or not _ice_shell.is_active():
+		return 0
+	var amount: int = maxi(1, roundi(_ice_shell.capacity() * minf(1.0, fraction))) # 使用本壳实际容量，而非固定耐久。
+	return amount - _ice_shell.absorb(amount)
 
 ## 植物原实例换格时同步冰壳代理的行与几何，不重新生成或恢复冰壳。
 func sync_ice_shell_target() -> void:
@@ -92,27 +132,64 @@ func Hp_loss(attack_value: int, mode: BulletRegistry.AttackMode = BulletRegistry
 	if _bypass_damage_block or is_death or attack_value + maxi(0, bonus_damage) <= 0:
 		return super.Hp_loss(attack_value, mode, drop, sfx, extra_drop, bonus_damage, bonus_cap, receipt, hit_scope)
 	var impact: CombatHitScope.PlantImpact = hit_scope.plant_impact if hit_scope != null else CombatHitScope.PlantImpact.DIRECT # 历史调用默认为普通伤害。
-	var recipient: HpComponentPlant = _impact_recipient(impact) if not is_damage_immune() else self # 无敌目标不转嫁已免疫的伤害。
-	if recipient == null:
-		reset_hit_receipt(receipt, owner_character)
-		return false
-	recipient._receive_plant_hit(attack_value, mode, drop, sfx, extra_drop, bonus_damage, bonus_cap, receipt, hit_scope)
+	PlantDamageDistribution.apply(self,attack_value,mode,drop,sfx,extra_drop,bonus_damage,bonus_cap,receipt,hit_scope)
 	if impact == CombatHitScope.PlantImpact.CRUSH and is_instance_valid(owner_character) and not is_death:
 		(owner_character as Plant000Base).show_crush_contact()
 	return is_death
 
+## 不凋花只限制本体损失，保留实际物种死亡阈值和最大生命；低于下限不倒扣或回血。
+func effective_combat_minimum_hp() -> int:
+	var minimum: int = CharacterSkillRuntime.plant_health_floor_for(owner_character as Plant000Base)
+	if minimum <= 0:
+		return combat_minimum_hp
+	return maxi(combat_minimum_hp, mini(max_hp, maxi(death_hp + 1, minimum)))
+
+## 返回实际战局已有的光照守护运行时；无路灯花词条时不创建额外对象。
+func _plantern_runtime() -> Node:
+	var game: MainGameManager = Global.main_game # 仅在本体属于该场战斗时读取。
+	return game.get_node_or_null(^"PlanternPromotionRuntime") if is_instance_valid(game) and game.is_ancestor_of(owner_character) else null
+
+## [param scope] 为原攻击归因；只有真实爆炸进入独立保护账本。
+func try_plantern_blast(scope: CombatHitScope) -> bool:
+	if scope == null or scope.plant_impact != CombatHitScope.PlantImpact.EXPLOSION:
+		return false
+	var runtime: Node = _plantern_runtime() # 无灯时保留原生高坚果与保护伞路径。
+	return runtime != null and runtime.intercept_explosion(owner_character as Plant000Base, scope)
+
+## [param perform] 仅查询或实际消费一盏灯，明确的非战斗强制移除不走此接口。
+func try_plantern_sacrifice(perform: bool, notify: bool = true) -> bool:
+	var runtime: Node = _plantern_runtime() # 濒死才查询来源，不在普通伤害中轮询。
+	return runtime != null and runtime.sacrifice(owner_character as Plant000Base, perform, notify)
+
+## [param amount] 是经过减伤和单击限制后、尚未消耗护甲的伤害。
+## [param direct_loss] 为 true 时护甲不参与；献祭必须完全免除本击而非事后复活。
+func intercept_fatal_combat_damage(amount: int, direct_loss: bool) -> bool:
+	if amount <= 0 or effective_combat_minimum_hp() > death_hp:
+		return false
+	var lethal_amount: int = (curr_hp if direct_loss else get_all_hp()) - death_hp # 含有效护甲的死亡门槛。
+	return amount >= lethal_amount and try_plantern_sacrifice(true, false)
+
 ## 尝试用当前防护处理 [param scope] 所描述的原生必杀。返回 true 时调用者无需执行原生即死。
 func intercept_lethal_plant_hit(scope: CombatHitScope) -> bool:
+	if is_damage_immune() or Plant038UmbrellaLeaf.absorb_blast(owner_character as Plant000Base, scope) or try_plantern_blast(scope):
+		return true
+	if PlantDamageDistribution.transfer_shell(self,get_all_hp(),BulletRegistry.AttackMode.Penetration,false,false,true,0,-1,null,scope.with_added_tags(CombatHitScope.HitTag.PLANT_INSTANT_LETHAL)):
+		return true
 	var recipient: HpComponentPlant = _impact_recipient(scope.plant_impact) # 先确定实际承伤者。
 	if recipient == null:
 		return true
 	var crush: bool = scope.plant_impact == CombatHitScope.PlantImpact.CRUSH # 只有碾压可用监牢转换。
-	if recipient == self and (not crush or crush_health_fraction <= 0.0):
-		return false
-	var amount: int = get_all_hp() # 代伤保留原目标当下全部可消耗血池。
-	if crush and recipient.crush_health_fraction > 0.0:
-		amount = floori(recipient.max_hp * recipient.crush_health_fraction)
-	recipient._receive_plant_hit(amount, BulletRegistry.AttackMode.Penetration, false, false, true, 0, -1, null, scope)
+	var protection: bool=bool(combat_lethal_available.call(scope)) if combat_lethal_available.is_valid() else combat_damage_filter.is_valid() or combat_body_filter.is_valid()
+	if recipient == self and not protection and effective_combat_minimum_hp() <= death_hp and (not crush or crush_health_fraction<=0.0) and PlantDamageDistribution.share_guard(self,scope)==null:
+		return try_plantern_sacrifice(true)
+	var amount: int=get_all_hp()
+	if crush and recipient.crush_health_fraction>0.0:
+		amount=floori(recipient.max_hp*recipient.crush_health_fraction)
+	var lethal_scope:CombatHitScope=scope.with_added_tags(CombatHitScope.HitTag.PLANT_INSTANT_LETHAL) # 与同击去重账本共享，但不污染其它伤害的归因。
+	if recipient==self:
+		PlantDamageDistribution.apply(self,amount,BulletRegistry.AttackMode.Penetration,false,false,true,0,-1,null,lethal_scope)
+	else:
+		recipient._receive_plant_hit(amount,BulletRegistry.AttackMode.Penetration,false,false,true,0,-1,null,lethal_scope)
 	return true
 
 ## 已经路由的 [param amount] 与同击 [param bonus] 从这里进入原生生命，绕过再次选择护卫。
@@ -136,9 +213,11 @@ func reflect_plant_loss(loss: int, scope: CombatHitScope) -> void:
 	if not is_instance_valid(attacker) or attacker.is_death or attacker.is_queued_for_deletion() \
 			or not attacker.is_inside_tree() or not (attacker is Zombie000Base or attacker is ZB000Base or attacker is EnemyStructureBase):
 		return
-	var damage: int = floori(loss * 0.1) if attacker is ZB000Base else loss # 护甲及僵王阶段门禁仍由攻击者本身结算。
+	var damage: int = floori(loss * reflect_damage_fraction * (0.1 if attacker is ZB000Base else 1.0)) # 护甲及僵王阶段门禁仍由攻击者本身结算。
 	if damage > 0:
-		attacker.be_attacked_bullet(damage, BulletRegistry.AttackMode.Norm, true, false)
+		var scope_now := CombatHitScope.for_plant_attack(owner_character)
+		if scope_now.permits_target(attacker):
+			attacker.be_attacked_bullet(damage, BulletRegistry.AttackMode.Norm, true, false, 0, -1, null, scope_now)
 
 ## 为 [param impact] 选一个真实承伤组件。null 表示直接爆炸被铁铠免疫。
 func _impact_recipient(impact: CombatHitScope.PlantImpact) -> HpComponentPlant:
@@ -207,6 +286,8 @@ static func _guard_in(cell: PlantCell, victim: Plant000Base) -> HpComponentPlant
 ## [param damage] 主伤；[param bonus_damage] 同击附伤；[param bonus_cap] 为附伤上限，-1 不限制。
 func resolve_damage(damage: int, bonus_damage: int = 0, bonus_cap: int = -1) -> int:
 	var resolved: int = super.resolve_damage(damage, bonus_damage, bonus_cap) # 主伤与附伤共用植物单次上限。
+	if combat_fragile and not _bypass_damage_block and resolved > 0:
+		return maxi(resolved, get_all_hp()) # 原生护甲吸收、生命路由和死亡信号照常完成。
 	if _bypass_damage_block or max_single_hit_fraction <= 0.0:
 		return resolved
 	if crush_health_fraction > 0.0:
@@ -230,3 +311,20 @@ func _update_armor_label() -> void:
 	if is_instance_valid(_armor_label):
 		_armor_label.visible = bonus_armor > 0
 		_armor_label.text = "护甲 %d" % bonus_armor
+
+## [param damage] 原生结算结果；[param scope] 实际范围伤害归因。强制损血和单体伤害不受保护伞影响。
+func resolve_scoped_damage(damage: int,scope: CombatHitScope) -> int:
+	if _bypass_damage_block:
+		return damage
+	var resolved:int=damage # 保留已有范围承伤和无归因的普通伤害。
+	if scope!=null and (scope.plant_impact==CombatHitScope.PlantImpact.EXPLOSION or (scope.hit_tags&CombatHitScope.HitTag.AREA)!=0):
+		resolved=roundi(damage*(1.0-clampf(area_damage_reduction,0.0,1.0))*area_damage_taken_factor)
+	if non_crush_hit_cap_fraction>0.0 and (scope==null or (scope.plant_impact!=CombatHitScope.PlantImpact.CRUSH and (scope.hit_tags&CombatHitScope.HitTag.PLANT_INSTANT_LETHAL)==0)):
+		# 最大生命的2%使用向下取整，不能在后续范围倍率中再次超出上限。
+		resolved=mini(resolved,maxi(1,floori(float(max_hp)*non_crush_hit_cap_fraction)))
+	if scoped_crush_cap_fraction>0.0 and scope!=null and scope.plant_impact==CombatHitScope.PlantImpact.CRUSH:
+		resolved=mini(resolved,maxi(1,floori(max_hp*scoped_crush_cap_fraction)))
+	if shell_hit_cap_fraction>0.0:
+		var fraction: float=crush_health_fraction if scope!=null and scope.plant_impact==CombatHitScope.PlantImpact.CRUSH else shell_hit_cap_fraction
+		resolved=mini(resolved,maxi(1,floori(max_hp*fraction)))
+	return resolved

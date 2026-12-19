@@ -270,21 +270,6 @@ tracks/19/keys = {
 "update": 0,
 "values": [null, null, ExtResource("13_dkjuv"), ExtResource("13_dkjuv"), ExtResource("19_6f6l5"), ExtResource("19_6f6l5"), ExtResource("13_dkjuv"), null]
 }
-tracks/20/type = "method"
-tracks/20/imported = false
-tracks/20/enabled = true
-tracks/20/path = NodePath("AttackComponent")
-tracks/20/interp = 1
-tracks/20/loop_wrap = true
-tracks/20/keys = {
-"times": PackedFloat32Array(0.916667),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"_shoot_bullet"
-}]
-}
-
 [sub_resource type="Animation" id="Animation_6f6l5"]
 resource_name = "Head_Idle"
 length = 2.0
@@ -1194,16 +1179,13 @@ is_enable_default = null
 [node name="BlinkComponent" parent="." index="5"]
 all_blink_body_change = Array[ExtResource("17_rgmag")]([SubResource("Resource_rdoq1")])
 
-[node name="GardenComponent" parent="." index="6"]
+[node name="HurtBoxComponent" parent="." index="6" unique_id=35856933]
 is_enable_default = null
 
-[node name="HurtBoxComponent" parent="." index="7" unique_id=35856933]
-is_enable_default = null
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8" unique_id=964162062]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7" unique_id=964162062]
 libraries/ = SubResource("AnimationLibrary_q6tdq")
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9" unique_id=53398749]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8" unique_id=53398749]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_ul06u")
 advance_expression_base_node = NodePath("..")
@@ -1215,8 +1197,11 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 3.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10" unique_id=408193386 node_paths=PackedStringArray("markers_2d_bullet")]
+[node name="AttackComponent" type="Node2D" parent="." index="9" unique_id=408193386 node_paths=PackedStringArray("markers_2d_bullet")]
 script = ExtResource("17_rdoq1")
+align_dynamic_lane_shots = true
+simulation_release_times = PackedFloat32Array(0.916667)
+simulation_release_duration = 2
 markers_2d_bullet = [NodePath("../Body/BodyCorrect/Anim_stem/stem_correct/Marker2DBullet")]
 
 [node name="BulletAttackCdTimer" type="Timer" parent="AttackComponent" index="0" unique_id=524750138]
@@ -1224,6 +1209,7 @@ script = ExtResource("speed_timer")
 
 [node name="DetectComponent" type="Node2D" parent="AttackComponent" index="1" unique_id=1077907324]
 script = ExtResource("17_ul06u")
+active_scope = 1
 
 [node name="Area2D" type="Area2D" parent="AttackComponent/DetectComponent" index="0" unique_id=1095046273]
 position = Vector2(0, -25)

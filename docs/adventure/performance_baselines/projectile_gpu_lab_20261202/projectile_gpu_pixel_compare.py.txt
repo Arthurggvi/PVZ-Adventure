@@ -1,0 +1,19 @@
+from pathlib import Path
+from PIL import Image
+import json,numpy as np
+root=Path(r"D:\Dev\PvZ\_review\projectile_gpu_runs_20261202\pose_pixels01")
+out=[]
+for a in sorted(root.rglob("pose_a_*.png")):
+ b=a.with_name(a.name.replace("pose_a","pose_b")); assert b.exists()
+ x=np.array(Image.open(a).convert("RGBA"),dtype=np.int32)
+ y=np.array(Image.open(b).convert("RGBA"),dtype=np.int32)
+ # Compare premultiplied color, ignore RGB in completely transparent pixels.
+ xx=x.copy();yy=y.copy()
+ xx[:,:,:3]=(xx[:,:,:3]*xx[:,:,3:4]+127)//255
+ yy[:,:,:3]=(yy[:,:,:3]*yy[:,:,3:4]+127)//255
+ diff=np.abs(xx-yy)
+ mask=(x[:,:,3]>0)|(y[:,:,3]>0)
+ row={"pair":a.stem,"native_nonzero":int((x[:,:,3]>0).sum()),"gpu_nonzero":int((y[:,:,3]>0).sum()),"max":int(diff.max()),"mean":float(diff[mask].mean()) if mask.any() else 0.,"pixels_gt8":int((diff.max(axis=2)>8).sum()),"union":int(mask.sum())}
+ out.append(row)
+print("PIXELS",json.dumps(out))
+(root/"pixel_comparison.json").write_text(json.dumps(out,indent=2),"utf-8")

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/sky_duke/sky_duke_encounter_rules.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+phase_two_crash_interval = 2.0
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.sky_duke.encounter"
+boss_type = 7
+timing = 5
+max_health_override = 230000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 1
+summon_rule = 2
+wait_for_death_presentation = true
+summon_while_paused = 1
+summon_end = 1
+summon_interval_seconds = 10.0
+summon_count = 3
+phase_two_summon_count = 4
+max_alive_periodic_summons = 12
+summon_zombie_weights = Dictionary[int, int]({
+34: 50,
+39: 5,
+40: 15,
+41: 10,
+42: 20
+})
+summon_tier_weights = Dictionary[StringName, int]({&"elite": 1})
+extra_summon_every = 1
+extra_summon_type = 38
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "sky_duke"
+revision = "1"
+title = "苍穹公爵"
+description = "花园飞艇 · 噩梦 · 23 万生命\n援军均为三阶。每批固定派出 1 架仲裁者，战斗机频繁出现，运输舰也会随援军进场。\n进入二阶段后，每 2 秒派出 1 架自毁战斗机，随机俯冲打击。"
+stage_number = 105
+phase_kind = 2
+encounter = SubResource("TrialEncounter")

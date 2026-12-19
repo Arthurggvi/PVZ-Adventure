@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="280" viewBox="0 0 620 280">
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff1be"/><stop offset=".31" stop-color="#ca854f"/><stop offset=".69" stop-color="#f1c081"/><stop offset="1" stop-color="#954c35"/></linearGradient>
+    <radialGradient id="v"><stop stop-color="#411433"/><stop offset=".79" stop-color="#290d25"/><stop offset="1" stop-color="#170f20"/></radialGradient>
+    <linearGradient id="r" x2="0" y2="1"><stop stop-color="#a31a48"/><stop offset="1" stop-color="#4e152b"/></linearGradient>
+  </defs>
+  <path d="M37 5H583Q583 31 614 31V113C586 113 586 167 614 167V249Q583 249 583 275H37Q37 249 6 249V167C34 167 34 113 6 113V31Q37 31 37 5Z" fill="url(#v)" stroke="#140818" stroke-width="9"/>
+  <path d="M37 5H583Q583 31 614 31V113C586 113 586 167 614 167V249Q583 249 583 275H37Q37 249 6 249V167C34 167 34 113 6 113V31Q37 31 37 5Z" fill="none" stroke="url(#g)" stroke-width="4"/>
+  <path d="M45 13H575Q575 39 606 39V105C578 105 578 175 606 175V241Q575 241 575 267H45Q45 241 14 241V175C42 175 42 105 14 105V39Q45 39 45 13Z" fill="none" stroke="#bf8355" stroke-width="1"/>
+  <path d="M42 59H179L190 51H237M578 59H441L430 51H383M42 63H179L190 71H237M578 63H441L430 71H383" stroke="#c17754" fill="none"/>
+  <path d="M38 61L45 58L52 61L45 64ZM568 61L575 58L582 61L575 64ZM201 61L218 54L235 61L218 68ZM385 61L402 54L419 61L402 68Z" fill="#efc388"/>
+  <path d="M52 89L72 28H126L132 43H193L179 59H73ZM568 89L548 28H494L488 43H427L441 59H547Z" fill="url(#r)"/>
+  <path d="M82 33L89 43L82 55L75 43ZM96 33L103 43L96 55L89 43ZM110 33L117 43L110 55L103 43ZM538 33L545 43L538 55L531 43ZM524 33L531 43L524 55L517 43ZM510 33L517 43L510 55L503 43Z" fill="url(#g)"/>
+  <path d="M51 99V191L68 208V228M569 99V191L552 208V228M60 103V186L86 212M560 103V186L534 212" stroke="#aa6449" fill="none"/>
+  <path d="M63 184H557" stroke="#97644e" stroke-dasharray="3 5"/>
+  <path d="M292 232L310 222L328 232L310 242Z" fill="url(#g)"/>
+  <path d="M310 198L316 231L310 262L304 232Z" fill="#eabc78"/>
+  <path d="M310 217L316 232L310 247L304 232Z" fill="#a11843"/>
+  <path d="M288 13L310 32L332 13L310 7Z" fill="#2b0f25" stroke="#d19961"/>
+  <path d="M310 0L314 12L323 15L314 18L310 29L306 18L297 15L306 12Z" fill="#fff3ce"/>
+</svg>

@@ -1,0 +1,18 @@
+[gd_resource type="AudioStreamSynchronized" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/impact_1_1.ogg" id="1_1"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/impact_1_2.ogg" id="1_2"]
+[ext_resource type="AudioStream" path="res://assets/adventure/plants/dandelion/audio/impact_2_1.ogg" id="2_1"]
+
+[sub_resource type="AudioStreamRandomizer" id="Layer1"]
+playback_mode = 0
+streams_count = 2
+stream_0/stream = ExtResource("1_1")
+stream_1/stream = ExtResource("1_2")
+
+[resource]
+stream_count = 2
+stream_0/stream = SubResource("Layer1")
+stream_0/volume = 0.0
+stream_1/stream = ExtResource("2_1")
+stream_1/volume = -3.0

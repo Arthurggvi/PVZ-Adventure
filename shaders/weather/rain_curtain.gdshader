@@ -43,13 +43,15 @@ float rain_streak(vec2 pixel, vec2 seed_offset, float speed_factor) {
     return enabled * line_x * line_y * taper;
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
     vec2 px = UV * canvas_size;
     // 第二次独立取样错开雨线，提高暴雨密度但每层仍仅两次低成本哈希。
     float streaks = rain_streak(px, vec2(0.0), 1.0);
     streaks = max(streaks, rain_streak(px, vec2(0.47, 0.29), 0.87) * 0.72);
     float alpha = clamp(streaks * layer_opacity * pow(intensity, 0.88), 0.0, 0.72);
-    vec3 light = has_light_field ? texture(light_field, SCREEN_UV).rgb : vec3(0.0);
+    vec3 light = has_light_field ? texture(light_field, game_uv(SCREEN_UV)).rgb : vec3(0.0);
     vec3 rain_lit = clamp(rain_color.rgb * (0.84 + dot(light, vec3(0.2, 0.65, 0.15)) * 0.19)
         + light * light_response * 0.44, vec3(0.0), vec3(1.0));
     COLOR = vec4(rain_lit, alpha);

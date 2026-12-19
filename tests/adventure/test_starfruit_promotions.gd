@@ -153,13 +153,13 @@ func _combat() -> void:
 	var plant: Plant030StarFruit = plant_at(Vector2i(4, 3), [1, 2, 4]) # 瞄准、恒星及彗星均在同一株。
 	if plant == null:
 		return
-	check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.4),
-		"stellar and comet each grant 20% rate")
+	check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.2),
+		"stellar and comet each grant 10% rate")
 	plant.attack_component._shoot_bullet()
 	var volley: Array[Bullet008Star] = projectiles() # 发射动画回调同步产生15个弹体。
 	if check(volley.size() == 15, "one regular event fires five golden, five violet and five blue stars"):
 		var target: Zombie000Base = spawn(Vector2i(0, 7)) # 紫蓝命中走真实攻击与状态门面。
-		var before: float = target.global_position.x # 轻微击退向右。
+		var before: float = target.global_position.x # 紫星保留眩晕，命中不得再改变脚点。
 		for index: int in range(0, 15, 3): # 同步出手的三色弹按三个一组。
 			var gap: Vector2 = (volley[index].direction + volley[(index + 3) % 15].direction).normalized() # 原生方向夹角中线。
 			check(volley[index].kind == Bullet008Star.Kind.GOLD and volley[index + 1].kind == Bullet008Star.Kind.VIOLET \
@@ -167,7 +167,7 @@ func _combat() -> void:
 				and volley[index + 2].direction.is_equal_approx(volley[index].direction), "synchronized directions %d" % index)
 		volley[1].attack_once(target)
 		var timer: Timer = target.all_timer[Character000Base.E_TimerType.Stun] # 同一角色原有行动时钟。
-		check(timer != null and is_equal_approx(timer.time_left, 0.2) and target.global_position.x > before, "purple stuns for 0.2s and nudges")
+		check(timer != null and is_equal_approx(timer.time_left, 0.2) and is_equal_approx(target.global_position.x, before), "purple stuns for 0.2s without displacement")
 		volley[2].attack_once(target)
 		var charge := target.get_node_or_null(^"AdventureFreezeChargeEffect") as AdventureFreezeChargeEffect # 读取正式冻结值。
 		check(charge != null and charge._points == 2.0, "blue awards two freeze points")
@@ -181,12 +181,13 @@ func _combat() -> void:
 		var shot: RepeaterShotContext = RepeaterShotContext.from_plant(plant) # 保留卡牌增伤。
 		var guided: Bullet008Star = runtime.launch(shot, origin, Vector2.RIGHT, Bullet008Star.Trait.AIM, Bullet008Star.Kind.GOLD) # 真实物理飞行。
 		var base: Dictionary = AdventureResearchBattleEffects._stats(make_record([])) # 同星级无转职的基础成长。
-		check(guided.attack_value == roundi(20.0 * AdventurePromotionCatalog.resolve_stat(1.0, base.damage) + 4.0),
-			"aim receives the frozen attack growth and 20% damage")
-		await wait_frames(11)
-		check(is_instance_valid(guided) and guided._target == null and guided.direction == Vector2.RIGHT, "still straight before 0.2s")
-		await wait_frames(2)
-		check(is_instance_valid(guided) and guided._target == target and guided.direction.y > 0.0, "0.2s redirect skips nearer flying target")
+		check(guided.attack_value == roundi(20.0 * AdventurePromotionCatalog.resolve_stat(1.0, base.damage) * AdventurePromotionCatalog.StarFruitBooks.AIM_DAMAGE_MULTIPLIER),
+			"aim applies its damage tradeoff once after frozen star growth")
+		guided.speed = 60.0 # 延长测试弹在视口内的有效行程，保持真实移动。
+		await wait_frames(53)
+		check(is_instance_valid(guided) and guided._aim_left > 0.0 and guided.direction == Vector2.RIGHT, "still straight before 0.9s")
+		await wait_frames(3)
+		check(is_instance_valid(guided) and guided._aim_left < 0.0 and guided.direction.y > 0.0, "one 0.9s redirect skips nearer flying target")
 		target.retire_from_battle()
 		air.retire_from_battle()
 	plant.character_death_disappear()
@@ -202,8 +203,8 @@ func _lurk() -> void:
 		var front := car.get_node(^"AttackComponent/DetectComponent/Area2d/CollisionShape2D") as CollisionShape2D # 原生车头检测盒。
 		var hurt := plant.hurt_box_component.get_node(^"HurtBoxDetection") as Area2D # 地面敌人在此体积内查询。
 		var full: int = plant.hp_component.curr_hp # 与重叠前满血比较。
-		check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.2),
-			"lurk grants 20% rate")
+		check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.1),
+			"lurk grants 10% rate")
 		zombie.global_position += hurt.global_position - near.global_position
 		await wait_frames(30)
 		var detector := near.get_parent().get_parent() as DetectComponent # 读取真正的敌方索敌字段。
@@ -237,13 +238,13 @@ func _contact_and_refraction() -> void:
 	var star: Bullet008Star = runtime.launch(shot, point.global_position, Vector2.RIGHT,
 		plant._traits, Bullet008Star.Kind.GOLD) # 真实贯穿流光弹。
 	star.speed = 0.0
-	check(star.attack_value == shot.scaled_damage(20) and is_equal_approx(shot.damage_multiplier, full * 0.5),
-		"stream final half damage applies after pierce and refraction modifiers")
+	check(star.attack_value == shot.scaled_damage(20) and is_equal_approx(shot.damage_multiplier, full),
+		"stream preserves direct damage while limiting repeat contacts")
 	await wait_frames(10)
 	var warm: int = ticks.size() # 碰撞注册前有一帧原生物理传播。
 	await wait_frames(60)
-	check(warm > 0 and ticks.size() - warm == 30 and target.hp_component.curr_hp < raw \
-		and is_equal_approx(target.hp_component.degradation_fraction, 0.3), "actual overlapping projectile ticks exactly 30 Hz with 30% degradation")
+	check(warm == 2 and ticks.size() == 2 and target.hp_component.curr_hp == raw - star.attack_value - roundi(roundi(star.attack_value * 0.1) * 1.3) \
+		and is_equal_approx(target.hp_component.degradation_fraction, 0.3), "overlap has two bounded damage contacts with 30% degradation")
 	star.global_position += Vector2(0, -370)
 	await wait_frames(5)
 	var stopped: int = ticks.size() # 分离后不再被时钟重复采样。
@@ -273,8 +274,8 @@ func _celebrity() -> void:
 	var track := func(child: Node) -> void: # 记录每颗红星的真实发射物理帧。
 		if child is Bullet008Star and child.kind == Bullet008Star.Kind.RED:
 			red.append(Engine.get_physics_frames())
-	check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.8),
-		"lurk, stellar, comet and celebrity combine their independent 20% bonuses")
+	check(is_equal_approx(plant.influence_speed_factors[Character000Base.E_Influence_Speed_Factor.AdventurePromotionAttackRate], 1.4),
+		"lurk, stellar, comet and celebrity combine their independent 10% bonuses")
 	game.bullets.child_entered_tree.connect(track)
 	for index: int in range(3): # 只有第三次正常出手触发。
 		plant.attack_component._shoot_bullet()
@@ -283,9 +284,9 @@ func _celebrity() -> void:
 	var nearby: Array[int] = [] # 红星可能命中邻格，但落点600不扩散。
 	adjacent.hp_component.received_attack.connect(func(amount: int) -> void: nearby.append(amount))
 	await wait_frames(32)
-	check(not impacts.has(600) and red.is_empty(), "meteor telegraphs before landing")
+	check(not impacts.has(120) and red.is_empty(), "meteor telegraphs before landing")
 	await wait_frames(7)
-	check(impacts.count(600) == 2 and not nearby.has(600) and red.size() == 12, "one 600-damage landing and first red ring")
+	check(impacts.count(120) == 2 and not nearby.has(120) and red.size() == 12, "one 120-damage landing and first red ring")
 	await wait_frames(11)
 	check(red.size() == 24 and red[-1] - red[0] >= 8, "second twelve-star ring launches distinctly")
 	var red_stars: Array[Bullet008Star] = projectiles().filter(func(child: Bullet008Star) -> bool: return child.kind == Bullet008Star.Kind.RED) # 取一颗尚未命中的红星校对状态门面。
@@ -366,7 +367,7 @@ func _projectile_exits() -> void:
 	var single: Bullet008Star = runtime.launch(shot, point - Vector2(52, 0), Vector2.RIGHT, 0, Bullet008Star.Kind.BLUE) # 真正命中一次。
 	await wait_frames(13)
 	var fragments: Array = _exit_sparks(visual, StarVisual.Effect.EXIT_HIT) # 命中亮片必须在弹回收后仍存在。
-	check(not is_instance_valid(single) and fragments.size() == 1 and target.hp_component.curr_hp == before - shot.scaled_damage(20),
+	check(not is_instance_valid(single) and fragments.size() == 1 and target.hp_component.curr_hp == before - shot.scaled_damage(6),
 		"terminal hit emits one independent effect and applies one hit")
 	target.retire_from_battle()
 	var wall: Slope = make_exit_wall(point) # 实体坡段走原子弹世界层。

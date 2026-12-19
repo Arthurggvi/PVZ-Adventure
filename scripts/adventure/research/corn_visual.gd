@@ -26,10 +26,10 @@ class Flight:
 	var start: Vector2
 	## 原瞄准点，目标离场后落向此处。
 	var aim: Vector2
-	## 锁定场地，首雨之前允许跟随有效敌人。
-	var cell: PlantCell
-	## 真目标用来跟随弧线，不保存伤害状态。
-	var target: Character000Base
+	## 锁定地块的实例 ID，0 表示没有落点。
+	var cell_id: int
+	## 当前弹道追踪的敌人实例 ID，释放后退回瞄准快照。
+	var target_id: int
 	## 地面预警锚点。
 	var foot: Vector2
 	## 含同轮出手间隔的游戏时钟，负数等待发射。
@@ -40,6 +40,15 @@ class Flight:
 	var serial: int
 	## 攻击真正落到格子后固定位置，保持六次雨点的中心一致。
 	var landed: bool = false
+
+	## 返回当前可用于弹道追踪的受击者，退场后用已保存的坐标。
+	func tracking_target() -> Character000Base:
+		var target := instance_from_id(target_id) as Character000Base # 每次绘制或更新只解析本次读取的对象。
+		if target == null or target.is_death or target.is_hypno or not target.is_inside_tree() \
+				or target.is_queued_for_deletion() or not is_instance_valid(target.hurt_box_component) \
+				or not target.hurt_box_component.can_be_hit():
+			return null
+		return target
 
 ## 短暂的入地、溅油、碎粒和炮弹爆破。
 class Burst:
@@ -76,10 +85,10 @@ func _ready() -> void:
 	_ellipse.resize(_unit_circle.size())
 	set_process(false)
 
-## [param kind] 从 [param origin] 飞往 [param aim]，用 [param cell] 与 [param foot] 标定预警。
-## [param target] 支持落雨前跟随。[param delay]、[param duration] 与 [param serial] 同步于投掷。
-func flight(kind: Kind, origin: Vector2, aim: Vector2, cell: PlantCell, foot: Vector2,
-		target: Character000Base, delay: float, duration: float, serial: int) -> Flight:
+## [param kind] 从 [param origin] 飞往 [param aim]，用 [param cell_id] 与 [param foot] 标定预警。
+## [param target_id] 支持落雨前跟随。[param delay]、[param duration] 与 [param serial] 同步于投掷。
+func flight(kind: Kind, origin: Vector2, aim: Vector2, cell_id: int, foot: Vector2,
+		target_id: int, delay: float, duration: float, serial: int) -> Flight:
 	if _flights.size() >= FLIGHT_LIMIT:
 		if kind != Kind.COB:
 			return null
@@ -88,8 +97,8 @@ func flight(kind: Kind, origin: Vector2, aim: Vector2, cell: PlantCell, foot: Ve
 	item.kind = kind
 	item.start = origin
 	item.aim = aim
-	item.cell = cell
-	item.target = target
+	item.cell_id = cell_id
+	item.target_id = target_id
 	item.foot = foot
 	item.age = -delay
 	item.duration = duration
@@ -124,13 +133,11 @@ func _process(delta: float) -> void:
 		item.age += delta
 		if item.age >= item.duration + (RAIN_STEP * 5 + 0.03 if item.kind == Kind.RAID else 0.0):
 			_flights.remove_at(index)
-		elif not item.landed and item.age < item.duration and is_instance_valid(item.target) \
-				and is_instance_valid(item.target.hurt_box_component) and not item.target.is_death and not item.target.is_hypno:
-			var current: Vector2 = item.target.hurt_box_component.global_position # 只更新正在显示的有限弹幕。
-			if item.kind == Kind.RAID and item.target is Zombie000Base:
-				item.foot = item.target.global_position
-			elif item.kind == Kind.COB and absf(item.aim.x - current.x) <= 200.0 and item.target is Zombie000Base:
-				item.foot = item.target.global_position
+		elif not item.landed and item.age < item.duration and (item.kind == Kind.RAID or item.kind == Kind.COB):
+			var target := item.tracking_target() as Zombie000Base # 只有普通僵尸的真实脚点用于更新落地预警。
+			if target != null and (item.kind == Kind.RAID \
+					or absf(item.aim.x - target.hurt_box_component.global_position.x) <= 200.0):
+				item.foot = target.global_position
 	for index: int in range(_bursts.size() - 1, -1, -1): # 爆炸碎片不会成为独立节点。
 		_bursts[index].age += delta
 		if _bursts[index].age >= _bursts[index].duration:
@@ -156,9 +163,9 @@ func _draw_arc_flight(item: Flight) -> void:
 	var t: float = clampf(item.age / item.duration, 0.0, 1.0) # 实际出手至着地的相位。
 	var start: Vector2 = to_local(item.start) # 表现附在战场坐标上。
 	var aim: Vector2 = item.aim # 原生射界内才跟着仍可命中的受击点移动。
-	if is_instance_valid(item.target) and is_instance_valid(item.target.hurt_box_component) \
-			and not item.target.is_death and not item.target.is_hypno:
-		var current: Vector2 = item.target.hurt_box_component.global_position # 不累计追踪上限的误差。
+	var target: Character000Base = item.tracking_target() # 退出战场后沿起手时的弧线落下。
+	if target != null:
+		var current: Vector2 = target.hurt_box_component.global_position # 不累计追踪上限的误差。
 		if absf(item.aim.x - current.x) <= 200.0:
 			aim = current
 	var end: Vector2 = to_local(aim + Vector2(0, -18)) # 真实受击锚点。
@@ -174,11 +181,12 @@ func _draw_arc_flight(item: Flight) -> void:
 func _draw_raid(item: Flight, sky: float) -> void:
 	if item.age < 0.38:
 		_draw_rise(item, sky, false)
-	if not is_instance_valid(item.cell) or item.age < 0.17:
+	if item.age < 0.17:
 		return
-	var center: Vector2 = to_local(item.foot) # 在首雨时从动态脚点转换为固定锁定方向。
-	if item.landed and is_instance_valid(item.cell):
-		center = to_local(item.cell.get_spawn_global_position())
+	var cell := instance_from_id(item.cell_id) as PlantCell # 格子可随动态平台移动或被销毁。
+	if cell == null or not cell.is_inside_tree() or cell.is_queued_for_deletion():
+		return
+	var center: Vector2 = to_local(cell.get_spawn_global_position() if item.landed else item.foot) # 首雨后只跟随已确认的格子。
 	var color := Color(1.0, 0.78, 0.25) # 粒弹金黄和炮弹橙红容易辨别。
 	var ramp: float = clampf((item.age - 0.17) / 0.16, 0.0, 1.0) # 先显露预警，再连续响六次。
 	_marker(center, Vector2(40, 18), color, ramp * 0.77, item.age)

@@ -287,7 +287,6 @@ debug_color = Color(0.974132, 0, 0.429002, 0.42)
 [node name="DropItemComponent" type="Node2D" parent="." index="9" unique_id=1365242882]
 unique_name_in_owner = true
 script = ExtResource("12_ewfmg")
-can_drop_x_range = null
 drop_coin_rate = null
 drop_coin_silver_glod_diamond_rate = null
 is_enable_default = null

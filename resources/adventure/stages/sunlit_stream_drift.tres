@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="StageDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_definition.gd" id="Stage"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_phase_definition.gd" id="Phase"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/environments/sunlit_stream.tres" id="Stream"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/sunlit_stream_normal.tres" id="normalWaves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/sunlit_stream/normal.tres" id="normalBanks"]
+[ext_resource type="Resource" path="res://resources/adventure/stages/waves/sunlit_stream_nightmare.tres" id="nightmareWaves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/sunlit_stream/nightmare.tres" id="nightmareBanks"]
+
+[sub_resource type="Resource" id="normal"]
+script = ExtResource("Phase")
+phase_id = &"sunlit_stream.drift.normal"
+kind = 1
+battle_music_path = "res://resources/adventure/audio/sunlit_stream_normal.ogg"
+wave_profile = ExtResource("normalWaves")
+drop_table = ExtResource("normalBanks")
+
+[sub_resource type="Resource" id="nightmare"]
+script = ExtResource("Phase")
+phase_id = &"sunlit_stream.drift.nightmare"
+kind = 2
+battle_music_path = "res://resources/adventure/audio/sunlit_stream_nightmare.ogg"
+wave_profile = ExtResource("nightmareWaves")
+drop_table = ExtResource("nightmareBanks")
+
+[resource]
+script = ExtResource("Stage")
+stage_id = &"sunlit_stream.drift"
+battle_scene = "res://scenes/adventure/sunlit_stream_battle.tscn"
+return_scene = "res://scenes/main/01StartMenuCoastal.tscn"
+environment = ExtResource("Stream")
+max_selected_cards = 8
+nightmare_key_id = &"sunlit_stream.drift.nightmare_key"
+nightmare_key_count = 1
+nightmare_key_use = 1
+phases = Array[ExtResource("Phase")]([SubResource("normal"), SubResource("nightmare")])

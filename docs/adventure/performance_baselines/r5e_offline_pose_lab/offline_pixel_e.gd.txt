@@ -1,0 +1,132 @@
+## 磁盘配方回读等价：独立实际演员、原生采样和真正 GPU 截图。
+extends Node
+const Battle=preload("res://tools/performance/r5_proxy_lab/battle_fixture.gd")
+const Fixture=preload("res://tools/performance/r5_proxy_lab/visual_fixture.gd")
+const Compiler=preload("res://tools/performance/r5_proxy_lab/pose_compiler.gd")
+const Catalog=preload("res://tools/performance/r5_proxy_lab/offline_catalog_e.gd")
+const Signature=preload("res://tools/performance/r5_proxy_lab/appearance_signature.gd")
+const Phase=preload("res://tools/performance/r5_proxy_lab/phase_e.gd")
+var _battle:=Battle.new()
+var _fixture:=Fixture.new()
+var _compiler:=Compiler.new()
+var _catalog:=Catalog.new()
+var _signature:=Signature.new()
+var _phase:=Phase.new()
+var _left: SubViewport
+var _right: SubViewport
+var _rows: Array[Dictionary]=[]
+
+func _ready() -> void:
+	get_tree().current_scene=null
+	_run.call_deferred()
+
+func _view() -> SubViewport:
+	var view:=SubViewport.new()
+	view.size=Vector2i(256,256)
+	view.transparent_bg=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	view.canvas_item_default_texture_filter=Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(view)
+	return view
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5e-pixels"))
+	Global.save_service.stop_autosave()
+	Global.config_service.display_zombie_HP_label=false
+	assert(_catalog.open())
+	var args: PackedStringArray=OS.get_cmdline_user_args()
+	assert(args.size()==1)
+	seed(20261203)
+	var game: MainGameManager=await _battle.begin(get_tree())
+	var actors: Array[Zombie000Base]=[]
+	for i: int in 150:
+		var actor: Zombie000Base=_battle.spawn(game,Phase.SPECIES[i%6],&"tier5",i%5)
+		actor.global_position.x=800.0+float((i*19)%160)
+		actors.append(actor)
+		if i%6==5:await get_tree().process_frame
+	await _battle.wait_frames(get_tree(),75)
+	get_tree().paused=true
+	_left=_view();_right=_view()
+	var seen: Dictionary={}
+	var checked_libraries: Dictionary={}
+	var misses: Dictionary={}
+	for actor: Zombie000Base in actors:
+		var species: int=int(actor.zombie_type)
+		var sig: Dictionary=_signature.identify(actor)
+		var entry: Dictionary=_catalog.entries.get(sig.get("key",""),{})
+		if entry.is_empty():
+			misses[species]=int(misses.get(species,0))+1
+			continue
+		if entry.recipes.is_empty() or seen.has(sig.key):continue
+		seen[sig.key]=true
+		var source: AnimationLibrary=actor.get_node("AnimationPlayer").get_animation_library(&"")
+		if not checked_libraries.has(source.get_instance_id()):
+			var expected: AnimationLibrary=_phase.logic_library(source).library
+			assert(_compare_library(expected,_catalog.libraries[species]),"logic library "+str(species))
+			checked_libraries[source.get_instance_id()]=true
+		for clip: StringName in entry.recipes:
+			var recipe: Dictionary=entry.recipes[clip].duplicate()
+			recipe["texture"]=sig.texture
+			await _case(actor,clip,recipe,sig.key)
+	var f: FileAccess=FileAccess.open(args[0],FileAccess.WRITE)
+	assert(f!=null)
+	f.store_string(JSON.stringify({"rows":_rows,"variants":seen.size(),"library_count":checked_libraries.size(),"misses":misses}));f.close()
+	_catalog.entries.clear();_catalog.libraries.clear()
+	actors.clear()
+	get_tree().current_scene=null
+	game.queue_free()
+	get_tree().paused=false
+	await _battle.wait_frames(get_tree(),60)
+	print("R5E_PIXELS_COMPLETE recipes=",_rows.size()," variants=",seen.size())
+	get_tree().quit(0)
+
+## 所有留在CPU的动画轨道仍由原版插值、时序与方法参数决定。
+func _compare_library(a: AnimationLibrary,b: AnimationLibrary) -> bool:
+	if a.get_animation_list()!=b.get_animation_list():return false
+	for name: StringName in a.get_animation_list():
+		var x: Animation=a.get_animation(name)
+		var y: Animation=b.get_animation(name)
+		if x.length!=y.length or x.loop_mode!=y.loop_mode or x.get_track_count()!=y.get_track_count():return false
+		for i: int in x.get_track_count():
+			if x.track_get_type(i)!=y.track_get_type(i) or x.track_get_path(i)!=y.track_get_path(i) \
+					or x.track_get_interpolation_type(i)!=y.track_get_interpolation_type(i) or x.track_is_enabled(i)!=y.track_is_enabled(i) \
+					or x.track_get_interpolation_loop_wrap(i)!=y.track_get_interpolation_loop_wrap(i) or x.track_get_key_count(i)!=y.track_get_key_count(i):
+				return false
+			if x.track_get_type(i)==Animation.TYPE_VALUE and x.value_track_get_update_mode(i)!=y.value_track_get_update_mode(i):return false
+			for k: int in x.track_get_key_count(i):
+				if x.track_get_key_time(i,k)!=y.track_get_key_time(i,k) or x.track_get_key_transition(i,k)!=y.track_get_key_transition(i,k) or x.track_get_key_value(i,k)!=y.track_get_key_value(i,k):
+					return false
+	return true
+
+func _case(actor: Zombie000Base,clip: StringName,recipe: Dictionary,key: String) -> void:
+	var reference: Node2D=_fixture.from_actor(actor)
+	_left.add_child(reference)
+	var body: Node2D=reference.get_node("Body")
+	body.transform=Transform2D.IDENTITY;body.modulate=Color.WHITE
+	var proxy: MultiMeshInstance2D=_compiler.proxy(recipe)
+	_right.add_child(proxy)
+	var worst: int=0;var over8: int=0;var different: int=0
+	for i: int in 8:
+		reference.position=Vector2(128,180);proxy.position=reference.position
+		reference.scale=Vector2.ONE if i<4 else Vector2(-1.25,1.25)
+		proxy.scale=reference.scale
+		reference.modulate=Color.WHITE if i<4 else Color(0.8,0.75,0.95,0.83)
+		proxy.modulate=reference.modulate
+		var phase: float=recipe.length*fposmod(float(i)*0.61803398875+0.00017,1.0)
+		if i==7:phase=recipe.length-0.00017
+		_fixture.seek(reference,clip,phase)
+		_compiler.seek(proxy,phase)
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var a: Image=_left.get_texture().get_image()
+		var b: Image=_right.get_texture().get_image()
+		a.convert(Image.FORMAT_RGBA8);b.convert(Image.FORMAT_RGBA8)
+		var x: PackedByteArray=a.get_data();var y: PackedByteArray=b.get_data()
+		for j: int in range(0,x.size(),4):
+			if x[j+3]==0 and y[j+3]==0:continue
+			var err: int=0
+			for c: int in 4:err=maxi(err,absi(int(x[j+c])-int(y[j+c])))
+			worst=maxi(worst,err);over8+=int(err>8);different+=int(err>0)
+	_rows.append({"species":int(actor.zombie_type),"key":key,"clip":str(clip),"frames":8,"max":worst,"over8":over8,"different":different})
+	print("R5E_PIXEL ",int(actor.zombie_type)," ",clip," max=",worst," over8=",over8)
+	reference.free();proxy.free()

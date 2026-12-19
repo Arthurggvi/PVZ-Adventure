@@ -1,0 +1,294 @@
+[gd_resource type="Resource" script_class="RiftProgressionRules" load_steps=54 format=3]
+
+[ext_resource type="Script" path="res://scripts/rift/run/rift_progression_rules.gd" id="rules"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_progression_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_difficulty_profile.gd" id="difficulty"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_growth_profile.gd" id="growth"]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_progression_band.gd" id="band"]
+[ext_resource type="Script" path="res://scripts/rift/build/rift_loot_profile.gd" id="loot"]
+[ext_resource type="Script" path="res://scripts/rift/build/rift_book_loot_profile.gd" id="books"]
+
+[sub_resource type="Resource" id="Difficulty"]
+script = ExtResource("difficulty")
+body_factor = 1.0
+armor_factor = 1.0
+boss_factor = 1.0
+spawn_time_factor = 1.0
+
+[sub_resource type="Resource" id="NormalGrowth"]
+script = ExtResource("growth")
+clear_sun = 100
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","count":1,"chance_bp":2000},{"op":"draw_catalog_books","count":1,"chance_bp":2000}])
+
+[sub_resource type="Resource" id="EliteGrowth"]
+script = ExtResource("growth")
+clear_sun = 140
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","count":1,"chance_bp":6000},{"op":"draw_catalog_books","count":1,"chance_bp":6000}])
+
+[sub_resource type="Resource" id="Loot1"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([80,20,0,0])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {"base:starfruit":0,"base:jalapeno":0,"base:gatling":0,"base:threepeater":0,"base:split_pea":0,"base:fume":0,"base:scaredy":0,"base:corn_pult":0,"base:melon_pult":0,"base:cattail":0,"base:bloomerang":0,"base:chomper":0,"base:spikerock":0,"base:garlic":0,"base:magnet":0,"base:umbrella":0,"base:torch":0,"base:plantern":0,"base:sunshroom":0,"base:cherry":0,"base:ice":0,"base:doom":0,"base:squash":0,"base:hypno":0,"projectile:star":0,"projectile:spore":0,"projectile:butter":0,"projectile:melon":0,"projectile:winter_melon":0,"projectile:electric":0,"projectile:slime":0,"projectile:parasite":0,"projectile:sunder":0,"projectile:seed":0,"projectile:leech":0,"projectile:shock":0}
+
+[sub_resource type="Resource" id="Books1"]
+script = ExtResource("books")
+rarity_weights = Array[int]([950,50,0,0])
+quality_weights = Array[int]([100,20,0,0])
+
+[sub_resource type="Resource" id="Profile1"]
+script = ExtResource("profile")
+loot = SubResource("Loot1")
+books = SubResource("Books1")
+difficulty = SubResource("Difficulty")
+growth = SubResource("NormalGrowth")
+
+[sub_resource type="Resource" id="Loot2"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([65,27,7,1])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {"base:jalapeno":0,"base:gatling":0,"base:chomper":0,"base:spikerock":0,"base:cherry":0,"base:ice":0,"base:doom":0,"base:squash":0,"base:hypno":0}
+
+[sub_resource type="Resource" id="Books2"]
+script = ExtResource("books")
+rarity_weights = Array[int]([920,75,4,1])
+quality_weights = Array[int]([100,30,2,0])
+
+[sub_resource type="Resource" id="Profile2"]
+script = ExtResource("profile")
+loot = SubResource("Loot2")
+books = SubResource("Books2")
+
+[sub_resource type="Resource" id="Band2"]
+script = ExtResource("band")
+priority = 2
+first_floor = 2
+source = "any"
+profile = SubResource("Profile2")
+
+[sub_resource type="Resource" id="Loot3"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([65,27,7,1])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {"base:chomper":0,"base:doom":0,"base:hypno":0}
+
+[sub_resource type="Resource" id="Books3"]
+script = ExtResource("books")
+rarity_weights = Array[int]([820,160,18,2])
+quality_weights = Array[int]([100,45,12,2])
+
+[sub_resource type="Resource" id="Profile3"]
+script = ExtResource("profile")
+loot = SubResource("Loot3")
+books = SubResource("Books3")
+
+[sub_resource type="Resource" id="Band3"]
+script = ExtResource("band")
+priority = 3
+first_floor = 3
+source = "any"
+profile = SubResource("Profile3")
+
+[sub_resource type="Resource" id="Loot4"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([60,27,10,3])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {}
+
+[sub_resource type="Resource" id="Books4"]
+script = ExtResource("books")
+rarity_weights = Array[int]([680,250,60,10])
+quality_weights = Array[int]([100,65,25,8])
+
+[sub_resource type="Resource" id="Profile4"]
+script = ExtResource("profile")
+loot = SubResource("Loot4")
+books = SubResource("Books4")
+
+[sub_resource type="Resource" id="Band4"]
+script = ExtResource("band")
+priority = 4
+first_floor = 4
+source = "any"
+profile = SubResource("Profile4")
+
+[sub_resource type="Resource" id="Loot7"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([50,30,15,5])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {}
+
+[sub_resource type="Resource" id="Books7"]
+script = ExtResource("books")
+rarity_weights = Array[int]([500,320,150,30])
+quality_weights = Array[int]([100,80,50,20])
+
+[sub_resource type="Resource" id="Profile7"]
+script = ExtResource("profile")
+loot = SubResource("Loot7")
+books = SubResource("Books7")
+
+[sub_resource type="Resource" id="Band7"]
+script = ExtResource("band")
+priority = 7
+first_floor = 7
+source = "any"
+profile = SubResource("Profile7")
+
+[sub_resource type="Resource" id="Loot10"]
+script = ExtResource("loot")
+rarity_weights = Array[int]([40,30,22,8])
+kind_weights = Array[int]([1,1])
+slot_weights = Array[int]([1,1,1,1,1,1])
+affix_weights = Array[int]([1,1,1,1,1,1])
+strategy_weights = Array[int]([1,1,1])
+definition_weights = {}
+
+[sub_resource type="Resource" id="Books10"]
+script = ExtResource("books")
+rarity_weights = Array[int]([360,340,240,60])
+quality_weights = Array[int]([100,90,70,40])
+
+[sub_resource type="Resource" id="Profile10"]
+script = ExtResource("profile")
+loot = SubResource("Loot10")
+books = SubResource("Books10")
+
+[sub_resource type="Resource" id="Band10"]
+script = ExtResource("band")
+priority = 10
+first_floor = 10
+source = "any"
+profile = SubResource("Profile10")
+
+[sub_resource type="Resource" id="EliteProfile"]
+script = ExtResource("profile")
+growth = SubResource("EliteGrowth")
+
+[sub_resource type="Resource" id="EliteBand"]
+script = ExtResource("band")
+priority = 100
+source = "elite"
+profile = SubResource("EliteProfile")
+
+[sub_resource type="Resource" id="Books13"]
+script = ExtResource("books")
+rarity_weights = Array[int]([300,340,270,90])
+quality_weights = Array[int]([100,100,85,60])
+
+[sub_resource type="Resource" id="Profile13"]
+script = ExtResource("profile")
+books = SubResource("Books13")
+
+[sub_resource type="Resource" id="Band13"]
+script = ExtResource("band")
+priority = 13
+first_floor = 13
+source = "any"
+profile = SubResource("Profile13")
+
+[sub_resource type="Resource" id="Books16"]
+script = ExtResource("books")
+rarity_weights = Array[int]([250,350,280,120])
+quality_weights = Array[int]([100,100,100,80])
+
+[sub_resource type="Resource" id="Profile16"]
+script = ExtResource("profile")
+books = SubResource("Books16")
+
+[sub_resource type="Resource" id="Band16"]
+script = ExtResource("band")
+priority = 16
+first_floor = 16
+source = "any"
+profile = SubResource("Profile16")
+
+[sub_resource type="Resource" id="BossGrowth3"]
+script = ExtResource("growth")
+clear_sun = 200
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","kind":"base","count":1},{"op":"draw_cards","kind":"projectile","count":1},{"op":"draw_catalog_books","count":1},{"op":"draw_catalog_books","count":1,"rarity_weights":[0,90,9,1]}])
+
+[sub_resource type="Resource" id="BossProfile3"]
+script = ExtResource("profile")
+growth = SubResource("BossGrowth3")
+
+[sub_resource type="Resource" id="BossBand3"]
+script = ExtResource("band")
+priority = 104
+first_floor = 3
+source = "boss"
+profile = SubResource("BossProfile3")
+
+[sub_resource type="Resource" id="BossGrowth6"]
+script = ExtResource("growth")
+clear_sun = 200
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","kind":"base","count":1},{"op":"draw_cards","kind":"projectile","count":1},{"op":"draw_catalog_books","count":1},{"op":"draw_catalog_books","count":1,"rarity_weights":[0,80,17,3]}])
+
+[sub_resource type="Resource" id="BossProfile6"]
+script = ExtResource("profile")
+growth = SubResource("BossGrowth6")
+
+[sub_resource type="Resource" id="BossBand6"]
+script = ExtResource("band")
+priority = 107
+first_floor = 6
+source = "boss"
+profile = SubResource("BossProfile6")
+
+[sub_resource type="Resource" id="BossGrowth9"]
+script = ExtResource("growth")
+clear_sun = 200
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","kind":"base","count":1},{"op":"draw_cards","kind":"projectile","count":1},{"op":"draw_catalog_books","count":1},{"op":"draw_catalog_books","count":1,"rarity_weights":[0,68,25,7]}])
+
+[sub_resource type="Resource" id="BossProfile9"]
+script = ExtResource("profile")
+growth = SubResource("BossGrowth9")
+
+[sub_resource type="Resource" id="BossBand9"]
+script = ExtResource("band")
+priority = 110
+first_floor = 9
+source = "boss"
+profile = SubResource("BossProfile9")
+
+[sub_resource type="Resource" id="BossGrowth12"]
+script = ExtResource("growth")
+clear_sun = 200
+xp_factor = 1.0
+victory_rewards = Array[Dictionary]([{"op":"draw_cards","kind":"base","count":1},{"op":"draw_cards","kind":"projectile","count":1},{"op":"draw_catalog_books","count":1},{"op":"draw_catalog_books","count":1,"rarity_weights":[0,55,32,13]}])
+
+[sub_resource type="Resource" id="BossProfile12"]
+script = ExtResource("profile")
+growth = SubResource("BossGrowth12")
+
+[sub_resource type="Resource" id="BossBand12"]
+script = ExtResource("band")
+priority = 113
+first_floor = 12
+source = "boss"
+profile = SubResource("BossProfile12")
+
+[resource]
+script = ExtResource("rules")
+baseline = SubResource("Profile1")
+bands = Array[ExtResource("band")]([SubResource("Band2"), SubResource("Band3"), SubResource("Band4"), SubResource("Band7"), SubResource("Band10"), SubResource("EliteBand"), SubResource("Band13"), SubResource("Band16"), SubResource("BossBand3"), SubResource("BossBand6"), SubResource("BossBand9"), SubResource("BossBand12")])

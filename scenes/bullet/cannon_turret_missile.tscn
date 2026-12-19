@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_000_base.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/character/zombie/cannon_turret/cannon_turret_missile.gd" id="2_missile"]
@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/character/zombie/cannon_turret/cannon_turret_warning.gd" id="6_warning"]
 [ext_resource type="Script" path="res://scripts/character/components/charred_component/component_charred.gd" id="7_charred"]
 [ext_resource type="Texture2D" path="res://assets/adventure/zombies/cannon_turret/fx_smoke.png" id="8_smoke"]
-[ext_resource type="Texture2D" path="res://assets/adventure/zombies/cannon_turret/fx_flare.png" id="9_flare"]
+[ext_resource type="Shader" path="res://scripts/character/zombie/cannon_turret/cannon_turret_missile_flame.gdshader" id="9_flame"]
 
 [sub_resource type="RectangleShape2D" id="MissileDetection"]
 size = Vector2(34, 64)
@@ -17,16 +17,16 @@ size = Vector2(34, 64)
 size = Vector2(34, 66)
 
 [sub_resource type="Gradient" id="TrailColor"]
-offsets = PackedFloat32Array(0, 0.29, 0.69, 1)
-colors = PackedColorArray(0.93, 0.69, 0.42, 0.81, 0.52, 0.45, 0.39, 0.88, 0.36, 0.34, 0.32, 0.48, 0.29, 0.28, 0.27, 0)
+offsets = PackedFloat32Array(0, 0.18, 0.47, 0.76, 1)
+colors = PackedColorArray(0.74, 0.61, 0.48, 0.56, 0.47, 0.46, 0.46, 1, 0.51, 0.53, 0.55, 0.82, 0.62, 0.64, 0.68, 0.43, 0.68, 0.70, 0.74, 0)
 
 [sub_resource type="GradientTexture1D" id="TrailRamp"]
 gradient = SubResource("TrailColor")
 width = 64
 
 [sub_resource type="Curve" id="TrailExpansion"]
-_data = [Vector2(0, 0.28), 0.0, 0.0, 0, 0, Vector2(0.44, 0.74), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 3
+_data = [Vector2(0, 0.27), 0.0, 0.0, 0, 0, Vector2(0.18, 0.51), 0.0, 0.0, 0, 0, Vector2(0.60, 0.86), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
 
 [sub_resource type="CurveTexture" id="TrailGrowth"]
 width = 64
@@ -36,23 +36,66 @@ curve = SubResource("TrailExpansion")
 particle_flag_disable_z = true
 direction = Vector3(1, 0, 0)
 spread = 24.0
-gravity = Vector3(0, -9, 0)
-initial_velocity_min = 15.0
-initial_velocity_max = 41.0
-damping_min = 12.0
-damping_max = 22.0
+gravity = Vector3(0, -21, 0)
+initial_velocity_min = 68.0
+initial_velocity_max = 112.0
+damping_min = 47.0
+damping_max = 75.0
 angle_min = -180.0
 angle_max = 180.0
-angular_velocity_min = -25.0
-angular_velocity_max = 38.0
-scale_min = 0.17
-scale_max = 0.41
+angular_velocity_min = -100.0
+angular_velocity_max = 110.0
+scale_min = 0.46
+scale_max = 0.80
 scale_curve = SubResource("TrailGrowth")
 color_ramp = SubResource("TrailRamp")
-lifetime_randomness = 0.13
+lifetime_randomness = 0.18
+turbulence_enabled = true
+turbulence_noise_strength = 0.72
+turbulence_noise_speed = Vector3(0.38, -0.62, 0)
+turbulence_influence_min = 0.10
+turbulence_influence_max = 0.26
 
-[sub_resource type="CanvasItemMaterial" id="ThrustBlend"]
-blend_mode = 1
+[sub_resource type="Gradient" id="AfterburnShape"]
+offsets = PackedFloat32Array(0, 0.2, 0.48, 0.76, 1)
+colors = PackedColorArray(1, 0.98, 0.80, 1, 1, 0.77, 0.28, 0.96, 1, 0.46, 0.07, 0.68, 0.96, 0.24, 0.035, 0.22, 0.85, 0.13, 0.025, 0)
+
+[sub_resource type="GradientTexture2D" id="AfterburnTexture"]
+gradient = SubResource("AfterburnShape")
+width = 20
+height = 54
+fill = 1
+fill_from = Vector2(0.5, 0.46)
+fill_to = Vector2(1, 0.46)
+
+[sub_resource type="Gradient" id="AfterburnColor"]
+offsets = PackedFloat32Array(0, 0.22, 0.63, 1)
+colors = PackedColorArray(1, 1, 1, 0.86, 1, 0.91, 0.77, 0.94, 1, 0.59, 0.36, 0.55, 0.82, 0.32, 0.18, 0)
+
+[sub_resource type="GradientTexture1D" id="AfterburnRamp"]
+gradient = SubResource("AfterburnColor")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ExhaustAfterburn"]
+particle_flag_align_y = true
+particle_flag_disable_z = true
+direction = Vector3(1, 0, 0)
+spread = 14.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 115.0
+initial_velocity_max = 204.0
+damping_min = 40.0
+damping_max = 64.0
+scale_min = 0.36
+scale_max = 0.68
+color_ramp = SubResource("AfterburnRamp")
+lifetime_randomness = 0.18
+
+[sub_resource type="CanvasItemMaterial" id="ExhaustLight"]
+light_mode = 1
+
+[sub_resource type="ShaderMaterial" id="ThrustMaterial"]
+shader = ExtResource("9_flame")
 
 [node name="CannonTurretMissile" instance=ExtResource("1_base")]
 script = ExtResource("2_missile")
@@ -76,7 +119,7 @@ boundary_value_hp = Array[int]([0])
 
 [node name="HpComponent" parent="." index="4"]
 script = ExtResource("3_hp")
-max_hp = 4
+max_hp = 2
 
 [node name="CharredComponent" parent="." index="5"]
 script = ExtResource("7_charred")
@@ -114,29 +157,36 @@ monitorable = false
 
 [node name="GroundWarning" type="Node2D" parent="." index="11"]
 top_level = true
-z_index = 350
+z_index = 2
 z_as_relative = false
 script = ExtResource("6_warning")
 
 [node name="Exhaust" type="Node2D" parent="." index="12"]
-z_index = -1
+z_index = -2
 
 [node name="Smoke" type="GPUParticles2D" parent="Exhaust"]
+position = Vector2(17, 0)
 emitting = false
-amount = 26
-lifetime = 0.88
-visibility_rect = Rect2(-95, -85, 190, 170)
+amount = 36
+lifetime = 0.9
+visibility_rect = Rect2(-520, -520, 1040, 1040)
+local_coords = false
 texture = ExtResource("8_smoke")
 process_material = SubResource("ExhaustSmoke")
 
-[node name="Thrust" type="Sprite2D" parent="Exhaust"]
-material = SubResource("ThrustBlend")
-position = Vector2(5, 0)
-scale = Vector2(0.36, 0.20)
-modulate = Color(1, 0.63, 0.28, 0.94)
-texture = ExtResource("9_flare")
+[node name="Afterburn" type="GPUParticles2D" parent="Exhaust"]
+material = SubResource("ExhaustLight")
+position = Vector2(24, 0)
+emitting = false
+amount = 12
+lifetime = 0.27
+visibility_rect = Rect2(-240, -240, 480, 480)
+local_coords = false
+texture = SubResource("AfterburnTexture")
+process_material = SubResource("ExhaustAfterburn")
 
-[node name="HotCore" type="Polygon2D" parent="Exhaust/Thrust"]
-use_parent_material = true
-color = Color(1, 0.85, 0.38, 0.70)
-polygon = PackedVector2Array(-13, -10, 5, -16, 32, -8, 47, 0, 32, 7, 5, 15, -13, 10)
+[node name="Thrust" type="Polygon2D" parent="Exhaust"]
+visible = false
+z_index = 1
+material = SubResource("ThrustMaterial")
+polygon = PackedVector2Array(-6, -30, 112, -30, 112, 30, -6, 30)

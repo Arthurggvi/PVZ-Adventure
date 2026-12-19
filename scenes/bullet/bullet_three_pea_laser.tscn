@@ -6,6 +6,7 @@
 [node name="ThreePeaLaser" instance=ExtResource("1")]
 script = ExtResource("2")
 max_attack_num = -1
+attack_kind = 1
 trigger_be_attack_sfx = false
 type_bullet_SFX = 0
 

@@ -6,8 +6,6 @@ signal open_script(node_name: String, method_signature: String)
 signal start_signal_debugging
 signal stop_signal_debugging
 
-var SignalGraphNode = preload("res://addons/SignalVisualizer/Visualizer/signal_graph_node.tscn")
-var GraphNodeItem = preload("res://addons/SignalVisualizer/Visualizer/signal_graph_node_item.tscn")
 
 const SOURCE_COLOR: Color = Color.SKY_BLUE
 const DESTINATION_COLOR: Color = Color.CORAL

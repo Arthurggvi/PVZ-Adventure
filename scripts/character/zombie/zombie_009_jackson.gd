@@ -26,6 +26,11 @@ static var _battle_moonwalk_cache: AnimationLibrary
 func ready_norm():
 	super()
 	_init_dance()
+	# 舞团建立后即具备完整的节拍，出生发布及同帧魅惑不依赖延迟回调。
+	init_random_speed()
+	# A forced push or other local gate may clear without a new attack event.
+	move_component.local_movement_gate_changed.connect(sync_dance_movement)
+	sync_dance_movement()
 
 ## 初始化展示角色
 func ready_show():
@@ -67,10 +72,12 @@ static func _shared_battle_moonwalk(source: Animation) -> AnimationLibrary:
 
 ## 随机初始化角色速度,继承重写
 func init_random_speed():
-	## 初始化角色速度
-	update_speed_factor(randf_range(random_speed_range.x, random_speed_range.y), E_Influence_Speed_Factor.InitRandomSpeed)
+	if influence_speed_factors.has(E_Influence_Speed_Factor.InitRandomSpeed):
+		return
 	animation_origin_speed = anim_component.get_animation_origin_speed()
-	jackson_manager.init_anim_speed(animation_origin_speed, influence_speed_factors.get(E_Influence_Speed_Factor.InitRandomSpeed, randf_range(random_speed_range.x, random_speed_range.y)))
+	var initial_rate: float = randf_range(random_speed_range.x, random_speed_range.y)
+	jackson_manager.init_anim_speed(animation_origin_speed, initial_rate)
+	update_speed_factor(initial_rate, E_Influence_Speed_Factor.InitRandomSpeed)
 
 ## 初始化正常出战角色信号连接
 func ready_norm_signal_connect():
@@ -137,6 +144,10 @@ func end_attack():
 
 ## 将当前角色能否移动同步给舞团，保持召唤和伴舞出土期间的位置。
 func sync_dance_movement() -> void:
+	# Death or hypnosis can detach a member before its movement gates change.
+	if is_death or retiring_from_battle or not is_instance_valid(jackson_manager) \
+			or jackson_manager.zombie_dancers.get(dancer_id) != self:
+		return
 	# 当前状态决定角色是否在原地表演召唤动作。
 	var status: JacksonStateMachine.E_JacksonStatus = state_machine.curr_jackson_status
 	# 舞王滑步时可移动，伴舞的入场则是在原地出土。
@@ -171,7 +182,7 @@ func character_death():
 func dancer_manager_change():
 	## 更新舞王管理器对应id僵尸速度和对应僵尸
 	jackson_manager.zombie_dancers[dancer_id] = null
-	jackson_manager.change_speed_factor_product(dancer_id, influence_speed_factors.get(E_Influence_Speed_Factor.InitRandomSpeed, randf_range(random_speed_range.x, random_speed_range.y)))
+	jackson_manager.change_speed_factor_product(dancer_id, influence_speed_factors[E_Influence_Speed_Factor.InitRandomSpeed])
 	## 更新舞王管理器的移动
 	jackson_manager.change_move(dancer_id, true)
 
@@ -180,9 +191,9 @@ func dancer_manager_change():
 		jackson_manager.change_manager_parent()
 
 ## 僵尸被魅惑
-func be_hypno():
-	jackson_be_hypno()
+func _on_hypnotized() -> void:
 	super()
+	jackson_be_hypno()
 
 ## 舞王被魅惑额外操作
 func jackson_be_hypno():
@@ -194,12 +205,11 @@ func jackson_be_hypno():
 	add_child(jackson_manager)
 	jackson_manager.zombie_dancers[-1] = self
 	dance_manager_replaced.emit(jackson_manager)
-	jackson_manager.init_anim_speed(animation_origin_speed, influence_speed_factors.get(E_Influence_Speed_Factor.InitRandomSpeed, randf_range(random_speed_range.x, random_speed_range.y)))
+	jackson_manager.init_anim_speed(animation_origin_speed, influence_speed_factors[E_Influence_Speed_Factor.InitRandomSpeed])
 	jackson_manager.start_anim()
 	jackson_manager.is_hypnotized = true
 
-	if state_machine.curr_jackson_status == JacksonStateMachine.E_JacksonStatus.Point:
-		sync_dance_movement()
+	sync_dance_movement()
 	state_machine.allow_dance()
 
 #endregion

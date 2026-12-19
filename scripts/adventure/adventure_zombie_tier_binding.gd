@@ -53,6 +53,7 @@ func apply(zombie: Zombie000Base) -> bool:
 	var tier: Dictionary = Tiers.get_tier(id)
 	if tier.is_empty():
 		return false
+	zombie.prepare_variant_birth()
 	var hp: HpComponentZombie = zombie.get_node_or_null("HpComponent") as HpComponentZombie
 	if hp == null:
 		return false

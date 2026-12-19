@@ -30,6 +30,9 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_visual_template = _bomb.bomb_effect.duplicate() as BombEffectBase
+	# 转职控制器早于植株就绪，衍生爆炸从已冻结的出战快照取得色阶。
+	if _mine.plant_spawn_profile != null:
+		_visual_template.promotion_visual_rank = _mine.plant_spawn_profile.promotion_tier()
 	_bomb.damage_resolver = Callable(self, "_resolve_primary_blast")
 	_bomb.signal_bomb_once.connect(_on_bomb_finished)
 	_mine.signal_potato_armed.connect(_on_armed)

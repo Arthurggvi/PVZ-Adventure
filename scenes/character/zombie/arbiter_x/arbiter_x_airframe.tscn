@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/character/zombie/arbiter_x/arbiter_x_airframe.gd" id="1_airframe"]
 [ext_resource type="Texture2D" path="res://assets/adventure/zombies/arbiter_x/airframe.png" id="2_hull"]
@@ -8,6 +8,7 @@
 [ext_resource type="Shader" path="res://shaders/adventure/arbiter_x_hull_warning.gdshader" id="5_warning"]
 [ext_resource type="AudioStream" path="res://assets/adventure/zombies/arbiter_x/audio/damage_alarm.ogg" id="6_alarm"]
 [ext_resource type="AudioStream" path="res://assets/adventure/zombies/arbiter_x/audio/slipstream.ogg" id="7_rush"]
+[ext_resource type="Texture2D" path="res://assets/adventure/zombies/arbiter_x/smoke_atlas.png" id="8_smoke_atlas"]
 
 [sub_resource type="ShaderMaterial" id="HullWarning"]
 shader = ExtResource("5_warning")
@@ -17,6 +18,7 @@ script = ExtResource("1_airframe")
 
 [node name="SmokeTrail" type="Node2D" parent="."]
 script = ExtResource("4_smoke")
+smoke_texture = ExtResource("8_smoke_atlas")
 
 [node name="FarExhaust" type="Sprite2D" parent="."]
 position = Vector2(89.902, -134.4)

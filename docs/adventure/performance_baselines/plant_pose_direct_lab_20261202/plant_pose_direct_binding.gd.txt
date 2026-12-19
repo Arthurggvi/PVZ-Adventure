@@ -1,0 +1,38 @@
+## 实验：原生 AnimationTree 独占时钟与业务轨道；纯视觉变换由共享姿态曲线直接提交。
+extends Node
+
+var _tree: AnimationTree
+var _curves: Animation
+var _nodes: Array[Node2D]=[]
+var _tracks:=PackedInt32Array()
+
+## 生成同源逻辑库，不在每个实例重复复制资源。
+static func logic_clip(source: Animation) -> Animation:
+	var clip: Animation=source.duplicate()
+	for i: int in range(clip.get_track_count()-1,-1,-1):
+		var path: NodePath=clip.track_get_path(i)
+		if clip.track_get_type(i)==Animation.TYPE_VALUE and path.get_subname_count()==1 and path.get_subname(0)==&"transform":
+			clip.remove_track(i)
+	return clip
+
+## 保留真实 Sprite2D、阴影、外部姿态读取；无GPU替代、无第二时钟。
+func configure(actor: Plant000Base, curves: Animation) -> void:
+	_tree=actor.get_node(^"AnimationTree")
+	_curves=curves
+	for i: int in curves.get_track_count():
+		var path: NodePath=curves.track_get_path(i)
+		if curves.track_get_type(i)==Animation.TYPE_VALUE and path.get_subname_count()==1 and path.get_subname(0)==&"transform":
+			var target: Node2D=actor.get_node(NodePath(path.get_concatenated_names()))
+			_nodes.append(target)
+			_tracks.append(i)
+	_tree.mixer_applied.connect(_apply)
+
+func _apply() -> void:
+	var phase: float=_tree.get(&"parameters/Animation/current_position")
+	for i: int in _nodes.size():
+		_nodes[i].transform=_curves.value_track_interpolate(_tracks[i],phase)
+
+func _exit_tree() -> void:
+	if is_instance_valid(_tree) and _tree.mixer_applied.is_connected(_apply): _tree.mixer_applied.disconnect(_apply)
+	_nodes.clear()
+	_curves=null

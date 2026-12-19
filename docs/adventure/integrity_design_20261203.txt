@@ -1,0 +1,634 @@
+实施修订：2026-12-03 用户已授权开始实现，严格保持架构干净；PC 目前不接入新的时间防护，保留原 desktop_compat 日历策略。下文为已审设计基线，其待确认语句不构成实施暂停条件。
+
+PVZ-Adventure：离线成长完整性与官方奖励认证设计
+日期：2026-12-03（新加坡）
+状态：已完成工程只读核对与独立设计复审；尚未实施，未运行游戏测试。PC日历收紧仍为待确认的产品取舍。
+
+一、核对基线与设计决定
+
+工程：C:\Dev\PvZ\PVZ-Adventure
+核对开始时分支：develop；HEAD：2105128e。
+开始时存在一个与本任务无关的未跟踪 .gd.uid 文件，本轮没有修改、提交或清理工程文件。
+本报告依据实际源码、现有文档与测试文件的静态阅读，不把以前记录的测试通过当作本轮通过。
+project.godot 声明 Godot 4.7 / GL Compatibility；尚未核对实际发行模板的准确引擎提交。
+
+目标：
+1. 阻止遵守官方协议的客户端多开同一份档案、互相覆盖，以及重复同一次强化重新抽样。
+2. 保持普通保存、失败回滚、备份恢复和跨设备迁移可用，避免误伤已有成长。
+3. 复用 GameTimeService，明确 PC 当前兼容策略的漏洞和收紧后的体验代价。
+4. 使官方限定奖励具备独立可验证的开发者签发声明。
+5. 明确区分本地一致性、审核材料和开发者认可。三者不能互相冒充。
+
+方案比较：
+A. 只加时钟异常封禁：不能解决多开强化、旧内存覆盖、奖励 UID 冒用；误判风险高。排除。
+B. 强制联网保存与抽样：可由外部权威仲裁一次尝试，但改变现有离线产品与维护规模。此次不采用。
+C. 本地单写门 + 持久化提交版本 + 每卡固定抽样 + 官方离线签发：复用现有 Godot/GDScript，覆盖当前普通利用手段，同时如实限定安全上限。推荐。
+上述选择为设计建议，未擅自实施不可逆处罚或增加联网要求。
+
+第一版明确不采用“时间变化即毁档”。时间疑点、端口占用、文件冲突、写盘失败、缺少旧日志，都不是主动作弊的充分证明。
+官方荣誉的永久撤销只接受开发者核实后的明确决定。客户端没有证据时只限制有关能力或等待恢复。
+
+二、已经确认的工程事实
+
+[E1] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\research\research_transaction.gd
+  commit():10；第73行 succeeded = randf() < float(chance)。
+  事务复核报价、金币与材料，修改资产和星级，记录强化历史；第134行调用 persist。
+  保存失败恢复资产、任务与追加的历史。随机样本来自全局 RNG，没有持久化的每卡尝试号。
+  因此同一档案的多个进程或重新加载副本可以产生不同结果。
+
+[E2] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\ui\research_window.gd
+  _execute_action():432；第440行同步调用服务，之后才展示结果。
+  _busy 是窗口内防重入，不是跨进程锁。
+  当前“先保存、后展示”顺序是正确基础，应保留。
+
+[E3] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\research\research_service.gd
+  execute():168，Operation.from_choice 后统一进入 Transaction.commit。
+  quote/_upgrade_quote 提供同一套概率预览，不应在 UI 自行生成结果。
+  research_operation.gd 当前没有 operation_id、expected_commit 或每卡尝试标识。
+
+[E4] C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\save_service.gd
+  :29–37 _revision/_saved_revision/_writing_revision 是本进程内存计数。
+  _process():175 创建后台快照；_finish_background_save():201；
+  save_now():218 先等待本进程在途 writer。
+  _capture_save_data():237 只显式重建已知字段；
+  _persist_snapshot():273 校验候选后直接写文件，不比对磁盘提交。
+  read_profile_snapshot():99；load_global_game_data():281。
+  登录装备归属/旧期限迁移在:304–312附近直接 SaveFileStore.write，不能遗漏。
+
+[E5] C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\save_file_store.gd
+  write():28，固定 .pending → flush → 读回字节比对 → .bak → rename。
+  这保护单次文件替换，未提供跨进程仲裁。
+  固定临时名还有交叉覆盖风险：A验证完自己的.pending后，B可重写该路径，A晋升的未必仍是自己的候选。
+
+[E6] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\data\plant_card_instance.gd
+  :11 现有卡 UID；save_snapshot():32；validate_snapshot():38；_restore_validated():58。
+  卡没有强化尝试计数。UID 为 PC000001 一类递增身份。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\adventure_inventory_service.gd:24–33
+  分配 next_card_id 并递增；不要重编号现有卡。
+
+[E7] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\data\adventure_state.gd
+  :58 enhancement_history；record_enhancement():62。
+  现有历史仅 time/plant_type/before_stars/after_stars/outcome 五字段；
+  time 是本地展示用日期。没有 card_uid、样本身份、耗材或提交号。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\data\adventure_snapshot_protocol.gd
+  check():12–17 严格要求 schema_version==1；
+  _is_enhancement_record():132左右严格要求五个字段。
+  不能直接给旧记录塞字段，也不能从历史猜每张卡真实尝试次数。
+
+[E8] C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\game_time_service.gd
+  ANCHOR_PATH:6 为安装级 game_time_anchor_v1.json。
+  period_day():68；confirm_boundary():79；checkpoint_snapshot():93；
+  checkpoint_unix_seconds():105；_ensure_started():116；_persist():180。
+  锚有“读后检查旧状态”的顺序冲突保护，尚无原子跨进程锁。
+  现有只读/提交接口和 UTC+8 经济日界应复用。
+
+[E9] C:\Dev\PvZ\PVZ-Adventure\scripts\time\game_time_source.gd
+  :13 Android适配；sample():28；:36 非Android设置desktop_compat。
+  目前只有Android有elapsedRealtime/boot_count，Windows没有设备级时间接口。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\time\game_time_model.gd
+  advance():57，:68–85 Windows跨进程直接补齐墙钟高水位，不扣24h额度。
+  :77–82 wall_anomaly 在补偿之后计算，不能当作可靠“改时被抓”信号。
+  _elapsed():91 同进程用设备/会话时长，跨进程能力按设备信息降级。
+  docs\adventure\game_time_service.md:28 已明确记录PC退出后前调日期能加速日常。
+
+[E10] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\player\profile_equipment_binding.gd
+  _OWNERS:6 公开表记录发行号与profile_uid；allows():17比较UID；
+  未登记发行编号默认允许；reconcile():24补发匹配身份的装备。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\save_profile_identity.gd
+  resolve():14 优先信任格式正确的既存UID；旧档从已读原始字节SHA-256派生初始UID；
+  create_uid():24 新档使用随机字节。
+  这些提供稳定身份和普通归属管理，没有证明身份未被冒用。
+
+[E11] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\player\player_equipment_service.gd
+  grant_numbered():44；reconcile_bound_items():66；equip():114；_can_use():133。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\player\player_transaction.gd:13
+  已有装备变更与保存失败回滚边界。
+  player_equipment_state.gd:19/47 显式序列化/读取；
+  player_effects.gd:25/36 实际战斗收益取装备资格。
+  “挚爱之章”含材料和金币掉率倍率，不能只修改界面认证标签而漏掉实际效果。
+
+[E12] C:\Dev\PvZ\PVZ-Adventure\tools\issue_valhalla_badge.gd
+  _issue():14；:26正式只读解析；:33 grant_numbered；:43向新目录写副本。
+  工具目前仅处理固定发行号，人工确认来源；未实现奖励签名或战斗过程验证。
+  此次检查的相关代码未找到奖励签发私钥/验签实现；没有读取玩家私人存档。
+
+[E13] C:\Dev\PvZ\PVZ-Adventure\scripts\adventure\adventure_session.gd
+  _commit_battle_entry():264；confirm_selected_cards():278；
+  victory_blocker():368；settle_victory():477；:590附近正式保存。
+  pending_reward在内存中固定失败重试掉落，退出重开没有同等持久保障。
+  skip_combat_checks不是唯一辅助来源，正常判胜也可能来自修改器辅助局。
+
+[E14] C:\Dev\PvZ\PVZ-Adventure\scripts\ladder\progression\ladder_attempt_rules.gd
+  begin():7 / settle():26–27，已有attempt_id、revision和本地回执。
+  ladder_repository.gd:57/70/102/114，开局、结算、中断恢复、兑换。
+  ladder_checkpoint.gd:70–74 日高水位推进；每天3次。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\rift\run\rift_run_repository.gd
+  transact():67 / _persist():81，已有run_id+revision。
+  这些是本地事务事实，不能单凭它们认定没有分叉择优。
+
+[E15] C:\Dev\PvZ\PVZ-Adventure\addons\pvz_cheat\cheat_backup.gd
+  restore():32，:38仍调用已不存在的_decode_profile；
+  :44直接复制备份，:46 reload，而load_global_game_data:282会先_flush_dirty。
+  存在恢复文件被旧运行态/在途writer再覆盖的风险；本轮仅静态确认，未实测。
+
+[E16] C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\global.gd
+  _ready():73；reload_session_for_current_user():92，随后调用日常刷新。
+  C:\Dev\PvZ\PVZ-Adventure\project.godot:28–29
+  GameTimeService在Global前，Autoload早于00Bootstrap主场景。
+  C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\user_manager.gd
+  :45/54/88/110 索引、切档、删档、改名；直接ConfigFile保存。
+  仅在研究所窗口或Bootstrap里加锁太晚；共享时钟和索引也要覆盖。
+
+[E17] C:\Dev\PvZ\PVZ-Adventure\scripts\autoload\global\save_service.gd:73
+  prepare_current_export_path先save_now。
+  scripts\ui\desktop_save_export_button.gd:18 与
+  scripts\adventure\player\desktop_save_export_writer.gd:6 冻结并原字节导出。
+  adventure_save_export.gd:9/36 Android原字节复制。
+  adventure_save_handoff.gd:19/69给只读URI；异步接收时未必仍是请求时那个提交。
+  检查范围未发现正式通用存档导入服务，不要虚构已有导入入口。
+
+[E18] C:\Dev\PvZ\PVZ-Adventure\export_presets.cfg
+  Windows:7–13排除tools，但未排除addons/pvz_cheat；
+  Android:78–84已排除addons/pvz_cheat。
+  scripts\adventure\ui\cheat_loader.gd:7–14 Android不加载；
+  PC debug可加载，release还需要外置PVZ_Cheat.pck。
+  “发行包含相关资源”不等于“release默认开启修改器”。
+
+三、威胁与保证分层
+
+场景                                           第一版目标
+同一PC正常双开官方新版                          第二实例不得取得写入会话
+复制档案，在官方客户端重复同一卡同次强化          相同样本，相同概率规则下相同结果
+换点击时间、菜单动效、打几局再回来                不改变该卡尚未结算的强化样本
+换另一张卡进行便宜强化                          不消耗目标卡的样本
+重复点击、同请求重试                            最多提交一次；返回已有回执或拒绝过期请求
+磁盘满、闪退、保存失败                          不丢原档；未提交不消耗尝试号
+进程退出后改PC日期                             设计有界降级方案；启用前需确认日常体验取舍
+跨时区、夏令时、正常重启、备份恢复                不作为作弊处罚
+改写UID以骗取新官方奖励                          仅UID不足，须有效开发者凭证
+完整复制获奖档案和真实凭证                       仍会复制同一身份；不能称为伪造签名
+改源码/内存、管理员、虚拟机快照、跨机隐藏分支       本地防护不能根除
+
+不把“成功率异常高”当作封禁证据；好运、保底生长剂和样本数量均会影响统计。
+也不把“日志缺失”当作作弊证明；可能来自旧版本、正常恢复或功能尚未上线。
+
+四、结构与最小模块边界
+
+保留现有业务门面：
+GameTimeService → 时间解释与持久化边界；
+SaveService / SaveFileStore → 档案单一保存、冲突与恢复；
+AdventureResearchService / Transaction → 强化及资源结算；
+ProfileEquipmentBinding / PlayerEquipmentService → 限定装备资格；
+AdventureSession / LadderRepository / RiftRunRepository → 挑战事实。
+
+拟增加的小型辅助单元（名称为设计建议，尚不存在）：
+1. scripts/persistence/local_writer_gate.gd：PC官方客户端的同机写权限门。
+2. scripts/persistence/save_commit_meta.gd：持久化提交身份、校验、冲突结果。
+3. scripts/adventure/research/research_roll.gd：固定协议的强化样本计算。
+4. scripts/adventure/player/reward_certificate.gd：签名载荷解析与验证。
+5. scripts/adventure/challenges/challenge_receipt.gd：审核材料字段与摘要规范。
+6. 必要的v1→v2迁移助手，保持与正式序列化协议同源。
+
+不会创建第二份背包/金币状态，也不建立每帧巡检的全局反作弊扫描器。
+证书只在加载/导入/密钥目录改变时验签，按不可变证书字节和公钥版本缓存结果；战斗效果读取已验证投影，不在每次攻击时做RSA。
+新的摘要/回执在事务节点生成，沿用现有主线程快照与后台写盘边界，不每帧扫描全档。
+新增代码按工程注释约定、职责明确和单文件约束组织；不把已有超长核心脚本继续堆成新的巨大模块。
+
+五、PC单写与提交协议
+
+5.1 第一期采用Godot现有能力
+
+默认选固定127.0.0.1端口的TCPServer持有对象，作为遵守协议的官方客户端单写门。
+它不连接外网、不发送玩家数据、不建立外部服务器，技术栈仍是Godot/GDScript。
+第一版范围为同机同产品的写入实例，不支持不同档案同时在多个窗口写入；共享时间锚和用户索引正好需要这一约束。
+端口号由施工时在应用常量中固定，所有正式安装副本保持一致；发生冲突不能静默换另一个端口继续写。
+正式debug/test隔离场景可用注入后端，不能让生产流程把门失效当作正常开放。
+
+取得失败返回WRITER_BUSY或WRITER_UNAVAILABLE，停留于无业务状态的提示页。
+不创建新档、不自动补发、不刷新日常、不保存配置。第一版不做“可浏览但各种隐式保存仍运行”的伪只读会话。
+可重试或退出；不要声称一定是玩家双开，因为其他程序占端口也可能导致失败。
+不依据墙钟超时、PID过期、删除锁文件等方式抢占仍被持有的门。
+进程正常退出需先收尾writer再释放；异常退出由操作系统释放监听资源。
+
+必须在任何Autoload触发写入前建立门。推荐注册一个不加载资源的轻量首位入口，只暴露写权限与启动失败原因；若复用既有最早入口，也必须满足同一时序合同。
+GameTimeService._persist、SaveService所有写入口、ConfigService/UserManager索引更新、恢复/改名共同核对门状态。
+00Bootstrap只能展示失败原因，不能成为唯一检查位置。
+
+限制：
+这是官方实例之间的协作约束，不是抵抗任意本地程序的安全边界。
+Windows的Godot socket实现和发行模板必须做真实双进程验证；不能把端口方案宣称为原生命名mutex。
+其他机器、隔离网络空间、旧版进程、改源码客户端不受同一门约束。
+Android不为此新加INTERNET权限；保持现有应用会话边界，并复用下面的固定抽样/提交协议。Android的多进程/应用分身不宣称被PC门覆盖。
+若以后需要更强的Windows排他句柄语义，可替换此后端为原生桥；此次不默认引入C++/C#或内核驱动。
+
+5.2 持久化版本
+
+新增存档根字段commit_meta：
+  version：提交协议版本。
+  commit_seq：已提交存档序号，使用可精确JSON往返的整数上限。
+  commit_id：本次提交身份。
+  generation_id：新建或确实无法延续历史的恢复世代；普通保存保持不变。
+  parent_commit_id：父提交身份。
+  parent_digest：加载时父快照实际字节的SHA-256，复用已有read(include_source=true)，避免JSON重排的歧义。
+  origin：new / normal / migration / restore / developer_grant。
+  restore_of：仅受控恢复时记录被选择的历史快照身份。
+
+内存里的_dirty revision继续只管“是否需要后台保存”，不得混成commit_seq。
+读档保留磁盘基线；后台任务捕获profile_uid、目标路径、预期提交、会话代次和独立候选。
+完整快照加入提交字段、每卡尝试状态、随机协议、回执和奖励凭证，避免下一次保存丢字段。
+
+提交步骤：
+  1. 核对当前会话与写权限，暂停创建新的后台任务和业务提交，等待/收尾原有后台writer。
+  2. 取得本会话最新已确认提交基线，再生成本次操作上下文；在共同写权限范围内读取正式档并比较expected commit与原始字节摘要。
+     基线只允许由本会话成功完成的writer更新。发现外部新head不得自动采纳它作为expected再保存旧内存；必须返回CONFLICT。
+  3. 冲突则停止接纳新的业务写入，保持磁盘原文件；不能自动重试旧内存。
+  4. 为候选分配唯一临时文件名，写入完整字节、flush并读回校验。
+  5. 保留旧档备份；同目录替换正式档。失败保留原档。
+  6. 更新内存已提交基线，才向业务返回成功，才显示强化结果。
+
+这里的“比较后替换”依赖全部参与者遵守共同写权限，不能称作无条件原子CAS。
+唯一临时文件解决交叉晋升错误，不单独解决旧快照覆盖。
+文件替换合同须在发行环境核验；不能把flush和rename等同为任意断电情况下绝无损失。
+本方案不新增独立权威本地账本/WAL：资产、尝试计数、结果回执在同一个主档事务内，避免把现有bool保存接口变成多文件半提交。
+本地哈希链可帮助解释来源与检测意外更改，不能证明不存在完整回滚或被丢弃的分支。
+
+5.3 失败接口
+
+存储层内部应区分OK、IO_ERROR、CONFLICT、WRITER_UNAVAILABLE、INVALID_SCHEMA。
+现有save_now()可保留bool兼容门面，但记录结构化last_error；CONFLICT时会话转为需重新加载，不能仅向玩家显示“请再点一次”。
+返回失败必须保证本次主档候选尚未成为已提交结果。若未来引入存在“已经替换但其他环节失败”的协议，必须先升级为三态结果，禁止继续让旧bool调用者回滚已提交资产。
+
+六、强化随机协议
+
+6.1 固定的是什么
+
+随机样本绑定“档案抽样血缘 + 卡UID + 该卡已完成尝试序号”，不绑定进程与点击时刻。
+相同存档副本、同一卡、同一次尚未结算的尝试得到相同u。
+当前概率p仍由AdventureEnhancementRules.success_probability算出，成功条件是u < p。
+不修改现有材料、肥料、花盆、生长剂、失败降星与费用公式。
+保留p==1必成功、p==0必失败的明确分支。
+
+建议固定协议：
+  rng_schema = 1。
+  rng_root：档案的持久化抽样根。
+  每张PlantCardInstance增加enhance_attempt_seq，从迁移基线后累计。
+  消息使用固定域名PVZA-ENHANCE-v1、rng_root、profile_uid、规范card_uid和seq的明确长度/字节编码。
+  使用SHA-256，取规定字节序的前52位整数k，u=k/2^52，范围[0,1)。
+  不依赖String.hash()或Godot RNG内部实现跨版本不变。
+
+样本输入不得包括：
+  系统时间、ticks、进程PID、随机request_id、文件名、玩家昵称、菜单点击次数、
+  全局save revision、装备开关、关卡掉落或其他卡的强化次数。
+  也不把耗材排序、等价材料UID、花盆开关、肥料ID、当前概率或平衡版本当作重新抽样盐。
+这些字段会影响请求身份或概率，不应让同一次尝试变成可以免费挑样本的入口。
+算法版本是持久协议；普通数值更新改变p时，不能偷偷更换rng_root或重置seq。
+
+例子：
+  卡PC000037，attempt_seq=18，u=0.63。
+  五个副本用同样材料得到p=0.40：五次都是失败。
+  换相同效能材料、改材料槽顺序、改时间、重启：u仍为0.63。
+  合法增加材料令p=0.80：该请求成功，但材料变化仍真实计价与消耗。
+  真正完成一次已保存的强化后，seq变19，下一次才使用新样本。
+
+6.2 什么会消耗一次尝试
+
+成功、普通失败、花盆保星失败、合法100%保底成功：都在整笔事务成功落盘时推进一次seq。
+无效请求、预览、取消、金币/材料不足、写盘失败：不推进seq。
+强化别的卡不推进此卡seq。全局RNG用于动画/战斗的消耗也不影响此卡。
+保存失败恢复seq及回执；下次相同尝试重算出相同u，因此不能用磁盘错误白嫖新结果。
+当一次成功提交之后UI未收到响应，同operation_id重试返回同一已提交回执；过期请求不能转成下一次新强化。
+
+6.3 请求与回执
+
+ResearchOperation增加以下受校验上下文：
+  expected_profile_uid、expected_commit_id、card_uid、expected_attempt_seq；
+  operation_id：在确认提交前固定，并在重试中复用。
+  request_digest：规范化的主卡/耗材集合/道具/规则版本/概率与成本摘要。
+材料集合按UID排序，不能把UI槽位顺序当作语义差异。
+operation_id不参与u计算，避免换ID重新抽签。
+先核对profile_uid和请求摘要，再查已提交回执：同ID同摘要返回已有结果，同ID不同摘要拒绝。
+只有找不到回执的新请求才进入expected_commit/attempt检查和实时材料校验；否则已消耗材料会错误阻断合法幂等重试。
+首次执行应先收尾后台保存并阻止新writer入队，再冻结提交基线和请求；UI很早以前的预览不能直接作为当前提交上下文。
+
+本次强化收据至少保存：
+  receipt_version、operation_id、card_uid、attempt_seq、rules_version；
+  request_digest、probability、roll_protocol、before_stars、after_stars、outcome；
+  明确资源增减摘要、commit_id，以及时间来源/经济日字段（若可用）。
+收据是可重放核对的本地事实，不是开发者签名。
+只保留有界的幂等回执索引，历史展示仍可沿用现有记录。超出保留窗口的旧请求按expected_commit/attempt拒绝，不能重新执行。
+旧五字段强化历史保持可读；新增回执用独立版本化字段，避免破坏现有严格的五字段解析。
+旧历史不包含card_uid，不能“复原”一个看似精确但虚构的尝试次数。
+
+6.4 为什么不用“预抽一大池随机数”
+
+全局池会出现用廉价卡消耗坏结果、把好结果留给贵卡的问题。
+每卡的独立尝试序列消除这种跨卡调度。
+只在每次打开游戏时设一次seed，仍会在重开/迁移中重新发种子；必须持久化血缘与序号。
+
+6.5 必须承认的剩余漏洞
+
+该方案堵住同条件重复抽样，不会使开源离线游戏的随机数不可预测。
+能读取种子/UID与算法的人可以预测样本，也可修改客户端、修改计数，或用副本探测未来不同策略。
+在副本里试不同材料门槛，可能知道某次强化需要多少概率才成功；固定u只能阻止同概率免费重抽，无法证明玩家事前没有获得这条信息。
+同一电脑的普通多开由写入门降低便利度，跨电脑/隔离环境的分叉择优仍然存在。
+不能对玩家宣布“开源离线强化绝对不能SL”。
+若官方荣誉要求完整养成来源可信，需要外部核验或用标准化挑战配置隔离养成优势，不能只看最终十星卡。
+
+七、迁移、恢复与导出
+
+7.1 显式v2
+
+AdventureState及其SnapshotProtocol从v1迁移到v2，分别保留v1只读迁移器和v2严格验证器。
+新增根meta还不足以阻止旧版，旧版会忽略并丢弃；已有严格schema_version检查可使随后启动的旧版拒载v2。
+此处旧版合同特指本轮核对的v1基线：read_profile_snapshot解析失败返回ok=false，load_global_game_data将_safe_to_save保持false，save_now/is_current_profile_loaded共同拒绝后续写入；未审计到的更早版本不套用这一保证。
+升级前已载入v1的旧进程仍可能覆盖新档：迁移必须在旧实例退出后进行。
+新版发现外部文件变化时停止写入、提示重新载入，不能无限保存旧缓存。
+比较只能在下一次读盘检查时发现变化。旧版若在新版检查之后或提交之后写回，当前协作门不能阻止，也不能保证当场发现。
+第一版兼容合同明确不支持旧版与新版同时可写运行；不宣称schema升级会强行终止旧进程。
+保留迁移前备份，不自动把未知新版本当空档。
+
+7.2 首次种子
+
+新档：创建profile_uid与rng_root后，先成功提交基础档，再允许强化。
+旧档：基于已核验原始档所恢复的稳定profile_uid和固定迁移域派生同一rng_root。
+同一迁移前旧档复制N份，必须产生相同迁移抽样根，不能每份独立Crypto.random。
+每卡从新协议开始计数，明确标记历史来源未追溯；不补造旧尝试历史。
+同一已迁移档正常导出、改名、迁移、恢复必须保留rng_root/seq/profile_uid。
+若这些字段损坏，进入恢复，不以重新生成seed“修复”。
+旧数据的现有金币、卡牌、转职、天梯、乱流、装备、限定发行号不因协议迁移被重置。
+
+7.3 受控恢复
+
+SaveService新增恢复接口，修改器备份恢复改为调用该接口：
+  停止接纳业务变更 → 收尾在途writer → 冻结/丢弃待保存运行态（按明确恢复语义）；
+  读取并验证目标快照 → 在同一写权限下提交 → 发布全新会话代次；
+  重绑定库存/服务/UI，旧异步回调不能写新会话。
+恢复可生成新commit lineage并记录restore_of，但保留旧档的随机血缘及每卡seq。
+存在可验证当前提交时，恢复操作使用当前commit_seq+1，以当前head为parent，以历史head为restore_of；序号不能直接倒退。
+若当前提交已损坏且只能恢复备份，则明确开启恢复世代并记录来源未知，不假造连续历史；随机血缘仍从合法备份原样恢复。
+恢复后的同一次强化仍使用原样本。
+正常恢复不会被标“失信”；该恢复发生后能否证明某段连续挑战过程，应由具体荣誉规则决定。
+第一阶段不自动新增通用导入UI；未来导入必须复用此入口。
+
+7.4 导出
+
+原字节导出保留全部v2字段；不能重新拼装只含旧字段的简化文件。
+官方审核导出需要冻结本次提交的字节、commit_id与摘要。
+Android只读URI交接如果仍指向持续更新的正式档，应先复制到不可变导出快照再交接。
+普通分享导出和用于官方审核的证据包应明确用途，不能把文件名里的本地日期当可信时间。
+
+八、时间服务调整
+
+8.1 复用现有接口
+
+保留UTC+8经济日界、period_day、checkpoint_unix_seconds、confirm_boundary。
+以下正式消费者已经迁移，改造重点是增加权限/状态返回，不另写时钟：
+  scripts\adventure\quests\quest_service.gd:9/13/228；
+  scripts\adventure\shop\shop_service.gd:112；
+  scripts\adventure\library\library_service.gd:121；
+  scripts\ladder\progression\ladder_repository.gd:57/70；
+  scripts\rift\run\rift_run_repository.gd:81/118；
+  scripts\adventure\player\player_equipment_service.gd:70/94/114/155；
+  scripts\adventure\player\player_effects.gd:25/62。
+本轮静态检索没有发现经济日期旁路；菜单昼夜、日志、导出文件名等仍可以读当地展示时间。
+
+8.2 PC有界补偿候选策略（启用待产品取舍确认）
+
+候选策略取消desktop_compat不计额度地把逻辑时间补到墙钟高水位的分支。
+若决定启用，在既有技术栈内采用已有有界credit政策，并显式记录unverified_delta。
+第一轮默认只接好状态和写权限，保持当前刷新策略；因此第一轮单独交付时不能宣称退出游戏改PC日期的漏洞已经解决。
+保留原24h额度上限与按真实已证实时长补充的语义，迁移不重新赠送满额度。
+这里24h是设计建议沿用原策略，不是“作弊终身最多一天”：累计未证实补偿上界为初始额度+累计已证实时长。
+
+该策略有明确体验代价：经常关机、长时间不启动游戏的PC玩家，逻辑日期可能落后本机自然日期，不能再承诺每天按设备日期无条件刷新。
+UI要按逻辑经济时钟显示剩余刷新时间，不得显示“明天刷新”却长期不兑现。
+如果产品坚持“完全离线、每日只玩几分钟也始终按自然日足额刷新”，这与强拒绝进程外假时间的目标存在冲突，不能靠处罚阈值解决。
+因此，此项是发布前必须确认的产品取舍；设计建议优先把强化/存档漏洞修完，不把更严格日历策略偷偷上线。
+
+8.3 后续Windows原生适配的合同
+
+当前工程没有查到Windows设备时钟桥；GetTickCount64不能直接从现有GDScript假装已经可用。
+若以后接受最小原生适配，则Source.sample增加system_monotonic_ms和可信度明确的boot/session身份。
+设备计数只用于同一可确认时间域；不能因计数变大就断言未重启，也不能用可调墙钟减uptime当安全boot ID。
+GetTickCount64包括睡眠/休眠；QueryUnbiasedInterruptTime不包括，不能混作同一种现实经过时间。
+新开机/未知连续性走保守策略；这依然不能证明关机期间真实过了几天。
+原生适配只改善同开机跨进程与休眠，不使纯离线设备变成外部时间权威。
+
+8.4 状态
+
+时间结果补充明确reason_code/confidence/continuity/verified_delta/unverified_delta。
+VALID：可证实的时长；
+BOUNDED_COMPENSATION：在额度内接受的未证实补偿；
+NEEDS_RECOVERY：锚冲突、读写故障或不可恢复格式。
+wall_anomaly继续只是诊断字段，不承担封禁裁决。
+跨时区/夏令时只影响显示；自动校时和人工纠错都不能单凭方向或幅度判恶意。
+无可靠时间时限制新日刷新和有关限时授予；已有次数、永久装备、普通战斗和不依赖日历的强化不应整批作废。
+严禁把时间源不可用等同于限时装备已经到期并删掉。
+
+时间锚和业务档目前为两个文件事务，保留“先确认锚，再提交资产/消费账本”顺序。
+业务保存失败时，锚可以已经前进；不能为了回滚业务把时间高水位倒退。
+共同写入门覆盖两个文件，但不声称它们已变成一个原子数据库事务。
+
+九、官方限定奖励
+
+9.1 从白名单归属转为签发声明
+
+ProfileEquipmentBinding仍作统一入口，区分：
+  ordinary：普通装备按原规则；
+  legacy_grant：既有历史发放/白名单兼容；
+  signed_grant：有效开发者签名的正式授予；
+  invalid_or_missing_claim：声明为新签名奖励但凭证无效/缺失。
+
+明确把官方限定定义标为需要签发，不能继续以“编号未登记默认允许”通过新奖励资格。
+凭证校验、装配、战斗效果和登录补发用同一结论。
+有效证书缺失或损坏只影响该新认证奖励的资格，保留原文件和其他成长；不清档。
+旧奖励保留既有持有与效果，以legacy_grant标记，暂不冒充已证明挑战过程。
+旧白名单不可继续给只自报UID的新档自动补发“新认证奖励”；真正历史获奖者由开发者依据发放记录补签。
+
+9.2 签名协议
+
+使用Godot已有Crypto.sign/verify和RSA + SHA-256，避免默认引入Ed25519依赖。
+施工时选择固定密钥规格与同一签名实现（建议RSA-3072），并验证签发端/客户端一致。
+公钥与验证代码可开源；私钥仅由开发者控制，置于仓库/导出包/普通日志之外。
+本轮不生成、读取、上传或轮换任何密钥。
+
+载荷至少包括：
+  certificate_schema、certificate_id、key_id、profile_uid；
+  reward_definition_id、edition_uid；
+  grant_basis（manual/historical/challenge_review）；
+  ruleset_id、ruleset_digest、challenge_id（适用时）；
+  evidence_digest（确有审核材料时）；
+  issued_at_utc（由签发方给出，不取玩家本机时间）；
+  claim_scope（到底证明特授、历史授予还是某挑战审核）。
+
+采用固定顺序字段及类型、UTF-8无歧义的规范编码；限制长度，拒绝重复字段、未知必需版本和非规范整数。
+签名只覆盖这份规范载荷；验签重建完全相同字节，不直接依赖任意JSON字典顺序。
+证书无需依赖客户端日期自动过期；密钥/证书撤销使用签名目录或应用更新，离线旧客户端无法即时知道新撤销。
+目录版本和签发登记由开发者保管，不把客户端可改字段当作权威撤销记录。
+
+证书与装备实例安装在同一次PlayerTransaction中保存；回滚包括证书域。
+独立奖励包可重复导入，certificate_id及发行号去重，不重复生成装备。
+客户端先验证再授予；失败保留可诊断的原包，不用当前时间或UID变更自动重签。
+开发者工具继续读显式源档、输出新副本，复用正式读写协议，并维护独立签发登记。
+
+9.3 认证到底证明什么
+
+有效签名证明开发者对载荷作出了声明，且声明没有被改。
+不能自动证明玩家从未作弊、存档只有一份、UID属于现实中的唯一人、之后成长均合规。
+复制真实档案和证书会复制同一合法身份，这不是伪造签名。
+若他人拿到真实证书，仅修改自己档案的UID再装入该证书，也是在冒用同一离线身份；签名并不能检测谁在操作设备。
+因此证书不能单独承担现实持有人认证，独立核对须查看开发者登记的申请/获奖归属。
+如果要公开证明“奖励给了哪个社区成员”，开发者侧登记需绑定明确的公开账号/申请记录；不能用硬件指纹替代人。
+公开验证页面可以以后再做；第一阶段可由独立离线验证器和开发者签发记录完成核对，不增加网站工程。
+
+十、挑战与荣誉审核
+
+两种荣誉必须先写明规则：
+1. 挑战表现型：证明在规定规则、固定/受限阵容下完成任务。
+   建议稀有挑战用标准化装备、星级、资源或明确上限，让普通养成是否SL不直接决定成绩。
+2. 完整成长型：声称从零开始全过程合规。
+   纯离线最终存档和本地日志不足以独立证明这件事；不得使用第一类证据冒充第二类。
+
+复用已有入场/选卡冻结、胜利判定、天梯attempt和乱流run：
+  入场记录attempt_id、规则版本摘要、开始提交、冻结配置；
+  选卡后冻结植物/装备/技能/星级与允许辅助策略；
+  判胜使用现有业务条件；
+  锁定结果时冻结result/elapsed/证据摘要；
+  保存奖励时同事务保存回执与已消费attempt。
+
+把已支持的修改器命令显式接入来源记录，覆盖秒杀、无CD、无限阳光、修改资源、跳关等。
+不用skip_combat_checks==false代表纯净局；修改器可以走真实判胜。
+官方补发、预览/测试、玩家自由修改应有不同origin，避免开发者正常维护被错误归为欺诈。
+本地来源标签只是审核辅助，能改客户端的人也能删标签。
+
+最高等级的挑战申请可由开发者事先登记一次challenge_id和规则/初始配置；
+登记同一申请的接受状态与最终签发，但不能把离线一次性编号宣称为防止隐藏试跑。
+申请者可复制挑战包跑多个分支后只提交一个；登记只能防重复受理，不能证明没试过其他分支。
+若要求严格一次尝试或人类实时操作，需要现场/直播监督或持续外部仲裁。
+输入回放复算只能证明某串输入在规则下可达该结果，不能独自证明无TAS、无试跑或人工完成。
+
+完整确定性战斗回放属于后续独立工程：
+当前战斗存在全局随机、物理/帧顺序等来源；没有审计到现成可跨平台确定性复算器。
+第一阶段收集起点、终点、关键业务事件与录像/人工审核材料，不承诺已经能逐帧复算。
+录像同样不是绝对密码学证明，但在规则明确、证据充分的人工审核中可以提供价值。
+
+十一、发布与误判处理
+
+状态与结果对应：
+  端口忙：未能取得写权限，提示关闭另一实例或检查占用；不保存、不处罚。
+  版本冲突：磁盘已变化，停止写入并要求重新加载；保留原档，不自动重试旧快照。
+  IO失败：显示保存失败；本笔未提交，资产和尝试号回滚。
+  时间不连续：只控制有关刷新与限时收益；永久成长不清除。
+  恢复旧备份：受控恢复、重建会话；不改变抽样血缘，不认作弊。
+  缺少旧挑战材料：不能声称已证明，但不能反推作弊。
+  新证书无效：不授予这份新认证奖励，其他进度照常。
+  开发者核实伪造成绩：独立撤销认证/拒绝申请，不由单个客户端时钟触发。
+
+建议提示文案保持简短：
+  “无法取得存档写入权限，请关闭另一游戏窗口后重试。”
+  “存档已在外部更新，请重新加载。”
+  “保存失败，本次强化尚未生效。”
+  “设备时间尚未确认，部分每日刷新暂缓。”
+  “此奖励凭证未通过验证，可重新导入原始奖励包。”
+更细技术原因放诊断详情，避免把玩家流程变成安全日志。
+
+十二、验收计划（未执行）
+
+第一组：多开与文件竞争
+  同时启动两个正式PC进程，仅一个能进入可写会话；
+  不同安装目录但同一正式端口仍互斥；
+  端口被非游戏程序占用只返回不可写；
+  杀掉第一实例后重新进入可恢复写入；
+  后台保存、同步强化、切档、改名、恢复均不能跳过写门；
+  固定.pending不再出现交叉晋升，独有候选的身份必须与返回的commit匹配；
+  旧版已载入v1后外部覆盖的情形，在新版下一次提交前检查时应停止写入；
+  检查后或提交后的旧版写回作为明确不支持的并存风险记录，不能把本次用例声称为全部覆盖。
+
+第二组：强化与崩溃
+  同一档案复制20份，同一卡同seq同概率结果全部一致；
+  两份迁移前旧档独立迁移后，抽样根和同次结果一致；
+  调整时间/点击时刻/材料顺序/等效材料UID不改变u；
+  廉价卡不能推进目标卡样本；
+  强化失败和保星失败若成功保存，同样推进一次；
+  无效请求/取消/IO失败不推进；重试样本不变；
+  正式文件替换前崩溃仍保留旧状态，替换后崩溃恢复同一结果；
+  UI未显示结果就退出不会让已提交尝试重抽；
+  同operation_id重放不得重复扣钱或强化；
+  花盆、保底、生长剂、0%/100%、4星失败降级、10星上限、JSON整数上限回归。
+
+第三组：存档兼容
+  v1→v2后资产、卡UID、发行号、转职、任务、天梯、乱流保持；
+  未知版本不建空档；旧版本之后启动拒载v2；
+  恢复/导出保留随机血缘与凭证；
+  背景writer存在时恢复不会被旧内存覆盖；
+  Android审核导出快照与声明的commit一致。
+
+第四组：时间误判
+  新加坡→澳大利亚时区、夏令时、自动校时、向前/向后手调；
+  前后台、休眠、重启、采样不可用、长关机、日界写失败；
+  若已批准启用PC有界策略，验证不再无限墙钟补偿；未启用时仍标记该风险未解决；
+  有界credit累计上界与迁移不重赠额度，在候选策略启用的测试配置中验收；
+  首轮保留PC兼容策略时，只验收写权限、结构化状态与误伤边界，不报告这一策略已经修复；
+  已有次数、永久装备与普通强化不因日历疑点丢失；
+  不可确定过期时不删除限时装备。
+
+第五组：凭证与资格
+  正常证书、任一签名字段改变、错误档案、错误发行号、重复导入；
+  未登记限定编号不能绕过认证；
+  旧历史奖励保留且标签准确；
+  UI装配与PlayerEffects实际收益统一；
+  开发者私钥不进入仓库/包/日志；
+  Windows正式导出过滤修改器资源，开发入口标记来源，release插件路径行为明确。
+
+验证约束：
+  依据AGENTS.md，本轮未运行或新增测试。
+  实施阶段运行验收应明确获得授权；启动入口变更还需执行工程要求的隔离启动/加载验收。
+  全部运行使用隔离user://、有界日志与超时，不能改真实玩家存档。
+  现有时间测试把Windows自然日兼容作为预期；收紧策略时必须同步修改这些冲突的预期。
+  本轮没有确认Android正式APK原生时间接口实机通过，不得引用旧模拟测试替代它。
+
+十三、两轮施工建议
+
+第一轮：成长与存档一致性
+  同一轮完成PC单写门、唯一临时文件、持久化提交版本、v2迁移、每卡固定抽样、
+  强化回执与失败回滚、受控备份恢复、导出字段保存。
+  保持概率和养成数值不变。
+  时间服务在这一轮统一写权限与状态接口；日历补偿收紧在体验取舍确认后启用。
+  验收核心是“同档同次同结果、失败无损、遵守新版协议的会话不以旧快照覆盖新提交”。
+
+第二轮：官方认证
+  限定定义分类、凭证序列化/验签、签发工具与登记、历史补签通路、
+  装配和实际效果资格统一、挑战材料与辅助来源记录、正式导出检查。
+  不在这两轮中偷偷追加整个确定性战斗回放或常驻服务器。
+  已有工程局部缺陷只在所属链路中一次改正，不另造并行系统。
+
+十四、公开边界与开发者工作量
+
+公开：客户端算法、概率规则、保存与迁移协议、证书格式、公钥、验证器、资格规则。
+不公开：签名私钥、玩家未经同意的证据/存档、开发者私密审核记录。
+签发登记可以公开必要的证书ID/奖励/归属声明，不应公开整个存档或敏感身份。
+不追求检测每一种修改工具；把有限维护投入用在交易一致性和可审查的官方授予上。
+
+十五、外部技术依据
+
+[R1] Godot Crypto官方文档：内置RSA生成、sign/verify、SHA-256/HMAC及安全随机字节。
+https://docs.godotengine.org/en/stable/classes/class_crypto.html
+
+[R2] Godot RandomNumberGenerator官方文档：seed可复现；底层算法为实现细节，不能当作永久协议保证。
+https://docs.godotengine.org/en/stable/classes/class_randomnumbergenerator.html
+
+[R3] Godot TCPServer官方文档：可指定绑定地址；Android网络功能涉及INTERNET权限。
+https://docs.godotengine.org/en/stable/classes/class_tcpserver.html
+
+[R4] Godot FileAccess官方文档及Windows实现：公开模式没有独立文件锁参数；默认共享模式不等于独占锁。
+https://docs.godotengine.org/en/stable/classes/class_fileaccess.html
+https://github.com/godotengine/godot/blob/master/drivers/windows/file_access_windows.cpp
+
+[R5] Microsoft GetTickCount64及Windows Time：设备开机累计时间；包含睡眠/休眠；与只算工作态的unbiased计时不同。
+https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-gettickcount64
+https://learn.microsoft.com/en-us/windows/win32/sysinfo/windows-time
+
+[R6] Microsoft CreateFile：dwShareMode=0的排他句柄语义，可作未来原生锁后端参考。
+https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea
+
+这些资料说明可用API的合同，不代表已经对项目发行模板做运行验证。

@@ -1,6 +1,9 @@
 ## 冒险选卡与研究室共用的植物预览，展示实际星级、阳光费用和转职路线。
 extends Panel
 
+## 已学技能只读取展示副本，不修改卡牌快照。
+const PromotionText = preload("res://scripts/localization/promotion_text.gd")
+
 ## 植物名称和基础能力沿用冒险背包的查询入口。
 const InventoryData = preload("res://scripts/adventure/ui/inventory_data.gd")
 ## 与选卡板共用的中文字体。
@@ -27,6 +30,7 @@ const REVEAL_OFFSET := 5.0
 const ANCHOR_GAP := 10.0
 ## 悬停控件携带的实际植物卡，随当前格子一起释放。
 const HOVER_CARD_META := &"promotion_preview_card"
+const HOVER_RECORD_META := &"promotion_preview_record"
 ## 悬停控件可指定整组槽位作为预览的水平参照。
 const HOVER_SIDE_META := &"promotion_preview_side"
 
@@ -38,6 +42,9 @@ var hover_scope: Control
 var _shown_card: Card
 ## 已展示的冻结配方；同一张卡更换配方时也刷新。
 var _shown_profile: PlantSpawnProfile
+## 研究室提供冻结展示记录和卡面工厂，不建立战斗卡对象。
+var _shown_record: Dictionary = {}
+var record_packet_factory: Callable
 ## 触屏最近选入的卡，供指针已释放时查看。
 var _touch_choice: Card
 ## 页首和转职区的共同绘制层；切卡时整体过渡透明度。
@@ -74,6 +81,11 @@ static func set_hover_card(target: Control, card: Card, side_anchor: Control = n
 	target.set_meta(HOVER_CARD_META, card)
 	target.set_meta(HOVER_SIDE_META, side_anchor)
 
+## 研究室卡面只保存展示快照；真实交易仍由研究服务检查。
+static func set_hover_record(target: Control, record: Dictionary, side_anchor: Control = null) -> void:
+	target.set_meta(HOVER_RECORD_META, record)
+	target.set_meta(HOVER_SIDE_META, side_anchor)
+
 ## 根据 [param enabled] 启停跟踪；停止时立即释放预览和触屏选择。
 func set_tracking_enabled(enabled: bool) -> void:
 	set_process(enabled)
@@ -100,8 +112,11 @@ func _process(_delta: float) -> void:
 	if hover_scope != null:
 		var target: Control = _hover_target(hovered) # 候选格、工作槽或合成产物的预览锚点。
 		# 卡面数据来自格子中已经装配的实例。
-		var slot_card: Card = target.get_meta(HOVER_CARD_META) as Card if target != null else null
-		_show_card(slot_card)
+		if target != null and target.has_meta(HOVER_RECORD_META):
+			_show_record(target.get_meta(HOVER_RECORD_META))
+		else:
+			var slot_card: Card = target.get_meta(HOVER_CARD_META) as Card if target != null else null
+			_show_card(slot_card)
 		if target != null:
 			_align_preview(target)
 		return
@@ -120,7 +135,7 @@ func _hover_target(control: Control) -> Control:
 		return null
 	var target: Control = control # 鼠标可能命中卡格内的按钮或其他子控件。
 	while target != null and target != hover_scope:
-		if target.has_meta(HOVER_CARD_META):
+		if target.has_meta(HOVER_CARD_META) or target.has_meta(HOVER_RECORD_META):
 			return target
 		target = target.get_parent_control()
 	return null
@@ -143,9 +158,10 @@ func _show_card(card: Card) -> void:
 			_animate_visibility(false)
 		return
 	var profile: PlantSpawnProfile = card.plant_spawn_profile # 卡面和路线共用本实例的只读配方。
-	var changed: bool = _shown_card != card or _shown_profile != profile # 同种不同 UID 也重新读取。
+	var changed: bool = _shown_card != card or _shown_profile != profile or not _shown_record.is_empty() # 同种不同 UID 也重新读取。
 	if changed:
 		_shown_card = card
+		_shown_record = {}
 		_shown_profile = profile
 		_rebuild_preview(card)
 	if not visible or _dismissing:
@@ -156,31 +172,53 @@ func _show_card(card: Card) -> void:
 		_content.modulate.a = 0.86
 		_motion.tween_property(_content, "modulate:a", 1.0, 0.13)
 
+## 同一 UID/星级/分支快照不重绘浮层；滚动与切换只改锚点。
+func _show_record(record: Dictionary) -> void:
+	var changed: bool = _shown_record != record or _shown_card != null
+	if changed:
+		_shown_card = null
+		_shown_profile = null
+		_shown_record = record
+		var tier := 0
+		for rank: int in range(4, 0, -1):
+			if not str(record.get("promotion_%d" % rank, "")).is_empty():
+				tier = rank
+				break
+		_rebuild_content(int(record.plant_type), int(record.get("stars", 0)), tier, record)
+	if not visible or _dismissing:
+		_animate_visibility(true)
+	elif changed and modulate.a >= 1.0:
+		_begin_motion(Tween.EASE_OUT)
+		_content.modulate.a = 0.86
+		_motion.tween_property(_content, "modulate:a", 1.0, 0.13)
+
 ## 排版 [param card] 的页首和转职路线，让卡面和路线使用同一份冻结配方。
 ## 从纸卡设计宽度推导所有列宽，再累计已排版的高度；视口适配直接使用本次结果。
 func _rebuild_preview(card: Card) -> void:
+	var snapshot: Dictionary = card.battle_card_data
+	_rebuild_content(card.card_reference.content_id, int(snapshot.get("stars", 0)), card.promotion_tier(), snapshot, card)
+
+## 选卡与研究室共享路线排版，只有页首卡面由各自展示层提供。
+func _rebuild_content(plant_type: int, stars: int, tier: int, snapshot: Dictionary, card: Card = null) -> void:
 	_clear_preview()
-	var snapshot: Dictionary = card.battle_card_data # 包含零星和未转职状态；没有配方时为空。
-	var tier: int = card.promotion_tier() # 最高已选阶数为零时，只显示未转职标题。
-	var heading_top: float = _build_header(card, int(snapshot.get("stars", 0))) + SECTION_GAP # 页首之后留出标题间距。
+	var heading_top: float = _build_header(plant_type, stars, card, snapshot) + SECTION_GAP
 	var bottom: float = _build_route_heading(tier > 0, heading_top) # 下一个转职条目从已排版内容的底边开始。
 	for index: int in range(tier - 1, -1, -1): # 当前转职优先，只展示这张卡选过的分支。
 		var book_id: String = str(snapshot.get(PlantCardInstance.PROMOTION_FIELDS[index], "")) # 保存的稳定技能书 ID。
 		if book_id.is_empty():
 			continue
-		var book: Dictionary = AdventurePromotionCatalog.definition(book_id) # 技能名称和说明与研究室共用。
+		var book: Dictionary = PromotionText.definition(book_id) # 技能名称和说明与研究室共用。
 		var current: bool = index == tier - 1 # 最高阶紧接标题，其余条目使用较小的行间距。
-		bottom = _build_route_row(TIER_NAMES[index], book, current, bottom + (SECTION_GAP if current else ROUTE_GAP))
+		bottom = _build_route_row(Global.localization.text("promotion.route_tier.%d" % (index + 1), TIER_NAMES[index]), book, current, bottom + (SECTION_GAP if current else ROUTE_GAP))
 	size = Vector2(PANEL_WIDTH, bottom + 2.0 * PAPER_PADDING)
 
 ## 为 [param card] 排版左右两栏的页首，显示 [param stars] 并返回页首高度。
-func _build_header(card: Card, stars: int) -> float:
+func _build_header(plant_type: int, stars: int, card: Card, snapshot: Dictionary) -> float:
 	var skin := _surface(Color("2e4838"), Color("728765"), 7, 8) # 内框使卡面在不同背景上都容易辨认。
 	var header := _add_section(0.0, skin) # 页首在纸卡内容区域的顶部。
 	var padding: Vector2 = skin.get_offset() # 页首内侧起点。
 	var copy_left: float = padding.x + PACKET_SLOT_SIZE.x + 10.0 # 卡面栏右侧留出文字间距。
 	var copy_width: float = CONTENT_WIDTH - copy_left - padding.x # 名称和基础能力共享实际列宽。
-	var plant_type: int = card.card_reference.content_id # 物种只用于查询基础资料。
 	var title := _add_label(header, InventoryData.plant_name(plant_type), 23, Color("fff4d6"), copy_width) # 固定列宽下的植物名。
 	var description: String = InventoryData.plant_description(plant_type) # 基础描述不包括转职效果。
 	var copy_height: float = title.size.y # 有基础描述时加上标题间距和描述高度。
@@ -193,7 +231,7 @@ func _build_header(card: Card, stars: int) -> float:
 	title.position = Vector2(copy_left, padding.y + floorf((inner_height - copy_height) * 0.5))
 	if summary != null:
 		summary.position = title.position + Vector2(0, title.size.y + 5.0)
-	_add_packet(header, card, stars, padding + Vector2(0, floorf((inner_height - PACKET_SLOT_SIZE.y) * 0.5)))
+	_add_packet(header, card, stars, padding + Vector2(0, floorf((inner_height - PACKET_SLOT_SIZE.y) * 0.5)), snapshot)
 	header.size = Vector2(CONTENT_WIDTH, inner_height + 2.0 * padding.y)
 	return header.size.y
 
@@ -236,6 +274,7 @@ func _hide_preview() -> void:
 	_motion = null
 	_shown_card = null
 	_shown_profile = null
+	_shown_record = {}
 	_clear_preview()
 
 ## 立即卸下旧页首和路线，节点释放安排在帧末。
@@ -245,8 +284,13 @@ func _clear_preview() -> void:
 		child.queue_free()
 
 ## 在 [param header] 的 [param origin] 处摆放 [param card] 的独立卡面，零 [param stars] 时补充对应标记。
-func _add_packet(header: Panel, card: Card, stars: int, origin: Vector2) -> void:
-	var packet: Card = AllCards.create_card(card.card_reference, Card.CardContext.Catalog) # 图鉴模式的副本只用于展示。
+func _add_packet(header: Panel, card: Card, stars: int, origin: Vector2, snapshot: Dictionary) -> void:
+	if card == null and record_packet_factory.is_valid():
+		var dimensions := Vector2(50, 70) * PACKET_SCALE
+		record_packet_factory.call(header, snapshot, Rect2(origin + (PACKET_SLOT_SIZE - dimensions) * 0.5, dimensions))
+	var packet: Card # 选卡预览复用候选板的卡面，研究室仍沿用自己的来源。
+	if card != null:
+		packet = AllCards.create_selection_card(card.card_reference, Card.CardContext.Catalog) if is_instance_valid(chooser) else AllCards.create_card(card.card_reference, Card.CardContext.Catalog)
 	if packet != null:
 		packet.plant_spawn_profile = _shown_profile
 		header.add_child(packet)

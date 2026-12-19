@@ -14,6 +14,9 @@ uniform bool projectile = false;
 // 根部的世界锚点和把世界位移换算为局部高度的轴。
 uniform vec2 root_origin = vec2(0.0);
 uniform vec2 height_axis = vec2(0.0, -1.0);
+// 静态副本使用冻结的局部顶点基底，不依赖原实体世界位置。
+uniform bool local_basis = false;
+uniform vec3 local_height_axis = vec3(0.0, -1.0, 0.0);
 // 原本体型的参考高度，单位为外观锚点的局部像素。
 uniform float body_height = 96.0;
 
@@ -25,7 +28,7 @@ varying float reed_height;
 void vertex() {
 	sprite_tint = COLOR;
 	vec2 world_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
-	reed_height = dot(world_position - root_origin, height_axis);
+	reed_height = local_basis ? dot(vec3(VERTEX, 1.0), local_height_axis) : dot(world_position - root_origin, height_axis);
 }
 
 void fragment() {

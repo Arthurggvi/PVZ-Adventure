@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CrazyDaveDialogResource" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_resource.gd" id="dialog"]
+[ext_resource type="Script" path="res://scripts/resources/crazy_dave_dialog_detail_resource.gd" id="line"]
+[ext_resource type="PackedScene" path="res://scenes/adventure/story/teleporter_prop.tscn" id="prop"]
+
+[sub_resource type="Resource" id="Line0"]
+script = ExtResource("line")
+text = "我想我知道这个机器是干什么用的了。"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line1"]
+script = ExtResource("line")
+text = "嘿，你来看看。"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line2"]
+script = ExtResource("line")
+text = "先点击开机......然后应该......"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line3"]
+script = ExtResource("line")
+text = "初始化，再按红色的按钮......"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line4"]
+script = ExtResource("line")
+text = "哦不，应该是绿色的。"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line5"]
+script = ExtResource("line")
+text = "等等......我好像按成蓝色的了......"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line6"]
+script = ExtResource("line")
+text = "这个绿色的可不可以按？"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line7"]
+script = ExtResource("line")
+text = "为什么这没有说明书？"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line8"]
+script = ExtResource("line")
+text = "等等......我想我好像明白了。"
+is_hand = true
+hand_item_id = 0
+
+[sub_resource type="Resource" id="Line9"]
+script = ExtResource("line")
+text = "噢噢噢噢哦哦哦哦哦！！！"
+is_crazy = true
+
+[resource]
+script = ExtResource("dialog")
+dialog_detail_list = Array[ExtResource("line")]([SubResource("Line0"), SubResource("Line1"), SubResource("Line2"), SubResource("Line3"), SubResource("Line4"), SubResource("Line5"), SubResource("Line6"), SubResource("Line7"), SubResource("Line8"), SubResource("Line9")])
+all_hand_itmes_scene = Array[PackedScene]([ExtResource("prop")])

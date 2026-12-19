@@ -8,12 +8,13 @@
 [ext_resource type="Texture2D" path="res://assets/adventure/wonderland/battle/snow_mountains/ground.png" id="art"]
 [ext_resource type="Resource" path="res://resources/weather/wonderland_snow_mountains_normal.tres" id="normal_snow"]
 [ext_resource type="Resource" path="res://resources/weather/wonderland_snow_mountains_nightmare.tres" id="nightmare_snow"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/snow_mountains_normal.mp3" id="music_normal"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/snow_mountains_nightmare.mp3" id="music_nightmare"]
-[ext_resource type="AudioStream" path="res://resources/adventure/audio/snow_mountains_boss.mp3" id="music_boss"]
 
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_snow_mountains_normal.tres" id="normal_waves"]
 [ext_resource type="Resource" path="res://resources/adventure/stages/waves/wonderland_snow_mountains_nightmare.tres" id="nightmare_waves"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/snow_mountains/normal.tres" id="MainlineNormalDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/snow_mountains/nightmare.tres" id="MainlineNightmareDrops"]
+[ext_resource type="Resource" path="res://resources/adventure/drops/wonderland/snow_mountains/boss.tres" id="MainlineBossReward_cailleach"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/stage_event_definition.gd" id="MainlineRewardEvent"]
 
 [sub_resource type="Resource" id="SnowMountainsEnvironment"]
 script = ExtResource("environment")
@@ -37,6 +38,9 @@ nightmare_bosses = Array[ExtResource("cailleach_boss")]([ExtResource("cailleach_
 replace_nightmare_events = true
 normal_weather_sequence = ExtResource("normal_snow")
 nightmare_weather_sequence = ExtResource("nightmare_snow")
-normal_battle_music = ExtResource("music_normal")
-nightmare_battle_music = ExtResource("music_nightmare")
-nightmare_boss_music = ExtResource("music_boss")
+normal_battle_music_path = "res://resources/adventure/audio/snow_mountains_normal.mp3"
+nightmare_battle_music_path = "res://resources/adventure/audio/snow_mountains_nightmare.mp3"
+nightmare_boss_music_path = "res://resources/adventure/audio/snow_mountains_boss.mp3"
+nightmare_events = Array[ExtResource("MainlineRewardEvent")]([ExtResource("MainlineBossReward_cailleach")])
+normal_drop_table = ExtResource("MainlineNormalDrops")
+nightmare_drop_table = ExtResource("MainlineNightmareDrops")

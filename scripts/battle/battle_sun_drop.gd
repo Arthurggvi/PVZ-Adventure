@@ -25,19 +25,21 @@ static func spawn(game: MainGameManager, world_position: Vector2,
 
 ## 在 [param game] 将一份 [param value] 的阳光从 [param origin] 落到 [param landing]。
 ## 起落点为世界坐标，[param seconds] 为下落游戏秒；落地沿用原生自动收集，不计入自然天降。
+## 返回可供演出跟随的原生阳光，战场或参数无效时返回空。
 static func spawn_falling(game: MainGameManager, origin: Vector2, landing: Vector2,
-		value: int, seconds: float) -> void:
+		value: int, seconds: float) -> Sun:
 	if value <= 0 or not origin.is_finite() or not landing.is_finite() \
 			or not is_finite(seconds) or seconds <= 0.0 or not _has_drop_layer(game):
-		return
+		return null
 	var sun: Sun = _create_sun(game, origin, value) # 天降奖励与其他掉落共用价值和点击交互。
 	if sun == null:
-		return
+		return null
 	var motion: Tween = sun.create_tween() # 提前拾取时由阳光终止运动。
 	sun.spawn_sun_tween = motion
 	motion.tween_property(sun, ^"position", game.suns.to_local(landing), seconds) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	motion.finished.connect(sun.on_sun_tween_finished)
+	return sun
 
 ## 判断 [param game] 是否仍持有当前场景中可挂载阳光的掉落层。
 static func _has_drop_layer(game: MainGameManager) -> bool:

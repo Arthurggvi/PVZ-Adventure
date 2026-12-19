@@ -7,9 +7,11 @@ const SplitFormation = preload("res://scripts/character/zombie_boss/savior/savio
 ## 仅在第三行登场，内部使用零起始行号。
 const FIXED_LANE := 2
 ## 满血单体的遭遇总量；分裂时底部血条仍以此为分母。
-const ENCOUNTER_HP := 120000
+const ENCOUNTER_HP := 60000
 ## 本体和两个分身在二阶段各自独立拥有的最大生命。
-const MEMBER_HP := 20000
+const MEMBER_HP := 10000
+## 保留原生分裂流程的独立遭遇参数。
+const EncounterRules = preload("res://scripts/character/zombie_boss/savior/savior_encounter_rules.gd")
 
 ## 分身设为本体的 HUD 分组编号，其余救主各自建立分组。
 var _joined_group := 0
@@ -17,6 +19,33 @@ var _joined_group := 0
 var _split_member := false
 ## 分身实际所在的零起始行，本体以第三路默认坐标定位。
 var _reinforcement_lane := -1
+## 独立遭遇配置的本实例副本。
+var _encounter_rules: Resource
+## 本体登场的完整生命上限，分身接管组血条后沿用这个分母。
+var _encounter_full_hp: int = ENCOUNTER_HP
+
+## 树外校验 [param configuration]；支持原生救主的独立遭遇参数。
+func install_skill_configuration(configuration: Resource) -> bool:
+	if configuration is EncounterRules:
+		if not configuration.is_valid():
+			return false
+		_encounter_rules = configuration.duplicate(true)
+		return true
+	return super.install_skill_configuration(configuration)
+
+## [param key] 可读祈祷间隔减量或安乐灼烧时长，其他参数沿用 [param fallback] 和基类规则。
+func skill_float(key: String, fallback: float) -> float:
+	if _encounter_rules != null:
+		match key:
+			"prayer_interval_reduction":
+				return _encounter_rules.prayer_interval_reduction
+			"peace_burn_seconds":
+				return _encounter_rules.peace_burn_seconds
+	return super.skill_float(key, fallback)
+
+## 返回分裂后单个成员应获得的最大生命。
+func _split_health() -> int:
+	return _encounter_rules.split_member_hp if _encounter_rules != null else MEMBER_HP
 
 ## 正式登场后绑定所在战场的棋盘、共享行动树和角色状态。
 func ready_norm() -> void:
@@ -36,6 +65,8 @@ func ready_norm() -> void:
 	arena.hold_plant_remains(self)
 	# 大额攻击也在刚低于半血处接到剧情，不越过分裂直接击杀。
 	if not _split_member:
+		if _encounter_rules != null:
+			_encounter_full_hp = hp_component.max_hp
 		hp_component.combat_minimum_hp = ceili(hp_component.max_hp * phase_two_threshold_ratio) - 1
 	begin_ritual()
 	_visual.set_teleport_pose(0.0)
@@ -49,7 +80,7 @@ func boss_encounter_group_id() -> int:
 
 ## 返回本局从单体阶段开始计算的最大总血量。
 func boss_encounter_maximum_hp() -> int:
-	return ENCOUNTER_HP
+	return _encounter_full_hp
 
 ## 半血分裂的生命锁尚在时保留两个分身的名额，成功登记或降级后归还普通出怪。
 func reserved_enemy_spawn_slots() -> int:
@@ -71,22 +102,27 @@ func split_in_battle() -> Array[ZB000Base]:
 		hp_component.signal_hp_loss.emit(hp_component.curr_hp, false)
 	return members
 
-## [param member] 是尚未入树的正式注册角色；[param assigned_lane] 来自本次选择的真实行。类型不符时放弃整组。
+## [param member] 来自同一权威注册场景；[param assigned_lane] 是本次实际行号。
+## 用正式脚本资源身份校验分身，避免具体 Boss 脚本通过自身全局类类型形成装载引用环。
 func _prepare_split_clone(member: ZB000Base, assigned_lane: int) -> bool:
-	var clone := member as ZB005Savior # 实例来自原生的类型注册表。
-	if clone == null:
+	if member == null or member.get_script() != get_script():
 		return false
-	clone._configure_split_spawn(boss_encounter_group_id(), assigned_lane)
+	if _encounter_rules != null and not member.apply_spawn_tuning(_encounter_rules, _ash_fraction_cap):
+		return false
+	member.skill_summon_tier = skill_summon_tier
+	member.encounter_summon_admission = encounter_summon_admission
+	member.call("_configure_split_spawn", boss_encounter_group_id(), assigned_lane, _encounter_full_hp)
 	return true
 
-## 入树前把当前分身加入 [param group]，按 [param assigned_lane] 定位并独立初始化二阶段血量。
-func _configure_split_spawn(group: int, assigned_lane: int) -> void:
+## 入树前把分身加入 [param group]，按 [param assigned_lane] 定位，并继承全组的 [param full_hp]。
+func _configure_split_spawn(group: int, assigned_lane: int, full_hp: int) -> void:
 	_joined_group = group
 	_split_member = true
+	_encounter_full_hp = full_hp
 	_reinforcement_lane = assigned_lane
 	boss_phase = 2
 	var health := get_node(^"%HpComponent") as HpComponent # 子节点在正式 ready 前读取其初始上限。
-	health.set_spawn_max_health(MEMBER_HP)
+	health.set_spawn_max_health(_split_health())
 
 ## 黑幕遮住分裂时切换本体的实际血池，并让原有观察者同步总血量。
 func _commit_split_health() -> void:
@@ -94,7 +130,7 @@ func _commit_split_health() -> void:
 		return # 增援登记的同步回调已移除本体，不能再次写入满血。
 	_split_member = true
 	hp_component.combat_minimum_hp = 0
-	hp_component.set_spawn_max_health(MEMBER_HP)
+	hp_component.set_spawn_max_health(_split_health())
 
 ## 由仪式的黑场关键帧触发一次战场级入场伤害与亡影复生。
 func resolve_entrance_impact() -> void:

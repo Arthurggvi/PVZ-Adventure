@@ -3,6 +3,7 @@ extends Node2D
 
 ## 原生阳光纹理路径，只有光能或产量条目才加载。
 const Effects: GDScript = preload("res://scripts/adventure/ui/buff_preview_fx.gd")
+const ExtendedFX: GDScript = preload("res://scripts/adventure/ui/buff_preview_extended_fx.gd")
 ## 与原图鉴共用的完整中文字库，桌面和移动端均不依赖系统字体。
 const FONT_PATH: String = "res://assets/fonts/方正少儿_GBK.ttf"
 ## 当前图鉴字体的只读引用。
@@ -38,13 +39,14 @@ func _draw() -> void:
 		var frame: Dictionary = _frames[index] # 当前侧的纯展示快照。
 		var left: float = index * 210.0 + 12.0 # 每侧固定宽度，边缘留空不碰父窗口木框。
 		var feet: Vector2 = _positions[index] # 角色可能正逃跑、被抛起或换行。
-		_text("未施加" if index == 0 else "施加后", Vector2(left, 26), 186, 17, Color("f7e6bc"))
-		_text("对照示例" if index == 0 else ("准备施加" if _time < 1.0 else "状态演示"), Vector2(left, 46), 186, 12, Color("b4c9bd"))
+		_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "未施加") if index == 0 else Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "施加后"), Vector2(left, 26), 186, 17, Color("f7e6bc"))
+		_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "对照示例") if index == 0 else (Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "准备施加") if _time < 1.0 else Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "状态演示")), Vector2(left, 46), 186, 12, Color("b4c9bd"))
 		_text(str(frame["metric"]), Vector2(left, 233), 186, 15, Color("fff1bc"))
 		_meter(frame, left)
 		_text(str(frame["detail"]), Vector2(left, 286), 186, 12, Color("cbd9d0"))
 		_signals(frame, feet, left)
-	_text("循环示意 · 演示会自动重置", Vector2(12, 318), 396, 12, Color("9eb4a6"))
+		ExtendedFX.draw(self, frame, feet + Vector2(0, -65), feet, left)
+	_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._draw", "循环示意 · 演示会自动重置"), Vector2(12, 318), 396, 12, Color("9eb4a6"))
 
 ## 在 [param left] 起始位置绘制 [param frame] 的生命、护甲或机制进度。
 func _meter(frame: Dictionary, left: float) -> void:
@@ -80,7 +82,7 @@ func _signals(frame: Dictionary, feet: Vector2, left: float) -> void:
 	match special:
 		"bite":
 			draw_rect(Rect2(left + 14, 158, 24, 38), Color("bfa36b"))
-			_text("靶", Vector2(left + 14, 181), 24, 14, Color("473b28"))
+			_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._signals", "靶"), Vector2(left + 14, 181), 24, 14, Color("473b28"))
 			if hit > 0.0:
 				draw_arc(Vector2(left + 28, 171), 21, -1.0, 1.0, 16, Color("fff0bc"), 3.0)
 		"stun":
@@ -88,12 +90,12 @@ func _signals(frame: Dictionary, feet: Vector2, left: float) -> void:
 		"sleep":
 			_text("Z z", chest + Vector2(17, -42), 55, 22, Color("d2c1ff"))
 		"enemy":
-			_text("敌近", Vector2(left + 130, 191), 53, 13, Color("f4b4a2"))
+			_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._signals", "敌近"), Vector2(left + 130, 191), 53, 13, Color("f4b4a2"))
 		"skill", "spawns":
 			var center: Vector2 = Vector2(left + 164, 83) # 独立技能/刷怪时钟，不暗示冻结身体。
 			draw_circle(center, 14, Color("263d3c"))
 			draw_arc(center, 14, -PI / 2.0, TAU * maxf(float(frame["counter"]), 0.01) - PI / 2.0, 28, Color("b0a5e1"), 3.0)
-			_text("技能" if special == "skill" else "刷怪", center + Vector2(-24, 31), 48, 11, Color("c6beda"))
+			_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._signals", "技能") if special == "skill" else Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._signals", "刷怪"), center + Vector2(-24, 31), 48, 11, Color("c6beda"))
 			if bool(frame["paused"]):
 				draw_line(center + Vector2(-7, -7), center + Vector2(7, 7), Color("eb8d8d"), 3.0)
 		"ward", "armor":
@@ -104,7 +106,7 @@ func _signals(frame: Dictionary, feet: Vector2, left: float) -> void:
 				draw_arc(Vector2(left + 35 + wave * 56, 193), 20, 0, PI, 16, Color("82d7dd"), 2.0)
 		"transfer":
 			_arrow(chest + Vector2(12, -8), chest + Vector2(57, 18), Color("95d9ef"))
-			_text("护卫", chest + Vector2(33, -26), 60, 12, Color("b2e3f5"))
+			_text(Global.localization.revision_text("ui.adventure.ui.buff_preview_overlay._signals", "护卫"), chest + Vector2(33, -26), 60, 12, Color("b2e3f5"))
 			draw_rect(Rect2(chest.x + 30, feet.y + 2, 48 * float(frame["aux"]) / 1000.0, 4), Color("80bcd2"))
 		"detonation":
 			if hit > 0.0:

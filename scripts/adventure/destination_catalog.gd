@@ -1,114 +1,120 @@
-## 将唯一 v1.2 布局适配为展示目录；路由许可由代码注册，不执行 JSON 中的字符串。
+## 将航海图配置转换成展示目录；业务路由许可由代码注册，配置文字不执行。
 extends RefCounted
 
-## 本轮唯一资源根目录，不回退到旧版或合成预览。
+## 首次打开航海图时唯一的展示资源根目录。
 const ROOT := "res://assets/adventure/destination_picker/v1_2/"
+## 航海图内天梯的稳定目的地 ID。
+const LADDER := "ladder"
+## 林溪是独立的正式关卡，沿用航图本身的开放条件。
+const STREAM := "sunlit_stream"
+## 阴霾的海图锚点。
+const HAZE := "haze"
 ## 已实现地区的动作契约，选择器与导航层共用此许可。
 const ROUTES := {
 	"zombie_island": "reuse_existing_zombie_island_entry",
 	"wonderland": "open_wonderland_map",
+	"midnight_city": "enter_midnight_city",
+	"carnival": "enter_carnival",
+	"clock_tower": "enter_clock_tower",
+	STREAM: "enter_sunlit_stream",
+	HAZE: "enter_haze",
 	"town": "return_to_main_menu",
+	"rift": "open_rift",
+	LADDER: "open_ladder",
 }
-## 最近一次布局错误，交给界面显示。
+## 最近一次布局错误，交给地图加载反馈。
 var error_message := ""
 ## 本次验证通过的布局纹理路径；不加载资源，不跨界面缓存。
 var resource_paths := PackedStringArray()
 
-## 返回已验证并附加显式 rect 的目录；失败返回空字典，不修改玩家状态。
+## 返回已验证的航海图、可见目的地和归一化坐标；损坏时返回空字典。
 func load_layout() -> Dictionary:
 	error_message = ""
 	resource_paths.clear()
-	var parser := JSON.new() # 实例解析保证错误可以展示而不会静默替换布局。
+	var parser := JSON.new() # 错误交给原入口恢复流程。
 	if parser.parse(FileAccess.get_file_as_string(ROOT + "layout.json")) != OK:
-		return _invalid("v1.2 layout.json 缺失或格式错误。")
-	var data: Variant = parser.data # 只接受当前资源包的结构。
-	if not data is Dictionary or data.get("schema_version") != 3 \
-		or not _numbers(data.get("logical_canvas"), 2):
-		return _invalid("v1.2 布局版本或画布无效。")
-	if not data.get("paper") is Dictionary or not _numbers(data.paper.get("rect"), 4) \
-		or not data.get("card") is Dictionary or not data.get("close") is Dictionary \
-		or not data.get("slots") is Dictionary or not data.slots.get("positions") is Array \
-		or not data.get("destinations") is Array:
-		return _invalid("v1.2 布局缺少纸张、卡片或地区配置。")
-	for key: String in ["rect_size", "preview_offset", "preview_size", "label_rect_local"]: # 卡片局部矩形来自配置。
-		if not _numbers(data.card.get(key), 4 if key == "label_rect_local" else 2):
-			return _invalid("v1.2 卡片尺寸无效。")
-	if not data.card.get("label_font_size") is float and not data.card.get("label_font_size") is int:
-		return _invalid("v1.2 名称字号无效。")
-	if not _numbers(data.close.get("rect"), 4) or not data.close.get("assets") is Dictionary:
-		return _invalid("v1.2 关闭按钮配置无效。")
-	var canvas := Rect2(Vector2.ZERO, Vector2(data.logical_canvas[0], data.logical_canvas[1])) # 安全区边界。
-	var paper := rect(data.paper.rect) # 卡片必须完整位于纸张范围。
-	if canvas.size.x <= 0 or canvas.size.y <= 0 or not canvas.encloses(paper) \
-		or not canvas.encloses(rect(data.close.rect)):
-		return _invalid("v1.2 纸张或关闭按钮超出画布。")
-	var assets: Array = [data.paper.get("asset")] # 启动前检查本页全部必需纹理。
-	for state: String in ["normal", "hover", "pressed"]: # 关闭按钮三个独立状态。
-		assets.append(data.close.assets.get(state))
-	var positions: Dictionary = {} # 位置以 slot 标识关联，绝不使用固定网格。
-	for slot: Variant in data.slots.positions: # 将配置位置索引为完整卡片矩形。
-		if not slot is Dictionary or not _numbers(slot.get("rect"), 4) or positions.has(slot.get("slot")):
-			return _invalid("v1.2 地区位置缺失或重复。")
-		positions[slot.get("slot")] = slot.rect
-	var used: Array[Rect2] = [] # 防止完整卡片交叠或超出纸张。
-	var ids: Dictionary = {} # 稳定地区 ID 不允许重复。
-	var available: Array = [] # 仅准备本发行版中用于展示的地区和美术。
-	for destination: Variant in data.destinations: # 动态生成同一个 Card 场景的数据。
-		if not destination is Dictionary or not destination.get("id") is String \
-			or not destination.get("name") is String or not destination.get("enabled") is bool \
-			or ids.has(destination.id) or not positions.has(destination.get("slot")):
-			return _invalid("v1.2 地区 ID、名称或位置无效。")
-		if destination.id == "wonderland" and not AdventureStageRegistry.is_wonderland_available():
+		return _invalid("航海图布局缺失或格式错误。")
+	var data: Variant = parser.data # 图钉和航线只采用第 4 版归一化格式。
+	if not data is Dictionary or data.get("schema_version") != 4 or not data.get("destinations") is Array:
+		return _invalid("航海图布局版本无效。")
+	var chart_path: String = _texture_path(data.get("chart")) # 所有可见目的地共享一张海图。
+	if chart_path.is_empty():
+		return _invalid("航海图底图缺失。")
+	var paths := PackedStringArray([chart_path]) # 校验完成后才将路径交给后台批次。
+	var visible: Array[Dictionary] = [] # 只展示通过入口许可的目的地。
+	var seen := {} # 重复 ID 会产生歧义，即使其中一项当前不开放也无法接受。
+	for entry: Variant in data.destinations: # 配置顺序同时供键盘焦点环使用。
+		if not entry is Dictionary or not entry.get("id") is String or not ROUTES.has(entry.id) \
+			or seen.has(entry.id) or not entry.get("name") is String or str(entry.name).is_empty() \
+			or not entry.get("description") is String or not entry.get("enabled") is bool \
+			or entry.get("selection_action") != ROUTES[entry.id] or not _normalised(entry.get("anchor"), 2):
+			return _invalid("航海图目的地配置无效。")
+		seen[entry.id] = true
+		if not _available(entry.id):
 			continue
-		destination["rect"] = positions[destination.slot]
-		var bounds := rect(destination.rect) # 完整相框同时也是交互矩形。
-		if not paper.encloses(bounds) or bounds.size != Vector2(data.card.rect_size[0], data.card.rect_size[1]):
-			return _invalid("v1.2 卡片越界或尺寸不一致。")
-		for previous: Rect2 in used: # 配置新增地区时避免遮挡已有入口。
-			if previous.intersects(bounds):
-				return _invalid("v1.2 卡片位置重叠。")
-		used.append(bounds)
-		ids[destination.id] = true
-		available.append(destination)
-		assets.append_array([destination.get("preview"), destination.get("frame")])
-		if destination.has("states_prefix"):
-			for state: String in ["normal", "hover", "pressed"]: # normal 即便透明也必须存在。
-				assets.append(str(destination.states_prefix) + state + ".png")
-		if destination.has("disabled_overlay"):
-			assets.append(destination.disabled_overlay)
-	if not ids.has("zombie_island") or not ids.has("town"):
-		return _invalid("v1.2 必需地区配置缺失。")
-	for asset: Variant in assets: # 全部限定在包内，不允许外部脚本或任意资源路径。
-		if not asset is String or not asset.begins_with("art/") or ".." in asset \
-			or not asset.ends_with(".png") or not ResourceLoader.exists(ROOT + asset, "Texture2D"):
-			return _invalid("v1.2 资源缺失或路径无效：%s" % str(asset))
-		var path: String = ROOT + asset # 与展示校验共用权威清单，只移交去重后的路径。
-		if not resource_paths.has(path):
-			resource_paths.append(path)
-	data.destinations = available
+		if entry.has("poster"):
+			var poster_path: String = _texture_path(entry.poster) # 地区可提供独立的原画缩略图。
+			if poster_path.is_empty():
+				return _invalid("航海图目的地图像缺失：" + str(entry.id))
+			if not paths.has(poster_path):
+				paths.append(poster_path)
+		elif not _normalised(entry.get("poster_crop"), 4):
+			return _invalid("航海图目的地裁切无效：" + str(entry.id))
+		else:
+			var crop: Array = entry.poster_crop # 左上角与宽高不得超出海图。
+			if crop[2] <= 0 or crop[3] <= 0 or crop[0] + crop[2] > 1.0001 or crop[1] + crop[3] > 1.0001:
+				return _invalid("航海图目的地裁切超界：" + str(entry.id))
+		var raw_course: Variant = entry.get("course", []) # 当前港口到目标点的手工航线，城镇自身为空。
+		if not raw_course is Array:
+			return _invalid("航海图航线格式无效：" + str(entry.id))
+		for point: Variant in raw_course: # 每个过渡点都必须位于海图上。
+			if not _normalised(point, 2):
+				return _invalid("航海图航点超界：" + str(entry.id))
+		visible.append(entry)
+	if not seen.has("zombie_island") or not seen.has("town"):
+		return _invalid("航海图基本目的地缺失。")
+	resource_paths = paths
+	data.destinations = visible
 	return data
 
-## [param destination] 必须同时在配置中开放、已实现且动作契约匹配。
+## [param destination] 必须同时通过配置开放与正式构建的路由许可。
 static func can_enter(destination: Dictionary) -> bool:
-	if destination.get("id") == "wonderland" and not AdventureStageRegistry.is_wonderland_available():
-		return false
-	return destination.get("enabled", false) == true and ROUTES.has(destination.get("id")) \
-		and ROUTES[destination.id] == destination.get("selection_action")
+	var id: String = str(destination.get("id", "")) # 路由键来自调用方或已验证目录。
+	return _available(id) and destination.get("enabled", false) == true and ROUTES.has(id) \
+		and ROUTES[id] == destination.get("selection_action")
 
-## 将 [param values] 的四项设计坐标转换为矩形；调用前由加载器验证结构。
+## 返回已登记目的地的入口许可；独立模式仍检查当前档案资格。
+static func _available(id: String) -> bool:
+	match id:
+		LADDER: return LadderEntry.is_available()
+		"rift": return RiftModeAccess.available()
+		"wonderland", "midnight_city", "carnival", "clock_tower":
+			return Global.save_service != null and Global.save_service.is_current_profile_loaded() \
+				and AdventureStageCatalog.wonderland_unlocked(Global.global_game_state.adventure_state)
+		_: return ROUTES.has(id)
+
+## 兼容原版独立卡片场景使用的 [param values] 四元矩形；新图钉使用归一化世界坐标。
 static func rect(values: Array) -> Rect2:
 	return Rect2(values[0], values[1], values[2], values[3])
 
-## [param value] 必须包含 [param count] 项数字；用于拒绝损坏的布局数据。
-func _numbers(value: Variant, count: int) -> bool:
+## [param asset] 只能引用本包内的正式贴图；返回已经通过检查的资源路径。
+func _texture_path(asset: Variant) -> String:
+	if not asset is String or not asset.begins_with("art/") or ".." in asset \
+		or not (asset.ends_with(".webp") or asset.ends_with(".png")):
+		return ""
+	var path: String = ROOT + asset # 和同批资源准备共用此路径。
+	return path if ResourceLoader.exists(path, "Texture2D") else ""
+
+## [param value] 必须包含 [param count] 个范围在 0–1 内的数值。
+func _normalised(value: Variant, count: int) -> bool:
 	if not value is Array or value.size() != count:
 		return false
-	for number: Variant in value: # JSON 数值允许整数或浮点。
-		if not number is float and not number is int:
+	for number: Variant in value: # Godot JSON 读取整数或浮点。
+		if (not number is float and not number is int) or not is_finite(float(number)) or number < 0 or number > 1:
 			return false
 	return true
 
-## 保存 [param message] 并返回空目录，让错误界面仍可关闭。
+## 保存 [param message] 并返回空目录，由宿主继续提供可关闭错误反馈。
 func _invalid(message: String) -> Dictionary:
 	error_message = message
 	return {}

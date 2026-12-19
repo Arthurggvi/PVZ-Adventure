@@ -10,6 +10,12 @@
 
 选卡、阶段续战与 Boss 调度分别接入已有的 `AdventureSession`、`AdventureContinuationController` 和 `AdventureBossDirector`。关卡通关、首通奖励和 Boss 任务使用各自的 ID。没落营地的浮尘、沙暴、指针漂移及埃德加钥匙（上）由它的单关覆盖提供。
 
+## 主线出怪与血量
+
+`AdventureStageRegistry.REGION_SPAWN_RATES` 统一调整自然波和首领周期援军的刷新频率。僵尸岛保留原频率的 90%，奇境大陆保留 80%。实际间隔等于各关原间隔除以地区倍率。例如花园飞艇每 10 秒一批的首领援军改为每 12.5 秒一批。首波准备时间、各波编队和技能召唤规则保持原值。
+
+花园飞艇在环境中配置 `mainline_zombie_health_multiplier = 0.7`。自然波、事件和援军生成的敌人在等阶和装备结算后，本体和防具血量分别乘以该倍率并取整。苍穹公爵的主线生命由遭遇资源的 `mainline_max_health_override` 独立指定为 98000。复用战场的独立玩法沿用各自的数值。
+
 ## 开新关卡需要登记的内容
 
 1. 在 `scripts/adventure/adventure_stage_registry.gd` 的 `STAGES` 登记正式编号、稳定 ID 和名称。例如 `102: {"id": &"wonderland.resting_plain", "name": "安息平原"}`。同地区使用连续编号时，前一关普通通关后解锁下一关。

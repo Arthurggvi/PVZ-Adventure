@@ -48,6 +48,9 @@ static func ensure(plant: Plant000Base) -> AdventureScaredyTraits:
 
 ## 登记 [param source_id] 的 [param rules]；白名单保证异常输入也无法再次传播共生。
 func set_source(source_id: int, rules: Dictionary) -> void:
+	# 同一来源每次扫描都会重申共享规则；已冻结的同值快照无需重复深拷贝。
+	if _sources.has(source_id) and _sources[source_id] == rules:
+		return
 	var incoming: Dictionary = AdventureScaredyTraitRules.shareable(rules) # 从外部来源复制规则，不保存可被改写的引用。
 	if _sources.get(source_id, {}) == incoming:
 		return
@@ -78,8 +81,7 @@ func _bind() -> void:
 	_output.configure(_plant, _game, get_instance_id())
 	_plant.signal_character_death.connect(_clear_output, CONNECT_ONE_SHOT)
 	_plant.tree_exiting.connect(_schedule_exit_cleanup)
-	_plant.child_entered_tree.connect(_on_child_entered)
-	_plant.child_exiting_tree.connect(_on_child_exiting)
+	_game.board.plant_activity_changed.connect(_on_activity_changed)
 	_game.board.plant_relocated.connect(_refresh)
 	for cell: PlantCell in _game.board.cells(): # 仅监听结构事件；每次群落仍只查询受益者自己的九宫格。
 		cell.signal_plant_create.connect(_refresh.unbind(2))
@@ -105,7 +107,8 @@ func _refresh() -> void:
 	if not _active():
 		_clear_output()
 		return
-	var rules: Dictionary = AdventureScaredyTraitRules.merge(_native_rules, _sources) # 相同词条去重，不同词条组合。
+	# 输出端会复制一份独立快照。没有外来词条时无需先复制整套自有规则再做空合并。
+	var rules: Dictionary = _native_rules if _sources.is_empty() else AdventureScaredyTraitRules.merge(_native_rules, _sources)
 	_output.apply(rules, _native_rules)
 
 ## 本株死亡或无效化时立即撤销输出，规则登记保留到节点正常销毁或恢复。
@@ -113,15 +116,10 @@ func _clear_output() -> void:
 	if _output != null:
 		_output.clear()
 
-## [param child] 是新加入的子节点；无效化不能借共享唤醒或免恐惧重新启用行为。
-func _on_child_entered(child: Node) -> void:
-	if child is AdventurePlantNullification:
-		_clear_output()
-
-## [param child] 无效化解除后等节点完全摘除再重新评估全部来源。
-func _on_child_exiting(child: Node) -> void:
-	if child is AdventurePlantNullification:
-		_refresh.call_deferred()
+## [param plant] 实际活动变化立即更新本株；净化保留状态节点时也能恢复。
+func _on_activity_changed(plant: Plant000Base) -> void:
+	if plant == _plant:
+		_refresh()
 
 ## 同帧承托重挂保留来源身份，不反复启动植物的行为时钟。
 func _enter_tree() -> void:

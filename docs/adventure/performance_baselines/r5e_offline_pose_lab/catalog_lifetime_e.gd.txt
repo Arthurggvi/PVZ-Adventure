@@ -1,0 +1,37 @@
+## 离线资源独立生命周期；无战场、无演员、无运行时编译。
+extends Node
+const Catalog=preload("res://tools/performance/r5_proxy_lab/offline_catalog_e.gd")
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("r5e-catalog"))
+	Global.save_service.stop_autosave()
+	var refs: Array[WeakRef]=_collect()
+	for i: int in 30:await get_tree().process_frame
+	var alive: int=0
+	for ref: WeakRef in refs:
+		if ref.get_ref()!=null:
+			alive+=1
+			print("LIVE_RESOURCE ",ref.get_ref().get_class()," ",ref.get_ref().resource_path)
+	assert(alive==0)
+	print("R5E_CATALOG_LIFETIME_PASS resources=",refs.size())
+	get_tree().quit(0)
+
+## 用独立同步栈收集弱引用，避免测试协程局部迭代变量保留最后一组资源。
+func _collect() -> Array[WeakRef]:
+	var catalog:=Catalog.new()
+	assert(catalog.open())
+	var refs: Array[WeakRef]=[]
+	for entry: Dictionary in catalog.entries.values():
+		for recipe: Dictionary in entry.recipes.values():
+			refs.append(weakref(recipe.mesh))
+			refs.append(weakref(recipe.table))
+			refs.append(weakref(recipe.material))
+	for lib: AnimationLibrary in catalog.libraries.values():
+		refs.append(weakref(lib))
+	catalog.entries.clear()
+	catalog.libraries.clear()
+	catalog=null
+	return refs

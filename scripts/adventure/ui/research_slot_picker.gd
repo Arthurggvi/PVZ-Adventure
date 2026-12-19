@@ -62,7 +62,7 @@ func saved_selection(mode: String) -> Dictionary:
 func refresh_selection(mode: String, service: AdventureResearchService, primary: Array[Dictionary]) -> void:
 	if not _primary_chosen:
 		for entry: Dictionary in primary: # 默认选择第一项满足主槽条件的配方或卡片。
-			if str(entry.get("selection_issue", "")).is_empty():
+			if mode == "craft" or service.main_card_issue(mode, str(entry.uid)).is_empty():
 				_set_primary(mode, str(entry.id if mode == "craft" else entry.uid))
 				break
 	if mode == "craft":
@@ -220,14 +220,14 @@ func candidates(service: AdventureResearchService, primary: Array[Dictionary], p
 				var id: String = str(recipe.id) # 配方卷轴按目录 ID 统计持有量。
 				rows.append(Data.item_row(id, service.inventory.get_item_count(id)))
 		Slot.MAIN_CARD:
-			for card: Dictionary in primary: # 星级及路线条件在点击时反馈。
-				rows.append(Data.plant_row(card))
+			# 这里保留真实库存快照，名称、说明和卡面只在可见格装配时生成。
+			rows = primary
 		Slot.MATERIAL_CARD:
 			for card: Dictionary in primary:
 				var uid: String = str(card.uid) # 正在替换的槽可保留原卡，其余已填槽不能重复占用。
 				if uid == _main_uid or (_materials.has(uid) and uid != _materials[active_index]):
 					continue
-				rows.append(Data.plant_row(card))
+				rows.append(card)
 		Slot.POT:
 			if int(preview.get("pot_required", 0)) > 0:
 				# 库存不足时仍提供可点选的花盆格，工作槽的填入由窗口校验。

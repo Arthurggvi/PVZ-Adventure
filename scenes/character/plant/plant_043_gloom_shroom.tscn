@@ -244,12 +244,12 @@ scale = Vector2(0.8, 0.8)
 texture = ExtResource("12_1w7go")
 centered = false
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="8"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7"]
 libraries = {
 &"": SubResource("AnimationLibrary_76ioa")
 }
 
-[node name="AnimationTree" type="AnimationTree" parent="." index="9"]
+[node name="AnimationTree" type="AnimationTree" parent="." index="8"]
 deterministic = false
 tree_root = SubResource("AnimationNodeBlendTree_bucvu")
 advance_expression_base_node = NodePath("..")
@@ -260,8 +260,11 @@ parameters/OneShot/request = 0
 parameters/TimeScale/scale = 1.0
 "parameters/TimeScale 2/scale" = 1.0
 
-[node name="AttackComponent" type="Node2D" parent="." index="10"]
+[node name="AttackComponent" type="Node2D" parent="." index="9"]
 script = ExtResource("17_fdqap")
+simulation_release_times = PackedFloat32Array(0.666667, 1, 1.34211, 1.66667)
+simulation_release_duration = 2.25
+simulation_release_owner_method = &"attack_once"
 is_lane = false
 attack_cd = 2.0
 attack_bullet_type = 4
@@ -283,7 +286,7 @@ shape = SubResource("RectangleShape2D_52sk1")
 [node name="BulletAttackCdTimer" type="Timer" parent="AttackComponent" index="1"]
 script = ExtResource("speed_timer")
 
-[node name="AllBullet_FX" type="Node2D" parent="." index="11"]
+[node name="AllBullet_FX" type="Node2D" parent="." index="10"]
 
 [node name="Bullet_FX" type="Node2D" parent="AllBullet_FX" index="0"]
 unique_name_in_owner = true

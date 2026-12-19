@@ -1,0 +1,69 @@
+## 特殊表现接口的独立前后对照；固定种子，不影响实际玩家。
+extends Node
+
+const Art = preload("res://scripts/adventure/plant_art/adventure_sunflower_promotion_art.gd")
+const Corruption = preload("res://scripts/adventure/skills/lilizi_corruption_visual.gd")
+const SnowCover = preload("res://scripts/weather/snow/snow_actor_cover.gd")
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	assert(OS.get_user_data_dir().contains("furnace-review"))
+	seed(20261202)
+	var plant: Plant000Base = load("res://scenes/character/plant/plant_002_sun_flower.tscn").instantiate()
+	plant.character_init_type = Character000Base.E_CharacterInitType.IsShow
+	plant.is_show = true
+	plant.is_idle = true
+	plant.plant_type = CharacterRegistry.PlantType.P002SunFlower
+	add_child(plant)
+	plant.anim_component.animation_tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	plant.anim_component.animation_tree.advance(0.25)
+	var body: Node2D = plant.get_node(^"Body/BodyCorrect")
+	assert(Art.apply_to_body(body,3))
+	var rng := RandomNumberGenerator.new()
+	rng.seed=20261202
+	var visual: Node=Corruption.new(null,rng)
+	add_child(visual)
+	visual.collect([body])
+	var donors: Array[String]=[]
+	for tex: Texture2D in visual._donors: donors.append(tex.resource_path)
+	var rounds: Array[Array]=[]
+	for i: int in 3:
+		visual.infect(body,i>0)
+		var proxies: Array[Dictionary]=[]
+		for record: Dictionary in visual._records.values():
+			var part: CanvasItem=record.part.get_ref()
+			var proxy: Sprite2D=record.proxy.get_ref()
+			proxies.append({"source":str(body.get_path_to(part)),"texture":proxy.texture.resource_path,"pose":str(proxy.transform),"color":str(proxy.self_modulate),"flip":proxy.flip_h})
+		rounds.append(proxies)
+	visual.shutdown()
+	await get_tree().process_frame
+	var cover=SnowCover.new(plant)
+	for child: Node in body.get_children():
+		if child.name in SnowPlantProfiles.for_species(plant.plant_type): cover.add_shed_source(child)
+	var frost: ShaderMaterial=ShaderMaterial.new()
+	frost.shader=load("res://shaders/adventure/wonderland/john_furnace_actor.gdshader")
+	cover._update_frost(frost)
+	var frost_sources: Array[String]=[]
+	for part: Node in cover._frost_sources: frost_sources.append(str(body.get_path_to(part)))
+	var shed: String=str(cover._shed_origin())
+	cover.release()
+	# Duplicate a promoted body and restore independently; no reference to the original instance.
+	var duplicate: Node2D=body.duplicate()
+	assert(Art.apply_to_body(duplicate,0))
+	assert(Art.apply_to_body(body,0))
+	for child: Node in body.get_children():
+		if child is Sprite2D:
+			assert(child.texture==duplicate.get_node(NodePath(child.name)).texture)
+			assert(child.self_modulate==duplicate.get_node(NodePath(child.name)).self_modulate)
+	duplicate.free()
+	var result: Dictionary={"donors":donors,"rounds":rounds,"frost_sources":frost_sources,"shed":shed,"rng":str(rng.state)}
+	var file:=FileAccess.open("user://owner_specials.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(result))
+	file.close()
+	print("OWNER_SPECIALS_PASS donors=",donors.size()," proxies=",rounds[0].size()," frost=",frost_sources)
+	visual.queue_free()
+	plant.queue_free()
+	await get_tree().process_frame
+	get_tree().quit()

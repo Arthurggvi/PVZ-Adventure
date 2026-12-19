@@ -7,6 +7,8 @@ const Imprint = preload("res://scripts/adventure/zombie_church_plant_imprint.gd"
 const Light = preload("res://scripts/battle/environment/battle_light_source.gd")
 ## 本场暖灯的注册与收集接口。
 const LightField = preload("res://scripts/battle/environment/battle_visibility_light_field.gd")
+## 真实残影或净化受阻后通知局部说明，不改变照明和占格规则。
+const JourneyEvents = preload("res://scripts/adventure/tutorial/battle_journey_events.gd")
 ## 只撤销残影自己的禁种来源。
 const PLANTING_BLOCK := &"church_plant_remains"
 ## 连续照射清除所需的未暂停真实秒。
@@ -73,6 +75,7 @@ func _on_plant_dying(plant: Plant000Base) -> void:
 		_blocks[cell] = count + 1
 		if count == 0:
 			cell.set_planting_block(PLANTING_BLOCK, true)
+	JourneyEvents.report(_battle, "guide_church_blocked" if _has_cleansing_blocker() else "guide_church_remains")
 
 ## 在未暂停的 [param seconds] 内采样路灯花照明，包含画面外的灯。
 func advance(seconds: float) -> void:
@@ -99,6 +102,8 @@ func advance(seconds: float) -> void:
 ## [param boss] 存活期间停止暖光清除。保存弱引用，不延长 Boss 生命周期。
 func hold_cleansing(boss: ZB000Base) -> void:
 	_cleansing_block[boss.get_instance_id()] = weakref(boss)
+	if not _remains.is_empty():
+		JourneyEvents.report(_battle, "guide_church_blocked")
 
 ## 回收死亡或离场的施法者。其他存活分身仍然保持亡影。
 func _has_cleansing_blocker() -> bool:

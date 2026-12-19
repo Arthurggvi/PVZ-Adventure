@@ -1,0 +1,180 @@
+[gd_scene load_steps=22 format=3]
+
+; 乔的纯视觉巨人分片；属性来自原生024巨人，贴图和idle动画直接复用。
+[ext_resource type="Texture2D" uid="uid://domm14jdvy6fy" path="res://assets/reanim/Zombie_gargantuar_innerarm_upper.png" id="2_cbp7r"]
+[ext_resource type="Texture2D" uid="uid://iectl3ry77s6" path="res://assets/reanim/Zombie_gargantuar_innerarm_lower.png" id="3_788gv"]
+[ext_resource type="Texture2D" uid="uid://do1sjupo8iai8" path="res://assets/reanim/Zombie_gargantuar_innerarm_hand.png" id="4_4oc7i"]
+[ext_resource type="Texture2D" uid="uid://dmg55irrbgbqt" path="res://assets/reanim/Zombie_gargantuar_foot.png" id="5_hmth7"]
+[ext_resource type="Texture2D" uid="uid://ckd752n6xrijd" path="res://assets/reanim/Zombie_gargantuar_innerleg_lower.png" id="6_jtwhb"]
+[ext_resource type="Texture2D" uid="uid://st7gjl6865kt" path="res://assets/reanim/Zombie_gargantuar_innerleg_upper.png" id="7_yt5u7"]
+[ext_resource type="Texture2D" uid="uid://c6ay40puca7x0" path="res://assets/reanim/Zombie_gargantuar_body2.png" id="8_ye5r0"]
+[ext_resource type="Texture2D" uid="uid://3hsfv6vhf2yj" path="res://assets/reanim/Zombie_gargantuar_outerleg_lower.png" id="9_3w4vj"]
+[ext_resource type="Texture2D" uid="uid://uqxus5hk4m8t" path="res://assets/reanim/Zombie_gargantuar_outerleg_upper.png" id="10_b7f42"]
+[ext_resource type="Texture2D" uid="uid://dft74ebs8xqe5" path="res://assets/reanim/Zombie_gargantuar_trashcan2.png" id="11_yae8m"]
+[ext_resource type="Texture2D" uid="uid://uio27u0dao5q" path="res://assets/reanim/Zombie_gargantuar_trashcan1.png" id="23_b1nue"]
+[ext_resource type="Texture2D" uid="uid://crbvpy6beevgp" path="res://assets/reanim/Zombie_gargantuar_body1.png" id="24_omdor"]
+[ext_resource type="Texture2D" uid="uid://cpcpgtgk1asn7" path="res://assets/reanim/Zombie_gargantuar_rope.png" id="27_h2nxv"]
+[ext_resource type="Texture2D" uid="uid://hoiempeigp7" path="res://assets/reanim/Zombie_gargantuar_head.png" id="28_bcp2q"]
+[ext_resource type="Texture2D" uid="uid://dper61hxl0p1n" path="res://assets/reanim/Zombie_gargantuar_jaw.png" id="29_enli4"]
+[ext_resource type="Texture2D" uid="uid://dvrpy0542328h" path="res://assets/reanim/Zombie_gargantuar_telephonepole.png" id="30_jbdqq"]
+[ext_resource type="Texture2D" uid="uid://5rbt4fhu70yi" path="res://assets/reanim/Zombie_gargantuar_outerarm_upper.png" id="31_5glkw"]
+[ext_resource type="Texture2D" uid="uid://gldq722ai80h" path="res://assets/reanim/Zombie_gargantuar_outerarm_lower.png" id="32_570l2"]
+[ext_resource type="Texture2D" uid="uid://31dd0gjuua82" path="res://assets/reanim/Zombie_gargantuar_outerarm_hand.png" id="33_gmwr8"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie_boss/joe/joe_gargantuar_imp_back.tscn" id="imp_back"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie_boss/joe/joe_gargantuar_imp_front.tscn" id="imp_front"]
+
+[node name="BodyCorrect" type="Node2D"]
+position = Vector2(-58, -130)
+
+[node name="_ground" type="Sprite2D" parent="."]
+position = Vector2(29.829376, 80.1)
+centered = false
+
+[node name="Zombie_gargantuar_innerarm_upper" type="Sprite2D" parent="."]
+position = Vector2(-24.833332, -3.652381)
+rotation = -0.047539573
+texture = ExtResource("2_cbp7r")
+centered = false
+
+[node name="Zombie_gargantuar_innerarm_lower" type="Sprite2D" parent="."]
+position = Vector2(-17.738096, 33.838093)
+rotation = -0.047539573
+scale = Vector2(1, 1.0751429)
+texture = ExtResource("3_788gv")
+centered = false
+
+[node name="Zombie_gargantuar_innerarm_hand" type="Sprite2D" parent="."]
+position = Vector2(-23.92381, 70.957146)
+rotation = -0.18616824
+scale = Vector2(0.99804765, 0.99804765)
+texture = ExtResource("4_4oc7i")
+centered = false
+
+[node name="Zombie_gargantua_innerleg_foot" type="Sprite2D" parent="."]
+position = Vector2(1.0952381, 107.309525)
+rotation = -0.08244557
+scale = Vector2(0.897, 0.877)
+texture = ExtResource("5_hmth7")
+centered = false
+
+[node name="Zombie_gargantua_innerleg_lower" type="Sprite2D" parent="."]
+position = Vector2(10.980952, 78.09524)
+rotation = -0.10363891
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("6_jtwhb")
+centered = false
+
+[node name="Zombie_gargantua_innerleg_upper" type="Sprite2D" parent="."]
+position = Vector2(20.428572, 52.9)
+rotation = 0.21924643
+scale = Vector2(0.9989524, 0.9989524)
+texture = ExtResource("7_yt5u7")
+centered = false
+
+[node name="Zombie_gargantua_body2" type="Sprite2D" parent="."]
+position = Vector2(17.380953, 53.6)
+rotation = -0.06499257
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("8_ye5r0")
+centered = false
+
+[node name="Zombie_gargantuar_outerleg_foot" type="Sprite2D" parent="."]
+position = Vector2(33.39524, 114.50476)
+rotation = -0.056100335
+texture = ExtResource("5_hmth7")
+centered = false
+
+[node name="Zombie_gargantuar_outerleg_lower" type="Sprite2D" parent="."]
+position = Vector2(42.071426, 87.71428)
+rotation = -0.14743909
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("9_3w4vj")
+centered = false
+
+[node name="Zombie_gargantuar_outerleg_upper" type="Sprite2D" parent="."]
+position = Vector2(45.990475, 60.6)
+rotation = 0.03158224
+scale = Vector2(1.0010476, 0.999)
+skew = 0.05634915
+texture = ExtResource("10_b7f42")
+centered = false
+
+[node name="Zombie_gargantuar_trashcan2" type="Sprite2D" parent="."]
+position = Vector2(65.25238, -35.209526)
+rotation = -0.08244557
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("11_yae8m")
+centered = false
+
+[node name="Imp1" parent="." instance=ExtResource("imp_back")]
+
+[node name="Zombie_gargantuar_trashcan" type="Sprite2D" parent="."]
+position = Vector2(65.2381, -28.42381)
+rotation = -0.07912176
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("23_b1nue")
+centered = false
+
+[node name="Zombie_gargantua_body1" type="Sprite2D" parent="."]
+position = Vector2(-23.814285, -25.042858)
+rotation = -0.08161447
+scale = Vector2(1, 1.0029048)
+skew = 0.017037274
+texture = ExtResource("24_omdor")
+centered = false
+
+[node name="Imp2" parent="." instance=ExtResource("imp_front")]
+
+[node name="Zombie_gargantuar_rope" type="Sprite2D" parent="."]
+position = Vector2(31.290476, -8.614286)
+rotation = -0.11710324
+scale = Vector2(1.0165714, 0.999)
+skew = -0.0033244614
+texture = ExtResource("27_h2nxv")
+centered = false
+
+[node name="Anim_head1" type="Sprite2D" parent="."]
+position = Vector2(-41.490475, -24.942858)
+rotation = -0.093416855
+scale = Vector2(0.999, 0.999)
+texture = ExtResource("28_bcp2q")
+centered = false
+
+[node name="Zombie_gargantua_jaw" type="Sprite2D" parent="."]
+position = Vector2(-28.823809, 34.45714)
+rotation = -0.19439657
+scale = Vector2(0.99804765, 0.99804765)
+texture = ExtResource("29_enli4")
+centered = false
+
+[node name="Zombie_gargantuar_telephonepole" type="Sprite2D" parent="."]
+position = Vector2(-44.228573, 107.34762)
+rotation = 5.7202716
+scale = Vector2(0.997, 0.997)
+texture = ExtResource("30_jbdqq")
+centered = false
+
+[node name="Zombie_gargantuar_outerarm_upper" type="Sprite2D" parent="."]
+position = Vector2(45.480953, -3.6142857)
+rotation = 6.1379046
+scale = Vector2(0.943, 0.99804765)
+texture = ExtResource("31_5glkw")
+centered = false
+
+[node name="Zombie_gargantuar_outerarm_lower" type="Sprite2D" parent="."]
+position = Vector2(46.190475, 18.5)
+rotation = -0.06790176
+scale = Vector2(1.0029048, 1.0844762)
+texture = ExtResource("32_570l2")
+centered = false
+
+[node name="Zombie_gargantuar_outerarm_hand" type="Sprite2D" parent="."]
+position = Vector2(41.08095, 83.823814)
+rotation = 5.8050475
+scale = Vector2(0.9960476, 1.0155715)
+texture = ExtResource("33_gmwr8")
+centered = false
+
+[node name="Zombie_gargantuar_innerarm_thumb" type="Sprite2D" parent="."]
+visible = false
+centered = false

@@ -2,16 +2,27 @@
 extends RefCounted
 class_name HunterThrowTarget
 
+const Targets = preload("res://scripts/battle/combat_target_query.gd")
+const Relations = preload("res://scripts/battle/combat_relations.gd")
+
 ## 雪球可以碰到普通与低矮植物，不把地下地刺或悬浮层当作地面投掷目标。
 const PLANT_STATUSES: int = 9
 
 ## 从 [param game] 的同路选择 [param source] 身前 [param reach_cells] 格内最近一株。
 ## 已冰封的前排仍然返回，调用者据此停投接近，不能隔着冰壳瞄准后排。
-static func nearest(source: Zombie000Base, game: MainGameManager, reach_cells: float) -> Plant000Base:
+static func nearest(source: Zombie000Base, game: MainGameManager, reach_cells: float) -> Character000Base:
 	if game.board == null or source.lane < 0:
 		return null
 	var width: float = game.board.cell_width_at(source.global_position, source.lane) # 当前实际格宽，兼容不同关卡布局。
 	var nearest_distance: float = width * reach_cells # 候选只允许在本物种射程内。
+	if source.is_hypno:
+		var best: Character000Base
+		for target: Character000Base in Targets.in_row(game, source.lane, source.combat_faction(), source.get_instance_id(), true, PLANT_STATUSES, 1):
+			var distance: float = (source.global_position.x - target.global_position.x) * source.direction_x_root
+			if distance > 0.0 and distance <= nearest_distance:
+				nearest_distance = distance
+				best = target
+		return best
 	var result: Plant000Base = null # 没有存活合法候选时明确返回空引用。
 	var detector: DetectComponent = source.attack_component.detect_component # 复用同格南瓜、普通、伴生、底座的既有优先级。
 	for cell: PlantCell in game.board.row_cells(source.lane): # 仍按原始行登记顺序检查每一个地块。

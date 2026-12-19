@@ -9,10 +9,16 @@ const Wind := preload("res://scripts/adventure/garden_airship/garden_airship_win
 const FlowSpace := preload("res://scripts/adventure/garden_airship/garden_airship_flow_space.gd")
 ## 和地表着色器共用的画面中心，单位为战场世界像素。
 const VIEW_ORIGIN := Vector2(620.0, 408.0)
+## 背景着色器的参考画幅半高，单位为战场世界像素。
+const VIEW_HALF_HEIGHT: float = 428.57
+## 花田射线的最小下探幅度，与背景着色器的地平线保护一致。
+const SITE_MIN_DOWN: float = 0.048 * VIEW_HALF_HEIGHT
 ## 60° 垂直视场的默认焦距，单位为战场世界像素。
 const VIEW_FOCAL_PIXELS: float = 742.31
 ## 一像素升沉对应的虚拟高度单位，与地表投影一致。
 const HEIGHT_PER_HEAVE: float = 3.9
+## 地表着色器中飞艇巡航时距地面的虚拟高度。
+const TERRAIN_CAMERA_HEIGHT: float = 1560.0
 ## 纵向虚拟纹理单元比横向稍长，让高空浅角度下的田块保持可辨轮廓。
 const GROUND_DEPTH_RATIO: float = 1.6
 ## 远景散云及贴近地表的薄云的虚拟纵深，和地表虚拟高度同单位。
@@ -51,6 +57,10 @@ const GAP_CORRECTION_SPEED: float = 600.0
 var cloud_shadow := Vector4.ZERO
 ## 仅地表美术尺寸变动时更新对应着色器常量。
 var _terrain_extent := Vector2.ZERO
+## 未回绕的虚拟地表相位，供固定在花田上的发射点连续跟随航迹。
+var _ground_offset := Vector2.ZERO
+## 当前实际绑定的二阶段光场，退光时交还共享纹理引用。
+var _support_light_texture: Texture2D
 ## 开口事件首帧记录的各片云自然相位，单位为默认投影平面像素。
 var _gap_start_x := Vector3.ZERO
 ## 开口事件首帧的有向虚拟航迹，方便预测跨过回绕点的自然位置。
@@ -70,6 +80,10 @@ var _projection := Vector3(0.0, 1.0, VIEW_FOCAL_PIXELS)
 
 ## 本关天幕材质独占，退出时与节点一起销毁。
 @onready var _sky_material := $Skybox.material as ShaderMaterial
+## 远云、船下云和顶云在独占材质上使用不同的受光深度。
+@onready var _support_receivers: Array[ShaderMaterial] = [
+	_sky_material, $FarCloud.material, $BelowPort.material, $Ceiling.material,
+]
 ## 飞艇后方的远、中景云与更靠近花田的两团薄云。
 @onready var _far_clouds: Array[Sprite2D] = [$FarCloud, $MiddleCloud, $DeepDrift, $DeepBreak]
 ## 船下近一些的三块断续云体。
@@ -95,11 +109,11 @@ func apply_flight(seconds: float, atmosphere: Atmosphere, air_direction: float, 
 	_last_seconds = seconds
 	_pose = atmosphere.pose
 	var focal: float = 1.0 / tan(deg_to_rad((60.0 + atmosphere.fov_boost) * 0.5)) # 以垂直半画幅为单位。
-	_projection = Vector3(sin(_pose.x), cos(_pose.x), 428.57 * focal)
+	_projection = Vector3(sin(_pose.x), cos(_pose.x), VIEW_HALF_HEIGHT * focal)
 	var travel: float = wind.travel_distance * air_direction # 地表及各云层共用的有向虚拟航迹。
 	var extent := Vector2(ground_tile_size, ground_tile_size * GROUND_DEPTH_RATIO) # 地面 X/Z 两轴的虚拟尺寸。
-	var phase := Vector2(fposmod(ground_travel_ratio.x * travel, extent.x), # 回绕时采样同一个地面纹理位置。
-		fposmod(ground_travel_ratio.y * travel, extent.y)) / extent
+	_ground_offset = ground_travel_ratio * travel
+	var phase := Vector2(fposmod(_ground_offset.x, extent.x), fposmod(_ground_offset.y, extent.y)) / extent # 纹理相位可以回绕，地表锚点保持连续。
 	_sky_material.set_shader_parameter(&"view_pose", _pose)
 	_sky_material.set_shader_parameter(&"view_focal", focal)
 	_sky_material.set_shader_parameter(&"ground_motion", phase)
@@ -117,6 +131,34 @@ func apply_flight(seconds: float, atmosphere: Atmosphere, air_direction: float, 
 		_place(cloud, Vector2(x, layout.y), FAR_DEPTH[index], Vector2(layout.z, layout.w))
 	_place_banks(step, atmosphere, travel, air_direction, reduced, wind)
 	_place_ceiling(travel, atmosphere, reduced)
+
+## 将画布上的 [param point] 固定到当前花田投影的 X/Z 坐标。
+func pin_flower_site(point: Vector2) -> Vector2:
+	var banked: Vector2 = (point - VIEW_ORIGIN).rotated(_pose.y) # 先与地表着色器一样消除横滚。
+	var down: float = banked.y * _projection.y + _projection.z * _projection.x # 相机视线朝向地表的分量。
+	var forward: float = _projection.z * _projection.y - banked.y * _projection.x # 还原虚拟平面上的纵深方向。
+	return _ground_offset + Vector2(banked.x, forward) * (_terrain_height() / maxf(SITE_MIN_DOWN, down))
+
+## 将固定的花田 [param site] 重新投影到当前背景画布，随真实花田平移与俯仰。
+func project_flower_site(site: Vector2) -> Vector2:
+	var relative: Vector2 = site - _ground_offset # 地表点相对飞艇的 X/Z。
+	var height: float = _terrain_height() # 沿虚拟相机的高度，相对地表为正。
+	var vertical: float = height * _projection.y - relative.y * _projection.x # 画布纵轴向下。
+	var forward: float = relative.y * _projection.y + height * _projection.x # 透视分母。
+	return VIEW_ORIGIN + (Vector2(relative.x, vertical) * (_projection.z / maxf(100.0, forward))).rotated(-_pose.y)
+
+## 返回地表着色器使用的升沉限幅后的相机高度。
+func _terrain_height() -> float:
+	return TERRAIN_CAMERA_HEIGHT - clampf(_pose.z, -56.0, 56.0) * HEIGHT_PER_HEAVE
+
+## 将 [param field] 同步绑定到现有天空与三层云。为空时恢复各层的原画分支。
+func set_air_support_light(field: Texture2D) -> void:
+	if field == _support_light_texture:
+		return
+	_support_light_texture = field
+	for material: ShaderMaterial in _support_receivers: # 每组只绑定一次，图像内容在同一纹理中更新。
+		material.set_shader_parameter(&"light_field", field)
+		material.set_shader_parameter(&"light_field_active", field != null)
 
 ## [param atmosphere] 指定开口包络。[param travel] 是沿 [param air_direction] 的虚拟航迹。
 ## [param wind] 预测到事件峰值的额外位移。[param step] 限制每帧校正量，[param reduced] 保留两团主云。

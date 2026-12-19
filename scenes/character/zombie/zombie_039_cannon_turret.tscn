@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/character/zombie/zombie_000_base.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/character/zombie/zombie_039_cannon_turret.gd" id="2_turret"]
@@ -13,6 +13,7 @@
 [ext_resource type="Shader" path="res://shaders/adventure/cannon_turret_wheels.gdshader" id="11_wheels"]
 [ext_resource type="Shader" path="res://shaders/adventure/wonderland/garden_airship_contact.gdshader" id="12_shadow"]
 [ext_resource type="Texture2D" path="res://assets/adventure/zombies/cannon_turret/fx_smoke.png" id="13_landing_smoke"]
+[ext_resource type="PackedScene" path="res://scenes/character/zombie/arbiter_x/arbiter_x_impact.tscn" id="14_blast"]
 
 [sub_resource type="RectangleShape2D" id="ChassisHitbox"]
 size = Vector2(112, 115)
@@ -64,6 +65,7 @@ scale = Vector2(1.9, 1.8)
 [node name="CannonRig" type="Node2D" parent="Body" index="2" node_paths=PackedStringArray("contact_shadow")]
 scale = Vector2(0.45, 0.45)
 script = ExtResource("3_rig")
+ground_blast_scene = ExtResource("14_blast")
 contact_shadow = NodePath("../../Shadow")
 
 [node name="LandingDust" type="GPUParticles2D" parent="Body/CannonRig"]

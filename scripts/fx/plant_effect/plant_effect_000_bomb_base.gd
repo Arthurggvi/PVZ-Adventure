@@ -1,6 +1,9 @@
 extends Node2D
 class_name BombEffectBase
 
+## 来源植株的转职次数。复制和转交特效时保留，0 使用原始爆炸色。
+@export_storage var promotion_visual_rank: int = 0
+
 ## 同一节点只启动一次表现。
 var _started := false
 

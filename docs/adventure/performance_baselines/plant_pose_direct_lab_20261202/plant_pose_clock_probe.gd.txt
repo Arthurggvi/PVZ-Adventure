@@ -1,0 +1,32 @@
+extends Node
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	for path: String in ["res://scenes/character/plant/plant_002_sun_flower.tscn","res://scenes/character/plant/plant_029_split_pea.tscn"]:
+		var actor: Plant000Base=load(path).instantiate()
+		actor.character_init_type=Character000Base.E_CharacterInitType.IsShow
+		actor.is_show=true
+		actor.is_idle=true
+		var tree: AnimationTree=actor.get_node(^"AnimationTree")
+		tree.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		add_child(actor)
+		var props: Dictionary={}
+		for prop: Dictionary in tree.get_property_list():
+			if str(prop.name).begins_with("parameters/"):
+				props[prop.name]=str(tree.get(prop.name))
+		print("POSE_CLOCK ",path," ",JSON.stringify(props))
+		var sigs: Array[String]=[]
+		for sig: Dictionary in tree.get_signal_list():
+			if str(sig.name).contains("mixer"): sigs.append(str(sig.name))
+		print("POSE_SIGNALS ",sigs)
+		tree.mixer_applied.connect(func(): print("POSE_APPLIED ",tree.get("parameters/Animation/current_position")))
+		for i: int in 3:
+			tree.advance(0.123)
+			var values: Dictionary={}
+			for prop: String in props:
+				if "position" in prop or "time" in prop: values[prop]=str(tree.get(prop))
+			print("POSE_TIME ",JSON.stringify(values))
+		actor.free()
+	get_tree().quit()

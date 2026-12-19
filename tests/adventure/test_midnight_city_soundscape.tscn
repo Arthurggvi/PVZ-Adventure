@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/adventure/test_midnight_city_soundscape.gd" id="1"]
+
+[node name="TestMidnightCitySoundscape" type="Node"]
+script = ExtResource("1")
+

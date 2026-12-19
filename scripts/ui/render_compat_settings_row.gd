@@ -26,14 +26,14 @@ var _help_visible: bool = false
 func _ready() -> void:
 	name = "RenderCompatibility"
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	var caption := _label("渲染兼容", Rect2(0, 0, 111, 34), 16, INK)
-	caption.accessibility_name = "渲染兼容"
+	var caption := _label(Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "渲染兼容"), Rect2(0, 0, 111, 34), 16, INK)
+	caption.accessibility_name = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "渲染兼容")
 	_checkbox = CheckBox.new()
-	_checkbox.text = "禁用特效渲染"
+	_checkbox.text = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "禁用特效渲染")
 	_checkbox.position = Vector2(113, 0)
 	_checkbox.size = Vector2(168, 34)
 	_checkbox.button_pressed = Global.config_service.optional_rendering_disabled
-	_checkbox.accessibility_name = "禁用可选的动态特效渲染"
+	_checkbox.accessibility_name = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "禁用可选的动态特效渲染")
 	_checkbox.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_child(_checkbox)
 	_checkbox.toggled.connect(_toggle_rendering)
@@ -43,17 +43,17 @@ func _ready() -> void:
 	_help.size = Vector2(29, 29)
 	_help.add_theme_font_size_override("font_size", 17)
 	_help.tooltip_text = HELP
-	_help.accessibility_name = "说明：兼容渲染"
+	_help.accessibility_name = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "说明：兼容渲染")
 	_help.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_child(_help)
 	_help.pressed.connect(_toggle_help)
 	_test = Button.new()
-	_test.text = "自测 8 秒"
+	_test.text = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "自测 8 秒")
 	_test.position = Vector2(321, 2)
 	_test.size = Vector2(88, 31)
 	_test.add_theme_font_size_override("font_size", 13)
 	_test.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_test.accessibility_name = "运行八秒五星旧着色器自测，可能导致闪退"
+	_test.accessibility_name = Global.localization.revision_text("ui.ui.render_compat_settings_row._ready", "运行八秒五星旧着色器自测，可能导致闪退")
 	add_child(_test)
 	_test.pressed.connect(_start_test)
 	_hint = _label("", Rect2(0, 29, 409, 38), 12, MUTED)

@@ -1,5 +1,11 @@
 {
   "master_sha256": "71ed1970fb89c206a4b97fd6dde9cca1c3792b23e3f6f574d0839b6dfdc2ed02",
+  "noticeboard": {
+    "art": "art/noticeboard.png",
+    "origin": [965, 540],
+    "shadow_art": "art/noticeboard_shadow.png",
+    "shadow_offset": [-155, 125]
+  },
   "files": [
     "master_original.png",
     "working_base.png",

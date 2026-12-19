@@ -12,7 +12,7 @@ func _ready() -> void:
 	super()
 	# 已释放对象无法传入强类型参数，必须在调用资格检查前短路排除。
 	if not is_instance_valid(target_enemy) or not _can_attack_character(target_enemy, false):
-		target_enemy = detect_component_global.update_enemy_track_bullet()
+		target_enemy = detect_component_global.update_enemy_track_bullet(global_position, can_attack_zombie_status)
 
 ## 追踪子弹初始化子弹属性
 ## [Enemy: Character000Base]: 敌人
@@ -30,11 +30,7 @@ func _physics_process(delta: float) -> void:
 		movement_component.reset_track_movement(true, false, target_enemy.hurt_box_component.global_position)
 	## 敌人不存在 全局寻找敌人
 	else:
-		if is_instance_valid(detect_component_global.enemy_can_be_attacked) \
-			and _can_attack_character(detect_component_global.enemy_can_be_attacked, false):
-			target_enemy = detect_component_global.enemy_can_be_attacked
-		else:
-			target_enemy = detect_component_global.update_enemy_track_bullet()
+		target_enemy = detect_component_global.update_enemy_track_bullet(global_position, can_attack_zombie_status)
 		## 如果找到敌人
 		if is_instance_valid(target_enemy) and _can_attack_character(target_enemy, false):
 			movement_component.reset_track_movement(true, true, target_enemy.hurt_box_component.global_position)

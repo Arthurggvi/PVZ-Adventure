@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DailyTrialBossDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_trial/content/daily_trial_boss_definition.gd" id="Trial"]
+[ext_resource type="Script" path="res://scripts/adventure/stages/boss_encounter_definition.gd" id="Encounter"]
+[ext_resource type="Script" path="res://scripts/character/zombie_boss/john/john_encounter_rules.gd" id="Skills"]
+
+[sub_resource type="Resource" id="TrialSkills"]
+script = ExtResource("Skills")
+enrage_below_half_health = true
+
+[sub_resource type="Resource" id="TrialEncounter"]
+script = ExtResource("Encounter")
+encounter_id = &"daily_trial.john.encounter"
+boss_type = 8
+timing = 5
+max_health_override = 200000
+skill_configuration = SubResource("TrialSkills")
+require_defeat = true
+skill_summon_tier = &"elite"
+natural_waves = 2
+summon_rule = 1
+wait_for_death_presentation = true
+
+[resource]
+script = ExtResource("Trial")
+trial_id = "john"
+revision = "1"
+title = "约翰"
+description = "约翰兄弟熔炉 · 噩梦 · 20 万生命\n生命低于一半时，约翰解除限制并进入狂暴。演出结束后以强化招式继续战斗。\n熔炉援军均为三阶，包括普通、铁桶、铁门和投篮车僵尸。"
+stage_number = 109
+phase_kind = 2
+skill_reinforcement_types = Array[int]([1, 5, 7, 23])
+encounter = SubResource("TrialEncounter")

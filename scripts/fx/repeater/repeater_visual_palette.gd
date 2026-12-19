@@ -43,6 +43,7 @@ static func make_material(kind: StringName, index: int = 0, phase: float = 0.0) 
 	var result := ShaderMaterial.new() # 时间与配色不在不同弹体间串写。
 	var palette: PackedColorArray = colors(kind, index) # 将原纹理的明度投影到三段颜色。
 	result.shader = PALETTE_SHADER
+	result.set_meta(&"_torchwood_heat_owned", true) # 原本就是一颗逻辑弹独占的动态材质。
 	result.set_shader_parameter(&"shadow_color", palette[0])
 	result.set_shader_parameter(&"body_color", palette[1])
 	result.set_shader_parameter(&"light_color", palette[2])

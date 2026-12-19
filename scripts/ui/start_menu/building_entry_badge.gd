@@ -11,8 +11,10 @@ var _anchor := Vector2.ZERO
 var _canvas_size := Vector2.ZERO
 ## 港口主入口采用略大的字号与牌面。
 var _primary := false
-## 是否允许可用状态下保留安静的常驻标签。
+## 是否允许在无焦点时显示常驻名称。
 var _resting := false
+## 入口锁定时是否也保留常驻名称，解锁原因由焦点触发。
+var _resting_when_locked := false
 ## 当前权限仅来自宿主查询结果。
 var _available := false
 ## 当前名称与必要解锁原因的缓存，避免每帧重排文本。
@@ -36,7 +38,7 @@ var _name_label: Label
 ## 仅在锁定且原因必要时显示的第二行说明。
 var _reason_label: Label
 
-## [param entry] 提供短名、锚点和主次级别；[param canvas_size] 是同一原画尺寸；[param font] 决定字体。
+## [param entry] 提供短名、锚点、主次级别与常驻配置；[param canvas_size] 是同一原画尺寸；[param font] 决定字体。
 func configure(entry: Dictionary, canvas_size: Vector2, font: Font) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = font
@@ -46,17 +48,25 @@ func configure(entry: Dictionary, canvas_size: Vector2, font: Font) -> void:
 	_canvas_size = canvas_size
 	_primary = bool(entry.get("primary", false))
 	_resting = bool(entry.get("resting_label", false))
+	_resting_when_locked = bool(entry.get("resting_label_when_locked", false))
+	if Global.mobile.enabled:
+		Global.mobile.layout_changed.connect(_fit_touch)
+		_fit_touch()
 	_frame.set_corner_radius_all(5)
 	_frame.set_border_width_all(1)
 	_frame.shadow_color = Color(0.04, 0.035, 0.025, 0.28)
 	_frame.shadow_size = 7
 	_frame.shadow_offset = Vector2(0, 3)
 	_name_label = _make_label(27 if _primary else 23)
-	_reason_label = _make_label(15)
+	_reason_label = _make_label(19 if Global.mobile.enabled else 15)
 	_reason_label.add_theme_color_override("font_color", Color("c9c4b5"))
 	_reason_label.hide()
 	modulate.a = 0.0
 	hide()
+
+## 移动端牌匾与解锁提示同步放大。完整建筑轮廓仍接收点击，牌匾不改命中。
+func _fit_touch() -> void:
+	scale = Vector2.ONE * clampf(1.29 * Global.mobile.text_scale, 1.29, 1.76)
 
 ## [param font_size] 为原画像素字号；返回忽略鼠标的居中标签并加入当前节点。
 func _make_label(font_size: int) -> Label:
@@ -78,8 +88,9 @@ func set_state(allowed: bool, reason: String, focused: bool, pressed: bool, bloc
 	_available = allowed
 	_pressed = pressed and focused
 	_focus_goal = 1.0 if focused and not blocked else 0.0
-	_opacity_goal = (1.0 if focused else (0.96 if _primary else 0.82)) if not blocked and (focused or (_resting and allowed)) else 0.0
-	var detail: String = "" if allowed else reason.strip_edges() # 不替换真实解锁条件或臆造不可用原因。
+	var resting_visible := _resting and (allowed or _resting_when_locked) # 无焦点时是否保留该入口的名称。
+	_opacity_goal = (1.0 if focused else (0.96 if _primary else 0.82)) if not blocked and (focused or resting_visible) else 0.0
+	var detail: String = "" if allowed or (resting_visible and not focused) else reason.strip_edges() # 锁定的常驻牌匾只在聚焦时展开原因。
 	if detail == "尚未开放":
 		detail = "未开放"
 	var key: String = str(allowed) + detail # 只在文字或权限改变时计算尺寸。
@@ -90,14 +101,16 @@ func set_state(allowed: bool, reason: String, focused: bool, pressed: bool, bloc
 		_reason_label.visible = not detail.is_empty()
 		var font_size: int = 27 if _primary else 23 # 与名称标签保持同一字号。
 		var title_width: float = _font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x # 保持短名牌紧凑。
-		var detail_width: float = _font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x if not detail.is_empty() else 0.0 # 原因只占所需宽度。
+		var detail_size := _reason_label.get_theme_font_size("font_size") # 套用真实的解锁字号，防止短名牌截断原因。
+		var detail_width: float = _font.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, detail_size).x if not detail.is_empty() else 0.0 # 原因只占所需宽度。
 		size = Vector2(maxf(146.0 if _primary else 102.0, maxf(title_width + 40.0, detail_width + 32.0)), 51.0 if _primary else 43.0)
+		var line := 28.0 if Global.mobile.enabled else 21.0 # 两种字号各自留出下沿。
 		if not detail.is_empty():
-			size.y += 21.0
+			size.y += line
 		_name_label.position = Vector2(8, 1)
 		_name_label.size = Vector2(size.x - 16.0, 48.0 if _primary else 40.0)
-		_reason_label.position = Vector2(10, size.y - 25)
-		_reason_label.size = Vector2(size.x - 20, 21)
+		_reason_label.position = Vector2(10, size.y - line - 4)
+		_reason_label.size = Vector2(size.x - 20, line)
 		queue_redraw()
 	if blocked:
 		_opacity = 0.0
@@ -106,7 +119,8 @@ func set_state(allowed: bool, reason: String, focused: bool, pressed: bool, bloc
 
 ## [param delta] 是帧间秒数；[param guide_wave] 是当前呼吸强度，0 表示此入口不参与引导。
 ## 返回供场景轮廓同步使用的强度；聚焦时收敛到稳定亮度，锁定或遮挡时归零。
-func advance(delta: float, guide_wave: float) -> float:
+## [param goal] 是任务页签在本画布中的占位及边距，空矩形表示无需避让。
+func advance(delta: float, guide_wave: float, goal := Rect2()) -> float:
 	var blend: float = 1.0 - exp(-maxf(delta, 0.0) * 13.0) # 约 0.2 秒完成主要视觉过渡。
 	var previous_focus: float = _focus_amount # 判断焦点是否仍在变化。
 	var previous_opacity: float = _opacity # 判断显隐是否仍在变化。
@@ -121,7 +135,16 @@ func advance(delta: float, guide_wave: float) -> float:
 	visible = _opacity > 0.005
 	modulate.a = _opacity
 	var lift: float = _focus_amount * (1.0 if _pressed else 3.0) # 仅聚焦时轻抬，不改变命中框。
-	position = Vector2(clampf(_anchor.x - size.x * 0.5, 8.0, _canvas_size.x - size.x - 8.0), clampf(_anchor.y - lift, 8.0, _canvas_size.y - size.y - 8.0))
+	var extent := size * scale # 牌匾放大后仍留在画布内。
+	var top := _anchor.y - lift # 常驻名牌贴近原画锚点。
+	if Global.mobile.enabled and _reason_label.visible and _anchor.y > _canvas_size.y * 0.65:
+		top -= extent.y + 8.0 # 底部入口向上展开解锁条件，让出任务及整条工具栏。
+	var at := Vector2(clampf(_anchor.x - extent.x * 0.5, 8.0, _canvas_size.x - extent.x - 8.0),
+			clampf(top, 8.0, _canvas_size.y - extent.y - 8.0)) # 先沿用建筑原有锚点。
+	if goal.has_area() and goal.intersects(Rect2(at, extent)):
+		# 仅抬起发生重叠的牌匾，房屋及其命中轮廓始终与原画重合。
+		at.y = maxf(8.0, goal.position.y - extent.y)
+	position = at
 	if previous_focus != _focus_amount or previous_opacity != _opacity or previous_guide != _guide_strength:
 		queue_redraw()
 	return _guide_strength

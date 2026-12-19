@@ -20,15 +20,17 @@ float caustics(vec2 point) {
 	return strands * strands * (0.47 + 0.53 * flow.x * flow.x);
 }
 
+#include "res://shaders/canvas_frame.gdshaderinc"
+
 void fragment() {
 	vec4 source = texture(screen_image, SCREEN_UV);
-	vec3 light = texture(irradiance, SCREEN_UV).rgb;
+	vec3 light = texture(irradiance, game_uv(SCREEN_UV)).rgb;
 	float power = max(light.r, max(light.g, light.b));
 
 	// 现有的手绘凸起和边缘以颜色梯度估计表面细节，迎光侧比背光侧亮。
 	float detail = dot(source.rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec2 from_light = vec2(dFdx(power), dFdy(power));
-	vec2 ridges = vec2(dFdx(detail), dFdy(detail)) / max(1066.0 * SCREEN_PIXEL_SIZE.x, 0.1);
+	vec2 ridges = vec2(dFdx(detail), dFdy(detail)) / max(1066.0 * game_pixel(SCREEN_PIXEL_SIZE).x, 0.1);
 	vec2 incidence = from_light * inversesqrt(dot(from_light, from_light) + 0.0000018);
 	float relief = clamp(0.92 + dot(ridges, incidence) * 9.0, 0.62, 1.46);
 
@@ -39,7 +41,7 @@ void fragment() {
 		vec3 reflected = linear_color * incident * (4.5 * relief);
 
 		// 低亮像素有少量水体散射，冷色背景额外承接焦散。木纹与叶片仍靠本色反射。
-		vec2 point = world_origin + world_x * SCREEN_UV.x + world_y * SCREEN_UV.y;
+		vec2 point = world_origin + world_x * game_uv(SCREEN_UV).x + world_y * game_uv(SCREEN_UV).y;
 		float water = smoothstep(0.018, 0.135, source.b - source.r) * (1.0 - smoothstep(0.29, 0.68, detail));
 		float shimmer = caustics(point);
 		reflected += light * (0.006 + detail * 0.024 + water * (0.011 + 0.046 * shimmer)) * relief;

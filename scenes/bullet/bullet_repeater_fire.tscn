@@ -5,8 +5,9 @@
 [ext_resource type="Script" path="res://scripts/bullet/repeater_fire_splash.gd" id="3_splash"]
 
 [node name="RepeaterFireProjectile" instance=ExtResource("1_native")]
+requires_individual_parts = true
 script = ExtResource("2_runtime")
 is_can_up = false
 
-[node name="SpatterComponent" parent="." index="4"]
+[node name="SpatterComponent" parent="." index="3"]
 script = ExtResource("3_splash")

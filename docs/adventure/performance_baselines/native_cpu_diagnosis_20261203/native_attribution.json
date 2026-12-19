@@ -1,0 +1,4303 @@
+{
+  "schema": "native_attribution_combined_audit_v1",
+  "primary_generation": "v5",
+  "date": "2026-12-03",
+  "engine_sha256": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+  "selection": "detected_begin+50,000,000 <= context_perf_ns < detected_end-50,000,000",
+  "selection_denominator": "Number of selected samples, not nominal window duration or CPU time",
+  "environment_boundary": {
+    "source_of_environment_information": "Parent operator's post-capture observation; not inferred from stacks",
+    "v5_available_ram": "Fixed02 approximately5.2GB; Free02 approximately3.9–4.1GB",
+    "post_capture_extra_load": "An additional official Godot process PID146052 was observed near one core, with BCUT/livehime/Defender activity; it exited before creation time could be obtained.",
+    "overlap_with_capture": "Unknown. Post-capture observation does not prove overlap; absolute timing comparisons are not controlled A/B evidence.",
+    "repository": "Working repository later advanced to b585c8; measured snapshot remained locked to58670f11. Operator reports intervening changes concern Threepeater plant19, outside tested plant IDs2/29/38/23."
+  },
+  "limitations": [
+    "Unweighted, correlated wall-time main-thread snapshots, including waits; not scheduler-confirmed on-CPU events or CPU-exclusive cost.",
+    "Main-thread observations only. Frame symbols are100%resolved for the engine, not for external ntdll/NVIDIA/system modules.",
+    "Inclusive families overlap. Ordered partition is a declared bookkeeping rule, not a CPU-exclusive decomposition.",
+    "Time-budget truncations retain only observed prefixes. Missing ancestors can undercount inclusive families.",
+    "v5 removed measured periodic~200ms pre-suspend delays, but selected-window head coverage still misses176.7/202.3ms.",
+    "Complete sampler call duration is not target suspension and does not measure net application slowdown. No interval weighting is applied.",
+    "engine_heap_api includes Memory alloc/realloc/free AND memdelete object-release scopes; it is not an allocator-only timing bucket.",
+    "engine_wait_or_lock includes named synchronization and WorkerThreadPool completion scopes. A hit can be housekeeping/unlock, not proof of blocked time.",
+    "Driver prefixes establish a graphics call chain but not the driver's internal function, CPU-active versus wait split, or active GPU duration.",
+    "LLVM-MinGW diagnostic build differs from official runtime in compiler/library/link options and disabled build components. Do not apply hit shares to official frame milliseconds.",
+    "Free-mode workload density and event traces differ between runs; post-capture background-load observation leaves uncontrolled environment risk."
+  ],
+  "cross_checks": {
+    "v4/fixed": {
+      "n": 778,
+      "redraw_clear_fraction_of_redraw": 0.3333333333333333,
+      "animation_writeback_fraction_of_animation": 0.4486486486486487,
+      "all_observed_animation_transform_intersections_inside_writeback": true,
+      "selected_intersections": [
+        {
+          "a": "animation_update",
+          "b": "scene_transform_any",
+          "intersection": 22,
+          "union": 217,
+          "a_only": 163,
+          "b_only": 32
+        },
+        {
+          "a": "animation_writeback",
+          "b": "scene_transform_any",
+          "intersection": 22,
+          "union": 115,
+          "a_only": 61,
+          "b_only": 32
+        },
+        {
+          "a": "rendering_submission_path",
+          "b": "redraw_callback",
+          "intersection": 0,
+          "union": 318,
+          "a_only": 234,
+          "b_only": 84
+        },
+        {
+          "a": "canvas_cull",
+          "b": "canvas_submit",
+          "intersection": 0,
+          "union": 206,
+          "a_only": 42,
+          "b_only": 164
+        },
+        {
+          "a": "redraw_clear",
+          "b": "redraw_script_draw",
+          "intersection": 0,
+          "union": 82,
+          "a_only": 28,
+          "b_only": 54
+        },
+        {
+          "a": "redraw_clear",
+          "b": "polygon_free",
+          "intersection": 23,
+          "union": 28,
+          "a_only": 5,
+          "b_only": 0
+        },
+        {
+          "a": "redraw_script_draw",
+          "b": "polygon_create",
+          "intersection": 31,
+          "union": 54,
+          "a_only": 23,
+          "b_only": 0
+        },
+        {
+          "a": "script_dispatch",
+          "b": "physics_flush_queries",
+          "intersection": 69,
+          "union": 278,
+          "a_only": 206,
+          "b_only": 3
+        },
+        {
+          "a": "script_dispatch",
+          "b": "redraw_callback",
+          "intersection": 54,
+          "union": 305,
+          "a_only": 221,
+          "b_only": 30
+        },
+        {
+          "a": "script_dispatch",
+          "b": "animation_update",
+          "intersection": 2,
+          "union": 458,
+          "a_only": 273,
+          "b_only": 183
+        }
+      ]
+    },
+    "v4/free": {
+      "n": 993,
+      "redraw_clear_fraction_of_redraw": 0.3515625,
+      "animation_writeback_fraction_of_animation": 0.5,
+      "all_observed_animation_transform_intersections_inside_writeback": true,
+      "selected_intersections": [
+        {
+          "a": "animation_update",
+          "b": "scene_transform_any",
+          "intersection": 40,
+          "union": 264,
+          "a_only": 174,
+          "b_only": 50
+        },
+        {
+          "a": "animation_writeback",
+          "b": "scene_transform_any",
+          "intersection": 40,
+          "union": 157,
+          "a_only": 67,
+          "b_only": 50
+        },
+        {
+          "a": "rendering_submission_path",
+          "b": "redraw_callback",
+          "intersection": 0,
+          "union": 383,
+          "a_only": 255,
+          "b_only": 128
+        },
+        {
+          "a": "canvas_cull",
+          "b": "canvas_submit",
+          "intersection": 0,
+          "union": 233,
+          "a_only": 58,
+          "b_only": 175
+        },
+        {
+          "a": "redraw_clear",
+          "b": "redraw_script_draw",
+          "intersection": 0,
+          "union": 123,
+          "a_only": 45,
+          "b_only": 78
+        },
+        {
+          "a": "redraw_clear",
+          "b": "polygon_free",
+          "intersection": 42,
+          "union": 45,
+          "a_only": 3,
+          "b_only": 0
+        },
+        {
+          "a": "redraw_script_draw",
+          "b": "polygon_create",
+          "intersection": 50,
+          "union": 78,
+          "a_only": 28,
+          "b_only": 0
+        },
+        {
+          "a": "script_dispatch",
+          "b": "physics_flush_queries",
+          "intersection": 88,
+          "union": 385,
+          "a_only": 291,
+          "b_only": 6
+        },
+        {
+          "a": "script_dispatch",
+          "b": "redraw_callback",
+          "intersection": 78,
+          "union": 429,
+          "a_only": 301,
+          "b_only": 50
+        },
+        {
+          "a": "script_dispatch",
+          "b": "animation_update",
+          "intersection": 3,
+          "union": 590,
+          "a_only": 376,
+          "b_only": 211
+        }
+      ]
+    },
+    "v5/fixed": {
+      "n": 977,
+      "redraw_clear_fraction_of_redraw": 0.32407407407407407,
+      "animation_writeback_fraction_of_animation": 0.5294117647058824,
+      "all_observed_animation_transform_intersections_inside_writeback": true,
+      "selected_intersections": [
+        {
+          "a": "animation_update",
+          "b": "scene_transform_any",
+          "intersection": 45,
+          "union": 275,
+          "a_only": 193,
+          "b_only": 37
+        },
+        {
+          "a": "animation_writeback",
+          "b": "scene_transform_any",
+          "intersection": 45,
+          "union": 163,
+          "a_only": 81,
+          "b_only": 37
+        },
+        {
+          "a": "rendering_submission_path",
+          "b": "redraw_callback",
+          "intersection": 0,
+          "union": 402,
+          "a_only": 294,
+          "b_only": 108
+        },
+        {
+          "a": "canvas_cull",
+          "b": "canvas_submit",
+          "intersection": 0,
+          "union": 270,
+          "a_only": 55,
+          "b_only": 215
+        },
+        {
+          "a": "redraw_clear",
+          "b": "redraw_script_draw",
+          "intersection": 0,
+          "union": 106,
+          "a_only": 35,
+          "b_only": 71
+        },
+        {
+          "a": "redraw_clear",
+          "b": "polygon_free",
+          "intersection": 31,
+          "union": 35,
+          "a_only": 4,
+          "b_only": 0
+        },
+        {
+          "a": "redraw_script_draw",
+          "b": "polygon_create",
+          "intersection": 42,
+          "union": 71,
+          "a_only": 29,
+          "b_only": 0
+        },
+        {
+          "a": "script_dispatch",
+          "b": "physics_flush_queries",
+          "intersection": 78,
+          "union": 338,
+          "a_only": 250,
+          "b_only": 10
+        },
+        {
+          "a": "script_dispatch",
+          "b": "redraw_callback",
+          "intersection": 71,
+          "union": 365,
+          "a_only": 257,
+          "b_only": 37
+        },
+        {
+          "a": "script_dispatch",
+          "b": "animation_update",
+          "intersection": 2,
+          "union": 564,
+          "a_only": 326,
+          "b_only": 236
+        }
+      ]
+    },
+    "v5/free": {
+      "n": 1134,
+      "redraw_clear_fraction_of_redraw": 0.3270440251572327,
+      "animation_writeback_fraction_of_animation": 0.4666666666666667,
+      "all_observed_animation_transform_intersections_inside_writeback": true,
+      "selected_intersections": [
+        {
+          "a": "animation_update",
+          "b": "scene_transform_any",
+          "intersection": 38,
+          "union": 269,
+          "a_only": 172,
+          "b_only": 59
+        },
+        {
+          "a": "animation_writeback",
+          "b": "scene_transform_any",
+          "intersection": 38,
+          "union": 157,
+          "a_only": 60,
+          "b_only": 59
+        },
+        {
+          "a": "rendering_submission_path",
+          "b": "redraw_callback",
+          "intersection": 0,
+          "union": 443,
+          "a_only": 284,
+          "b_only": 159
+        },
+        {
+          "a": "canvas_cull",
+          "b": "canvas_submit",
+          "intersection": 0,
+          "union": 245,
+          "a_only": 45,
+          "b_only": 200
+        },
+        {
+          "a": "redraw_clear",
+          "b": "redraw_script_draw",
+          "intersection": 0,
+          "union": 157,
+          "a_only": 52,
+          "b_only": 105
+        },
+        {
+          "a": "redraw_clear",
+          "b": "polygon_free",
+          "intersection": 46,
+          "union": 52,
+          "a_only": 6,
+          "b_only": 0
+        },
+        {
+          "a": "redraw_script_draw",
+          "b": "polygon_create",
+          "intersection": 56,
+          "union": 105,
+          "a_only": 49,
+          "b_only": 0
+        },
+        {
+          "a": "script_dispatch",
+          "b": "physics_flush_queries",
+          "intersection": 92,
+          "union": 492,
+          "a_only": 390,
+          "b_only": 10
+        },
+        {
+          "a": "script_dispatch",
+          "b": "redraw_callback",
+          "intersection": 105,
+          "union": 536,
+          "a_only": 377,
+          "b_only": 54
+        },
+        {
+          "a": "script_dispatch",
+          "b": "animation_update",
+          "intersection": 4,
+          "union": 688,
+          "a_only": 478,
+          "b_only": 206
+        }
+      ]
+    }
+  },
+  "generations": {
+    "v4": {
+      "runs": {
+        "fixed": {
+          "integrity": {
+            "engine": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable\\bin\\godot.windows.editor.x86_64.llvm.exe",
+            "engine_sha256_actual": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+            "command_sha256": "81a1a357f36345d8463c1a8f93b64950d0415935b999917ae587751ab05edac1",
+            "capture_sha256": "e4353c85409972c85ac81ab0f9b99d2ee34c361d5cff655a0cc761f4fe238fde",
+            "symbol_map_sha256": "d740916635edd207f0e75f6490d6231e391bd39e79a53628103c50896ca2abb2",
+            "summary_sha256": "a77d8dae73cfe1d05a67757987f9ac83c90a8877ba585c34156494cef0648156",
+            "engine_hash_matches_command_and_symbol_summary": true,
+            "capture_and_symbol_map_hashes_match_summary": true,
+            "relative_absolute_symbol_checks": {
+              "ok": true,
+              "checked_addresses": 10,
+              "resolved_addresses": 10
+            }
+          },
+          "quality": {
+            "total_samples": 784,
+            "selected_samples": 778,
+            "detected_window_perf_ns": [
+              1451676512776600,
+              1451682951490800
+            ],
+            "selected_window_perf_ns": [
+              1451676562776600,
+              1451682901490800
+            ],
+            "selected_window_s": 6.3387142,
+            "first_context_after_selected_begin_ms": 321.6282,
+            "last_context_before_selected_end_ms": 1.7787,
+            "terminations": {
+              "zero_return": 755,
+              "unwind_time_budget": 23
+            },
+            "callback_errors": {},
+            "capture_errors": [],
+            "resume_errors": [],
+            "snapshot_truncated_count": 0,
+            "mapped_frames": 17963,
+            "total_frames": 17963,
+            "engine_frames": 15068,
+            "resolved_engine_frames": 15068,
+            "depth": {
+              "n": 778,
+              "sum": 17963,
+              "mean": 23.088688946015424,
+              "min": 1,
+              "p50": 20.0,
+              "p95": 44.0,
+              "p99": 59.0,
+              "max": 64
+            },
+            "context_intervals_ms": {
+              "n": 777,
+              "sum": 6015.3073,
+              "mean": 7.741708236808237,
+              "min": 3.8544,
+              "p50": 6.3919,
+              "p95": 9.162139999999999,
+              "p99": 12.686332000000005,
+              "max": 228.6124
+            },
+            "context_gaps_over_20ms": [
+              {
+                "before": 151,
+                "after": 152,
+                "ms": 197.0553
+              },
+              {
+                "before": 308,
+                "after": 309,
+                "ms": 184.6856
+              },
+              {
+                "before": 462,
+                "after": 463,
+                "ms": 209.3063
+              },
+              {
+                "before": 616,
+                "after": 617,
+                "ms": 192.2694
+              },
+              {
+                "before": 773,
+                "after": 774,
+                "ms": 228.6124
+              }
+            ],
+            "selected_roundtrip_ms": {
+              "n": 778,
+              "sum": 53.7396,
+              "mean": 0.06907403598971723,
+              "min": 0.0425,
+              "p50": 0.0596,
+              "p95": 0.10140499999999998,
+              "p99": 0.3668660000000001,
+              "max": 0.503
+            },
+            "all_roundtrip_ms": {
+              "n": 784,
+              "sum": 54.1255,
+              "mean": 0.06903762755102041,
+              "min": 0.0425,
+              "p50": 0.059550000000000006,
+              "p95": 0.10189499999999993,
+              "p99": 0.36661399999999983,
+              "max": 0.503
+            },
+            "selected_unwind_ms": {
+              "n": 778,
+              "sum": 1936.5494,
+              "mean": 2.489138046272494,
+              "min": 0.9866,
+              "p50": 2.1454,
+              "p95": 5.01706,
+              "p99": 6.081523,
+              "max": 8.298399999999999
+            },
+            "selected_sample_ms": {
+              "n": 778,
+              "sum": 3180.9109,
+              "mean": 4.08857442159383,
+              "min": 1.0746,
+              "p50": 2.25235,
+              "p95": 5.5514949999999965,
+              "p99": 7.930772,
+              "max": 222.012
+            },
+            "selected_pre_suspend_ms": {
+              "n": 778,
+              "sum": 1173.0903,
+              "mean": 1.5078281491002572,
+              "min": 0.0073,
+              "p50": 0.0171,
+              "p95": 0.027114999999999997,
+              "p99": 0.05717900000000031,
+              "max": 219.5929
+            },
+            "first_recorded_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": 371.6282,
+              "request_to_suspend_ms": 187.2942,
+              "suspend_to_context_ms": 0.0527,
+              "roundtrip_ms": 0.1171,
+              "unwind_ms": 3.1538999999999997,
+              "sample_ms": 190.6033,
+              "resume_to_done_ms": 3.192,
+              "termination": "zero_return",
+              "depth": 16
+            },
+            "first_selected_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": 371.6282,
+              "request_to_suspend_ms": 187.2942,
+              "suspend_to_context_ms": 0.0527,
+              "roundtrip_ms": 0.1171,
+              "unwind_ms": 3.1538999999999997,
+              "sample_ms": 190.6033,
+              "resume_to_done_ms": 3.192,
+              "termination": "zero_return",
+              "depth": 16
+            },
+            "longest_selected_samples": [
+              {
+                "index": 774,
+                "context_after_detected_begin_ms": 6369.8722,
+                "request_to_suspend_ms": 219.5929,
+                "suspend_to_context_ms": 0.055,
+                "roundtrip_ms": 0.102,
+                "unwind_ms": 2.2870999999999997,
+                "sample_ms": 222.012,
+                "resume_to_done_ms": 2.3171,
+                "termination": "zero_return",
+                "depth": 21
+              },
+              {
+                "index": 463,
+                "context_after_detected_begin_ms": 3953.8748,
+                "request_to_suspend_ms": 198.1389,
+                "suspend_to_context_ms": 0.0318,
+                "roundtrip_ms": 0.081,
+                "unwind_ms": 5.2443,
+                "sample_ms": 203.49960000000002,
+                "resume_to_done_ms": 5.2797,
+                "termination": "zero_return",
+                "depth": 51
+              },
+              {
+                "index": 0,
+                "context_after_detected_begin_ms": 371.6282,
+                "request_to_suspend_ms": 187.2942,
+                "suspend_to_context_ms": 0.0527,
+                "roundtrip_ms": 0.1171,
+                "unwind_ms": 3.1538999999999997,
+                "sample_ms": 190.6033,
+                "resume_to_done_ms": 3.192,
+                "termination": "zero_return",
+                "depth": 16
+              },
+              {
+                "index": 152,
+                "context_after_detected_begin_ms": 1567.9631,
+                "request_to_suspend_ms": 188.558,
+                "suspend_to_context_ms": 0.0364,
+                "roundtrip_ms": 0.0841,
+                "unwind_ms": 1.5923999999999998,
+                "sample_ms": 190.2615,
+                "resume_to_done_ms": 1.6194,
+                "termination": "zero_return",
+                "depth": 15
+              },
+              {
+                "index": 617,
+                "context_after_detected_begin_ms": 5145.6049,
+                "request_to_suspend_ms": 186.504,
+                "suspend_to_context_ms": 0.0443,
+                "roundtrip_ms": 0.0956,
+                "unwind_ms": 3.545,
+                "sample_ms": 190.1728,
+                "resume_to_done_ms": 3.5732,
+                "termination": "zero_return",
+                "depth": 23
+              },
+              {
+                "index": 309,
+                "context_after_detected_begin_ms": 2749.4892,
+                "request_to_suspend_ms": 179.2063,
+                "suspend_to_context_ms": 0.0465,
+                "roundtrip_ms": 0.0929,
+                "unwind_ms": 3.1614999999999998,
+                "sample_ms": 182.4896,
+                "resume_to_done_ms": 3.1904,
+                "termination": "zero_return",
+                "depth": 32
+              },
+              {
+                "index": 729,
+                "context_after_detected_begin_ms": 5857.7948,
+                "request_to_suspend_ms": 0.0155,
+                "suspend_to_context_ms": 0.0272,
+                "roundtrip_ms": 0.0624,
+                "unwind_ms": 8.298399999999999,
+                "sample_ms": 8.405899999999999,
+                "resume_to_done_ms": 8.328,
+                "termination": "unwind_time_budget",
+                "depth": 5
+              },
+              {
+                "index": 107,
+                "context_after_detected_begin_ms": 1082.4056,
+                "request_to_suspend_ms": 0.021,
+                "suspend_to_context_ms": 0.019,
+                "roundtrip_ms": 0.0471,
+                "unwind_ms": 7.859700000000001,
+                "sample_ms": 7.9588,
+                "resume_to_done_ms": 7.8907,
+                "termination": "unwind_time_budget",
+                "depth": 1
+              }
+            ],
+            "sampler_lifetime_wall_s": 8.34368750010617,
+            "sampler_setup_s": 0.34375050012022257,
+            "sampler_process_cpu_s": 9.078125,
+            "sampler_limits": {
+              "max_frames": 96,
+              "stack_bytes": 262144,
+              "unwind_wall_budget_s": 0.006,
+              "module_refresh_s": 1.0
+            },
+            "marker_cpu_window": {
+              "wall_s": 6.43869229988195,
+              "process_cpu_s": 6.703125,
+              "main_cpu_s": 5.953125,
+              "main_kernel_s": 0.59375
+            },
+            "all_sampler_counters": {
+              "samples_with_context": 784,
+              "leaf_only_samples": 2
+            }
+          },
+          "groups": {
+            "animation_process_anchor": {
+              "samples": 185,
+              "fraction": 0.2377892030848329
+            },
+            "animation_update": {
+              "samples": 185,
+              "fraction": 0.2377892030848329
+            },
+            "animation_writeback": {
+              "samples": 83,
+              "fraction": 0.10668380462724936
+            },
+            "scene_transform_write_notify": {
+              "samples": 51,
+              "fraction": 0.06555269922879177
+            },
+            "scene_transform_read": {
+              "samples": 4,
+              "fraction": 0.005141388174807198
+            },
+            "rendering_draw_anchor": {
+              "samples": 234,
+              "fraction": 0.30077120822622105
+            },
+            "rendering_submission_path": {
+              "samples": 234,
+              "fraction": 0.30077120822622105
+            },
+            "canvas_tree": {
+              "samples": 209,
+              "fraction": 0.2686375321336761
+            },
+            "canvas_cull": {
+              "samples": 42,
+              "fraction": 0.05398457583547558
+            },
+            "canvas_submit": {
+              "samples": 164,
+              "fraction": 0.21079691516709512
+            },
+            "redraw_callback": {
+              "samples": 84,
+              "fraction": 0.10796915167095116
+            },
+            "canvas_clear_any": {
+              "samples": 28,
+              "fraction": 0.03598971722365039
+            },
+            "script_draw_any": {
+              "samples": 54,
+              "fraction": 0.06940874035989718
+            },
+            "polygon_create": {
+              "samples": 31,
+              "fraction": 0.03984575835475578
+            },
+            "polygon_free": {
+              "samples": 23,
+              "fraction": 0.02956298200514139
+            },
+            "buffer_allocate": {
+              "samples": 11,
+              "fraction": 0.014138817480719794
+            },
+            "buffer_free": {
+              "samples": 11,
+              "fraction": 0.014138817480719794
+            },
+            "physics_flush_queries": {
+              "samples": 72,
+              "fraction": 0.09254498714652956
+            },
+            "physics_step": {
+              "samples": 5,
+              "fraction": 0.006426735218508998
+            },
+            "script_dispatch": {
+              "samples": 275,
+              "fraction": 0.35347043701799485
+            },
+            "script_idle_callback": {
+              "samples": 71,
+              "fraction": 0.09125964010282776
+            },
+            "script_physics_callback": {
+              "samples": 66,
+              "fraction": 0.08483290488431877
+            },
+            "engine_heap_api": {
+              "samples": 54,
+              "fraction": 0.06940874035989718
+            },
+            "engine_wait_or_lock": {
+              "samples": 5,
+              "fraction": 0.006426735218508998
+            },
+            "engine_unlock": {
+              "samples": 4,
+              "fraction": 0.005141388174807198
+            },
+            "scene_transform_any": {
+              "samples": 54,
+              "fraction": 0.06940874035989718
+            },
+            "animation_and_transform": {
+              "samples": 22,
+              "fraction": 0.028277634961439587
+            },
+            "animation_writeback_and_transform": {
+              "samples": 22,
+              "fraction": 0.028277634961439587
+            },
+            "animation_or_transform": {
+              "samples": 217,
+              "fraction": 0.27892030848329047
+            },
+            "redraw_clear": {
+              "samples": 28,
+              "fraction": 0.03598971722365039
+            },
+            "redraw_script_draw": {
+              "samples": 54,
+              "fraction": 0.06940874035989718
+            },
+            "redraw_other": {
+              "samples": 2,
+              "fraction": 0.002570694087403599
+            },
+            "render_or_redraw": {
+              "samples": 318,
+              "fraction": 0.4087403598971722
+            },
+            "other_script_processing": {
+              "samples": 149,
+              "fraction": 0.19151670951156813
+            },
+            "other_script_idle": {
+              "samples": 71,
+              "fraction": 0.09125964010282776
+            },
+            "other_script_physics": {
+              "samples": 65,
+              "fraction": 0.08354755784061697
+            }
+          },
+          "ordered_partition": [
+            {
+              "group": "physics_flush_queries",
+              "samples": 72,
+              "fraction": 0.09254498714652956
+            },
+            {
+              "group": "physics_step",
+              "samples": 5,
+              "fraction": 0.006426735218508998
+            },
+            {
+              "group": "redraw_callback",
+              "samples": 84,
+              "fraction": 0.10796915167095116
+            },
+            {
+              "group": "animation_update",
+              "samples": 185,
+              "fraction": 0.2377892030848329
+            },
+            {
+              "group": "rendering_submission_path",
+              "samples": 234,
+              "fraction": 0.30077120822622105
+            },
+            {
+              "group": "other_script_processing",
+              "samples": 149,
+              "fraction": 0.19151670951156813
+            },
+            {
+              "group": "other_or_unclassified",
+              "samples": 49,
+              "fraction": 0.06298200514138817
+            }
+          ],
+          "external_leaf_audit": {
+            "ntdll.dll": {
+              "samples": 107,
+              "fraction_of_selected": 0.13753213367609254,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 56,
+                  "fraction": 0.5233644859813084
+                },
+                "canvas_submit": {
+                  "samples": 54,
+                  "fraction": 0.5046728971962616
+                },
+                "redraw_callback": {
+                  "samples": 12,
+                  "fraction": 0.11214953271028037
+                },
+                "redraw_clear": {
+                  "samples": 1,
+                  "fraction": 0.009345794392523364
+                },
+                "redraw_script_draw": {
+                  "samples": 11,
+                  "fraction": 0.102803738317757
+                },
+                "polygon_create": {
+                  "samples": 7,
+                  "fraction": 0.06542056074766354
+                },
+                "polygon_free": {
+                  "samples": 1,
+                  "fraction": 0.009345794392523364
+                },
+                "buffer_allocate": {
+                  "samples": 3,
+                  "fraction": 0.028037383177570093
+                },
+                "buffer_free": {
+                  "samples": 1,
+                  "fraction": 0.009345794392523364
+                },
+                "animation_update": {
+                  "samples": 7,
+                  "fraction": 0.06542056074766354
+                },
+                "physics_flush_queries": {
+                  "samples": 10,
+                  "fraction": 0.09345794392523364
+                },
+                "physics_step": {
+                  "samples": 4,
+                  "fraction": 0.037383177570093455
+                },
+                "engine_heap_api": {
+                  "samples": 32,
+                  "fraction": 0.29906542056074764
+                },
+                "engine_wait_or_lock": {
+                  "samples": 5,
+                  "fraction": 0.04672897196261682
+                },
+                "engine_unlock": {
+                  "samples": 4,
+                  "fraction": 0.037383177570093455
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 59,
+                  "fraction": 0.5514018691588785
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 38
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 26
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 11
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 3
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::unlock()",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::windows7::mutex::unlock()",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::vista::condition_variable::wait_unique(mingw_stdthread::windows7::mutex*, unsigned long)",
+                  "samples": 2
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 2
+                },
+                {
+                  "name": "GLES3::CopyEffects::draw_screen_quad()",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<StringName, Object::SignalData>>(HashMapElement<StringName, Object::SignalData>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>>(HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::CanvasMaterialData::bind_uniforms()",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<StringName>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "NO_ENGINE_ANCESTOR_OBSERVED",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<unsigned char>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "AnimationPlayer::_process_playback_data(AnimationPlayer::PlaybackData&, double, float, bool, bool, bool, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "Memory::realloc_static(void*, unsigned long long, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "RendererCanvasCull::canvas_item_add_polyline(RID, Vector<Vector2> const&, Vector<Color> const&, float, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 1
+                },
+                {
+                  "name": "AnimationNodeStateMachinePlayback::_check_advance_condition(AnimationNode::ProcessState&, AnimationNodeInstance&, Ref<AnimationNodeStateMachine>, Ref<AnimationNodeStateMachineTransition>) const",
+                  "samples": 1
+                },
+                {
+                  "name": "vorbis_info_init",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<_GDScriptMemberSort>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "DisplayServerWindows::_get_screens_origin() const",
+                  "samples": 1
+                },
+                {
+                  "name": "mingw_stdthread::windows7::mutex::lock()",
+                  "samples": 1
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::lock()",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<CallableCustom>(CallableCustom*)",
+                  "samples": 1
+                }
+              ]
+            },
+            "nvoglv64.dll": {
+              "samples": 107,
+              "fraction_of_selected": 0.13753213367609254,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 62,
+                  "fraction": 0.5794392523364486
+                },
+                "canvas_submit": {
+                  "samples": 58,
+                  "fraction": 0.5420560747663551
+                },
+                "redraw_callback": {
+                  "samples": 40,
+                  "fraction": 0.37383177570093457
+                },
+                "redraw_clear": {
+                  "samples": 19,
+                  "fraction": 0.17757009345794392
+                },
+                "redraw_script_draw": {
+                  "samples": 21,
+                  "fraction": 0.19626168224299065
+                },
+                "polygon_create": {
+                  "samples": 21,
+                  "fraction": 0.19626168224299065
+                },
+                "polygon_free": {
+                  "samples": 19,
+                  "fraction": 0.17757009345794392
+                },
+                "buffer_allocate": {
+                  "samples": 7,
+                  "fraction": 0.06542056074766354
+                },
+                "buffer_free": {
+                  "samples": 8,
+                  "fraction": 0.07476635514018691
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 1,
+                  "fraction": 0.009345794392523364
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 107,
+                  "fraction": 1.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 34
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 14
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 12
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 11
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 8
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 7
+                },
+                {
+                  "name": "NO_ENGINE_ANCESTOR_OBSERVED",
+                  "samples": 5
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 5
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 3
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "GLES3::TextureStorage::render_target_copy_to_back_buffer(RID, Rect2i const&, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::CopyEffects::draw_screen_quad()",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::Texture::gl_set_repeat(RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::Utilities::capture_timestamp(String const&)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_begin(RID, bool, bool)",
+                  "samples": 1
+                }
+              ]
+            },
+            "win32u.dll": {
+              "samples": 30,
+              "fraction_of_selected": 0.038560411311053984,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 28,
+                  "fraction": 0.9333333333333333
+                },
+                "canvas_submit": {
+                  "samples": 12,
+                  "fraction": 0.4
+                },
+                "redraw_callback": {
+                  "samples": 1,
+                  "fraction": 0.03333333333333333
+                },
+                "redraw_clear": {
+                  "samples": 1,
+                  "fraction": 0.03333333333333333
+                },
+                "redraw_script_draw": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 1,
+                  "fraction": 0.03333333333333333
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 1,
+                  "fraction": 0.03333333333333333
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 27,
+                  "fraction": 0.9
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 16
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 11
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 1
+                },
+                {
+                  "name": "DisplayServerWindows::_get_screens_origin() const",
+                  "samples": 1
+                }
+              ]
+            },
+            "ucrtbase.dll": {
+              "samples": 11,
+              "fraction_of_selected": 0.014138817480719794,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 5,
+                  "fraction": 0.45454545454545453
+                },
+                "canvas_submit": {
+                  "samples": 3,
+                  "fraction": 0.2727272727272727
+                },
+                "redraw_callback": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 3,
+                  "fraction": 0.2727272727272727
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 1,
+                  "fraction": 0.09090909090909091
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 0,
+                  "fraction": 0.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "std::__1::__math::cos[abi:nqn230107](float)",
+                  "samples": 3
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_items(RID, int, Transform2D const&, RendererCanvasRender::Light*, bool&, bool, RenderingServerTypes::RenderInfo*, bool)",
+                  "samples": 3
+                },
+                {
+                  "name": "bool are_spans_equal<char32_t, char32_t>(char32_t const*, char32_t const*, unsigned long long)",
+                  "samples": 2
+                },
+                {
+                  "name": "RendererCanvasCull::_render_canvas_item_tree(RID, RendererCanvasCull::Canvas::ChildItem*, int, Transform2D const&, Rect2 const&, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 1
+                }
+              ]
+            }
+          }
+        },
+        "free": {
+          "integrity": {
+            "engine": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable\\bin\\godot.windows.editor.x86_64.llvm.exe",
+            "engine_sha256_actual": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+            "command_sha256": "a1c9d697fa63ae5d12d82e39611b32997d00d6fb62cdc42cf1a0241af6c23eb5",
+            "capture_sha256": "e4baa7dd0d48868c77eb921d8434eec59da4a0bb71cd523fe1c7081eaade3e2c",
+            "symbol_map_sha256": "f4fc1eadf478da1a2d8bf30357a17b89306ee524e957de013d7542ddbec14b22",
+            "summary_sha256": "dc23812d0b81b4d5ccd7ec1e3299c40c28fc342388cdb3c6d26db6c7723d5f58",
+            "engine_hash_matches_command_and_symbol_summary": true,
+            "capture_and_symbol_map_hashes_match_summary": true,
+            "relative_absolute_symbol_checks": {
+              "ok": true,
+              "checked_addresses": 10,
+              "resolved_addresses": 10
+            }
+          },
+          "quality": {
+            "total_samples": 999,
+            "selected_samples": 993,
+            "detected_window_perf_ns": [
+              1451702386382000,
+              1451710386808000
+            ],
+            "selected_window_perf_ns": [
+              1451702436382000,
+              1451710336808000
+            ],
+            "selected_window_s": 7.900426,
+            "first_context_after_selected_begin_ms": 342.1901,
+            "last_context_before_selected_end_ms": 0.5047,
+            "terminations": {
+              "zero_return": 975,
+              "unwind_time_budget": 18
+            },
+            "callback_errors": {},
+            "capture_errors": [],
+            "resume_errors": [],
+            "snapshot_truncated_count": 0,
+            "mapped_frames": 22668,
+            "total_frames": 22668,
+            "engine_frames": 19293,
+            "resolved_engine_frames": 19293,
+            "depth": {
+              "n": 993,
+              "sum": 22668,
+              "mean": 22.827794561933533,
+              "min": 9,
+              "p50": 20.0,
+              "p95": 44.39999999999998,
+              "p99": 58.0,
+              "max": 60
+            },
+            "context_intervals_ms": {
+              "n": 992,
+              "sum": 7557.7312,
+              "mean": 7.61868064516129,
+              "min": 3.489,
+              "p50": 6.4293,
+              "p95": 8.727355,
+              "p99": 11.076824000000004,
+              "max": 212.286
+            },
+            "context_gaps_over_20ms": [
+              {
+                "before": 152,
+                "after": 153,
+                "ms": 212.286
+              },
+              {
+                "before": 308,
+                "after": 309,
+                "ms": 209.6918
+              },
+              {
+                "before": 466,
+                "after": 467,
+                "ms": 209.9731
+              },
+              {
+                "before": 622,
+                "after": 623,
+                "ms": 195.3685
+              },
+              {
+                "before": 780,
+                "after": 781,
+                "ms": 207.1981
+              },
+              {
+                "before": 935,
+                "after": 936,
+                "ms": 193.5536
+              }
+            ],
+            "selected_roundtrip_ms": {
+              "n": 993,
+              "sum": 72.34909999999999,
+              "mean": 0.07285911379657603,
+              "min": 0.0467,
+              "p50": 0.0674,
+              "p95": 0.10352,
+              "p99": 0.1909320000000002,
+              "max": 0.40719999999999995
+            },
+            "all_roundtrip_ms": {
+              "n": 999,
+              "sum": 74.7702,
+              "mean": 0.07484504504504505,
+              "min": 0.0467,
+              "p50": 0.0675,
+              "p95": 0.10382999999999988,
+              "p99": 0.19601199999999988,
+              "max": 2.0902
+            },
+            "selected_unwind_ms": {
+              "n": 993,
+              "sum": 2417.1122,
+              "mean": 2.434151258811682,
+              "min": 0.8022,
+              "p50": 2.1684,
+              "p95": 4.706979999999998,
+              "p99": 6.082364,
+              "max": 6.378
+            },
+            "selected_sample_ms": {
+              "n": 993,
+              "sum": 3918.0728,
+              "mean": 3.9456926485397785,
+              "min": 0.9343,
+              "p50": 2.3002000000000002,
+              "p95": 5.04514,
+              "p99": 6.263564,
+              "max": 206.8045
+            },
+            "selected_pre_suspend_ms": {
+              "n": 993,
+              "sum": 1403.1656,
+              "mean": 1.4130569989929507,
+              "min": 0.0115,
+              "p50": 0.0209,
+              "p95": 0.0309,
+              "p99": 0.041308000000000206,
+              "max": 204.2541
+            },
+            "first_recorded_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": 392.1901,
+              "request_to_suspend_ms": 199.9834,
+              "suspend_to_context_ms": 0.0313,
+              "roundtrip_ms": 0.07490000000000001,
+              "unwind_ms": 4.6761,
+              "sample_ms": 204.7648,
+              "resume_to_done_ms": 4.7065,
+              "termination": "zero_return",
+              "depth": 40
+            },
+            "first_selected_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": 392.1901,
+              "request_to_suspend_ms": 199.9834,
+              "suspend_to_context_ms": 0.0313,
+              "roundtrip_ms": 0.07490000000000001,
+              "unwind_ms": 4.6761,
+              "sample_ms": 204.7648,
+              "resume_to_done_ms": 4.7065,
+              "termination": "zero_return",
+              "depth": 40
+            },
+            "longest_selected_samples": [
+              {
+                "index": 309,
+                "context_after_detected_begin_ms": 2807.2758,
+                "request_to_suspend_ms": 204.2541,
+                "suspend_to_context_ms": 0.0517,
+                "roundtrip_ms": 0.09079999999999999,
+                "unwind_ms": 2.4255,
+                "sample_ms": 206.8045,
+                "resume_to_done_ms": 2.4596,
+                "termination": "zero_return",
+                "depth": 22
+              },
+              {
+                "index": 153,
+                "context_after_detected_begin_ms": 1601.5364,
+                "request_to_suspend_ms": 203.8193,
+                "suspend_to_context_ms": 0.0434,
+                "roundtrip_ms": 0.10629999999999999,
+                "unwind_ms": 2.0005,
+                "sample_ms": 205.96020000000001,
+                "resume_to_done_ms": 2.0346,
+                "termination": "zero_return",
+                "depth": 18
+              },
+              {
+                "index": 0,
+                "context_after_detected_begin_ms": 392.1901,
+                "request_to_suspend_ms": 199.9834,
+                "suspend_to_context_ms": 0.0313,
+                "roundtrip_ms": 0.07490000000000001,
+                "unwind_ms": 4.6761,
+                "sample_ms": 204.7648,
+                "resume_to_done_ms": 4.7065,
+                "termination": "zero_return",
+                "depth": 40
+              },
+              {
+                "index": 467,
+                "context_after_detected_begin_ms": 4009.9642,
+                "request_to_suspend_ms": 202.6646,
+                "suspend_to_context_ms": 0.0338,
+                "roundtrip_ms": 0.0748,
+                "unwind_ms": 1.7914999999999999,
+                "sample_ms": 204.5589,
+                "resume_to_done_ms": 1.8195,
+                "termination": "zero_return",
+                "depth": 18
+              },
+              {
+                "index": 781,
+                "context_after_detected_begin_ms": 6398.5543,
+                "request_to_suspend_ms": 197.0977,
+                "suspend_to_context_ms": 0.0354,
+                "roundtrip_ms": 0.0737,
+                "unwind_ms": 2.0938,
+                "sample_ms": 199.2978,
+                "resume_to_done_ms": 2.1264,
+                "termination": "zero_return",
+                "depth": 19
+              },
+              {
+                "index": 936,
+                "context_after_detected_begin_ms": 7591.7282,
+                "request_to_suspend_ms": 187.6686,
+                "suspend_to_context_ms": 0.1206,
+                "roundtrip_ms": 0.1782,
+                "unwind_ms": 1.7207,
+                "sample_ms": 189.5967,
+                "resume_to_done_ms": 1.7499,
+                "termination": "zero_return",
+                "depth": 16
+              },
+              {
+                "index": 623,
+                "context_after_detected_begin_ms": 5200.8815,
+                "request_to_suspend_ms": 186.5241,
+                "suspend_to_context_ms": 0.04,
+                "roundtrip_ms": 0.0848,
+                "unwind_ms": 2.3279,
+                "sample_ms": 188.9648,
+                "resume_to_done_ms": 2.3559,
+                "termination": "zero_return",
+                "depth": 23
+              },
+              {
+                "index": 7,
+                "context_after_detected_begin_ms": 442.0509,
+                "request_to_suspend_ms": 0.0252,
+                "suspend_to_context_ms": 0.0354,
+                "roundtrip_ms": 0.0839,
+                "unwind_ms": 6.378,
+                "sample_ms": 6.5227,
+                "resume_to_done_ms": 6.4136,
+                "termination": "unwind_time_budget",
+                "depth": 26
+              }
+            ],
+            "sampler_lifetime_wall_s": 10.504526200005785,
+            "sampler_setup_s": 0.3111874999012798,
+            "sampler_process_cpu_s": 10.609375,
+            "sampler_limits": {
+              "max_frames": 96,
+              "stack_bytes": 262144,
+              "unwind_wall_budget_s": 0.006,
+              "module_refresh_s": 1.0
+            },
+            "marker_cpu_window": {
+              "wall_s": 8.00040420005098,
+              "process_cpu_s": 7.796875,
+              "main_cpu_s": 7.609375,
+              "main_kernel_s": 0.5625
+            },
+            "all_sampler_counters": {
+              "samples_with_context": 999
+            }
+          },
+          "groups": {
+            "animation_process_anchor": {
+              "samples": 214,
+              "fraction": 0.21550855991943604
+            },
+            "animation_update": {
+              "samples": 214,
+              "fraction": 0.21550855991943604
+            },
+            "animation_writeback": {
+              "samples": 107,
+              "fraction": 0.10775427995971802
+            },
+            "scene_transform_write_notify": {
+              "samples": 86,
+              "fraction": 0.0866062437059416
+            },
+            "scene_transform_read": {
+              "samples": 14,
+              "fraction": 0.014098690835850957
+            },
+            "rendering_draw_anchor": {
+              "samples": 255,
+              "fraction": 0.256797583081571
+            },
+            "rendering_submission_path": {
+              "samples": 255,
+              "fraction": 0.256797583081571
+            },
+            "canvas_tree": {
+              "samples": 237,
+              "fraction": 0.23867069486404835
+            },
+            "canvas_cull": {
+              "samples": 58,
+              "fraction": 0.05840886203423968
+            },
+            "canvas_submit": {
+              "samples": 175,
+              "fraction": 0.17623363544813697
+            },
+            "redraw_callback": {
+              "samples": 128,
+              "fraction": 0.12890231621349446
+            },
+            "canvas_clear_any": {
+              "samples": 45,
+              "fraction": 0.045317220543806644
+            },
+            "script_draw_any": {
+              "samples": 78,
+              "fraction": 0.07854984894259819
+            },
+            "polygon_create": {
+              "samples": 50,
+              "fraction": 0.050352467270896276
+            },
+            "polygon_free": {
+              "samples": 42,
+              "fraction": 0.04229607250755287
+            },
+            "buffer_allocate": {
+              "samples": 20,
+              "fraction": 0.02014098690835851
+            },
+            "buffer_free": {
+              "samples": 20,
+              "fraction": 0.02014098690835851
+            },
+            "physics_flush_queries": {
+              "samples": 94,
+              "fraction": 0.094662638469285
+            },
+            "physics_step": {
+              "samples": 5,
+              "fraction": 0.005035246727089627
+            },
+            "script_dispatch": {
+              "samples": 379,
+              "fraction": 0.3816717019133938
+            },
+            "script_idle_callback": {
+              "samples": 75,
+              "fraction": 0.0755287009063444
+            },
+            "script_physics_callback": {
+              "samples": 110,
+              "fraction": 0.1107754279959718
+            },
+            "engine_heap_api": {
+              "samples": 76,
+              "fraction": 0.07653575025176233
+            },
+            "engine_wait_or_lock": {
+              "samples": 5,
+              "fraction": 0.005035246727089627
+            },
+            "engine_unlock": {
+              "samples": 1,
+              "fraction": 0.0010070493454179255
+            },
+            "scene_transform_any": {
+              "samples": 90,
+              "fraction": 0.09063444108761329
+            },
+            "animation_and_transform": {
+              "samples": 40,
+              "fraction": 0.04028197381671702
+            },
+            "animation_writeback_and_transform": {
+              "samples": 40,
+              "fraction": 0.04028197381671702
+            },
+            "animation_or_transform": {
+              "samples": 264,
+              "fraction": 0.26586102719033233
+            },
+            "redraw_clear": {
+              "samples": 45,
+              "fraction": 0.045317220543806644
+            },
+            "redraw_script_draw": {
+              "samples": 78,
+              "fraction": 0.07854984894259819
+            },
+            "redraw_other": {
+              "samples": 5,
+              "fraction": 0.005035246727089627
+            },
+            "render_or_redraw": {
+              "samples": 383,
+              "fraction": 0.3856998992950655
+            },
+            "other_script_processing": {
+              "samples": 210,
+              "fraction": 0.21148036253776434
+            },
+            "other_script_idle": {
+              "samples": 75,
+              "fraction": 0.0755287009063444
+            },
+            "other_script_physics": {
+              "samples": 110,
+              "fraction": 0.1107754279959718
+            }
+          },
+          "ordered_partition": [
+            {
+              "group": "physics_flush_queries",
+              "samples": 94,
+              "fraction": 0.094662638469285
+            },
+            {
+              "group": "physics_step",
+              "samples": 5,
+              "fraction": 0.005035246727089627
+            },
+            {
+              "group": "redraw_callback",
+              "samples": 128,
+              "fraction": 0.12890231621349446
+            },
+            {
+              "group": "animation_update",
+              "samples": 214,
+              "fraction": 0.21550855991943604
+            },
+            {
+              "group": "rendering_submission_path",
+              "samples": 255,
+              "fraction": 0.256797583081571
+            },
+            {
+              "group": "other_script_processing",
+              "samples": 210,
+              "fraction": 0.21148036253776434
+            },
+            {
+              "group": "other_or_unclassified",
+              "samples": 87,
+              "fraction": 0.08761329305135952
+            }
+          ],
+          "external_leaf_audit": {
+            "ntdll.dll": {
+              "samples": 113,
+              "fraction_of_selected": 0.11379657603222558,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 58,
+                  "fraction": 0.5132743362831859
+                },
+                "canvas_submit": {
+                  "samples": 55,
+                  "fraction": 0.48672566371681414
+                },
+                "redraw_callback": {
+                  "samples": 18,
+                  "fraction": 0.1592920353982301
+                },
+                "redraw_clear": {
+                  "samples": 3,
+                  "fraction": 0.02654867256637168
+                },
+                "redraw_script_draw": {
+                  "samples": 14,
+                  "fraction": 0.12389380530973451
+                },
+                "polygon_create": {
+                  "samples": 12,
+                  "fraction": 0.10619469026548672
+                },
+                "polygon_free": {
+                  "samples": 3,
+                  "fraction": 0.02654867256637168
+                },
+                "buffer_allocate": {
+                  "samples": 5,
+                  "fraction": 0.04424778761061947
+                },
+                "buffer_free": {
+                  "samples": 1,
+                  "fraction": 0.008849557522123894
+                },
+                "animation_update": {
+                  "samples": 4,
+                  "fraction": 0.035398230088495575
+                },
+                "physics_flush_queries": {
+                  "samples": 10,
+                  "fraction": 0.08849557522123894
+                },
+                "physics_step": {
+                  "samples": 3,
+                  "fraction": 0.02654867256637168
+                },
+                "engine_heap_api": {
+                  "samples": 39,
+                  "fraction": 0.34513274336283184
+                },
+                "engine_wait_or_lock": {
+                  "samples": 5,
+                  "fraction": 0.04424778761061947
+                },
+                "engine_unlock": {
+                  "samples": 1,
+                  "fraction": 0.008849557522123894
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 65,
+                  "fraction": 0.5752212389380531
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 47
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 28
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 4
+                },
+                {
+                  "name": "Memory::realloc_static(void*, unsigned long long, bool)",
+                  "samples": 4
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 4
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 3
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 3
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::lock()",
+                  "samples": 3
+                },
+                {
+                  "name": "void memdelete<HashMapElement<StringName, int>>(HashMapElement<StringName, int>*)",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::vista::condition_variable::wait_unique(mingw_stdthread::windows7::mutex*, unsigned long)",
+                  "samples": 2
+                },
+                {
+                  "name": "GLES3::Texture::gl_set_repeat(RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::vista::condition_variable::notify_one()",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<GodotCollisionObject2D::Shape>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<Color>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>>(HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 1
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::unlock()",
+                  "samples": 1
+                },
+                {
+                  "name": "GodotCollisionObject2D::_update_shapes()",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<StringName, Node*>>(HashMapElement<StringName, Node*>*)",
+                  "samples": 1
+                }
+              ]
+            },
+            "nvoglv64.dll": {
+              "samples": 158,
+              "fraction_of_selected": 0.15911379657603222,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 88,
+                  "fraction": 0.5569620253164557
+                },
+                "canvas_submit": {
+                  "samples": 83,
+                  "fraction": 0.5253164556962026
+                },
+                "redraw_callback": {
+                  "samples": 70,
+                  "fraction": 0.4430379746835443
+                },
+                "redraw_clear": {
+                  "samples": 36,
+                  "fraction": 0.22784810126582278
+                },
+                "redraw_script_draw": {
+                  "samples": 33,
+                  "fraction": 0.2088607594936709
+                },
+                "polygon_create": {
+                  "samples": 33,
+                  "fraction": 0.2088607594936709
+                },
+                "polygon_free": {
+                  "samples": 36,
+                  "fraction": 0.22784810126582278
+                },
+                "buffer_allocate": {
+                  "samples": 15,
+                  "fraction": 0.0949367088607595
+                },
+                "buffer_free": {
+                  "samples": 17,
+                  "fraction": 0.10759493670886076
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 2,
+                  "fraction": 0.012658227848101266
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 158,
+                  "fraction": 1.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 54
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 19
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 19
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 17
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 15
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 13
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 10
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 5
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_begin(RID, bool, bool)",
+                  "samples": 4
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                }
+              ]
+            },
+            "win32u.dll": {
+              "samples": 23,
+              "fraction_of_selected": 0.023162134944612285,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 19,
+                  "fraction": 0.8260869565217391
+                },
+                "canvas_submit": {
+                  "samples": 10,
+                  "fraction": 0.43478260869565216
+                },
+                "redraw_callback": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 16,
+                  "fraction": 0.6956521739130435
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 10
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 9
+                },
+                {
+                  "name": "DisplayServerWindows::_get_screens_origin() const",
+                  "samples": 2
+                },
+                {
+                  "name": "DisplayServerWindows::process_events()::$_0::operator()() const",
+                  "samples": 1
+                },
+                {
+                  "name": "DisplayServerWindows::mouse_get_position() const",
+                  "samples": 1
+                }
+              ]
+            },
+            "ucrtbase.dll": {
+              "samples": 11,
+              "fraction_of_selected": 0.011077542799597181,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 2,
+                  "fraction": 0.18181818181818182
+                },
+                "canvas_submit": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_callback": {
+                  "samples": 3,
+                  "fraction": 0.2727272727272727
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 3,
+                  "fraction": 0.2727272727272727
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 3,
+                  "fraction": 0.2727272727272727
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 0,
+                  "fraction": 0.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "std::__1::__math::cos[abi:nqn230107](float)",
+                  "samples": 3
+                },
+                {
+                  "name": "RendererCanvasCull::_render_canvas_item_tree(RID, RendererCanvasCull::Canvas::ChildItem*, int, Transform2D const&, Rect2 const&, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "bool are_spans_equal<char32_t, char32_t>(char32_t const*, char32_t const*, unsigned long long)",
+                  "samples": 2
+                },
+                {
+                  "name": "Math::cos(double)",
+                  "samples": 1
+                },
+                {
+                  "name": "Math::pow(double, double)",
+                  "samples": 1
+                },
+                {
+                  "name": "std::__1::__math::sin[abi:nqn230107](float)",
+                  "samples": 1
+                },
+                {
+                  "name": "std::__1::__math::atan2[abi:nqn230107](float, float)",
+                  "samples": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "v5": {
+      "runs": {
+        "fixed": {
+          "integrity": {
+            "engine": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable\\bin\\godot.windows.editor.x86_64.llvm.exe",
+            "engine_sha256_actual": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+            "command_sha256": "a4f023dcfe7932030ff804d4ebe9955fd9a991c7adfdc39bfdfee5defa2ef400",
+            "capture_sha256": "544e558c22421ba67bb9f957ff3f35bc5b788755a181f8fdf80e4decfc768c05",
+            "symbol_map_sha256": "57bd65ee845c201e18406e3120613d2185d87a5998129af5bbb77b49b8f30a22",
+            "summary_sha256": "404b4afe1c6f862541e7360bd396e7f2712408568bff5388018fcb2ed8e89881",
+            "engine_hash_matches_command_and_symbol_summary": true,
+            "capture_and_symbol_map_hashes_match_summary": true,
+            "relative_absolute_symbol_checks": {
+              "ok": true,
+              "checked_addresses": 10,
+              "resolved_addresses": 10
+            }
+          },
+          "quality": {
+            "total_samples": 984,
+            "selected_samples": 977,
+            "detected_window_perf_ns": [
+              1452280338498300,
+              1452286824209000
+            ],
+            "selected_window_perf_ns": [
+              1452280388498300,
+              1452286774209000
+            ],
+            "selected_window_s": 6.3857107,
+            "first_context_after_selected_begin_ms": 176.7372,
+            "last_context_before_selected_end_ms": 0.0012,
+            "terminations": {
+              "zero_return": 952,
+              "unwind_time_budget": 25
+            },
+            "callback_errors": {},
+            "capture_errors": [],
+            "resume_errors": [],
+            "snapshot_truncated_count": 0,
+            "mapped_frames": 21898,
+            "total_frames": 21898,
+            "engine_frames": 18606,
+            "resolved_engine_frames": 18606,
+            "depth": {
+              "n": 977,
+              "sum": 21898,
+              "mean": 22.41351074718526,
+              "min": 1,
+              "p50": 20.0,
+              "p95": 42.19999999999993,
+              "p99": 59.0,
+              "max": 66
+            },
+            "context_intervals_ms": {
+              "n": 976,
+              "sum": 6208.9723,
+              "mean": 6.361651946721312,
+              "min": 3.5188,
+              "p50": 6.1634,
+              "p95": 9.021975000000001,
+              "p99": 10.751850000000001,
+              "max": 13.0481
+            },
+            "context_gaps_over_20ms": [],
+            "selected_roundtrip_ms": {
+              "n": 977,
+              "sum": 66.9167,
+              "mean": 0.06849201637666326,
+              "min": 0.0413,
+              "p50": 0.061500000000000006,
+              "p95": 0.09949999999999996,
+              "p99": 0.23110000000000008,
+              "max": 0.4394
+            },
+            "all_roundtrip_ms": {
+              "n": 984,
+              "sum": 67.3452,
+              "mean": 0.06844024390243902,
+              "min": 0.0413,
+              "p50": 0.061500000000000006,
+              "p95": 0.09935499999999997,
+              "p99": 0.2305749999999997,
+              "max": 0.4394
+            },
+            "selected_unwind_ms": {
+              "n": 977,
+              "sum": 2319.1994,
+              "mean": 2.373796724667349,
+              "min": 0.8556,
+              "p50": 2.0606,
+              "p95": 4.704479999999999,
+              "p99": 6.107256,
+              "max": 8.1819
+            },
+            "selected_sample_ms": {
+              "n": 977,
+              "sum": 2425.0671,
+              "mean": 2.48215670419652,
+              "min": 0.9592999999999999,
+              "p50": 2.17,
+              "p95": 4.8049599999999995,
+              "p99": 6.229044,
+              "max": 8.274999999999999
+            },
+            "selected_pre_suspend_ms": {
+              "n": 977,
+              "sum": 17.4474,
+              "mean": 0.017858137154554758,
+              "min": 0.0078,
+              "p50": 0.017,
+              "p95": 0.02551999999999999,
+              "p99": 0.0333,
+              "max": 0.0979
+            },
+            "first_recorded_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": -1571.7065,
+              "request_to_suspend_ms": 0.0165,
+              "suspend_to_context_ms": 0.0354,
+              "roundtrip_ms": 0.0781,
+              "unwind_ms": 2.4332,
+              "sample_ms": 2.5659,
+              "resume_to_done_ms": 2.4713,
+              "termination": "zero_return",
+              "depth": 19
+            },
+            "first_selected_sample": {
+              "index": 1,
+              "context_after_detected_begin_ms": 226.7372,
+              "request_to_suspend_ms": 0.017,
+              "suspend_to_context_ms": 0.0398,
+              "roundtrip_ms": 0.0781,
+              "unwind_ms": 2.4273,
+              "sample_ms": 2.554,
+              "resume_to_done_ms": 2.4589,
+              "termination": "zero_return",
+              "depth": 23
+            },
+            "longest_selected_samples": [
+              {
+                "index": 621,
+                "context_after_detected_begin_ms": 4168.7075,
+                "request_to_suspend_ms": 0.0107,
+                "suspend_to_context_ms": 0.0235,
+                "roundtrip_ms": 0.0539,
+                "unwind_ms": 8.1819,
+                "sample_ms": 8.274999999999999,
+                "resume_to_done_ms": 8.2104,
+                "termination": "unwind_time_budget",
+                "depth": 6
+              },
+              {
+                "index": 542,
+                "context_after_detected_begin_ms": 3680.8511,
+                "request_to_suspend_ms": 0.0198,
+                "suspend_to_context_ms": 0.0299,
+                "roundtrip_ms": 0.0686,
+                "unwind_ms": 8.0254,
+                "sample_ms": 8.1429,
+                "resume_to_done_ms": 8.0545,
+                "termination": "unwind_time_budget",
+                "depth": 2
+              },
+              {
+                "index": 959,
+                "context_after_detected_begin_ms": 6314.4526,
+                "request_to_suspend_ms": 0.0194,
+                "suspend_to_context_ms": 0.025,
+                "roundtrip_ms": 0.06219999999999999,
+                "unwind_ms": 7.8344000000000005,
+                "sample_ms": 7.9525,
+                "resume_to_done_ms": 7.8709,
+                "termination": "unwind_time_budget",
+                "depth": 1
+              },
+              {
+                "index": 886,
+                "context_after_detected_begin_ms": 5846.1708,
+                "request_to_suspend_ms": 0.0159,
+                "suspend_to_context_ms": 0.0281,
+                "roundtrip_ms": 0.056799999999999996,
+                "unwind_ms": 7.7075,
+                "sample_ms": 7.808599999999999,
+                "resume_to_done_ms": 7.7359,
+                "termination": "unwind_time_budget",
+                "depth": 1
+              },
+              {
+                "index": 637,
+                "context_after_detected_begin_ms": 4283.8902,
+                "request_to_suspend_ms": 0.0196,
+                "suspend_to_context_ms": 0.0257,
+                "roundtrip_ms": 0.0613,
+                "unwind_ms": 6.3437,
+                "sample_ms": 6.4567000000000005,
+                "resume_to_done_ms": 6.3758,
+                "termination": "unwind_time_budget",
+                "depth": 56
+              },
+              {
+                "index": 323,
+                "context_after_detected_begin_ms": 2276.308,
+                "request_to_suspend_ms": 0.0163,
+                "suspend_to_context_ms": 0.3938,
+                "roundtrip_ms": 0.4394,
+                "unwind_ms": 5.8856,
+                "sample_ms": 6.368600000000001,
+                "resume_to_done_ms": 5.9129,
+                "termination": "zero_return",
+                "depth": 55
+              },
+              {
+                "index": 176,
+                "context_after_detected_begin_ms": 1342.4418,
+                "request_to_suspend_ms": 0.018,
+                "suspend_to_context_ms": 0.0288,
+                "roundtrip_ms": 0.06380000000000001,
+                "unwind_ms": 6.2476,
+                "sample_ms": 6.3494,
+                "resume_to_done_ms": 6.2676,
+                "termination": "unwind_time_budget",
+                "depth": 59
+              },
+              {
+                "index": 302,
+                "context_after_detected_begin_ms": 2145.8782,
+                "request_to_suspend_ms": 0.0173,
+                "suspend_to_context_ms": 0.0344,
+                "roundtrip_ms": 0.0696,
+                "unwind_ms": 6.1973,
+                "sample_ms": 6.311599999999999,
+                "resume_to_done_ms": 6.2247,
+                "termination": "unwind_time_budget",
+                "depth": 55
+              }
+            ],
+            "sampler_lifetime_wall_s": 8.407956199953333,
+            "sampler_setup_s": 0.350285799941048,
+            "sampler_process_cpu_s": 8.59375,
+            "sampler_limits": {
+              "max_frames": 96,
+              "stack_bytes": 262144,
+              "unwind_wall_budget_s": 0.006,
+              "module_refresh_s": 60.0
+            },
+            "marker_cpu_window": {
+              "wall_s": 6.485685300081968,
+              "process_cpu_s": 6.375,
+              "main_cpu_s": 6.109375,
+              "main_kernel_s": 0.171875
+            },
+            "all_sampler_counters": {
+              "samples_with_context": 984,
+              "leaf_only_samples": 2
+            }
+          },
+          "groups": {
+            "animation_process_anchor": {
+              "samples": 238,
+              "fraction": 0.2436028659160696
+            },
+            "animation_update": {
+              "samples": 238,
+              "fraction": 0.2436028659160696
+            },
+            "animation_writeback": {
+              "samples": 126,
+              "fraction": 0.12896622313203684
+            },
+            "scene_transform_write_notify": {
+              "samples": 81,
+              "fraction": 0.08290685772773797
+            },
+            "scene_transform_read": {
+              "samples": 6,
+              "fraction": 0.006141248720573183
+            },
+            "rendering_draw_anchor": {
+              "samples": 294,
+              "fraction": 0.300921187308086
+            },
+            "rendering_submission_path": {
+              "samples": 294,
+              "fraction": 0.300921187308086
+            },
+            "canvas_tree": {
+              "samples": 275,
+              "fraction": 0.28147389969293757
+            },
+            "canvas_cull": {
+              "samples": 55,
+              "fraction": 0.05629477993858751
+            },
+            "canvas_submit": {
+              "samples": 215,
+              "fraction": 0.22006141248720573
+            },
+            "redraw_callback": {
+              "samples": 108,
+              "fraction": 0.1105424769703173
+            },
+            "canvas_clear_any": {
+              "samples": 35,
+              "fraction": 0.03582395087001024
+            },
+            "script_draw_any": {
+              "samples": 71,
+              "fraction": 0.07267144319344933
+            },
+            "polygon_create": {
+              "samples": 42,
+              "fraction": 0.042988741044012284
+            },
+            "polygon_free": {
+              "samples": 31,
+              "fraction": 0.03172978505629478
+            },
+            "buffer_allocate": {
+              "samples": 14,
+              "fraction": 0.014329580348004094
+            },
+            "buffer_free": {
+              "samples": 19,
+              "fraction": 0.019447287615148412
+            },
+            "physics_flush_queries": {
+              "samples": 88,
+              "fraction": 0.09007164790174002
+            },
+            "physics_step": {
+              "samples": 6,
+              "fraction": 0.006141248720573183
+            },
+            "script_dispatch": {
+              "samples": 328,
+              "fraction": 0.33572159672466734
+            },
+            "script_idle_callback": {
+              "samples": 79,
+              "fraction": 0.08085977482088025
+            },
+            "script_physics_callback": {
+              "samples": 80,
+              "fraction": 0.08188331627430911
+            },
+            "engine_heap_api": {
+              "samples": 65,
+              "fraction": 0.06653019447287616
+            },
+            "engine_wait_or_lock": {
+              "samples": 9,
+              "fraction": 0.009211873080859774
+            },
+            "engine_unlock": {
+              "samples": 2,
+              "fraction": 0.0020470829068577278
+            },
+            "scene_transform_any": {
+              "samples": 82,
+              "fraction": 0.08393039918116683
+            },
+            "animation_and_transform": {
+              "samples": 45,
+              "fraction": 0.04605936540429888
+            },
+            "animation_writeback_and_transform": {
+              "samples": 45,
+              "fraction": 0.04605936540429888
+            },
+            "animation_or_transform": {
+              "samples": 275,
+              "fraction": 0.28147389969293757
+            },
+            "redraw_clear": {
+              "samples": 35,
+              "fraction": 0.03582395087001024
+            },
+            "redraw_script_draw": {
+              "samples": 71,
+              "fraction": 0.07267144319344933
+            },
+            "redraw_other": {
+              "samples": 2,
+              "fraction": 0.0020470829068577278
+            },
+            "render_or_redraw": {
+              "samples": 402,
+              "fraction": 0.41146366427840325
+            },
+            "other_script_processing": {
+              "samples": 176,
+              "fraction": 0.18014329580348004
+            },
+            "other_script_idle": {
+              "samples": 79,
+              "fraction": 0.08085977482088025
+            },
+            "other_script_physics": {
+              "samples": 80,
+              "fraction": 0.08188331627430911
+            }
+          },
+          "ordered_partition": [
+            {
+              "group": "physics_flush_queries",
+              "samples": 88,
+              "fraction": 0.09007164790174002
+            },
+            {
+              "group": "physics_step",
+              "samples": 6,
+              "fraction": 0.006141248720573183
+            },
+            {
+              "group": "redraw_callback",
+              "samples": 108,
+              "fraction": 0.1105424769703173
+            },
+            {
+              "group": "animation_update",
+              "samples": 238,
+              "fraction": 0.2436028659160696
+            },
+            {
+              "group": "rendering_submission_path",
+              "samples": 294,
+              "fraction": 0.300921187308086
+            },
+            {
+              "group": "other_script_processing",
+              "samples": 176,
+              "fraction": 0.18014329580348004
+            },
+            {
+              "group": "other_or_unclassified",
+              "samples": 67,
+              "fraction": 0.06857727737973388
+            }
+          ],
+          "external_leaf_audit": {
+            "ntdll.dll": {
+              "samples": 121,
+              "fraction_of_selected": 0.12384851586489252,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 64,
+                  "fraction": 0.5289256198347108
+                },
+                "canvas_submit": {
+                  "samples": 62,
+                  "fraction": 0.512396694214876
+                },
+                "redraw_callback": {
+                  "samples": 18,
+                  "fraction": 0.1487603305785124
+                },
+                "redraw_clear": {
+                  "samples": 1,
+                  "fraction": 0.008264462809917356
+                },
+                "redraw_script_draw": {
+                  "samples": 17,
+                  "fraction": 0.14049586776859505
+                },
+                "polygon_create": {
+                  "samples": 14,
+                  "fraction": 0.11570247933884298
+                },
+                "polygon_free": {
+                  "samples": 1,
+                  "fraction": 0.008264462809917356
+                },
+                "buffer_allocate": {
+                  "samples": 7,
+                  "fraction": 0.05785123966942149
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 4,
+                  "fraction": 0.03305785123966942
+                },
+                "physics_flush_queries": {
+                  "samples": 11,
+                  "fraction": 0.09090909090909091
+                },
+                "physics_step": {
+                  "samples": 5,
+                  "fraction": 0.04132231404958678
+                },
+                "engine_heap_api": {
+                  "samples": 35,
+                  "fraction": 0.2892561983471074
+                },
+                "engine_wait_or_lock": {
+                  "samples": 9,
+                  "fraction": 0.0743801652892562
+                },
+                "engine_unlock": {
+                  "samples": 2,
+                  "fraction": 0.01652892561983471
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 72,
+                  "fraction": 0.5950413223140496
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 49
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 24
+                },
+                {
+                  "name": "Memory::realloc_static(void*, unsigned long long, bool)",
+                  "samples": 8
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 6
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 5
+                },
+                {
+                  "name": "mingw_stdthread::vista::condition_variable::wait_unique(mingw_stdthread::windows7::mutex*, unsigned long)",
+                  "samples": 4
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::lock()",
+                  "samples": 4
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 3
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::unlock()",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<GodotArea2D::BodyKey, GodotArea2D::BodyState>>(HashMapElement<GodotArea2D::BodyKey, GodotArea2D::BodyState>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerGLES3::_blit_render_target_to_screen(int, RenderingServerTypes::BlitToScreen const&, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<char32_t>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "AnimationPlayer::_process_playback_data(AnimationPlayer::PlaybackData&, double, float, bool, bool, bool, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<DictionaryPrivate>(DictionaryPrivate*)",
+                  "samples": 1
+                },
+                {
+                  "name": "mingw_stdthread::windows7::mutex::lock()",
+                  "samples": 1
+                },
+                {
+                  "name": "bind_uniforms_generic(Vector<RID> const&, Vector<ShaderCompiler::GeneratedCode::Texture> const&, int, RenderingServerEnums::CanvasItemTextureFilter const*, RenderingServerEnums::CanvasItemTextureRepeat const*)",
+                  "samples": 1
+                },
+                {
+                  "name": "Variant::~Variant()",
+                  "samples": 1
+                },
+                {
+                  "name": "Object::SignalData::~SignalData()",
+                  "samples": 1
+                }
+              ]
+            },
+            "nvoglv64.dll": {
+              "samples": 164,
+              "fraction_of_selected": 0.16786079836233367,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 108,
+                  "fraction": 0.6585365853658537
+                },
+                "canvas_submit": {
+                  "samples": 103,
+                  "fraction": 0.6280487804878049
+                },
+                "redraw_callback": {
+                  "samples": 53,
+                  "fraction": 0.3231707317073171
+                },
+                "redraw_clear": {
+                  "samples": 27,
+                  "fraction": 0.16463414634146342
+                },
+                "redraw_script_draw": {
+                  "samples": 26,
+                  "fraction": 0.15853658536585366
+                },
+                "polygon_create": {
+                  "samples": 26,
+                  "fraction": 0.15853658536585366
+                },
+                "polygon_free": {
+                  "samples": 27,
+                  "fraction": 0.16463414634146342
+                },
+                "buffer_allocate": {
+                  "samples": 7,
+                  "fraction": 0.042682926829268296
+                },
+                "buffer_free": {
+                  "samples": 16,
+                  "fraction": 0.0975609756097561
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 1,
+                  "fraction": 0.006097560975609756
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 164,
+                  "fraction": 1.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 58
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 19
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 16
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 15
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 14
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 11
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_begin(RID, bool, bool)",
+                  "samples": 8
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 7
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 5
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 3
+                },
+                {
+                  "name": "NO_ENGINE_ANCESTOR_OBSERVED",
+                  "samples": 3
+                },
+                {
+                  "name": "GLES3::Texture::gl_set_repeat(RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 2
+                },
+                {
+                  "name": "bind_uniforms_generic(Vector<RID> const&, Vector<ShaderCompiler::GeneratedCode::Texture> const&, int, RenderingServerEnums::CanvasItemTextureFilter const*, RenderingServerEnums::CanvasItemTextureRepeat const*)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_items(RID, int, Transform2D const&, RendererCanvasRender::Light*, bool&, bool, RenderingServerTypes::RenderInfo*, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::TextureStorage::render_target_copy_to_back_buffer(RID, Rect2i const&, bool)",
+                  "samples": 1
+                }
+              ]
+            },
+            "win32u.dll": {
+              "samples": 22,
+              "fraction_of_selected": 0.022517911975435005,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 17,
+                  "fraction": 0.7727272727272727
+                },
+                "canvas_submit": {
+                  "samples": 8,
+                  "fraction": 0.36363636363636365
+                },
+                "redraw_callback": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 15,
+                  "fraction": 0.6818181818181818
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 9
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 7
+                },
+                {
+                  "name": "DisplayServerWindows::mouse_get_position() const",
+                  "samples": 2
+                },
+                {
+                  "name": "DisplayServerWindows::_get_screens_origin() const",
+                  "samples": 2
+                },
+                {
+                  "name": "NO_ENGINE_ANCESTOR_OBSERVED",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 1
+                }
+              ]
+            },
+            "ucrtbase.dll": {
+              "samples": 8,
+              "fraction_of_selected": 0.008188331627430911,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 3,
+                  "fraction": 0.375
+                },
+                "canvas_submit": {
+                  "samples": 1,
+                  "fraction": 0.125
+                },
+                "redraw_callback": {
+                  "samples": 2,
+                  "fraction": 0.25
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 2,
+                  "fraction": 0.25
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 3,
+                  "fraction": 0.375
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 0,
+                  "fraction": 0.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "std::__1::__math::cos[abi:nqn230107](float)",
+                  "samples": 3
+                },
+                {
+                  "name": "RendererCanvasCull::_render_canvas_item_tree(RID, RendererCanvasCull::Canvas::ChildItem*, int, Transform2D const&, Rect2 const&, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "Math::sin(double)",
+                  "samples": 1
+                },
+                {
+                  "name": "std::__1::__math::sin[abi:nqn230107](float)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_items(RID, int, Transform2D const&, RendererCanvasRender::Light*, bool&, bool, RenderingServerTypes::RenderInfo*, bool)",
+                  "samples": 1
+                }
+              ]
+            }
+          }
+        },
+        "free": {
+          "integrity": {
+            "engine": "D:\\Dev\\PvZ\\_review\\native_diagnosis_20261203\\engine_build\\source\\godot-4.7.2-stable\\bin\\godot.windows.editor.x86_64.llvm.exe",
+            "engine_sha256_actual": "b473f5a49e6058bdf0da055eb1277fa1ca7fdc197e97f64dfffbc83cb9fe222a",
+            "command_sha256": "f7fa25bcb8fb8a6eb15e87c3a646763fed7ebf22c940c2f22bbbe49b3ac426c6",
+            "capture_sha256": "6407f69f61d63772f3f5f37e79a6a211d054c8a4525211c84e618fdd68923bb6",
+            "symbol_map_sha256": "c26483f8a027ecd49b2a3985154a0550077c49a51b0a0cccfb9c2b3f0ec55c58",
+            "summary_sha256": "00bfa4d31d5149d3e336f95f5fec44e6013fc3635e4a6be83ff6af66dc60921c",
+            "engine_hash_matches_command_and_symbol_summary": true,
+            "capture_and_symbol_map_hashes_match_summary": true,
+            "relative_absolute_symbol_checks": {
+              "ok": true,
+              "checked_addresses": 10,
+              "resolved_addresses": 10
+            }
+          },
+          "quality": {
+            "total_samples": 1141,
+            "selected_samples": 1134,
+            "detected_window_perf_ns": [
+              1452334998296200,
+              1452343015615800
+            ],
+            "selected_window_perf_ns": [
+              1452335048296200,
+              1452342965615800
+            ],
+            "selected_window_s": 7.9173196,
+            "first_context_after_selected_begin_ms": 202.2601,
+            "last_context_before_selected_end_ms": 0.2607,
+            "terminations": {
+              "zero_return": 1092,
+              "unwind_time_budget": 42
+            },
+            "callback_errors": {},
+            "capture_errors": [],
+            "resume_errors": [],
+            "snapshot_truncated_count": 0,
+            "mapped_frames": 26057,
+            "total_frames": 26057,
+            "engine_frames": 22089,
+            "resolved_engine_frames": 22089,
+            "depth": {
+              "n": 1134,
+              "sum": 26057,
+              "mean": 22.97795414462081,
+              "min": 10,
+              "p50": 20.0,
+              "p95": 43.0,
+              "p99": 51.67000000000007,
+              "max": 61
+            },
+            "context_intervals_ms": {
+              "n": 1133,
+              "sum": 7714.7988,
+              "mean": 6.809178111209179,
+              "min": 3.4754,
+              "p50": 6.6111,
+              "p95": 9.681339999999988,
+              "p99": 11.038328000000002,
+              "max": 12.022
+            },
+            "context_gaps_over_20ms": [],
+            "selected_roundtrip_ms": {
+              "n": 1134,
+              "sum": 93.2533,
+              "mean": 0.08223395061728395,
+              "min": 0.0521,
+              "p50": 0.0775,
+              "p95": 0.1140499999999999,
+              "p99": 0.17967400000000017,
+              "max": 0.4139
+            },
+            "all_roundtrip_ms": {
+              "n": 1141,
+              "sum": 93.8356,
+              "mean": 0.08223978965819456,
+              "min": 0.0521,
+              "p50": 0.0776,
+              "p95": 0.1137,
+              "p99": 0.1795199999999998,
+              "max": 0.4139
+            },
+            "selected_unwind_ms": {
+              "n": 1134,
+              "sum": 3151.838,
+              "mean": 2.7793985890652557,
+              "min": 1.0167,
+              "p50": 2.4937,
+              "p95": 5.540569999999998,
+              "p99": 6.109536,
+              "max": 6.2591
+            },
+            "selected_sample_ms": {
+              "n": 1134,
+              "sum": 3304.8566,
+              "mean": 2.914335626102293,
+              "min": 1.1203999999999998,
+              "p50": 2.6309,
+              "p95": 5.652629999999997,
+              "p99": 6.264741000000001,
+              "max": 6.3991999999999996
+            },
+            "selected_pre_suspend_ms": {
+              "n": 1134,
+              "sum": 27.6283,
+              "mean": 0.02436358024691358,
+              "min": 0.0095,
+              "p50": 0.0224,
+              "p95": 0.03816999999999998,
+              "p99": 0.062439000000000126,
+              "max": 0.1156
+            },
+            "first_recorded_sample": {
+              "index": 0,
+              "context_after_detected_begin_ms": -2097.5836,
+              "request_to_suspend_ms": 0.0131,
+              "suspend_to_context_ms": 0.0423,
+              "roundtrip_ms": 0.089,
+              "unwind_ms": 3.0151000000000003,
+              "sample_ms": 3.1462,
+              "resume_to_done_ms": 3.0441,
+              "termination": "zero_return",
+              "depth": 20
+            },
+            "first_selected_sample": {
+              "index": 1,
+              "context_after_detected_begin_ms": 252.2601,
+              "request_to_suspend_ms": 0.0095,
+              "suspend_to_context_ms": 0.0979,
+              "roundtrip_ms": 0.1514,
+              "unwind_ms": 2.5998,
+              "sample_ms": 2.7926,
+              "resume_to_done_ms": 2.6317,
+              "termination": "zero_return",
+              "depth": 21
+            },
+            "longest_selected_samples": [
+              {
+                "index": 374,
+                "context_after_detected_begin_ms": 2835.8052,
+                "request_to_suspend_ms": 0.0198,
+                "suspend_to_context_ms": 0.0391,
+                "roundtrip_ms": 0.0871,
+                "unwind_ms": 6.2591,
+                "sample_ms": 6.3991999999999996,
+                "resume_to_done_ms": 6.2923,
+                "termination": "unwind_time_budget",
+                "depth": 43
+              },
+              {
+                "index": 324,
+                "context_after_detected_begin_ms": 2473.719,
+                "request_to_suspend_ms": 0.0164,
+                "suspend_to_context_ms": 0.0382,
+                "roundtrip_ms": 0.0869,
+                "unwind_ms": 6.2457,
+                "sample_ms": 6.3812,
+                "resume_to_done_ms": 6.2779,
+                "termination": "unwind_time_budget",
+                "depth": 46
+              },
+              {
+                "index": 273,
+                "context_after_detected_begin_ms": 2106.7991,
+                "request_to_suspend_ms": 0.0188,
+                "suspend_to_context_ms": 0.0318,
+                "roundtrip_ms": 0.0782,
+                "unwind_ms": 6.1854,
+                "sample_ms": 6.3122,
+                "resume_to_done_ms": 6.2152,
+                "termination": "unwind_time_budget",
+                "depth": 38
+              },
+              {
+                "index": 384,
+                "context_after_detected_begin_ms": 2907.7517,
+                "request_to_suspend_ms": 0.0454,
+                "suspend_to_context_ms": 0.0581,
+                "roundtrip_ms": 0.1129,
+                "unwind_ms": 6.1148,
+                "sample_ms": 6.3031,
+                "resume_to_done_ms": 6.1448,
+                "termination": "unwind_time_budget",
+                "depth": 50
+              },
+              {
+                "index": 491,
+                "context_after_detected_begin_ms": 3632.0699,
+                "request_to_suspend_ms": 0.1002,
+                "suspend_to_context_ms": 0.0363,
+                "roundtrip_ms": 0.0839,
+                "unwind_ms": 6.0763,
+                "sample_ms": 6.2894,
+                "resume_to_done_ms": 6.1053,
+                "termination": "unwind_time_budget",
+                "depth": 48
+              },
+              {
+                "index": 884,
+                "context_after_detected_begin_ms": 6253.3489,
+                "request_to_suspend_ms": 0.0308,
+                "suspend_to_context_ms": 0.0498,
+                "roundtrip_ms": 0.0969,
+                "unwind_ms": 6.1336,
+                "sample_ms": 6.2884,
+                "resume_to_done_ms": 6.1607,
+                "termination": "unwind_time_budget",
+                "depth": 46
+              },
+              {
+                "index": 743,
+                "context_after_detected_begin_ms": 5316.7526,
+                "request_to_suspend_ms": 0.0223,
+                "suspend_to_context_ms": 0.0402,
+                "roundtrip_ms": 0.1071,
+                "unwind_ms": 6.128299999999999,
+                "sample_ms": 6.2867,
+                "resume_to_done_ms": 6.1573,
+                "termination": "unwind_time_budget",
+                "depth": 50
+              },
+              {
+                "index": 319,
+                "context_after_detected_begin_ms": 2434.6607,
+                "request_to_suspend_ms": 0.0269,
+                "suspend_to_context_ms": 0.0367,
+                "roundtrip_ms": 0.09509999999999999,
+                "unwind_ms": 6.1231,
+                "sample_ms": 6.2747,
+                "resume_to_done_ms": 6.1527,
+                "termination": "unwind_time_budget",
+                "depth": 47
+              }
+            ],
+            "sampler_lifetime_wall_s": 10.514472600072622,
+            "sampler_setup_s": 0.3992731000762433,
+            "sampler_process_cpu_s": 10.421875,
+            "sampler_limits": {
+              "max_frames": 96,
+              "stack_bytes": 262144,
+              "unwind_wall_budget_s": 0.006,
+              "module_refresh_s": 60.0
+            },
+            "marker_cpu_window": {
+              "wall_s": 8.017298700055107,
+              "process_cpu_s": 7.859375,
+              "main_cpu_s": 7.390625,
+              "main_kernel_s": 0.375
+            },
+            "all_sampler_counters": {
+              "samples_with_context": 1141
+            }
+          },
+          "groups": {
+            "animation_process_anchor": {
+              "samples": 210,
+              "fraction": 0.18518518518518517
+            },
+            "animation_update": {
+              "samples": 210,
+              "fraction": 0.18518518518518517
+            },
+            "animation_writeback": {
+              "samples": 98,
+              "fraction": 0.08641975308641975
+            },
+            "scene_transform_write_notify": {
+              "samples": 90,
+              "fraction": 0.07936507936507936
+            },
+            "scene_transform_read": {
+              "samples": 19,
+              "fraction": 0.01675485008818342
+            },
+            "rendering_draw_anchor": {
+              "samples": 284,
+              "fraction": 0.25044091710758376
+            },
+            "rendering_submission_path": {
+              "samples": 284,
+              "fraction": 0.25044091710758376
+            },
+            "canvas_tree": {
+              "samples": 250,
+              "fraction": 0.2204585537918871
+            },
+            "canvas_cull": {
+              "samples": 45,
+              "fraction": 0.03968253968253968
+            },
+            "canvas_submit": {
+              "samples": 200,
+              "fraction": 0.1763668430335097
+            },
+            "redraw_callback": {
+              "samples": 159,
+              "fraction": 0.1402116402116402
+            },
+            "canvas_clear_any": {
+              "samples": 53,
+              "fraction": 0.04673721340388007
+            },
+            "script_draw_any": {
+              "samples": 105,
+              "fraction": 0.09259259259259259
+            },
+            "polygon_create": {
+              "samples": 56,
+              "fraction": 0.04938271604938271
+            },
+            "polygon_free": {
+              "samples": 46,
+              "fraction": 0.04056437389770723
+            },
+            "buffer_allocate": {
+              "samples": 21,
+              "fraction": 0.018518518518518517
+            },
+            "buffer_free": {
+              "samples": 27,
+              "fraction": 0.023809523809523808
+            },
+            "physics_flush_queries": {
+              "samples": 102,
+              "fraction": 0.08994708994708994
+            },
+            "physics_step": {
+              "samples": 8,
+              "fraction": 0.007054673721340388
+            },
+            "script_dispatch": {
+              "samples": 482,
+              "fraction": 0.42504409171075835
+            },
+            "script_idle_callback": {
+              "samples": 111,
+              "fraction": 0.09788359788359788
+            },
+            "script_physics_callback": {
+              "samples": 129,
+              "fraction": 0.11375661375661375
+            },
+            "engine_heap_api": {
+              "samples": 95,
+              "fraction": 0.0837742504409171
+            },
+            "engine_wait_or_lock": {
+              "samples": 8,
+              "fraction": 0.007054673721340388
+            },
+            "engine_unlock": {
+              "samples": 5,
+              "fraction": 0.004409171075837742
+            },
+            "scene_transform_any": {
+              "samples": 97,
+              "fraction": 0.0855379188712522
+            },
+            "animation_and_transform": {
+              "samples": 38,
+              "fraction": 0.03350970017636684
+            },
+            "animation_writeback_and_transform": {
+              "samples": 38,
+              "fraction": 0.03350970017636684
+            },
+            "animation_or_transform": {
+              "samples": 269,
+              "fraction": 0.23721340388007053
+            },
+            "redraw_clear": {
+              "samples": 52,
+              "fraction": 0.04585537918871252
+            },
+            "redraw_script_draw": {
+              "samples": 105,
+              "fraction": 0.09259259259259259
+            },
+            "redraw_other": {
+              "samples": 2,
+              "fraction": 0.001763668430335097
+            },
+            "render_or_redraw": {
+              "samples": 443,
+              "fraction": 0.390652557319224
+            },
+            "other_script_processing": {
+              "samples": 280,
+              "fraction": 0.24691358024691357
+            },
+            "other_script_idle": {
+              "samples": 111,
+              "fraction": 0.09788359788359788
+            },
+            "other_script_physics": {
+              "samples": 129,
+              "fraction": 0.11375661375661375
+            }
+          },
+          "ordered_partition": [
+            {
+              "group": "physics_flush_queries",
+              "samples": 102,
+              "fraction": 0.08994708994708994
+            },
+            {
+              "group": "physics_step",
+              "samples": 8,
+              "fraction": 0.007054673721340388
+            },
+            {
+              "group": "redraw_callback",
+              "samples": 159,
+              "fraction": 0.1402116402116402
+            },
+            {
+              "group": "animation_update",
+              "samples": 210,
+              "fraction": 0.18518518518518517
+            },
+            {
+              "group": "rendering_submission_path",
+              "samples": 284,
+              "fraction": 0.25044091710758376
+            },
+            {
+              "group": "other_script_processing",
+              "samples": 280,
+              "fraction": 0.24691358024691357
+            },
+            {
+              "group": "other_or_unclassified",
+              "samples": 91,
+              "fraction": 0.08024691358024691
+            }
+          ],
+          "external_leaf_audit": {
+            "ntdll.dll": {
+              "samples": 122,
+              "fraction_of_selected": 0.10758377425044091,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 59,
+                  "fraction": 0.48360655737704916
+                },
+                "canvas_submit": {
+                  "samples": 58,
+                  "fraction": 0.47540983606557374
+                },
+                "redraw_callback": {
+                  "samples": 16,
+                  "fraction": 0.13114754098360656
+                },
+                "redraw_clear": {
+                  "samples": 2,
+                  "fraction": 0.01639344262295082
+                },
+                "redraw_script_draw": {
+                  "samples": 14,
+                  "fraction": 0.11475409836065574
+                },
+                "polygon_create": {
+                  "samples": 11,
+                  "fraction": 0.09016393442622951
+                },
+                "polygon_free": {
+                  "samples": 2,
+                  "fraction": 0.01639344262295082
+                },
+                "buffer_allocate": {
+                  "samples": 6,
+                  "fraction": 0.04918032786885246
+                },
+                "buffer_free": {
+                  "samples": 2,
+                  "fraction": 0.01639344262295082
+                },
+                "animation_update": {
+                  "samples": 5,
+                  "fraction": 0.040983606557377046
+                },
+                "physics_flush_queries": {
+                  "samples": 12,
+                  "fraction": 0.09836065573770492
+                },
+                "physics_step": {
+                  "samples": 5,
+                  "fraction": 0.040983606557377046
+                },
+                "engine_heap_api": {
+                  "samples": 41,
+                  "fraction": 0.3360655737704918
+                },
+                "engine_wait_or_lock": {
+                  "samples": 8,
+                  "fraction": 0.06557377049180328
+                },
+                "engine_unlock": {
+                  "samples": 4,
+                  "fraction": 0.03278688524590164
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 68,
+                  "fraction": 0.5573770491803278
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 42
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 27
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 11
+                },
+                {
+                  "name": "Memory::realloc_static(void*, unsigned long long, bool)",
+                  "samples": 5
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 5
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::lock()",
+                  "samples": 4
+                },
+                {
+                  "name": "mingw_stdthread::vista::condition_variable::wait_unique(mingw_stdthread::windows7::mutex*, unsigned long)",
+                  "samples": 3
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 3
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::recursive_mutex::unlock()",
+                  "samples": 2
+                },
+                {
+                  "name": "mingw_stdthread::windows7::mutex::unlock()",
+                  "samples": 2
+                },
+                {
+                  "name": "DefaultAllocator::free(void*)",
+                  "samples": 2
+                },
+                {
+                  "name": "void* Memory::alloc_static<true>(unsigned long long, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<Variant, Variant>>(HashMapElement<Variant, Variant>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::CanvasMaterialData::bind_uniforms()",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<char32_t>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>>(HashMapElement<unsigned int, GLES3::Utilities::ResourceAllocation>*)",
+                  "samples": 1
+                },
+                {
+                  "name": "AnimationMixer::_blend_process(double, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 1
+                },
+                {
+                  "name": "Object::SignalData::~SignalData()",
+                  "samples": 1
+                },
+                {
+                  "name": "CowData<Variant>::_unref()",
+                  "samples": 1
+                },
+                {
+                  "name": "void memdelete<CallableCustom>(CallableCustom*)",
+                  "samples": 1
+                },
+                {
+                  "name": "mingw_stdthread::windows7::shared_mutex::lock_shared()",
+                  "samples": 1
+                }
+              ]
+            },
+            "nvoglv64.dll": {
+              "samples": 185,
+              "fraction_of_selected": 0.16313932980599646,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 107,
+                  "fraction": 0.5783783783783784
+                },
+                "canvas_submit": {
+                  "samples": 101,
+                  "fraction": 0.5459459459459459
+                },
+                "redraw_callback": {
+                  "samples": 78,
+                  "fraction": 0.42162162162162165
+                },
+                "redraw_clear": {
+                  "samples": 37,
+                  "fraction": 0.2
+                },
+                "redraw_script_draw": {
+                  "samples": 40,
+                  "fraction": 0.21621621621621623
+                },
+                "polygon_create": {
+                  "samples": 40,
+                  "fraction": 0.21621621621621623
+                },
+                "polygon_free": {
+                  "samples": 37,
+                  "fraction": 0.2
+                },
+                "buffer_allocate": {
+                  "samples": 13,
+                  "fraction": 0.07027027027027027
+                },
+                "buffer_free": {
+                  "samples": 23,
+                  "fraction": 0.12432432432432433
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 3,
+                  "fraction": 0.016216216216216217
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 185,
+                  "fraction": 1.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RasterizerCanvasGLES3::_render_batch(RendererCanvasRender::Light*, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 63
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::request_polygon(Vector<int> const&, Vector<Vector2> const&, Vector<Color> const&, Vector<Vector2> const&, Vector<int> const&, Vector<float> const&, int)",
+                  "samples": 27
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 23
+                },
+                {
+                  "name": "ShaderGLES3::_version_bind_shader(RID, int, unsigned long long)",
+                  "samples": 21
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 14
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_allocate_data(unsigned int, unsigned int, unsigned int, void const*, unsigned int, String)",
+                  "samples": 13
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_enable_attributes(unsigned int, bool, unsigned int)",
+                  "samples": 6
+                },
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 4
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 3
+                },
+                {
+                  "name": "GLES3::Texture::gl_set_repeat(RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 3
+                },
+                {
+                  "name": "GLES3::ParticlesStorage::update_particles()",
+                  "samples": 2
+                },
+                {
+                  "name": "GLES3::CanvasMaterialData::bind_uniforms()",
+                  "samples": 2
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::reset_canvas()",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_begin(RID, bool, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "GLES3::MeshStorage::mesh_add_surface(RID, RenderingServerTypes::SurfaceData const&)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_bind_canvas_texture(RID, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat)",
+                  "samples": 1
+                }
+              ]
+            },
+            "win32u.dll": {
+              "samples": 41,
+              "fraction_of_selected": 0.036155202821869487,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 35,
+                  "fraction": 0.8536585365853658
+                },
+                "canvas_submit": {
+                  "samples": 11,
+                  "fraction": 0.2682926829268293
+                },
+                "redraw_callback": {
+                  "samples": 2,
+                  "fraction": 0.04878048780487805
+                },
+                "redraw_clear": {
+                  "samples": 2,
+                  "fraction": 0.04878048780487805
+                },
+                "redraw_script_draw": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 2,
+                  "fraction": 0.04878048780487805
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 1,
+                  "fraction": 0.024390243902439025
+                },
+                "animation_update": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_flush_queries": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 32,
+                  "fraction": 0.7804878048780488
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "RendererViewport::draw_viewports(bool)",
+                  "samples": 24
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::canvas_render_items(RID, RendererCanvasRender::Item*, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, Transform2D const&, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, bool&, RenderingServerTypes::RenderInfo*)",
+                  "samples": 11
+                },
+                {
+                  "name": "DisplayServerWindows::_get_screens_origin() const",
+                  "samples": 3
+                },
+                {
+                  "name": "GLES3::Utilities::buffer_free_data(unsigned int)",
+                  "samples": 1
+                },
+                {
+                  "name": "DisplayServerWindows::mouse_get_position() const",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::free_polygon(unsigned long long)",
+                  "samples": 1
+                }
+              ]
+            },
+            "ucrtbase.dll": {
+              "samples": 14,
+              "fraction_of_selected": 0.012345679012345678,
+              "attributes": {
+                "rendering_submission_path": {
+                  "samples": 3,
+                  "fraction": 0.21428571428571427
+                },
+                "canvas_submit": {
+                  "samples": 1,
+                  "fraction": 0.07142857142857142
+                },
+                "redraw_callback": {
+                  "samples": 5,
+                  "fraction": 0.35714285714285715
+                },
+                "redraw_clear": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "redraw_script_draw": {
+                  "samples": 5,
+                  "fraction": 0.35714285714285715
+                },
+                "polygon_create": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "polygon_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_allocate": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "buffer_free": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "animation_update": {
+                  "samples": 4,
+                  "fraction": 0.2857142857142857
+                },
+                "physics_flush_queries": {
+                  "samples": 1,
+                  "fraction": 0.07142857142857142
+                },
+                "physics_step": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_heap_api": {
+                  "samples": 1,
+                  "fraction": 0.07142857142857142
+                },
+                "engine_wait_or_lock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "engine_unlock": {
+                  "samples": 0,
+                  "fraction": 0.0
+                },
+                "nvidia_before_first_engine": {
+                  "samples": 0,
+                  "fraction": 0.0
+                }
+              },
+              "nearest_engine_functions": [
+                {
+                  "name": "std::__1::__math::sin[abi:nqn230107](float)",
+                  "samples": 3
+                },
+                {
+                  "name": "std::__1::__math::cos[abi:nqn230107](float)",
+                  "samples": 3
+                },
+                {
+                  "name": "RendererCanvasCull::_render_canvas_item_tree(RID, RendererCanvasCull::Canvas::ChildItem*, int, Transform2D const&, Rect2 const&, Color const&, RendererCanvasRender::Light*, RendererCanvasRender::Light*, RenderingServerEnums::CanvasItemTextureFilter, RenderingServerEnums::CanvasItemTextureRepeat, bool, unsigned int, RenderingServerTypes::RenderInfo*)",
+                  "samples": 2
+                },
+                {
+                  "name": "Math::cos(double)",
+                  "samples": 1
+                },
+                {
+                  "name": "Math::sin(double)",
+                  "samples": 1
+                },
+                {
+                  "name": "Math::pow(double, double)",
+                  "samples": 1
+                },
+                {
+                  "name": "RasterizerCanvasGLES3::_render_items(RID, int, Transform2D const&, RendererCanvasRender::Light*, bool&, bool, RenderingServerTypes::RenderInfo*, bool)",
+                  "samples": 1
+                },
+                {
+                  "name": "String::operator==(char const*) const",
+                  "samples": 1
+                },
+                {
+                  "name": "void* Memory::alloc_static<false>(unsigned long long, bool)",
+                  "samples": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "detail_artifacts": {
+    "v4": {
+      "json": "native_attribution_v4.json",
+      "json_sha256": "8ad70ec9b0603054e3966c0b60db0422fa122572f7a0c390d4bf97aabbf04bbd",
+      "markdown": "native_attribution_v4.md"
+    },
+    "v5": {
+      "json": "native_attribution_v5.json",
+      "json_sha256": "e2e75f37e0584256a74b76c1dba422ce637d9dbbd0519cd12e7e251c447710ea",
+      "markdown": "native_attribution_v5.md"
+    }
+  },
+  "patterns": {
+    "animation_process_anchor": [
+      "^AnimationMixer::_process_animation\\("
+    ],
+    "animation_update": [
+      "^AnimationMixer::(?:_process_animation|_blend_[A-Za-z_]+|_update_caches|_post_process_key_value|post_process_key_value)\\(",
+      "^AnimationTree::_process_graph\\(",
+      "^AnimationNode[A-Za-z_]*::(?:process|_process|_pre_process|blend_input|blend_node|_blend_node)\\(",
+      "^Animation::(?:[A-Za-z_]*interpolate|_interpolate)"
+    ],
+    "animation_writeback": [
+      "^AnimationMixer::_blend_apply\\("
+    ],
+    "scene_transform_write_notify": [
+      "^Node2D::(?:_update_transform|set_(?:global_)?(?:position|rotation|scale|skew|transform))\\(",
+      "^CanvasItem::_notify_transform\\(",
+      "^(?:RendererCanvasCull|RenderingServerDefault)::canvas_item_set_transform\\(",
+      "^SceneTree::flush_transform_notifications\\("
+    ],
+    "scene_transform_read": [
+      "^CanvasItem::get_global_transform(?:_with_canvas)?\\(",
+      "^Node2D::get_(?:global_)?transform\\("
+    ],
+    "rendering_draw_anchor": [
+      "^RenderingServerDefault::_draw\\("
+    ],
+    "rendering_submission_path": [
+      "^RenderingServerDefault::_draw\\(",
+      "^RendererViewport::(?:draw_viewports|_draw_viewport)\\(",
+      "^RendererCanvasCull::(?:render_canvas|_render_canvas_item_tree|_cull_canvas_item)\\(",
+      "^RasterizerCanvasGLES3::(?:canvas_render_items|_render_items|_render_batch|_record_item_commands)\\("
+    ],
+    "canvas_tree": [
+      "^RendererCanvasCull::(?:render_canvas|_render_canvas_item_tree)\\("
+    ],
+    "canvas_cull": [
+      "^RendererCanvasCull::_cull_canvas_item\\("
+    ],
+    "canvas_submit": [
+      "^RasterizerCanvasGLES3::(?:canvas_render_items|_render_items|_render_batch|_record_item_commands)\\("
+    ],
+    "redraw_callback": [
+      "^CanvasItem::_redraw_callback\\("
+    ],
+    "canvas_clear_any": [
+      "^RendererCanvasCull::canvas_item_clear\\(",
+      "^RendererCanvasRender::Item::clear\\("
+    ],
+    "script_draw_any": [
+      "^CanvasItem::_gdvirtual__draw_call\\("
+    ],
+    "polygon_create": [
+      "^RasterizerCanvasGLES3::request_polygon\\(",
+      "^RendererCanvasRender::Polygon::create\\("
+    ],
+    "polygon_free": [
+      "^RasterizerCanvasGLES3::free_polygon\\("
+    ],
+    "buffer_allocate": [
+      "^GLES3::Utilities::buffer_allocate_data\\("
+    ],
+    "buffer_free": [
+      "^GLES3::Utilities::buffer_free_data\\("
+    ],
+    "physics_flush_queries": [
+      "^GodotPhysicsServer2D::flush_queries\\(",
+      "^GodotSpace2D::call_queries\\(",
+      "^GodotArea2D::call_queries\\("
+    ],
+    "physics_step": [
+      "^GodotPhysicsServer2D::step\\(",
+      "^GodotStep2D::step\\("
+    ],
+    "script_dispatch": [
+      "^GDScriptFunction::call\\(",
+      "^GDScriptInstance::callp\\(",
+      "^GDScript::callp\\("
+    ],
+    "script_idle_callback": [
+      "^Node::_gdvirtual__process_call\\("
+    ],
+    "script_physics_callback": [
+      "^Node::_gdvirtual__physics_process_call\\("
+    ],
+    "engine_heap_api": [
+      "\\bMemory::(?:alloc_static(?:<[^>]+>)?|realloc_static|free_static)\\(",
+      "\\bmemdelete(?:<|\\()",
+      "\\bmemdelete_arr(?:<|\\()"
+    ],
+    "engine_wait_or_lock": [
+      "(?:mutex|Mutex[^:]*)::lock\\(",
+      "(?:condition_variable|ConditionVariable[^:]*|Semaphore)::wait(?:_[A-Za-z_]+)?\\(",
+      "^WorkerThreadPool::wait_for_(?:group_)?task_completion\\("
+    ],
+    "engine_unlock": [
+      "(?:mutex|Mutex[^:]*)::unlock\\("
+    ]
+  },
+  "derived_set_definitions": {
+    "scene_transform_any": "scene_transform_write_notify OR scene_transform_read",
+    "animation_and_transform": "animation_update AND scene_transform_any",
+    "animation_writeback_and_transform": "animation_writeback AND scene_transform_any",
+    "animation_or_transform": "animation_update OR scene_transform_any",
+    "redraw_clear": "redraw_callback AND canvas_clear_any",
+    "redraw_script_draw": "redraw_callback AND script_draw_any",
+    "redraw_other": "redraw_callback MINUS (redraw_clear OR redraw_script_draw)",
+    "render_or_redraw": "rendering_submission_path OR redraw_callback",
+    "other_script_processing": "script_dispatch MINUS (physics_flush_queries OR physics_step OR redraw_callback OR animation_update OR rendering_submission_path)",
+    "other_script_idle": "other_script_processing AND script_idle_callback",
+    "other_script_physics": "other_script_processing AND script_physics_callback"
+  },
+  "ordered_partition_precedence": [
+    "physics_flush_queries",
+    "physics_step",
+    "redraw_callback",
+    "animation_update",
+    "rendering_submission_path",
+    "other_script_processing",
+    "other_or_unclassified"
+  ]
+}

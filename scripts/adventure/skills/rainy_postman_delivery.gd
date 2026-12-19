@@ -1,4 +1,4 @@
-## 三张真实卡牌共享一次邮件派送，落地后交回原生手持与一次性用卡流程。
+## 分级数量的真实卡牌共享一次邮件派送，落地后交回原生手持与一次性用卡流程。
 extends Control
 
 ## Cut-in 退场附近开始投递，以下演出时序均为实际秒。
@@ -8,13 +8,13 @@ const STAGGER: float = 0.13
 ## 每张卡主飞行段的基础时长。
 const FLIGHT: float = 0.64
 ## 留给最后一枚印记的余光；结束后停止逐帧绘制。
-const DURATION: float = 2.48
-## 三张卡的目标横向比例，先落中央再向两侧打开。
-const LANES := [0.50, 0.24, 0.76]
-## 首选纵向比例，中心落得稍深，形成错落布局。
-const DEPTHS := [0.63, 0.39, 0.47]
-## 中、左、右各自的出发倾角，单位弧度。
-const TILTS := [-0.16, -0.36, 0.34]
+const DURATION: float = 2.70
+## 2～4张卡在安全区域内分别占据独立横向分区，先中央附近再向外展开。
+const LAYOUTS: Dictionary = {
+	2: [Vector2(0.34, 0.57), Vector2(0.66, 0.43)],
+	3: [Vector2(0.50, 0.63), Vector2(0.24, 0.39), Vector2(0.76, 0.47)],
+	4: [Vector2(0.39, 0.65), Vector2(0.61, 0.41), Vector2(0.16, 0.43), Vector2(0.84, 0.58)],
+}
 ## 纸张、信封边线及雨蓝色流光的调色板。
 const PAPER := Color("fff2d6")
 ## 信件与场景明暗之间的深蓝轮廓。
@@ -49,10 +49,11 @@ var _age: float = 0.0
 func configure(battle: RepeaterShotContext, cards: Array[Card], random: RandomNumberGenerator) -> void:
 	_battle = battle
 	_cards = cards
-	for index: int in range(cards.size()): # 固定落点间隔，使用小抖动避免整齐横排。
-		_landings.append(Vector2(LANES[index] + random.randf_range(-0.028, 0.028),
-			DEPTHS[index] + random.randf_range(-0.045, 0.045)))
-		_bank.append(TILTS[index] + random.randf_range(-0.06, 0.06))
+	var layout: Array = LAYOUTS[cards.size()] # 按实际派送数量选择不重叠布局。
+	for index: int in range(cards.size()): # 小抖动避免整齐横排。
+		var anchor: Vector2 = layout[index] # 本卡的相对位置。
+		_landings.append(anchor + Vector2(random.randf_range(-0.028, 0.028), random.randf_range(-0.045, 0.045)))
+		_bank.append((anchor.x - 0.5) * 0.98 + random.randf_range(-0.06, 0.06))
 
 ## 建立无输入的 FX 层。每张卡落地才登记，飞行中不会误触。
 func _ready() -> void:
@@ -178,7 +179,7 @@ func _render_frame(elapsed: float) -> void:
 			card.card_context = Card.CardContext.Battle
 			card.mouse_filter_start()
 			_battle.game.card_manager.register_temp_card(card)
-			var expiry: Control = ParcelExpiry.new() # 精确从本卡落地登记时开始十五秒。
+			var expiry: Control = ParcelExpiry.new() # 精确从本卡落地登记时开始八秒。
 			expiry.configure(card, _battle.game.card_manager)
 			card.add_child(expiry)
 			SoundManager.play_other_SFX(&"tap2")

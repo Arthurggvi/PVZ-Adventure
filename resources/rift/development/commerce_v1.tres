@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RiftCommerceProfile" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/rift/run/rift_commerce_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+route_guarantees = {"3":"shop","7":"blacksmith"}
+early_slots = Array[String](["base","base_enchant","projectile","projectile_enchant","book_base","book_projectile"])
+late_slots = Array[String](["base","base_enchant","base","projectile","projectile_enchant","projectile","book_base","book_projectile","book_common"])
+late_floor = 4
+refresh_prices = Array[int]([35,70])
+order_fee = 35
+recycle_percent = 25
+forge_floors = Array[int]([1,4,7])
+forge_counts = Array[int]([6,8,10])
+star_counts = Array[int]([2,3,4])
+install_prices = Array[int]([20,30,45,70])
+extract_prices = Array[int]([25,40,65,105])
+reroll_prices = Array[int]([25,40,65,100])
+reroll_count = 2
+reroll_next_percent = 150
+quality_prices = Array[int]([60,110,180])
+quality_floors = Array[int]([1,3,5])
+rarity_floors = Array[int]([1,1,3,6])
+fusion_discount_percent = 75
+book_discount_percent = 50
+upgrade_gap_percent = 50
