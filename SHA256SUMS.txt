@@ -1,0 +1,2 @@
+3338abcd60f77154666ac13d8ce5c2fb689e85f52eedddaf5a1370aea71a71d6  PVZ-Adventure-v1.3-west.2-Android.apk
+93172ffc197c8e001f0217618089a9807a820ac03de2918fd438e80cbddd4e75  PVZ-Adventure-v1.3-west.2-Windows-x64.zip
