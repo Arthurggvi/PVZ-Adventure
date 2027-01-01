@@ -11,7 +11,7 @@ import {critical} from '../solo/rollout.js'
 import {samplePosition} from '../solo/perception.js'
 import {visiblePosition} from './observe.js'
 import {estimate} from './calibration.js'
-import {classify} from './classify.js'
+import {confirm} from './classify.js'
 
 function signature(c){
   return [c.kind,c.id,c.sign,c.key,c.x,c.y,c.tx,c.ty,c.uid,c.partner,c.follow].join('/')
@@ -45,11 +45,16 @@ function playNext(g,s,rank=0){
   const a=list[rank]||list[0]
   act(g,s,{...a.cmd})
 }
-function at(g,side,value,coef){
+function at(g,side,value,coef,opinions){
   if(g.phase==='over')return Number(g.winner===side)
-  const v=value(visiblePosition(g))
-  const prob=estimate(coef,{raw:v,forward:v,urgent:false,age:(g.tick-g.start)/H})
-  return side==='p'?prob:1-prob
+  const v=value(visiblePosition(g),undefined,opinions)
+  const age=(g.tick-g.start)/H
+  function chance(raw){
+    const prob=estimate(coef,{raw,forward:raw,urgent:false,age})
+    return side==='p'?prob:1-prob
+  }
+  for(let i=0;i<opinions.length;i++)opinions[i]=chance(opinions[i])
+  return chance(v)
 }
 function continuation(frame,side,move,reply,horizon,urgent,variant,value,coef){
   const g=JSON.parse(frame),other=others(side),t=g.tick,last=g.uid
@@ -76,14 +81,16 @@ function continuation(frame,side,move,reply,horizon,urgent,variant,value,coef){
   advance(g,33-follow)
   if(g.phase==='battle'&&(urgent||g[other].strike||g[other].return))playNext(g,other)
   advance(g,8)
-  const early=at(g,side,value,coef)
+  const first=[],opinions=[]
+  const early=at(g,side,value,coef,first)
   if(g.phase==='battle'&&(urgent||g[side].strike||g[side].return))playNext(g,side)
   advance(g,t+horizon-g.tick)
   const end=g.phase==='over'?(g.winner===side?1:-1):0
-  const chance=end?Number(end===1):.32*early+.68*at(g,side,value,coef)
+  const chance=end?Number(end===1):.32*early+.68*at(g,side,value,coef,opinions)
+  for(let i=0;i<opinions.length;i++)opinions[i]=.32*first[i]+.68*opinions[i]
   const sacrifice=spent>0&&!C[move.id].quick&&!C[move.id].economy&&g[other].stat.kills>kills&&
     g.events.some(e=>(e.kind==='die'||e.kind==='fade')&&e.uid===last+1&&e.side===side)
-  return {chance,end,sacrifice,objectives:gates()-balance}
+  return {chance,end,sacrifice,objectives:gates()-balance,opinions}
 }
 
 export function review(input,side,cmd,value,coef,explain=false){
@@ -114,7 +121,8 @@ export function review(input,side,cmd,value,coef,explain=false){
     lines.push(row)
     played?.push(move)
   }
-  const result=classify(lines,at(g,side,value,coef))
+  const opinions=[]
+  const result=confirm(lines,at(g,side,value,coef,opinions),opinions)
   if(result&&played){
     // Optional offline diagnostics. Never send suggested plays to a live room.
     result.comparison=lines.map((row,i)=>({

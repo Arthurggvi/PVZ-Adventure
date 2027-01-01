@@ -34,11 +34,12 @@ for(const s of ['p','z']){
   const a=watch[s].findLast(x=>x.reveal<=t)
   if(!a)continue
   const r=review(a.g,s,a.cmd,value,position.calibration,true)
-  const k=a.cmd,cell=Number.isFinite(k.x)&&Number.isFinite(k.y)?String.fromCharCode(65+k.x)+(1+k.y):''
+  const k=a.cmd,cell=Number.isFinite(k.x)&&Number.isFinite(k.y)?String.fromCharCode(65+k.x)+(e.ROWS-k.y):''
   console.log(s==='p'?'植物':'僵尸',a.at/H+' 秒',e.CARDS[k.id]?.name||k.kind,cell,labels[r?.grade]||'无法判断')
   if(r)console.log('  对照',r.lines,'种走法',r.probes,'条分支',r.horizon/H,'秒 · 相对等待收益',pct(r.gain),'点 · 保守损失',pct(r.loss),'点')
+  if(r?.consensus)console.log('  极值复核',r.consensus.votes+'/'+r.consensus.total,r.consensus.confirmed?'通过':'保留常规提示')
   if(process.argv.includes('--lines'))for(const [i,line] of (r?.comparison||[]).entries()){
-    const m=line.move,id=m?.id,cell=Number.isFinite(m?.x)&&Number.isFinite(m.y)?String.fromCharCode(65+m.x)+(1+m.y):''
+    const m=line.move,id=m?.id,cell=Number.isFinite(m?.x)&&Number.isFinite(m.y)?String.fromCharCode(65+m.x)+(e.ROWS-m.y):''
     const label=i===0?'实战':i===1?'等待':'候选'
     console.log('    '+label,m?e.CARDS[id]?.name||m.kind:'',cell,pct(line.mean)+'%',line.samples.map(v=>pct(v)+'%').join(' / '))
   }

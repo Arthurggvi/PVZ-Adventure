@@ -6,7 +6,7 @@ import {summoned} from '../shared/field.js'
 import {session} from '../solo/session.js'
 import {recordAction} from '../evaluation/action.js'
 import {review} from '../evaluation/review.js'
-import {classify} from '../evaluation/classify.js'
+import {classify,confirm} from '../evaluation/classify.js'
 import {position} from '../evaluation/position.js'
 import {scoreField} from '../evaluation/search.js'
 const score=scoreField(position)
@@ -29,6 +29,7 @@ test('same position, a forced escape versus a wasted last answer',()=>{
      const cmd={kind:'play',id:'pepper',x,y}
      const v=grade(g,cmd)
      assert.equal(v.grade,'brilliant');assert(v.save&&v.gain>.2)
+     assert(v.consensus.confirmed&&v.consensus.votes>=3)
      const a=structuredClone(g)
      assert.equal(act(a,'p',cmd),'');advance(a,140)
      assert.equal(a.phase,'battle')
@@ -36,6 +37,7 @@ test('same position, a forced escape versus a wasted last answer',()=>{
    const other={kind:'play',id:'nut',x:3,y:4}
    const q=grade(g,other)
    assert.equal(q.grade,'blunder');assert(q.loss>.2)
+   assert(q.consensus.confirmed&&q.consensus.votes>=3)
    assert.equal(JSON.stringify(g),prior)
    assert.equal(act(g,'p',other),'');advance(g,140)
    assert.equal(g.winner,'z')
@@ -67,6 +69,10 @@ test('a game already lost in all lines cannot manufacture a blunder',()=>{
 test('a matched pair must confirm the opportunity cost, a swing alone never suffices',()=>{
  const row=(x,y=x)=>[x,y].map(chance=>({chance,end:chance===1?1:chance===0?-1:0}))
  const check=(a,b,c,word)=>assert.equal(classify([a,b,c],.49).grade,word)
+ check(row(0),row(0),row(.01),'normal')
+ check(row(0),row(.01),row(.05,.045),'normal')
+ check(row(0),row(.06),row(.12),'mistake')
+ check(row(0),row(.04),row(.24),'blunder')
  check(row(.11),row(.12),row(.1),'normal')
  check(row(.47),row(.49),row(.55),'inaccurate')
  check(row(.31),row(.44),row(.41),'mistake')
@@ -76,6 +82,32 @@ test('a matched pair must confirm the opportunity cost, a swing alone never suff
  check(row(.68),row(0),row(0),'brilliant')
  check(row(.4,.55),row(.48),row(.78,.16),'normal')
  assert.equal(classify([row(.5),row(NaN)],.5),null)
+})
+test('show a blunder only when the same alternative wins over at least three judges',()=>{
+ const prior=[.49,.49,.49,.49]
+ const row=(chance,opinions=Array(4).fill(chance))=>[0,1].map(()=>({chance,end:0,opinions}))
+ const act=row(.25),wait=row(.22),split=row(.51,[.61,.60,.39,.40])
+ const result=confirm([act,wait,split],.49,prior)
+ assert.equal(result.grade,'mistake')
+ assert.deepEqual(result.consensus,{votes:2,total:4,confirmed:false})
+ const other=row(.50,[.39,.40,.61,.60])
+ assert.equal(confirm([act,wait,split,other],.49,prior).grade,'mistake')
+ const clear=row(.525,[.61,.60,.50,.39])
+ const strong=confirm([act,wait,clear],.49,prior)
+ assert.equal(strong.grade,'blunder')
+ assert.deepEqual(strong.consensus,{votes:3,total:4,confirmed:true})
+ assert.equal(confirm([act,wait,clear],.49,prior.slice(0,2)).grade,'mistake')
+ assert.equal(confirm([act,wait,clear],.49).grade,'mistake')
+ const sacrifice=row(.68,[.89,.82,.51,.5])
+ assert.equal(confirm([sacrifice,row(.5),row(.46)],.43,prior.map(()=>.43)).grade,'good')
+})
+test('member diagnostics leave the live estimate unchanged',()=>{
+ for(const g of [door(),door(1,-.58)]){
+  const members=[]
+  assert.equal(score(g),score(g,undefined,members))
+  assert.equal(members.length,4)
+  assert(members.every(v=>Number.isFinite(v)&&Math.abs(v)<=5))
+ }
 })
 test('receipts capture a pre-command position and delay hidden deployments',()=>{
  const g=door()

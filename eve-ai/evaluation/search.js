@@ -21,10 +21,14 @@ export function scoreField(network){
     if(m.shared!==shared||m.local!==local)throw Error('incompatible position model')
     return evaluator(m)
   })
-  return (g,o)=>{
+  return (g,o,members=null)=>{
     const x=encode(g,o)
     let v=0
-    for(const judge of judges)v+=judge(x)
+    for(const judge of judges){
+      const prediction=judge(x)
+      v+=prediction
+      if(members)members.push(clamp(prediction,-bounds,bounds))
+    }
     return clamp(v/judges.length,-bounds,bounds)
   }
 }
