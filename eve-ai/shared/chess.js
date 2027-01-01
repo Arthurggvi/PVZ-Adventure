@@ -9,6 +9,7 @@ import { byId, attackable, wound, emit, summoned } from './field.js'
 
 // 每轮双方拿到同一组牌。按对局种子、轮次抽取，不消耗其它战斗随机数。
 export const ROOK=0,BISHOP=1,KNIGHT=2,QUEEN=3,KING=4,PAWN=5
+export const PAWN_TIME_LABEL=seconds.join(' / ')+' 秒'
 export const TALENTS=[
   {name:'贯城炮',wind:24,value:[900,1200,1500]},
   {name:'折光审判',wind:18,value:[8,10,12]},
@@ -25,7 +26,7 @@ export const relocates=sign=>sign===BISHOP||sign===KNIGHT||sign===QUEEN
 export const power=(sign,tier)=>TALENTS[sign].value[tier-1]
 export function explain(sign,tier) {
   const a=power(sign,tier)
-  return ['贯穿 · 共享 '+a,'斜移折射 · 定身 '+a+' 秒','震晕 1 秒 · 护盾 '+a+' · 缴械 '+(1.5+.5*tier)+' 秒 · 双将追击','留影 '+a+' 秒 · 可换回','同路易位 · 十字净化 · 护盾 '+a,'点手牌升变 · 8 / 16 / 32 / 64 秒'][sign]
+  return ['贯穿 · 共享 '+a,'斜移折射 · 定身 '+a+' 秒','震晕 1 秒 · 护盾 '+a+' · 缴械 '+(1.5+.5*tier)+' 秒 · 双将追击','留影 '+a+' 秒 · 可换回','同路易位 · 十字净化 · 护盾 '+a,'选择手牌升变 · '+PAWN_TIME_LABEL][sign]
 }
 const sides=['p','z']
 export const starsFor=(g,side)=>g[side]?.stars||g.star

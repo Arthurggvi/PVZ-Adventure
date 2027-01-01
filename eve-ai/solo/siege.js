@@ -65,7 +65,7 @@ function cohortValue(g,o,key,level,extra){
 function upgrade(g,o,list,blocked){
   if(!available(g,'z',PAWN))return
   // stars() has already considered every legal card, measured rank deltas
-  // and the 8/16/32/64s wait. Add only the spillover to nearby allies.
+  // and the rank-specific training time. Add only the spillover to nearby allies.
   for(const a of list){
     if(a.cmd.kind!=='skill'||a.cmd.sign!==PAWN)continue
     const key=a.cmd.key,v=scout[key]

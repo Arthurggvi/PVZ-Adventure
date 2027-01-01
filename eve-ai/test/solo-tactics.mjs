@@ -4,7 +4,7 @@ import {observe,distill,merge,tendency} from '../solo/adapt.js'
 import {forecast,funds} from '../solo/finance.js'
 import {drop} from '../shared/drops.js'
 import {perception} from '../solo/perception.js'
-import {CARDS} from '../shared/cards.js'
+import {CARDS,TICK_RATE} from '../shared/cards.js'
 import {createMatch,act,advance} from '../shared/match.js'
 import {setupField} from '../shared/battle.js'
 import {summoned,byId,popBalloon} from '../shared/field.js'
@@ -261,7 +261,7 @@ for(const x of [2.65,3.1]){
   }
   assert.equal(moves[0].sign,PAWN)
   assert.equal(g.z.training.key,'flag')
-  assert.equal(g.z.training.until-g.z.training.from,8*20)
+  assert.equal(g.z.training.until-g.z.training.from,10*TICK_RATE)
   assert(moves.some(c=>c.x===6&&c.y===3))
   assert(!moves.some(c=>c.id==='flag'))
 }

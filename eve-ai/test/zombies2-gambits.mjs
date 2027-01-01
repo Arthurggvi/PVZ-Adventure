@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createMatch,act,advance} from '../shared/match.js'
-import {CARDS,PICKS,ROWS,COLS,FRONT} from '../shared/cards.js'
+import {CARDS,PICKS,ROWS,COLS,FRONT,TICK_RATE} from '../shared/cards.js'
 import {setupField} from '../shared/battle.js'
 import {summoned,emit} from '../shared/field.js'
 import {zombieMove,zombiePlans,competitiveGambits} from './v2/gambits.mjs'
@@ -146,7 +146,7 @@ test('promotion targets a legal deck slot and does not detonate on the firing li
   assert.deepEqual(cmd,{kind:'skill',key:'cone',wave:1,sign:PAWN})
   assert.equal(act(g,'z',cmd),'')
   const nut=summoned(g,'nut',0,2)
-  advance(g,159)
+  advance(g,10*TICK_RATE-1)
   assert.equal(g.z.levels.cone||0,0)
   assert.equal(g.z.training.key,'cone')
   advance(g,1)
