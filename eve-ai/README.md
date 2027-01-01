@@ -42,13 +42,66 @@
 
 离线样本保留采集时的版本，禁止把旧规则的结果计入本版战绩。要评估新节奏，请从当前版本重新生成对局。
 
-规则 `db28ef89e52db486`　·　伊芙 `b4230e9374a2a1ac`
+规则 `db28ef89e52db486`　·　伊芙 `76926270c2e93e18`
 
 进入当前 `eve-ai` 目录，使用 Node.js 24.24 或更高的兼容版本。首次复现旧训练集时先运行 `node tools/eve-samples.mjs`。它校验源文件，解开合成样本到本目录的 `lab`，保留已有实验。只运行对战和回放无需展开样本。完整离线检查可用 `npm test`。
 
 ## 先跑一局
 
 在此目录运行 `node tools/eve-demo.mjs`。脚本先核对规则和决策代码的版本，再用同一套裁判完成选牌、实战和逐帧复盘。默认开局编号为 22700000，可在命令末尾传入别的正整数。只查版本可加 `--check`。此步骤无需联网或安装依赖。
+
+## 评一手棋
+
+运行 `node tools/eve-analyse.mjs 22700000 275 0`。参数依次为合成开局编号、要查看的战斗秒数和交换塔罗的标志（0 或 1）。脚本完整生成对局，再回到指定时刻。输出双方估计胜率和各自最后一手公开操作，附候选数、模拟分支数和胜率点差。末尾加 `--lines` 可看各走法的落点、估计均值和每种时序的结果。评估时不读取后续操作或胜负。可用 `node --test test/solo-review.mjs test/solo-odds.mjs test/solo-campaign.mjs` 验证关键分支。
+
+| 反馈 | 主要判据 |
+| --- | --- |
+| 妙手 !! | 找到唯一救局手段、独有的斩杀、有效弃子或明显逆转。还要满足优势与可信度要求 |
+| 好手 ! | 守住关键一路、兑现战果、抓住出手窗口 |
+| 普通 ✓ | 没有足够证据判为其余六类 |
+| 不准确 ?! | 另一路线稳健地高出约 5 个百分点 |
+| 错误 ? | 通常损失至少 10 个百分点 |
+| 失误 × | 有稳定制胜路线却错过，或把明显优势打回劣势 |
+| 臭棋 ?? | 存在能守住的路线却直接败北，或损失至少 20 个百分点 |
+
+同一个出手前快照下，评估实际出手、暂缓以及最多四个替代行动。每个候选面对同一组可能的隐藏状态，分别尝试对方已经出手、观察后回应等情形。按练习的三个决策速度，模拟 0.3 秒、0.6 秒接牌，关键局面再加入 1.45 秒的慢反应。三种时序沿用同一套合法性检查。短线用真实战斗逻辑推进 3.5、5 或 7 秒，之后用胜率模型估计长线价值。以成对差值的均值减去极差的四分之一，降低对单一预测的依赖。表中为简化说明，强制胜负和错过斩杀等情形有优先级，详见 `evaluation/classify.js`。分支数受限，不能保证找到全局最优解。
+
+界面参考 [Chess.com 的着法分类](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc)。[Stockfish 的 WDL 模型](https://github.com/official-stockfish/WDL_model) 提供了基于实战结果校准估值的思路。星棋用自身对局、并发出牌和无和棋规则单独训练。计算不读取屏幕外的出兵计划、私人随机种子、未展示的塔罗备选或精确的下一次生产时刻。
+
+## 胜率和阶段目标
+
+胜率每 20 个战斗帧更新一次。366 个输入包括手牌组合、储备与未来收入、五路火力、攻防速度、控制、车靶和冷却。四个网络共享五路的特征提取方式，再用双方可同时行动的短搜索校正。战斗时双方相加恒为 100%，各自保留 1% 到 99%，只有裁判确认胜者才显示 100%。下列数值只衡量合成对局，无法据此推算真人胜率。
+
+- 训练集 305 组开局、1,218 局、127,141 个局面。保留整组开局做验证，另用 154 局校准。独立测试集 512 局，按 15 秒间隔抽取 17,711 个局面，每局在最终成绩中权重相同。
+- Brier 分数是预测概率和真实结果的平均平方差，越低越好。只用累计收入差和时间得到 0.2206，完整模型加搜索为 0.1382，单用局面网络为 0.1391。常规对练 400 局为 0.1231，变换禁选打法的 112 局为 0.1919，遇到少见阵容需要保留更多怀疑。
+- 植物后期、僵尸中盘各自从同一阵容的多次续战学习。独立对照中，每次只替换一方，分别打 320 局。植物胜局 162 → 175，僵尸胜局 158 → 169。两组有共同开局，不能合并当作独立的真人战绩。
+
+### 在新开局上重训
+
+在目录下运行，机器需有 Node.js 24。只在重训神经网络时需要 NumPy 和 PyTorch，本次使用 NumPy 2.2.6 与 PyTorch 2.11.0。命令生成一批较小的独立数据演示全流程，样本规模和已发布训练集不同。每个标签只新建一次，中断后去掉对应的 `--snapshot` 继续。模型放在实验目录，与现役权重隔离。
+
+```powershell
+$env:STAR_LAB = Join-Path (Get-Location) 'lab'
+node tools/eve-lab.mjs --snapshot --tag=strategyA --pairs=60 --first=43100000 --workers=4
+node tools/eve-audit.mjs strategyA 4
+node tools/eve-odds-pack.mjs framesA strategyA 4
+python tools/eve-odds-train.py forecastA framesA
+node tools/eve-odds-measure.mjs calibrationA forecastA calibration 15 4 strategyA
+node tools/eve-odds-calibrate.mjs calibrationA
+node tools/eve-odds-mix.mjs alternateA strategyA 43200000 30 4
+node tools/eve-audit.mjs alternateA 4
+node tools/eve-odds-measure.mjs holdoutA forecastA test 15 4 alternateA
+node tools/eve-odds-calibrate.mjs calibrationA holdoutA
+```
+
+`lab/mirror/forecastA` 包含网络、校准参数、可独立检查的 `position.js` 和 `validation.json`。校准与测试开局不可重叠。每个种子的两局镜像及其换牌分支固定在同一分组。
+
+```powershell
+node tools/eve-campaign.mjs policyA strategyA strategyA 4 all pz all
+node tools/eve-campaign-train.mjs voteA policyA
+```
+
+同一操作前缀分出四条路线，分别尝试铺开、集中突破、补防和发展经济。训练按终局胜负相对基线的变化计算，镜像开局整组留出。仅保留通过验证的阵营和阶段。候选模型写入 `lab/mirror/voteA/campaign-model.js`。小批次可能不选出任何阶段，应在新开局上成对比较后再决定是否启用。
 
 ## 代码入口
 

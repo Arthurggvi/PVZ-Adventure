@@ -1,3 +1,5 @@
+import {treasury} from './treasury.js'
+import {commandPlan} from './campaign.js'
 import {denyLanding} from './deny-landing.js'
 import {paperTurn} from './paper.js'
 import {rivalBook} from './adapt.js'
@@ -94,9 +96,12 @@ export function think(g,b){
     // A replant or a deliberate Death offer already owns this turn.
     screen=!reserved&&relocates(view.z.cast?.sign)
   }
+  // A validated second jump has already reserved its cost in continueLeap.
+  if(b.level===3&&!b.plan?.train&&!b.vault&&actions.length)treasury(view,s,board,actions)
   if(!actions.length)return screen?denyLanding(view,b,board,null):null
   if(b.level===3&&!b.plan?.train)prefer(view,s,board,actions)
   if(b.level===3&&!b.plan?.train){
+    commandPlan(view,b,board,actions)
     const next=fundTurn(view,b,board,actions,solve(view,b,board,actions))
     const chosen=landing(view,b,actions,screen?denyLanding(view,b,board,next):next)
     return s==='z'?paperTurn(view,board,chosen):chosen

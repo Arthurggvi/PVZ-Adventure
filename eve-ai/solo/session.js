@@ -8,7 +8,7 @@ import {orderError,directed} from './orders.js'
 import {decision,player} from './player.js'
 import {observe,distill} from './adapt.js'
 
-export function session({level,side,seed,book=null,record=true,review=false,tuning=null,sample=null}){
+export function session({level,side,seed,book=null,record=true,review=false,tuning=null,sample=null,beforeCommand=null}){
   const opponent=others(side)
   const g=createMatch('practice/'+seed,{privateSeed:'private/'+seed})
   const b=player(opponent,level,'mind/'+seed,book)
@@ -41,10 +41,21 @@ export function session({level,side,seed,book=null,record=true,review=false,tuni
     if(g.draftAction==='world')return bot.tarot!=='world'||bot.reserve.length===3
     return g.turn===side
   }
+  // A local observer may prepare a receipt. It never gets to approve
+  // moves. Only committed commands are delivered, including the AI's.
+  const apply=(s,cmd)=>{
+    let commit
+    if(beforeCommand&&g.phase==='battle'){
+      try{commit=beforeCommand(g,s,cmd)}catch{}
+    }
+    const why=act(g,s,cmd)
+    if(!why&&commit)try{commit()}catch{}
+    return why
+  }
   function human(cmd){
     // Take the public features before the move, append only after acceptance.
     const before=g.phase==='draft'?{...g,p:{...g.p,deck:[...g.p.deck],bans:[...g.p.bans]},z:{...g.z,deck:[...g.z.deck],bans:[...g.z.bans]}}:g
-    const error=act(g,side,cmd)
+    const error=apply(side,cmd)
     if(error)return error
     if(pending&&g.phase==='draft'&&orderError(g,opponent,pending))pending=''
     observe(before,side,cmd,b.habit)
@@ -74,7 +85,7 @@ export function session({level,side,seed,book=null,record=true,review=false,tuni
       }
     }
     if(cmd){
-      const why=act(g,opponent,cmd)
+      const why=apply(opponent,cmd)
       if(!why){
         if(pending&&cmd.id===pending&&(cmd.kind==='pick'||cmd.kind==='play'))pending=''
         save(opponent,cmd);dirty=true

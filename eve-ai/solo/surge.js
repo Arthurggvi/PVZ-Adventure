@@ -120,7 +120,9 @@ function enterDoor(g,o,list){
   for(const q of list){
     const {cmd}=q
     if(cmd.kind!=='skill'||cmd.follow||!relocates(cmd.sign))continue
-    q.score+=stake*advanceScore(g,o,cmd,star)
+    const route=advanceScore(g,o,cmd,star)
+    q.score+=stake*route
+    if(route>1)q.breakthrough=true
   }
 }
 

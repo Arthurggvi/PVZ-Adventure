@@ -9,10 +9,11 @@ import {draftKeys,policyChannel} from './context.js'
 import {policy} from './policy.js'
 
 const matched=policy.rules===RULE_VERSION
+const upcoming={"sun":105,"death":60,"emperor":-11,"chariot":3,"strength":-71,"tower":-48,"justice":-24,"star":28,"world":-41}
 export function draw(side,offers,level,roll,style){
   let best=-Infinity,id
   for(const k of offers){
-    const prior=matched?policy.deal[side][k]||0:0
+    const prior=matched?side==='p'&&level===3&&(!style||style==='auto')?upcoming[k]:policy.deal[side][k]||0:0
     const q=prior+styleDraw(style,k)+(level===3?3:level===2?47:87)*roll()
     if(q>best){best=q;id=k}
   }
