@@ -397,13 +397,15 @@ export function zombieTurn(g,u){
   if(u.air){fly(g,u,rate);return}
   if(k==='yeti'&&!u.retreat&&u.runAt<=t){
     u.runAt=t+Math.round(1.65/.7*Hz)
-    if(roll(g,5)===0){
+    // 保持原走路周期。进入中央 E 列前不判逃跑，也不消耗对局随机数。
+    if(Math.round(u.x)<=Math.floor(COLS/2)&&roll(g,10)===0){
       // 020 judge_is_run 翻转根朝向时丢失前方目标，不能带着旧的啃咬循环退场。
       endBite(g,u)
       u.retreat=true
     }
   }
-  if(u.retreat||u.yuckEnd>t){stride(g,u,rate);return}
+  // 逃跑只改变 direction。和出土的矿工一样，朝右索敌、啃食、再继续走。
+  if(u.yuckEnd>t){stride(g,u,rate);return}
   if(k==='neonpaper'&&u.rushAt>t)return
   if(k==='neonpaper'&&!silenced)rush(g,u)
   if(k==='caveman'&&!silenced&&iceTrain(g,u))return

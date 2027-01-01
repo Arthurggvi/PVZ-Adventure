@@ -300,7 +300,7 @@ function splash(g,a,direct){
   const k=a.key,fire=k==='fire',pepper=k==='pepperpult',seed=k==='dandelion'
   const group=[]
   for(const v of g.units){
-    if(a.focus===true&&v.key==='grave')continue
+    if((a.focus===true||fire&&direct&&troop(direct))&&v.key==='grave')continue
     if(v===direct||!foe(g,v,fire?'ground':seed?'jump':'air')||fire&&resistsFire(v))continue
     if(flat){
       // 普通种子按发射选行与实际接触脚线定格，额外计入跨格受击体。
@@ -473,10 +473,7 @@ function heat(g,a,v){
     a.torch=origin(v)
   }
   a.damage=Math.round(a.damage*mult)
-  if(a.key==='pea'){
-    a.key='fire'
-    a.focus??=focusFor(g,{key:'fire',x:v.x,y:v.y,dir:Math.sign(a.dx)})
-  }
+  if(a.key==='pea')a.key='fire'
 }
 
 // torchwood_loki_payload.gd samples native projectile kinds 1–12, 14–16, 101.
@@ -516,6 +513,9 @@ function convert(g,a,torch,x,y){
   if(a.through?.length)b.ignore=[...a.through]
 }
 
+// 直线弹的命中取决于飞行途中的第一处碰撞。只有能继续穿行的弹体
+// 可以越过墓碑。弹种转换、转职附伤与同轮其他路的锁定均不授予穿透。
+const passesStone=(g,a)=>!!a.through&&locked(g,a)
 function sweep(g,a,x,y,toX,toY,torches){
   const seed=plainSeed(a)
   const k=a.key,dx=toX-x,dy=toY-y
@@ -542,7 +542,7 @@ function sweep(g,a,x,y,toX,toY,torches){
       const t=hull?seedContact(g,a,v,hull,x,y,dx,dy)
         :v.key==='loom'?entry(x,y,dx,dy,v.x-8/W,centerLane(v),71/W,.71):entry(x,y,dx,dy,v.x,v.y,k==='electric'?35/W:.29,.44)
       if(t>=min&&t<nearest){
-        if(v.key==='grave'&&locked(g,a))continue
+        if(v.key==='grave'&&passesStone(g,a))continue
         nearest=t;hit=v;torch=null
       }
     }
@@ -667,7 +667,7 @@ function fly(g,a,torches){
     return true
   }
   if(a.x>=COLS-.14&&a.dx>0){
-    if(locked(g,a))return false
+    if(passesStone(g,a))return false
     // 限距弹和高射针不打靶。电球对每个受击体单独结算一次穿透接触。
     const row=Math.round(a.y)
     const fraction=Math.max(0,Math.min(1,(COLS-.14-x)/a.dx))

@@ -3,6 +3,7 @@
 // Relative clocks, incoming funds and affordable counters change every decision.
 import {BASE,CARDS as C,GOAL,ROWS,START_FUNDS,TICK_RATE as HZ,others} from '../shared/cards.js'
 import {price,SUN_DISCOUNT} from '../shared/tarot.js'
+import {approach,fits} from './intercept.js'
 import {playWindow} from './window.js'
 import {output} from './output.js'
 import {scout,matchEdge} from './scouting.js'
@@ -55,6 +56,7 @@ export function coverCost(g,s,o,foe,seconds=7){
   const team=g[s],plant=s==='p'
   const threatened=o?.rows.filter(r=>plant?r.open&&r.lead&&r.eta<24:r.flag&&r.fire>0&&r.finish<22)||[]
   const turn=playWindow(g,s,seconds)
+  const lanes=plant?threatened.map(r=>approach(g,r)):[]
   const anticipate=plant&&!threatened.length&&team.deck.includes('blover')&&
     g.z.deck.some(k=>C[k].air&&foe.single?.(k)>.31)
   const choices=[]
@@ -64,7 +66,7 @@ export function coverCost(g,s,o,foe,seconds=7){
     if(plant){
       if(v.farm||id==='coffee'||v.direct)continue
       if(anticipate&&!d.antiAir&&id!=='tall')continue
-      if(!anticipate&&!v.wall&&!v.trap&&!v.burst&&!(v.line&&(v.cheap||d.antiAir))&&id!=='bite')continue
+      if(!anticipate&&!v.wall&&!v.trap&&!v.burst&&!(v.line&&(v.cheap||d.antiAir||lanes.some(Boolean)))&&id!=='bite')continue
     }else if(!v.farm&&!v.direct&&(d.edge||d.air||!v.mobile&&d.fixed!==1))continue
     const air=anticipate||threatened.some(r=>r.lead?.air)
     for(const q of turn.options(id)){
@@ -75,14 +77,18 @@ export function coverCost(g,s,o,foe,seconds=7){
       const all=id==='blover'||id==='freeze'
       const globalAir=id==='blover'&&air
       let fit=globalAir?1:0,mask=0
-      for(const r of threatened){
-        const by=plant?r.eta:r.finish
+      for(let i=0;i<threatened.length;i++){
+        const r=threatened[i],by=plant?r.eta:r.finish
         if(due>by||host&&!all&&host.y!==r.y)continue
         if(plant){
           if(r.lead?.air&&!d.antiAir&&id!=='tall'&&id!=='freeze')continue
           if(!r.lead?.air&&id==='blover')continue
-          if(v.line&&(r.guard*by+v.aim*Math.max(0,by-due-(output[id]?.delay||1)))<r.mass)continue
-          if(id==='mine'&&!(team.levels?.mine>=2)&&by-due<15)continue
+          if(lanes[i]){
+            if(!fits(g,r,lanes[i],id,due,host))continue
+          }else{
+            if(v.line&&(r.guard*by+v.aim*Math.max(0,by-due-(output[id]?.delay||1)))<r.mass)continue
+            if(id==='mine'&&!(team.levels?.mine>=2)&&by-due<15)continue
+          }
         }
         mask|=1<<r.y
         const enemy=plant?r.lead:r.guns[0]
@@ -163,7 +169,7 @@ export function reserve(g,s,o,b,foe,sheet,intent){
   const danger=intent.alert>.42
   if(danger){
     const response=coverCost(g,s,o,foe,horizon)
-    if(response&&response.fee>0)return {id:response.id,price:response.amount,power:130+intent.alert*46,critical:true}
+    if(response&&response.amount>0)return {id:response.id,price:response.amount,power:130+intent.alert*46,critical:true}
   }
   if(!sheet||g.sudden||intent.lethal>.42||b.plan?.reserve===false)return null
   const cap=sheet.at(4)

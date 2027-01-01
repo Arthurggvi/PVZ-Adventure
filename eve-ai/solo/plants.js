@@ -1,3 +1,4 @@
+import {approach,mineLimit} from './intercept.js'
 import {iceEligible} from '../shared/touch-plants.js'
 import {beanCapacity} from '../shared/sun-bean.js'
 import {crossfire} from './crossfire.js'
@@ -196,7 +197,8 @@ export function plants(g,o,b,put){
           put(C[lead.key].vehicle?157:40+crisis*.45,id,body,y)
         }else if(id==='mine'){
           if(leaps(lead)||lead.hover)continue
-          const x=Math.floor(first-(C[lead.key].speed||.2)*15.6-.3)
+          const m=high&&approach(g,r)
+          const x=m?mineLimit(g,r,m):Math.floor(first-(C[lead.key].speed||.2)*15.6-.3)
           if(x>=0)put(45+crisis*.48+(highValue?18:0),id,[x,x-1,x-2].filter(k=>k>=0),y)
         }else {
           if(id==='bite'&&C[lead.key].heavy||id==='hypno'&&(crush(lead)||first<1))continue

@@ -4,6 +4,7 @@
 import {CARDS as C,TICK_RATE as HZ} from '../shared/cards.js'
 import {price} from '../shared/tarot.js'
 import {CS} from '../shared/drops.js'
+import {rankStops} from './intercept.js'
 import {spotError} from './placement.js'
 import {playWindow} from './window.js'
 import {options} from './options.js'
@@ -41,6 +42,7 @@ function protectedPlay(c,lanes){
   return c.x<=row.contact+.26||d.antiAir&&row.lead?.air
 }
 export function defendDoor(g,o,b,list){
+  rankStops(g,o,list)
   if(!list.length||!o.holes||o.threat>10)return
   const lanes=o.rows.filter(r=>r.open&&r.lead&&r.danger>.25&&r.eta<=10)
   if(!lanes.length)return

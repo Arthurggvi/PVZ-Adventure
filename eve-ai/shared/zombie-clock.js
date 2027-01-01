@@ -244,7 +244,7 @@ export function zombieFieldTick(g){
     if(u.hp<=0||u.born>t)continue
     if(u.type==='p'){plantClock(g,u);continue}
     // 碎报及被击退可能发生在本帧僵尸行动之后，下一帧即使被硬控也应解除旧目标。
-    if(u.biting&&(u.action!=='atk'||u.shift||u.retreat))endBite(g,u)
+    if(u.biting&&(u.action!=='atk'||u.shift))endBite(g,u)
     if(track&&living(u))sample(g,u)
   }
   // Resolve all bell pulses before movement so hitting a threshold is independent

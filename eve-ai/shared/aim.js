@@ -27,10 +27,10 @@ export function alignment(i,x,y){
 // 只按本次出手的射界判定，不能用其他路、未登场或打不到的僵尸护碑。
 const modes={apple:'air',electric:'air',melon:'air',winter:'air',pepperpult:'air',
   snap:'air',seeker:'air',boom:'jump',dandelion:'jump'}
-const group=new Set([...Object.keys(modes),'three','reed','gloom','pomegranate','star','fume','cactus','pokra','fire'])
-// A promotion can add splash, full-row piercing or secondary projectiles to a
-// normally single-target plant. The entire promoted volley shares one lock.
-const promotedArea={pea:1,snow:1,repeat:3,cabbage:1,corn:2,magic:2,citron:1}
+const group=new Set([...Object.keys(modes),'reed','gloom','fume','cactus','pokra'])
+// 普通三线的三颗豌豆各自碰撞，转成激光后才共享穿透锁。
+// 附加元素和增加发数不会让双发、雪豌豆或一阶豌豆穿过墓碑。
+const promotedArea={pea:2,three:1,cabbage:1,corn:2,magic:2,citron:1}
 function reaches(u,v){
   switch(u.key){
     case 'seeker':return true

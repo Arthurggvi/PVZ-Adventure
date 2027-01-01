@@ -82,7 +82,7 @@ export function registerZombies(zombie){
   add(14,'bobsled','雪橇僵尸小队',null,null,270,.6,'沿冰道推进 · 翻车后四人徒步',{armor:300,edge:1,vehicle:1})
   add(17,'balloon','气球僵尸',null,null,270,30/80,'遇敌升空 · 高坚果迫降',{armor:370,edge:1,air:1})
   add(18,'digger','矿工僵尸',null,null,270,.5,'潜地绕后 · 铁镐被吸会提前出土',{armor:100,metal:1,edge:1})
-  add(20,'yeti','僵尸雪人',null,null,1350,s.yeti,'高速冲锋 · 有概率回头逃跑')
+  add(20,'yeti','僵尸雪人',null,null,1350,s.yeti,'第五列起每轮 10% 回头 · 沿途照啃')
   add(28,'statue','石像僵尸',175,38,3000,0,'原地挡伤 · 碎壳后走出普通僵尸',{heavy:1,fixed:1})
   add(29,'fusion','大型融合僵尸',350,62,3000,45.9/80,'三次碰撞减速 · 受伤分裂 · 免控',{edge:1,heavy:1})
   add(33,'ski','滑雪僵尸',75,22,490,.5,'借冰起跳 · 越过冻结植物和冰块',{edge:1})
@@ -104,8 +104,8 @@ export function registerZombies(zombie){
   add(209,'hazeFlag','阴霾旗帜',850,105,796,s.basic*.79,'九人援军 · 全军格挡 · 三次空袭',{edge:1,bodyStages:[179,89],deathHP:89})
   // Boss 编号属于单独的 ZombieBossType 表，不能误用普通僵尸 002 / 003。
   const commander={boss:1,edge:1,heavy:1,fixed:1,keep:1,bodyStages:[0],deathHP:0}
-  add(2002,'blackGeneral','黑将军',800,180,5400,0,'插旗护军 · 换路冲阵 · 半血黑焰',{...commander,bossId:2})
-  add(2003,'whiteDuke','白爵士',800,120,5400,0,'五碑守靶 · 换路补碑 · 复生保阶',{...commander,bossId:3})
+  add(2002,'blackGeneral','黑将军',1500,180,5400,0,'插旗护军 · 换路冲阵 · 半血黑焰',{...commander,bossId:2})
+  add(2003,'whiteDuke','白爵士',1500,120,5400,0,'五碑守靶 · 换路补碑 · 复生保阶',{...commander,bossId:3})
 }
 
 export function registerMinions(zombie){

@@ -11,6 +11,7 @@ import {clamp} from './random.js'
 import {explore} from './frontier.js'
 import {rankHands} from './line-value.js'
 import {commitments} from './commitments.js'
+import {readiness} from './readiness.js'
 import {endgame} from './endgame.js'
 import {solar,disrupt} from './solar.js'
 import {respond} from './response.js'
@@ -74,7 +75,7 @@ function menu(g,s,b,n,work){
   if(root&&(ban||g[s].deck.length<=slots(g,s)-3))liquidity(g,s,moves)
   if(root&&!ban)explore(g,s,moves,n)
   if(root&&s==='p'&&!ban)counterDraft(g,moves)
-  if(root&&!ban)endgame(g,s,moves)
+  if(root&&!ban){endgame(g,s,moves);readiness(g,s,moves)}
   moves.length=Math.min(n,moves.length)
   const temp=ban?26:21
   let total=0

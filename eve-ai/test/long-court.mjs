@@ -88,7 +88,12 @@ test('同帧只把真正损失的靶子算入终局照片',()=>{
 test('重子折扣按战斗时钟和基础费用计算，跨牌共享，只在合法出牌时消耗',()=>{
  const g=field()
  assert.equal(heavySaving(C.pea,900),0)
- assert.equal(heavySaving(C.blackGeneral,900),400)
+ for(const k of ['blackGeneral','whiteDuke']){
+   assert.equal(C[k].cost,1500)
+   assert.equal(heavySaving(C[k],899.95),725)
+   assert.equal(heavySaving(C[k],900),750)
+   assert.equal(heavySaving(C[k],1800),750)
+ }
  at(g,89.95)
  assert.equal(price(g,'p','citron'),175)
  const flat=()=>({mean:125})
