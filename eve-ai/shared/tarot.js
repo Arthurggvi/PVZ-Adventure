@@ -6,7 +6,8 @@ import {emit} from './field.js'
 
 export const TAROTS=Object.freeze(['sun','death','emperor','chariot','strength','tower','justice','star','world'])
 export const SUN_DISCOUNT=4
-export const JUSTICE_SECONDS=12
+export const JUSTICE_SECONDS=20
+export const JUSTICE_INCOME=100
 const sides=['p','z']
 const lifePeriod=30*Hz, repairPeriod=60*Hz
 const elapsed=g=>Math.max(0,g.tick-g.start)
@@ -89,9 +90,10 @@ export function tarotPaid(g,side,key){
   }
 }
 // 在同一逻辑步内合并返费提示，防止一次清场弹出几十个数字。
-function proc(g,a,n){
-  const v=a.proc
-  a.proc={at:g.tick,n:n+(v?.at===g.tick?v.n:0)}
+function proc(g,a,n,bonus=0){
+  const same=a.proc?.at===g.tick?a.proc:null
+  a.proc={at:g.tick,n:n+(same?.n||0)}
+  if(bonus)a.proc.bonus=bonus+(same?.bonus||0)
 }
 function credit(team,n){
   team.money+=n
@@ -146,7 +148,8 @@ export function justiceLost(g,side){
   const team=g[side]
   if(team.tarot!=='justice')return
   reduce(g,team,JUSTICE_SECONDS)
-  proc(g,team,-JUSTICE_SECONDS)
+  credit(team,JUSTICE_INCOME)
+  proc(g,team,-JUSTICE_SECONDS,JUSTICE_INCOME)
 }
 export function tarotTick(g){
   const t=elapsed(g)

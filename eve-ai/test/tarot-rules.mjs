@@ -6,6 +6,7 @@ import {CARDS, slots, TARGET_HP, TICK_RATE as Hz} from '../shared/cards.js'
 import {setupField, cooldown, priceError, spotError} from '../shared/battle.js'
 import {carts} from '../shared/mowers.js'
 import {summoned, wound, target, vanish} from '../shared/field.js'
+import {GUARD_INCOME} from '../shared/pace.js'
 import {TAROTS, JUSTICE_SECONDS, price, publicGame, tarotTick, tarotPaid} from '../shared/tarot.js'
 import {starsFor, useStar, available, BISHOP, PAWN, KNIGHT} from '../shared/chess.js'
 import {fire, projectileTurn} from '../shared/plant-flight.js'
@@ -248,20 +249,24 @@ for(const s of ['p','z']){
     const a=g[s]
     a.cd[a.deck[0]]=0
     a.cd[a.deck[1]]=g.tick+4*Hz
-    a.cd[a.deck[2]]=g.tick+12*Hz
-    a.cd[a.deck[3]]=g.tick+40*Hz
+    a.cd[a.deck[2]]=g.tick+20*Hz
+    a.cd[a.deck[3]]=g.tick+56*Hz
   }
   const ready=[g.p.ability,g.z.ability]
   target(g,3,TARGET_HP)
   assert.equal(g.targets[3],TARGET_HP)
-  assert.equal(g.z.proc.n,-12)
-  assert.equal(g.p.cd[g.p.deck[3]],g.tick+40*Hz)
+  assert.deepEqual(g.z.proc,{at:g.tick,n:-20,bonus:100})
+  assert.equal(g.z.money,100+GUARD_INCOME+100)
+  assert.equal(g.p.money,100)
+  assert.equal(g.p.cd[g.p.deck[3]],g.tick+56*Hz)
   target(g,2,TARGET_HP)
   for(const y of [1,3])summoned(g,'basic',-.5,y)
   carts(g)
   for(const s of ['p','z']){
     const a=g[s]
-    assert.equal(a.proc.n,-24)
+    assert.deepEqual(a.proc,{at:g.tick,n:-40,bonus:200})
+    assert.equal(a.money,300+(s==='z'?2*GUARD_INCOME:0))
+    assert.equal(a.stat.earned,a.money-100)
     assert.deepEqual(a.deck.slice(0,4).map(k=>a.cd[k]-g.tick),[0,0,0,16*Hz])
   }
   assert.deepEqual([g.p.ability,g.z.ability],ready)
@@ -269,14 +274,23 @@ for(const s of ['p','z']){
 {
   const g=field('justice','justice')
   g.guard.z=0 // Now the lost target needs Justice rather than automatic relief.
-  assert.equal(JUSTICE_SECONDS,12)
-  for(const s of ['p','z'])for(const k of g[s].deck)g[s].cd[k]=16*Hz
+  assert.equal(JUSTICE_SECONDS,20)
+  for(const s of ['p','z'])for(const k of g[s].deck)g[s].cd[k]=24*Hz
   g.tick=1
   summoned(g,'basic',-.5,2)
   carts(g)
   target(g,1,TARGET_HP)
   for(const s of ['p','z'])assert.ok(Object.values(g[s].cd).every(t=>t===4*Hz))
-  for(const s of ['p','z'])assert.deepEqual(g[s].proc,{at:g.tick,n:-12})
+  for(const s of ['p','z']){
+    assert.deepEqual(g[s].proc,{at:g.tick,n:-20,bonus:100})
+    assert.equal(g[s].money,200)
+    assert.equal(g[s].stat.earned,100)
+  }
+  // Further hits on an empty square are not losses.
+  target(g,1,TARGET_HP)
+  carts(g)
+  assert.equal(g.p.money,200)
+  assert.equal(g.z.money,200)
   assert.ok(act(g,'p',{kind:'repair',y:2}))
   g.carts[2]=0;delete g.rollers[2]
   g.tick=60*Hz;tarotTick(g)
@@ -287,10 +301,24 @@ for(const s of ['p','z']){
   assert.equal(g.z.stat.broken,0)
   assert.equal(g.carts[2],1)
   assert.equal(g.targets[1],TARGET_HP)
+  assert.equal(g.p.money,200)
+  assert.equal(g.z.money,200)
   target(g,1,TARGET_HP)
+  assert.equal(g.z.money,300)
+  assert.deepEqual(g.z.proc,{at:g.tick,n:-20,bonus:100})
   assert.ok(act(g,'z',{kind:'repair',y:1}))
   g.tick=120*Hz;tarotTick(g)
   accept(g,'z',{kind:'repair',y:1})
+}
+{
+  const g=field('','')
+  g.tick=23
+  summoned(g,'basic',-.5,1)
+  carts(g)
+  target(g,1,TARGET_HP)
+  assert.equal(g.p.money,100)
+  assert.equal(g.z.money,100+GUARD_INCOME)
+  assert.ok(!g.p.proc&&!g.z.proc)
 }
 {
   const g=field('star','')
