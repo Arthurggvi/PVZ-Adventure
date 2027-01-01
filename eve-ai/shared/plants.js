@@ -9,8 +9,9 @@ import {breathe, discharge, hostile, special, specialJob} from './plant-effects.
 import {fire, foe, lob, starAim} from './plant-flight.js'
 import {byPokra,focusFor,inFan,inMist,locked,nearHeat,troop} from './aim.js'
 import {attackRate} from './promotion-status.js'
-import {launchLob, extraShots, extraAim, laser, chargeBonus, launchSeeds} from './promotion-volley.js'
+import {launchLob, extraShots, extraAim, laser, laserClock, chargeBonus, chargeDuration, launchSeeds} from './promotion-volley.js'
 import {attackJob} from './promotion-flight.js'
+import {raidTarget} from './promotion-corn.js'
 export {afterPlant, plantPriceError, plantSpotError} from './plant-placement.js'
 export {umbrellaBlock} from './plant-effects.js'
 export {lob, projectileTurn} from './plant-flight.js'
@@ -32,10 +33,10 @@ const lockFirst=new Set(['pepperpult','sap','apple'])
 const recheck=new Set(['dandelion','snap','pomegranate','pepperpult','sap','apple'])
 const lanes=(y)=>y>=0&&y<ROWS
 
-function front(g,u,y,mode='ground',reach=Infinity,onlyUnits=false){
+function front(g,u,y,mode='ground',reach=Infinity,onlyUnits=false,used){
   let q,best=Infinity
   for(const v of g.units){
-    if(!coversLane(v,y)||v.x<u.x-.25||v.x>u.x+reach||!foe(g,v,mode))continue
+    if(!coversLane(v,y)||v.x<u.x-.25||v.x>u.x+reach||!foe(g,v,mode)||used?.has(v.uid))continue
     if(v.key==='grave'&&(onlyUnits||!(u.level>=2)&&(u.key==='puff'||u.key==='fume')&&v.x-u.x>3))continue
     if(u.key==='sap'&&(v.side!=='z'||v.key==='grave'||vehicle(v)||CARDS[v.key].fixed))continue
     // 冒险版投手优先活动目标，只有后备目标时才砸固定设施。
@@ -77,8 +78,23 @@ function onGuard(g,u){
     for(const v of g.units)if(v.iceShell>0&&laneGap(v,u.y)<=1&&Math.abs(v.x-u.x)<=1)crackIce(g,v,1000)
   }
   if(u.key==='citron'){
-    if(u.action==='atk'&&t>=u.end&&t<u.cd-8*HZ)pose(g,u,'recovery',u.cd-8*HZ-t)
-    if(t===u.cd-8*HZ)pose(g,u,'charge',8*HZ)
+    const start=u.chargeStart??u.cd-8*HZ
+    if(u.action==='atk'&&t>=u.end&&t<start)pose(g,u,'recovery',start-t)
+    if(t>=start&&t<u.cd){
+      // ChargedPlasmaWeapon updates the neighbors every .2 seconds.
+      // Keep fractional progress even as a nearby family plant moves or dies.
+      if(u.level===4&&!(u.chargeCheck>t)){
+        u.chargeCheck=t+Math.ceil(.2*HZ)
+        const duration=chargeDuration(g,u,attackRate(g,u))
+        if(duration!==u.chargeTicks){
+          u.cd=t+Math.ceil((u.cd-t)*duration/(u.chargeTicks||8*HZ))
+          u.chargeTicks=duration
+        }
+      }
+      if(u.action!=='charge'||u.end!==u.cd){
+        u.action='charge';u.at=u.cd-(u.chargeTicks||8*HZ);u.end=u.cd
+      }
+    }
   }
   return false
 }
@@ -93,14 +109,34 @@ function aimLobs(g,u,onlyUnits){
     else if(!onlyUnits&&k!=='sap'&&hasFlag(g,row))aim.push({row,uid:0})
   }
   if(!aim.length&&k==='corn'&&u.level>=2){
-    const v=g.units.find(q=>troop(q)&&hostile(g,q,'air'))
+    const v=g.units.find(q=>raidTarget(g,q))
     if(v)aim.push({row:v.y,uid:v.uid,x:v.x})
   }
   return aim
 }
 function throwFruit(g,u,a){
   const k=u.key,mode=k==='sap'?'ground':'air'
-  const ammo=k==='corn'?(u.butter?'butter':'kernel'):k
+  if(k==='melon'&&u.level){
+    // MelonVolley.build 的本行、上、下次序。跨行受击体只能被直接锁定一次，
+    // 余行仍向主目标同列发射。每枚瓜保留自己的溅射和已提交的释放时刻。
+    const only=a.focus===true,used=new Set()
+    const rows=[u.y,u.y-1,u.y+1].filter(lanes)
+    const pattern=rows.map(row=>{
+      const v=front(g,u,row,'air',Infinity,only,used)
+      if(v)used.add(v.uid)
+      return v
+    })
+    const anchor=pattern.find(Boolean)?.x??a.aim.find(q=>q.uid)?.x??COLS-1
+    for(let i=0;i<rows.length;i++){
+      const row=rows[i]
+      const v=pattern[i]||(!only&&hasFlag(g,row)?null:{x:anchor})
+      launchLob(g,u,k,row,v,CARDS.melon.damage,a.focus,lob,i)
+    }
+    return
+  }
+  // 空袭许可只属于粒弹。没有本行黄油目标时，改由粒弹兑现这次攻击。
+  const localButter=u.butter&&(!(u.level>=2)||front(g,u,u.y,'air',Infinity,a.focus===true))
+  const ammo=k==='corn'?(localButter?'butter':'kernel'):k
   const damage=ammo==='butter'?40:CARDS[k].damage||0
   for(const aim of a.aim){
     const row=aim.row
@@ -180,23 +216,41 @@ function split(g,u){
   u.rearOnly=!u.rearOnly
 }
 function begin(g,u,a){
-  const k=u.key,rate=attackRate(g,u)
-  const period=Math.max(1,CARDS[k].period-(k==='citron'&&u.level===4?chargeBonus(g,u)*6:0))
+  const k=u.key,rate=attackRate(g,u)*(u.magicChain?2:1)
+  let period=Math.max(1,CARDS[k].period-(k==='citron'&&u.level===4?chargeBonus(g,u)*6:0))
+  let pulses
+  if(k==='three'&&u.level){
+    pulses=laserClock(u,period,rate)
+    period=pulses.period
+    a.interval=pulses.gap
+  }
   if(u.prime){
     delete u.prime
     const wait=Math.ceil(roll(g,u,period*5/3+1)/5/rate)
     if(wait){u.cd=g.tick+wait;return}
   }
   const times=a.high?high:clocks[k]
-  if(k==='corn')u.butter=u.level!==4&&roll(g,u,4)===0
-  if(k==='magic')u.face=a.dir||1
-  if(a.cursor!==undefined)u.cursor=a.cursor
+  if(k==='corn')u.butter=u.level!==4&&roll(g,u,4)===0&&(!(u.level>=2)||a.aim[0]?.row===u.y&&!!a.aim[0]?.uid)
+  if(k==='magic'){u.face=a.dir||1;delete u.magicChain}
+  if(a.cursor!==undefined&&!(k==='dandelion'&&u.level))u.cursor=a.cursor
+  if(k==='pomegranate'&&u.level)a.extraSeeds=4+(u.level===4?(u.seeds||0):0)
   const charge=k==='melon'&&u.level===4?HZ:0
   pose(g,u,'atk',Math.ceil(times[0]/rate)+charge)
   if(k==='cactus'&&u.level)a.round=g.tick
   for(let i=1;i<times.length;i++)arm(g,u,Math.ceil(times[i]/rate)+charge,{...a,index:i-1})
-  if(u.level)extraShots(g,u,a,Math.ceil(times[1]/rate),arm)
+  if(u.level&&k==='repeat'){
+    // AttackReleaseClock.configure_extra inserts marks between both native peas.
+    for(let i=1;i<=u.level;i++){
+      const mark=times[1]+(times.at(-1)-times[1])*i/(u.level+1)
+      arm(g,u,Math.ceil(mark/rate),{...a,index:i+1})
+    }
+  }else if(u.level)extraShots(g,u,a,times[1]/rate,arm,rate,pulses)
   u.cd=g.tick+Math.ceil((period-(jitter[k]?roll(g,u,jitter[k]+1):0))/rate)+charge
+  if(k==='citron'){
+    u.chargeTicks=chargeDuration(g,u,rate)
+    u.chargeStart=u.cd-u.chargeTicks
+    u.chargeCheck=u.chargeStart
+  }
 }
 
 const combo=[
@@ -221,12 +275,19 @@ function jab(g,u,onlyUnits){
   }
 }
 
-const darts=[15,15,16,16,17,17,18,18,18,34]
+// plant_053_heath_seeker.gd distributes slots over the three source release
+// markers before quantizing to game ticks. Additional darts shorten the gap.
+function dartMark(slot,total){
+  if(slot===total)return Math.ceil(50/30*HZ)
+  const group=Math.floor(slot*3/total),first=Math.ceil(group*total/3)
+  const gap=Math.min(.01,2/30/Math.ceil(total/3))
+  return Math.ceil(((22+2*group)/30+(slot-first)*gap)*HZ-1e-8)
+}
 function seeker(g,u){
   let i=u.darts||0
   const total=[9,12,12,13,26][u.level||0]
   if(i===total){vanish(g,u);return}
-  const mark=n=>n===total?34:darts[Math.floor(n*9/total)]
+  const mark=n=>dartMark(n,total)
   const tick=mark(i)
   if(!i)u.focus=focusFor(g,u)
   else locked(g,u)
@@ -271,7 +332,7 @@ function release(g,u,a){
   if(lobbing.has(k))throwFruit(g,u,a)
   else if(k==='reed')discharge(g,u,null,onlyUnits)
   else if(k==='snap')breathe(g,u.x,u.y,null,onlyUnits,u)
-  else if(k==='three'&&u.level)laser(g,u,onlyUnits,a.index)
+  else if(k==='three'&&u.level)laser(g,u,onlyUnits,a.index,a.interval)
   else if(k==='dandelion'&&u.level)extraAim(g,u,a,fire)
   else if(k==='pomegranate'&&u.level)launchSeeds(g,u,a,fire)
   else if(k==='three'){
@@ -293,7 +354,7 @@ export function spell(g,a){
   if(a.kind==='coffee'){wake(g,a.uid);return true}
   if(a.kind==='mature'){mature(g,byId(g,a.uid));return true}
   if(a.kind==='reedArc'){discharge(g,null,a);return true}
-  if(a.kind==='flame'){breathe(g,a.x,a.y,a.hit,a.onlyUnits,a.owner);return true}
+  if(a.kind==='flame'){breathe(g,a.x,a.y,a.hit,a.onlyUnits,a.owner,a.band);return true}
   if(a.kind==='warpReturn')return specialJob(g,a,null)
   if(!a.plant)return false
   const u=byId(g,a.uid)

@@ -277,7 +277,7 @@ function sled(g,u,rate){
     const mate=summoned(g,'sledmate',u.x+i*.5,u.y,0,u.level)
     if(!mate)break
     if(u.reinforced)mate.reinforced=true
-    if(u.level)mate.sledBoost=ruleOf(u).speed
+    if(u.level&&!u.silenceEnd)mate.sledBoost=ruleOf(u)?.speed
     if(i===0){
       mate.hp=Math.min(hp,bodyMax(mate))
       if(mate.hp<=deathHP(mate)){defeat(g,mate);continue}

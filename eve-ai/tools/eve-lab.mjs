@@ -27,7 +27,8 @@ export function record(dest,body){
   fs.writeFileSync(tmp,JSON.stringify(body))
   fs.renameSync(tmp,dest)
 }
-export function freeze(tag){
+export function freeze(tag,overrides={}){
+  assert(Object.keys(overrides).every(k=>['solo/position.js','solo/version.js'].includes(k)))
   const dir=safe(tag)
   if(fs.existsSync(path.join(dir,'manifest.json')))throw Error('Existing snapshot '+tag+' cannot be overwritten')
   fs.mkdirSync(path.join(dir,'pairs'),{recursive:true})
@@ -35,7 +36,7 @@ export function freeze(tag){
   for(const lib of ['shared','solo']){
     fs.mkdirSync(path.join(dir,lib),{recursive:true})
     for(const file of fs.readdirSync(lib).filter(k=>k.endsWith('.js')).sort()){
-      const data=fs.readFileSync(lib+'/'+file,'utf8').replaceAll('\r\n','\n')
+      const data=(overrides[lib+'/'+file]??fs.readFileSync(lib+'/'+file,'utf8')).replaceAll('\r\n','\n')
       digest.update(lib+'/'+file+'\0'+data);fs.writeFileSync(path.join(dir,lib,file),data)
     }
   }
@@ -174,7 +175,9 @@ export function roll(e,seed,flip,config={}){
 
 export async function dispatch(file,jobs,workers,init,step=25){
   if(!jobs.length)return
-  try{os.setPriority(0,os.constants.priority.PRIORITY_BELOW_NORMAL)}catch{}
+  // Default to a background job. On a dedicated host the caller can
+  // keep the process's inherited priority and set an explicit worker cap.
+  if(process.env.STAR_FOREGROUND!=='1')try{os.setPriority(0,os.constants.priority.PRIORITY_BELOW_NORMAL)}catch{}
   const slots=Math.min(workers,jobs.length)
   let done=0,pointer=0
   const clock=performance.now()

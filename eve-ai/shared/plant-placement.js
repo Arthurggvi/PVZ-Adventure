@@ -6,6 +6,8 @@ import {front} from './tarot.js'
 import {promotedAwake,bodyMax,around} from './promotions.js'
 import {charm} from './promotion-status.js'
 import {grantGuard} from './promotion-zombie.js'
+import {payHealth} from './promotion-damage.js'
+import {chargeDuration} from './promotion-volley.js'
 
 // CoffeeBean_idle + crumble 触发点，再加宿主三段伸缩。见 plant_000_base.gd。
 const beanOpen=25,stretch=30
@@ -83,7 +85,12 @@ function start(g,u){
     u.cd=t+HZ
     pose(g,u,'atk',HZ)
   }
-  if(k==='citron'){u.cd=t+8*HZ;pose(g,u,'charge',8*HZ)}
+  if(k==='citron'){
+    const duration=chargeDuration(g,u)
+    u.chargeTicks=duration;u.chargeStart=t
+    u.cd=t+duration
+    pose(g,u,'charge',duration)
+  }
   if(k==='snap')u.cd=t+10
   if(k==='boom')u.cd=t+30
   if(k==='sap'||k==='apple'||k==='pepperpult')u.cd=t+HZ
@@ -116,7 +123,7 @@ export function afterPlant(g,u,free=false) {
   const outer=plantAt(g,u.x,u.y)
   if(!u.spread&&outer!==u&&outer?.key==='pumpkin'&&fitsShell(u.key)){
     u.shell=outer.hp
-    if(outer.level){u.shellLevel=outer.level;u.shellMax=bodyMax(outer)}
+    if(outer.level){u.shellLevel=outer.level;u.shellMax=bodyMax(outer);u.shellBorn=outer.born}
     if(outer.guardHp>0)u.guardHp=outer.guardHp
     vanish(g,outer,'upgrade')
   }
@@ -125,7 +132,7 @@ export function afterPlant(g,u,free=false) {
     const host=outer
     if(host===u)return
     host.shell=u.hp
-    if(u.level){host.shellLevel=u.level;host.shellMax=bodyMax(u)}
+    if(u.level){host.shellLevel=u.level;host.shellMax=bodyMax(u);host.shellBorn=u.born}
     g.units.splice(g.units.indexOf(u),1)
     return
   }
@@ -135,16 +142,17 @@ export function afterPlant(g,u,free=false) {
     let granted=false
     around(g,host,q=>{
       if(q===u||q.type!=='p'||q.echo||q.iceShell>0||q.waking>g.tick||CARDS[q.key].quick&&!q.asleep)return
+      // coffee_bean_use_plan.gd 按唤醒前的状态合并支付，死亡目标不得领盾或触发额外冷却。
+      const fraction=(u.level===4?.2:0)+(!q.asleep&&u.level>=3?.1:0)
+      if(!payHealth(g,q,fraction))return
       if(q.asleep){
         q.waking=g.tick+COFFEE_TICKS
         job(g,'coffee',COFFEE_TICKS,{uid:q.uid})
       }else if(u.level>=3){
-        q.hp=Math.max(1,q.hp-Math.round(bodyMax(q)*.1))
         q.coffeeEnd=g.tick+10*HZ
         emit(g,'wake',q.x,q.y,{key:q.key,uid:q.uid})
       }
       if(u.level===4){
-        q.hp=Math.max(1,q.hp-Math.round(bodyMax(q)*.2))
         grantGuard(g,q,2000);granted=true
       }
     },u.level>=2?1:0)
@@ -164,7 +172,7 @@ export function afterPlant(g,u,free=false) {
     if(d.mushroom)u.asleep=!!base.asleep
     if(base.shell>0){
       u.shell=base.shell
-      if(base.shellLevel){u.shellLevel=base.shellLevel;u.shellMax=base.shellMax}
+      if(base.shellLevel){u.shellLevel=base.shellLevel;u.shellMax=base.shellMax;u.shellBorn=base.shellBorn??base.born}
     }
     if(base.guardHp>0)u.guardHp=base.guardHp
     if(base.ladder){u.ladder=true;u.ladderHp=base.ladderHp;u.ladderMute=base.ladderMute}
@@ -173,7 +181,9 @@ export function afterPlant(g,u,free=false) {
   if(!u.asleep)start(g,u)
   if(u.key==='puff'&&u.level===4&&!free)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])
     sprout(g,'puff',u.x+dx,u.y+dy,u.level)
-  if(u.key==='hypno'&&u.level>=3&&!u.asleep)around(g,u,q=>charm(g,q,u))
+  if(u.key==='hypno'&&u.level>=3&&!u.asleep)around(g,u,q=>{
+    if(Math.abs(Math.round(q.x)-u.x)<=1)charm(g,q,u)
+  },1.5,1)
 }
 export function sprout(g,key,x,y,level,spread=false){
   if(x<0||x>=front(g,'p',y,key)||y<0||y>=ROWS||plantSpotError(g,key,x,y))return
@@ -184,6 +194,7 @@ export function sprout(g,key,x,y,level,spread=false){
   if(spread)q.spread=true
   afterPlant(g,q,true)
   emit(g,'grow',x,y,{key,uid:q.uid})
+  return q
 }
 export function wake(g,id){
   const u=byId(g,id)

@@ -13,6 +13,15 @@ import {evaluate} from '../solo/rollout.js'
 import {nets} from '../solo/weights.js'
 import {positionModel} from '../solo/field-weights.js'
 import {formation} from '../solo/formation.js'
+import {scoreField} from '../evaluation/search.js'
+import {position} from '../evaluation/position.js'
+import {visiblePosition} from '../evaluation/observe.js'
+import {project,inputs} from '../evaluation/calibration.js'
+const analysis=scoreField(position)
+function expected(g){
+ const raw=analysis(visiblePosition(g))
+ return project(position.calibration,inputs({raw,forward:raw,urgent:false,age:(g.tick-g.start)/H}))
+}
 import {evaluator} from '../solo/field-infer.js'
 import {formation as offline} from '../tools/eve-formation.mjs'
 import {evaluator as simulate} from '../tools/eve-field-infer.mjs'
@@ -51,7 +60,7 @@ test('full precision JS input and deployed quantization match offline prediction
  assert.equal(evaluator(positionModel)(data,a),simulate(positionModel)(data,b))
  assert.deepEqual(a,b)
  assert.notEqual(live,raw)
- assert(Math.abs(live-raw)<=3*positionModel.weight+1e-8)
+ assert.equal(live,expected(g))
 })
 test('actor cannot infer a hidden entry through the risk correction',()=>{
  const g=state(64),before=assess(g,'p')
@@ -62,11 +71,12 @@ test('actor cannot infer a hidden entry through the risk correction',()=>{
  u.born=g.tick
  assert.notDeepEqual(assess(g,'p').data,before.data)
 })
-test('overtime and terminal outcomes never inherit estimated future wins',()=>{
+test('overtime uses the public checkpoint and settled results still override all forecasts',()=>{
  for(const sec of [240,310,362,880]){
    for(const s of ['p','z']){
-     const {live,raw}=assess(state(sec),s)
-     assert.equal(live,raw)
+     const g=state(sec)
+     const {live}=assess(g,s)
+     assert.equal(live,expected(g))
    }
  }
  const g=state(44)

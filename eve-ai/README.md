@@ -42,13 +42,57 @@
 
 离线样本保留采集时的版本，禁止把旧规则的结果计入本版战绩。要评估新节奏，请从当前版本重新生成对局。
 
-规则 `db28ef89e52db486`　·　伊芙 `76926270c2e93e18`
+规则 `0decdf7c3c0704d3`　·　伊芙 `8eea85b77650db32`
 
 进入当前 `eve-ai` 目录，使用 Node.js 24.24 或更高的兼容版本。首次复现旧训练集时先运行 `node tools/eve-samples.mjs`。它校验源文件，解开合成样本到本目录的 `lab`，保留已有实验。只运行对战和回放无需展开样本。完整离线检查可用 `npm test`。
 
 ## 先跑一局
 
 在此目录运行 `node tools/eve-demo.mjs`。脚本先核对规则和决策代码的版本，再用同一套裁判完成选牌、实战和逐帧复盘。默认开局编号为 22700000，可在命令末尾传入别的正整数。只查版本可加 `--check`。此步骤无需联网或安装依赖。
+
+## 多代对练与胜率矩阵
+
+战斗估值的统一入口是 `solo/equity.js`。伊芙把同一组模型作为候选分支的后续局面估值。观战胜率、行动复盘和 BP 也复用这组网络。伊芙还要处理当下合法操作、可见时序和资源机会，分数最高的局面与最终下出的牌可能不同。
+
+在 Node.js 24 中可直接调用批量接口。每行输入对应同一口径的公开战场，按行连续存放。使用运行中模型的 `width`，避免将不同版本的特征向量混在一起。
+
+```js
+import {scoreField} from './solo/equity.js'
+import {position} from './solo/position.js'
+import {visiblePosition} from './solo/public-view.js'
+import {encode} from './solo/equity-input.js'
+
+const engine = scoreField(position)
+export function forecast(games) {
+  const rows = new Float64Array(games.length * engine.width)
+  const seconds = new Float64Array(games.length)
+  games.forEach((game, i) => {
+    if (game.phase !== 'battle') throw Error('需战斗中局面')
+    rows.set(encode(visiblePosition(game)), i * engine.width)
+    seconds[i] = (game.tick - game.start) / 20
+  })
+  return engine.matrix(rows, seconds)
+}
+```
+
+每行输出四个数，依次为植物胜率、僵尸胜率、子模型标准差、未校准的对数几率。第三列只表示模型意见分歧。单局入口为 `engine.snapshot(game)`。双方入座先按对局先验和 Elo 分差估计，私人塔罗和世界预留牌揭示之前一律遮蔽。塔罗揭示后到 BP 结束，`evaluation/draft-stream.js` 用公开信息续选并复用仍合法的分支。锁牌后切入真实初始局面。
+
+### 一次探索四个二代与四个三代
+
+训练使用 Python 3、NumPy 与 PyTorch。可用 `STAR_PYTHON` 指定本机已装好依赖的解释器。以下命令从包内权重开始，实战采样、回放校验、分支训练、开发集评分和交叉对战都在本机完成。目录位于 `STAR_LAB/mirror`，过程可按同一命令续跑。训练输入变更时换新名称和不重叠的种子范围。
+
+```powershell
+$env:STAR_LAB = Join-Path (Get-Location) 'lab'
+node tools/eve-demo.mjs --check
+node tools/eve-matrix.mjs --name=orchid --first=74000001 --branches=4 --generations=2 --train=96 --refill=48 --development=48 --pairs=8 --corrections=2 --futures=3 --epochs=24 --workers=4 --parallel=1
+```
+
+- 每个种子有两个方向。`--workers` 控制对局并发，`--parallel` 控制同时训练的网络数，`--cpu` 允许仅用 CPU。每代生成 2 至 4 个候选，分别侧重稳健拟合、应对、较长时间尺度和劣势恢复。
+- `--corrections=2` 每隔两个开局尝试找一手有合法替代的操作。`--futures=3` 含实战原始未来和两个新未来，最高 33。同一未来的两条路线共享环境和策略随机流，改动发生在本帧双方指令确认之后。两条路线各保留自己的经济、出手与候场单位。训练只比较已经分化的后续局面，按决策归一化，对方向反复的样本降低权重。
+- 家族树与交叉对战在 `orchid/history.json`，候选权重在各自的 `position.json`。开发排名结合对数损失、Brier 分数、分段表现、校准和对局结果。即使某一代的最好候选也可能弱于初代。训练脚本不会发布候选。
+- 新模型需要单独校准局内与 BP。校准、开发、最终盲测使用互不重叠的种子。先用 `eve-treebank` 和 `eve-draft-bank` 生成同规则数据，再由 `eve-qualification` 与 `eve-draft-fit` 分别处理。最终盲测必须加 `--frozen`，不能在盲测集上重拟合。报告按开局聚类，两个方向及连续帧不当成独立玩家。
+
+验证接口与恢复逻辑可使用 `node --test test/solo-equity.mjs test/eve-matrix.mjs test/eve-treebank.mjs test/eve-futures.mjs test/draft-stream.mjs test/eve-resume.mjs`。对局被裁判拒绝或没有自然结束时，验收报告单独记录排除原因。
 
 ## 评一手棋
 
@@ -174,7 +218,7 @@ node tools/eve-season.mjs --tag=largeTry --merge
 
 ## 重训已发布的两个排序模型
 
-本轮包含 48,066 条战斗推演和 2,298 局选牌对照，分成开发集和独立留出集。使用 Python 3.12，在隔离环境中安装 tools/eve-rank-requirements.txt 对应的依赖。训练只在本机读取 lab 下的合成数据。战斗模型来自 94ad42a2625d2c9f，选牌模型来自 94ad42a2625d2c9f。本包执行规则为 db28ef89e52db486。若沿用旧规则的排序树，复训核对旧树所有分支与叶值，实际对局仍使用本包的规则。`manifest.json` 的 `recipes` 记录完整命令参数与来源。
+本轮包含 48,066 条战斗推演和 2,298 局选牌对照，分成开发集和独立留出集。使用 Python 3.12，在隔离环境中安装 tools/eve-rank-requirements.txt 对应的依赖。训练只在本机读取 lab 下的合成数据。战斗模型来自 94ad42a2625d2c9f，选牌模型来自 94ad42a2625d2c9f。本包执行规则为 0decdf7c3c0704d3。若沿用旧规则的排序树，复训核对旧树所有分支与叶值，实际对局仍使用本包的规则。`manifest.json` 的 `recipes` 记录完整命令参数与来源。
 
 ```powershell
 python tools/eve-rank.py localTurn voltLessonsA voltLessonsB --horizon-p=38

@@ -56,6 +56,11 @@ self.onmessage=event=>{
   const m=event.data
   if(m.init){
     if(m.init.version!==AI_VERSION){postMessage({obsolete:true});return}
+    // A rematch must not inherit a timer, a deferred order, a book or
+    // a review from the previous match. A non-terminal session stays owned.
+    if(run&&run.g.phase!=='over')return
+    clearTimeout(timer)
+    timer=next=0
     me=m.init.side
     const saved=m.init.restore
     book=m.init.book

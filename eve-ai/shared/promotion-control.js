@@ -1,6 +1,7 @@
 // AdventureControlResilience. Timers use combat ticks, displacement uses board cells.
 // Multiple overlapping stuns debit one ledger. Keep the zero-rank duel timing intact.
 import { tierOf } from './promotions.js'
+import { purifying } from './promotion-light.js'
 import { TICK_RATE as Hz } from './cards.js'
 export function hardTime(g,v,duration){
   const p=tierOf(v)
@@ -41,6 +42,11 @@ export function pushAllowance(v,dx){
 // Cancel only actions which have not released yet. Travel, recovery, clocks,
 // resource production and ordnance already in flight retain their timelines.
 export function disarmActions(g,v,end){
+  if(v.type==='p'&&purifying(g,v)){
+    const old=v.suppressed??={}
+    old.disarmUntil=Math.max(old.disarmUntil||0,end)
+    return
+  }
   const t=g.tick
   v.disarmUntil=Math.max(v.disarmUntil||0,end)
   let interrupted=!!v.biting

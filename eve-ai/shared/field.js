@@ -3,10 +3,12 @@ import { CARDS, ROWS, COLS, TICK_RATE as Hz } from './cards.js'
 import { initPromotion, maxHp, bodyMax, deathHP as threshold } from './promotions.js'
 import { tarotBorn, tarotDamage, tarotDefeat, justiceLost } from './tarot.js'
 import { loseTierGear, tierDeath, tierDefense, gearReduction } from './promotion-zombie.js'
-import { aura, immune, promotionPower, protect, promotionKill, shellDeath, suffered, sapEcho } from './promotion-damage.js'
+import { aura, immune, suppressed, origin, promotionPower, protect, promotionKill, shellDeath, suffered, sapEcho } from './promotion-damage.js'
+import { absorbBlast,covered,litBy,emitting,cleanse } from './promotion-light.js'
 import { hardTime } from './promotion-control.js'
-import { deathEffects, spreadFire, bowling } from './promotion-status.js'
+import { deathEffects, spreadFire, triggerFire, bowling } from './promotion-status.js'
 import { crushedAsh } from './plant-effects.js'
+import {infusionHit} from './promotion-fume.js'
 import { prepareZombie } from './zombie-placement.js'
 import { laneGap } from './lanes.js'
 import { loomHit,LOOM_ASH } from './loom.js'
@@ -90,9 +92,10 @@ export function vanish(g,u,kind='fade') {
 // PlantIceShell owns a second, persistent health pool. An ally hitting its enemy
 // proxy can only break the shell. A bite on the plant can carry through to flesh.
 export function iceShell(g,v){
-  if(!v||v.type!=='p'||v.hp<=0||v.iceShell>0||v.inv>g.tick||v.chariotUntil>g.tick||immune(g,v))return false
+  if(!v||v.type!=='p'||v.hp<=0||v.iceShell>0||v.suppressed?.iceShell>0||v.inv>g.tick||v.chariotUntil>g.tick||immune(g,v))return false
   v.iceShell=3000
-  emit(g,'frost',v.x,v.y,{uid:v.uid,key:v.key})
+  cleanse(g,v)
+  if(v.iceShell)emit(g,'frost',v.x,v.y,{uid:v.uid,key:v.key})
   return true
 }
 export function crackIce(g,v,amount){
@@ -247,7 +250,7 @@ export function defeat(g,v,side,kind,source,direct=true){
 function mitigate(g,v,n){
   if(g.hasPromotions){
     if(v.wounds>0)n+=Math.min(2*n,v.wounds)
-    if((v.degrade||v.fragile||v.resin)&&!immune(g,v)){
+    if((v.degrade||v.fragile||v.resin)&&!suppressed(g,v)){
       const bonus=(v.degrade||0)+Math.min(100,v.fragile||0)*.01+(v.resin?.level>=2&&v.resin.end>g.tick?.3:0)
       n=Math.round(n*(1+bonus))
     }
@@ -276,12 +279,13 @@ function mitigate(g,v,n){
 // 1.3 plantern_protection.gd::sacrifice。只在本次伤害足以击穿外壳时找最近的灯，
 // 同距取更早入场的灯，先写入独立的免伤期限，再消耗灯，不递归触发第二次献祭。
 function sacrifice(g,v,side,source){
-  if(v.key==='plantern'||v.echo||CARDS[v.key].quick||v.type!=='p'||side!=='z')return false
+  if(v.echo||CARDS[v.key].quick||v.type!=='p'||side!=='z')return false
   let lamp,dist=Infinity
   for(const q of g.units){
-    if(q.key!=='plantern'||q.hp<=0||q.born>g.tick||q.echo||q.ladderMute||q.stun>g.tick||q.travel>g.tick||q.iceShell>0)continue
+    if(q===v||q.key!=='plantern'||!emitting(g,q))continue
     const dx=Math.abs(q.x-v.x),dy=Math.abs(q.y-v.y)
-    if(dx>1||dy>1)continue
+    // 对战保留原卡九宫格代死，四转扩为灯罩真实光缘，并可代另一盏灯。
+    if(q.level===4?!litBy(q,v):v.key==='plantern'||dx>1||dy>1)continue
     const d=dx*dx*64+dy*dy*100
     if(d<dist||d===dist&&q.uid<lamp.uid){lamp=q;dist=d}
   }
@@ -320,21 +324,40 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
   // 包括破报前摇中再次命中的情况；致死时不触发推队友的破报事件。
   const paperAsh=v.key==='neonpaper'&&side==='p'&&(kind==='ash'||kind==='blast')
   if(kind!=='mower'&&(v.chariotUntil>t||v.inv>t&&!paperAsh))return 0
-  if(!redirected&&kind!=='sapEcho'&&kind!=='mower')
+  if(kind==='blast'&&source?.hypnoBlast&&source.side==='p'&&CARDS[v.key].boss)amount=300
+  const bodyLoss=kind==='garlicPoison'
+  if(!redirected&&!bodyLoss&&kind!=='sapEcho'&&kind!=='mower')
     amount=promotionPower(g,side,source,tarotDamage(g,side,source,amount))
-  const execute=kind==='mower'||kind==='devour'||kind==='tire'
+  // 斩戈直接处决本体，不转移给铁桶护卫，也不结算防具、格挡或易伤。
+  const snapExecute=kind==='snapExecute'
+  if(snapExecute)amount=v.hp-(v.armor||0)
+  const execute=snapExecute||bodyLoss||kind==='mower'||kind==='devour'||kind==='tire'
   if(!execute&&!redirected&&(g.tierAuras||g.tierGuards)){
+    if(kind==='blast'&&v.type==='p'&&covered(g,v,source))return 0
     const guard=protect(g,v,kind)
     if(guard){
-      if(kind==='blast'&&guard.key==='umbrella')return 0
-      if(kind==='blast'&&guard.key==='plantern'){
-        const id=source?.uid||source||0
-        if(guard.blastAt===t&&guard.blastSource===id)return 0
-        guard.blastAt=t;guard.blastSource=id
-        amount=Math.ceil(bodyMax(guard)*.05)
+      if(kind==='blast'&&guard.key==='umbrella'){
+        if(guard.action!=='block'||!(guard.end>t)){
+          pose(g,guard,'block',11)
+          emit(g,'block',guard.x,guard.y,{key:guard.key,uid:guard.uid,ax:v.x,ay:v.y,blast:true})
+        }
+        return 0
       }
+      if(kind==='blast'&&guard.key==='plantern')return absorbBlast(g,guard,side,source,v)
       return wound(g,guard,amount,side,kind,source,true,receipt)
     }
+  }
+  // 同一批范围攻击按实际承伤者结算一次，护卫挡下的命中不能再由本体重复吃到。
+  // hits 仅在本次同步结算内保留，跨帧弹道只存已命中的编号数组。
+  if(receipt?.hits){
+    if(receipt.hits.has(v.uid))return 0
+    receipt.hits.add(v.uid)
+  }
+  if(receipt?.mark&&source&&v.side==='z'&&!v.echo&&v.key!=='grave'&&v.key!=='barrier'){
+    // 先记录被护卫实际截走的印记，致命一击也能触发正确的死亡效果。
+    const owner=source.side?origin(source):source
+    if(receipt.mark==='skadi')v.skadi=owner
+    else if(receipt.mark==='cactusMark')v.cactusMark=owner
   }
   if(!execute&&v.iceShell>0){
     const n=crackIce(g,v,amount)
@@ -344,27 +367,33 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
   if((kind==='crush'||kind==='bossCharge')&&crushedAsh(g,v))return 0
   const ash=kind==='ash'&&v.key==='loom'
   let dmg=ash?LOOM_ASH:execute?amount:mitigate(g,v,amount)
-  if(!execute&&v.key==='tall'&&v.level>=3)dmg=Math.min(dmg,Math.ceil(bodyMax(v)*.1))
+  if(receipt?.bossCap!=null&&CARDS[v.key].boss)dmg=Math.min(dmg,receipt.bossCap)
+  const transferShell=!execute&&v.shell>0&&v.shellLevel>=2
+  if(!execute&&!transferShell&&v.key==='tall'&&v.level>=3)dmg=Math.min(dmg,Math.ceil(bodyMax(v)*.1))
   if(dmg<=0)return 0
-  if(!execute&&v.type==='p'&&dmg>=v.hp+(v.shell||0)+(v.guardHp||0)&&sacrifice(g,v,side,source))return 0
+  if(receipt?.capacity)receipt.resolved=dmg
+  if(v.key==='tall'&&(kind==='crush'||kind==='bossCharge'))v.crushAt=t
+  if(!execute&&!transferShell&&v.type==='p'&&dmg>=v.hp+(v.shell||0)+(v.guardHp||0)&&sacrifice(g,v,side,source))return 0
   if(kind==='devour'&&v.beanLeft)settleBean(g,v)
   const before=v.armor||0,body=v.hp-before
+  if(receipt)receipt.hadShield=!!(before&&CARDS[v.key].screen)
   let absorbed=0
   if(!execute&&v.type==='p'&&v.shell>0){
-    const factor=v.shellLevel>=2?2:1
-    absorbed=Math.min(dmg*factor,v.shell)
-    v.shell-=absorbed;dmg-=Math.ceil(absorbed/factor)
+    // PlantDamageDistribution.transfer_shell 在护壳破碎时仍消费整次宿主伤害。
+    absorbed=Math.min(transferShell?2*dmg:dmg,v.shell)
+    v.shell-=absorbed;dmg=transferShell?0:dmg-absorbed
     if(!v.shell){
       shellDeath(g,v)
       emit(g,'clank',v.x,v.y,{key:'pumpkin',uid:v.uid})
     }
   }
+  const shellPaid=absorbed
   if(!execute&&dmg>0&&v.guardHp>0){
     const n=Math.min(v.guardHp,dmg)
     v.guardHp-=n;dmg-=n;absorbed+=n
   }
   if(v.beanLeft&&kind!=='devour')beanHit(g,v,dmg,kind)
-  if(before>0&&kind!=='bypass'){
+  if(before>0&&kind!=='bypass'&&!snapExecute&&!bodyLoss){
     const a2=CARDS[v.key].screen
     if(!(a2&&kind==='under')){
       const mod=execute?1:1-gearReduction(v)
@@ -383,11 +412,16 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
     dmg=Math.max(0,body-1)
   }
   const loss=Math.min(body,dmg),taken=absorbed+loss
+  if(receipt?.capacity)receipt.unspent=Math.max(0,dmg-loss)
+  if(taken>0&&(v.ghostFire||v.explosiveFire)&&(kind==='burn'||receipt?.fireSplash))
+    triggerFire(g,v,source)
+  if(v.sunInfusion&&v.side==='z'&&taken>0)infusionHit(g,v,taken)
+  if(receipt&&taken>0)receipt.recipient=v.uid
   v.hp-=loss
   if(v.key==='guardnut'&&loss>0&&side==='z'&&!v.echo&&!execute)guardNeighbors(g,v,loss)
   if(!execute&&v.level&&taken>0){
     if(v.key==='football'||v.key==='icecar'||v.key==='yeti')v.tierHits=(v.tierHits||0)+1
-    if(v.type==='p')suffered(g,v,loss)
+    if(v.type==='p')suffered(g,v,loss,taken-shellPaid)
     v.lastHit=t
   }
   v.hit=t+3

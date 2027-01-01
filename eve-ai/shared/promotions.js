@@ -39,7 +39,7 @@ export function promotedCooldown(g,key){
 export function promotedAwake(k,level){
   return !!level&&['puff','sunshroom','scaredy','fume','doom','hypno','magnet'].includes(k)
 }
-export const ruleOf=u=>u.level?units[u.key]?.steps[u.level-1]?.rules?.[0]:undefined
+export const ruleOf=u=>u.level&&!u.silenceEnd?units[u.key]?.steps[u.level-1]?.rules?.[0]:undefined
 const followers=new Set(['backup','neonbackup','sledmate'])
 export const tierOf=u=>u.level?units[followers.has(u.key)?'basic':u.key]?.steps[u.level-1]?.stats:undefined
 export const bodyMax=u=>u.bodyMax??(CARDS[u.key].body||CARDS[u.key].hp)

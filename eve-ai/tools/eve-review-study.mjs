@@ -52,7 +52,8 @@ function analysisId(){
   const hash=createHash('sha256')
   for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js')).sort())
     hash.update(file+'\0').update(fs.readFileSync(new URL(file,dir),'utf8').replaceAll('\r\n','\n'))
-  for(const file of ['./eve-review-study.mjs','./eve-resume.mjs'])
+  for(const file of ['./eve-review-study.mjs','./eve-resume.mjs','../solo/equity.js','../solo/public-view.js',
+    '../solo/equity-input.js','../solo/equity-calibration.js','../solo/position.js','../solo/field-infer.js'])
     hash.update(file+'\0').update(fs.readFileSync(new URL(file,import.meta.url),'utf8').replaceAll('\r\n','\n'))
   return hash.digest('hex')
 }

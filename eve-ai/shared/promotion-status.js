@@ -2,9 +2,13 @@ import { CARDS, COLS, ROWS, TICK_RATE as Hz,vehicle } from './cards.js'
 import { alive,around,bodyMax,near,stat,supports } from './promotions.js'
 import { emit,freeze,job,slow,wound,zone,attackable,roomLeft } from './field.js'
 import { hardTime } from './promotion-control.js'
-import { immune,origin } from './promotion-damage.js'
+import { cleanse } from './promotion-light.js'
+import { immune,origin,payHealth } from './promotion-damage.js'
 import { settleBean } from './sun-bean.js'
 import { push } from './zombie-skills.js'
+import {launchRays} from './promotion-rays.js'
+import {tickFume} from './promotion-fume.js'
+import {heatReach} from './promotion-hulls.js'
 
 const valid=v=>v.side==='z'&&v.hp>0&&v.key!=='grave'&&!CARDS[v.key].fixed
 export function stun(g,v,ticks){
@@ -12,6 +16,7 @@ export function stun(g,v,ticks){
   const dt=hardTime(g,v,ticks)
   if(!dt)return false
   v.stun=Math.max(v.stun||0,g.tick+dt)
+  if(v.type==='p')cleanse(g,v)
   return true
 }
 export function knock(g,v,cells,ticks=5,arc=false){
@@ -71,26 +76,79 @@ export function ignitePoints(g,v,source,points){
   v.firePoints=0
   job(g,'promotion',1,{effect:'fireBlast',x:v.x,y:v.y,owner:origin(source)})
 }
+function grantBurn(g,v,source,ticks){
+  if(v.burn&&v.burn.end>=g.tick){
+    v.burn.end+=ticks
+    v.burn.owner=source
+  }else burn(g,v,source,ticks/Hz)
+}
 export function triggerFire(g,v,source){
-  if(v.explosiveFire)ignitePoints(g,v,source,1)
-  if(v.ghostFire){
-    if(v.burn&&v.burn.end>=g.tick)v.burn.end+=Hz
-    else burn(g,v,source,1)
-  }
+  if(v.ghostFire)grantBurn(g,v,v.ghostFire.uid?v.ghostFire:source,Hz)
+  if(v.explosiveFire)ignitePoints(g,v,v.explosiveFire.uid?v.explosiveFire:source,1)
 }
 export function pepperMark(g,v,source){
   if(!valid(v)||!source.level)return
   burn(g,v,source)
-  if(source.level>=2)v.explosiveFire=true
-  if(source.level>=3)v.ghostFire=true
-  if(source.level>=4)v.seedFire=origin(source)
+  if(source.level>=2)v.explosiveFire=origin(source)
+  if(source.level>=3)v.ghostFire=v.explosiveFire
+  if(source.level>=4)v.seedFire=v.explosiveFire
 }
 export function resin(g,x,y,source,durationTicks){
-  for(let xx=Math.max(0,x-1);xx<=Math.min(COLS-1,x+1);xx++){
-    zone(g,'sap',xx,y,durationTicks)
-    const a=g.zones.find(q=>q.kind==='sap'&&q.x===xx&&q.y===y)
-    a.owner=origin(source)
+  const radius=source?.level?1:0,owner=source?.level?origin(source):null
+  for(let xx=Math.max(0,x-radius);xx<=Math.min(COLS-1,x+radius);xx++)
+    deposit(g,xx,y,owner,durationTicks,false)
+}
+function deposit(g,x,y,owner,ticks,derived){
+  let a=g.zones.find(q=>q.kind==='sap'&&q.x===x&&q.y===y)
+  if(!a){
+    zone(g,'sap',x,y,ticks)
+    a=g.zones[g.zones.length-1]
   }
+  a.end=Math.max(a.end,g.tick+ticks)
+  if(owner){
+    // Equal coats have the same seven-second lifetime. Keep one expiry per
+    // rank and origin type so weak or derived resin cannot erase a direct hit.
+    a.layers??={}
+    a.layers[2*owner.level+Number(derived)]={owner,end:g.tick+ticks,derived}
+    if(!a.owner||a.owner.level<=owner.level){a.owner=owner;a.trail=derived}
+  }
+  return a
+}
+function resinContact(g,u){
+  const x=Math.round(u.x),y=u.y,t=g.tick
+  if(!valid(u)||u.air||u.burrow||u.jump||u.rising||vehicle(u)||x<0||x>=COLS){
+    delete u.resin;delete u.sapTrail
+    return
+  }
+  let a=g.zones.find(q=>q.kind==='sap'&&q.x===x&&q.y===y&&q.end>t)
+  let best,direct
+  if(a?.owner&&!a.layers){
+    best=a
+    if(!a.trail&&a.owner.level>=3)direct=a.owner
+  }
+  if(a?.layers)for(const id in a.layers){
+    const coat=a.layers[id]
+    if(coat.end<=t)continue
+    if(!best||best.owner.level<coat.owner.level)best=coat
+    if(!coat.derived&&coat.owner.level>=3&&(!direct||direct.level<coat.owner.level))direct=coat.owner
+  }
+  const path=u.sapTrail
+  if(direct){
+    if(!path||path.x!==x||path.y!==y||path.owner!==direct)u.sapTrail={x,y,owner:direct,left:2}
+  }else if(path){
+    const step=Math.max(Math.abs(path.x-x),Math.abs(path.y-y))
+    if(step===1){
+      a=deposit(g,x,y,path.owner,7*Hz,true)
+      path.x=x;path.y=y
+      if(!best||best.owner.level<path.owner.level)best=a.layers[path.owner.level*2+1]
+      if(--path.left===0)delete u.sapTrail
+    }else if(step>1||path.left===2)delete u.sapTrail
+  }
+  if(!a){delete u.resin;return}
+  const end=best?.end??a.end,owner=best?.owner
+  if(a.layers){a.owner=owner;a.trail=!!best?.derived}
+  if(!u.resin||u.resin.x!==x||u.resin.y!==y||u.resin.end!==end||u.resin.owner!==owner)
+    u.resin={level:owner?.level||0,x,y,end,owner}
 }
 // Only actual leftward world segments can reflect. No 3x3 proximity trigger
 // for allied fire. The reflected star keeps a constant physical speed.
@@ -123,7 +181,7 @@ export function reflect(g,a){
   a.x+=a.dx*t;a.y+=(a.dy||0)*t
   a.dx=speed/80;a.dy=0;a.reflected=true
   if(a.side==='z'){
-    wound(g,first,Math.max(1,Math.round(.02*bodyMax(first))),'z','direct',a.owner||a.source)
+    payHealth(g,first,.02)
     a.owner=origin(first);a.side='p';a.source=first.uid
   }else{
     const boosted=first.level===4&&(star||pea)
@@ -131,10 +189,10 @@ export function reflect(g,a){
     if(boosted&&star)a.mirrorStar=speed
     if(boosted&&pea){a.through=[];a.mirrorPea=a.damage}
   }
-  emit(g,'block',first.x,first.y,{key:first.key,uid:first.uid,ax:a.x,ay:a.y})
+  emit(g,'block',first.x,first.y,{key:first.key,uid:first.uid,ax:a.x,ay:a.y,reflect:true})
   return true
 }
-export function deathEffects(g,v,kind){
+export function deathEffects(g,v,kind,source){
   if(v.type==='p'){
     if(v.key==='nut'&&v.level)bowling(g,v)
     if(v.key==='hypno'&&v.level>=2&&!v.asleep&&!(v.iceShell>0)){
@@ -147,8 +205,12 @@ export function deathEffects(g,v,kind){
   }
   if(v.side!=='z'||v.prism)return
   if(v.ghostFire||v.seedFire)spreadFire(g,v,true)
-  if(v.flameTrail&&(kind==='burn'||kind==='fire'))around(g,v,q=>burn(g,q,v.flameTrail))
-  if(v.cactusMark)job(g,'promotion',1,{effect:'quills',x:v.x,y:v.y,owner:v.cactusMark,wounds:v.wounds||0})
+  if(source?.key==='pepper'&&source.level>=3&&(kind==='ash'||kind==='burn'||kind==='fire')){
+    around(g,v,q=>{
+      if((v.x-q.x)**2+(v.y-q.y)**2<=1)burn(g,q,source,2,source.level===4?2:1)
+    })
+  }
+  if(v.cactusMark)job(g,'promotion',1,{effect:'quills',x:v.x,y:v.y,owner:v.cactusMark,wounds:v.wounds||0,sky:!!v.air})
   if(v.skadi&&!v.skadi.echo&&kind!=='burn'&&kind!=='fire'&&kind!=='mower'&&roomLeft(g)>0){
     // A statue is a hit proxy. It never enters as a new troop, moves, or pays a bounty.
     const u={uid:++g.uid,key:v.key,x:v.x,y:v.y,hp:1,type:'z',side:'z',born:g.tick+1,
@@ -158,22 +220,22 @@ export function deathEffects(g,v,kind){
   }
 }
 export function spreadFire(g,v,death){
-  if(!death&&v.flareAt>g.tick)return
-  v.flareAt=g.tick+4
-  const fraction=death?1:.25
-  const sec=Math.max(0,((v.burn?.end||0)-g.tick)/Hz)*fraction
-  const source=v.seedFire||v.burn?.owner
-  if(!source)return
-  around(g,v,q=>{
-    if(q===v||!valid(q)||q.flareAt>g.tick)return
-    if(v.ghostFire&&death)q.ghostFire=true
-    if(!v.seedFire)return
-    if(!death&&(q.y!==v.y||Math.abs(v.x-q.x)>1))return
-    q.flareAt=g.tick+4
-    if(sec)burn(g,q,source,sec)
-    if(v.firePoints)ignitePoints(g,q,source,v.firePoints*fraction)
-  })
-  if(death&&v.seedFire)job(g,'promotion',1,{effect:'fireBlast',owner:v.seedFire,x:v.x,y:v.y})
+  // The source owns the cooldown. A contact does not put the receiver on
+  // cooldown, and it never grants another seed. A death explosion always goes off.
+  const source=v.seedFire
+  if(death&&source)job(g,'promotion',1,{effect:'fireBlast',owner:source,x:v.x,y:v.y,wildfire:true})
+  if(v.flareAt>g.tick)return
+  const ticks=source?Math.max(0,(v.burn?.end||0)-g.tick)*(death?1:.25):0
+  const points=source?(v.firePoints||0)*(death?1:.25):0
+  if(!ticks&&!points&&!(death&&v.ghostFire))return
+  for(const q of g.units){
+    if(q===v||!valid(q)||!attackable(g,q,'air'))continue
+    if(death?Math.abs(Math.round(v.x)-Math.round(q.x))>1||Math.abs(v.y-q.y)>1:!heatReach(v,q,true))continue
+    v.flareAt=g.tick+4
+    if(death&&v.ghostFire)q.ghostFire=v.ghostFire
+    if(ticks)grantBurn(g,q,source,ticks)
+    if(points)ignitePoints(g,q,source,points)
+  }
 }
 export function bowling(g,v){
   job(g,'promotion',1,{effect:'bowling',x:v.x,y:v.y,owner:origin(v),dy:0,hit:[]})
@@ -181,7 +243,12 @@ export function bowling(g,v){
 export function statusJob(g,a){
   const {effect,owner,x,y}=a
   if(effect==='fireBlast'){
-    around(g,a,v=>{if(valid(v))wound(g,v,180,'p','blast',owner)})
+    const hits=new Set()
+    for(const v of g.units){
+      if(!valid(v)||!attackable(g,v,'air'))continue
+      if(a.wildfire?Math.abs(Math.round(v.x)-Math.round(x))>1||Math.abs(v.y-y)>1:!heatReach(a,v,false))continue
+      wound(g,v,180,'p','blast',owner,false,{target:v.uid,hits})
+    }
     emit(g,'blast',x,y,{key:owner.key})
     return true
   }
@@ -204,35 +271,23 @@ export function statusJob(g,a){
     return true
   }
   if(effect==='quills'||effect==='prism'){
-    // Resolve radial trajectories in concentric sweeps. One animation per wave,
-    // a bounded amount of snapshot data regardless of the number of targets.
-    const inner=a.radius||0,outer=inner+60
-    const ice=effect==='prism'
-    for(let i=0,n=g.units.length;i<n;i++){
-      const q=g.units[i]
-      if(!valid(q)||!attackable(g,q,'all'))continue
-      const dx=(q.x-x)*80,dy=(q.y-y)*100,d=Math.hypot(dx,dy)
-      if(d<inner||d>=outer)continue
-      const angle=Math.atan2(dy,dx)/(Math.PI/8)
-      if(d*Math.abs(Math.sin((angle-Math.round(angle))*(Math.PI/8)))>25)continue
-      if(ice)chill(g,q,owner,5)
-      else q.wounds=Math.min(50,(q.wounds||0)+a.wounds)
-      wound(g,q,ice?20:30,'p',ice?'pierce':'direct',owner)
-    }
-    if(!inner)emit(g,ice?'frost':'shot',x,y,{key:owner.key,uid:owner.uid})
-    if(outer<850)job(g,'promotion',2,{effect,x,y,owner,wounds:a.wounds,radius:outer})
+    launchRays(g,a)
+    emit(g,effect==='prism'?'frost':'shot',x,y,{key:owner.key,uid:owner.uid,radial:effect})
     return true
   }
   return false
 }
 export function tickStatus(g,u){
   const t=g.tick,b=u.burn
+  if(u.silenceEnd||u.fumePoison){
+    tickFume(g,u)
+    if(u.hp<=0)return
+  }
   if(u.deepCold&&!(u.slow>t||u.stun>t||u.icePoints>0))delete u.deepCold
   if(b){
     if(b.end<t)delete u.burn
     else if(b.next<=t){
       b.next+=Hz/2
-      triggerFire(g,u,b.owner)
       const tick=Math.round(Math.min(40,Math.round(bodyMax(u)*.02))*b.factor)
       if(tick>0)wound(g,u,tick,'p','burn',b.owner)
     }
@@ -240,32 +295,17 @@ export function tickStatus(g,u){
   if(u.hp<=0)return
   if(u.garlicPoison&&t>=u.garlicNext){
     u.garlicNext+=Hz
-    wound(g,u,Math.max(1,Math.round(.02*bodyMax(u)*u.garlicPoison)),'p','bypass',u.garlicSource)
+    wound(g,u,Math.round(.02*bodyMax(u)*u.garlicPoison),'p','garlicPoison',u.garlicSource)
   }
   if(u.cornPoison){
     u.cornNext??=t+Hz
     if(t>=u.cornNext){
-      u.cornNext+=Hz
-      wound(g,u,Math.max(1,Math.round(.0005*bodyMax(u)*Math.min(5,u.cornPoison))),'p','bypass',u.cornSource)
+      u.cornNext=t+Hz
+      // corn_poison.gd 每点生命记作一万份。不能把低血量目标每秒的零头都强制进成 1 点。
+      const due=(u.cornRemainder||0)+5*bodyMax(u)*Math.min(5,u.cornPoison)
+      u.cornRemainder=due%10000
+      if(due>=10000)wound(g,u,Math.floor(due/10000),'p','bypass',u.cornSource)
     }
   }
-  if(!u.hp||u.air||u.burrow||vehicle(u))return
-  if(u.resin&&u.resin.end<=t)delete u.resin
-  if(u.resin||g.zones.length){
-    const x=Math.round(u.x)
-    const a=g.zones.find(a=>a.kind==='sap'&&a.owner&&a.x===x&&a.y===u.y&&a.end>t)
-    if(a){
-      if(!u.resin||u.resin.x!==x||u.resin.end!==a.end)u.resin={level:a.owner.level,x,end:a.end}
-      if(!a.trail&&a.owner.level>=3){
-        u.resin.trail=2
-        u.resin.owner=a.owner
-      }
-    }else if(u.resin?.trail&&u.resin.x!==x&&x>=0&&x<COLS){
-      const b=u.resin
-      b.x=x;b.trail--
-      zone(g,'sap',x,u.y,Math.max(1,b.end-t))
-      const tile=g.zones.find(q=>q.kind==='sap'&&q.x===x&&q.y===u.y)
-      tile.trail=true;tile.owner=b.owner
-    }else if(!a&&u.resin&&u.resin.x!==x)delete u.resin
-  }
+  if(u.resin||u.sapTrail||u.side==='z'&&g.zones.length)resinContact(g,u)
 }

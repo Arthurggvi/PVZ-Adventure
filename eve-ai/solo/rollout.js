@@ -5,14 +5,14 @@ import {guideRollout} from './mentor.js'
 import {samplePosition} from './perception.js'
 import {deadlines,focus,finalists} from './race.js'
 import {advance,act} from '../shared/match.js'
-import {others,CARDS as C,GOAL,TARGET_HP} from '../shared/cards.js'
+import {others,CARDS as C,GOAL,TARGET_HP,TICK_RATE as H} from '../shared/cards.js'
 import {attackable} from '../shared/field.js'
 import {price} from '../shared/tarot.js'
 import {ROOK,BISHOP,KNIGHT,QUEEN,PAWN} from '../shared/chess.js'
 import {playable,inspect,life,fire} from './board.js'
 import {options,select} from './options.js'
 import {arrange} from './director.js'
-import {boardValue,deckValue} from './value.js'
+import {boardValue,deckValue,policy} from './value.js'
 import {stock,revenue} from './features.js'
 import {tendency} from './adapt.js'
 import {clamp,sum} from './random.js'
@@ -46,7 +46,7 @@ export function evaluate(g,side,deck,from){
     }
     return goal-threat
   })
-  v+=clamp(boardValue(g,o,deck,payouts,side),-6,6)*34
+  v+=clamp(boardValue(g),-6,6)*policy.gain
   if(p.training)v+=30
   if(z.training)v-=30
   if(p.repair>g.tick)v+=64
@@ -173,6 +173,28 @@ function safetyCheck(edges,b,race,work){
     }
   }
 }
+// Compare two purchases without the speculative follow-up credited in a
+// playout. On a file without a cart, an equal or cheaper line that proves
+// a kill takes precedence over a line that still needs another card.
+function verifyStop(edges,selected,b,work){
+  const risk=selected.stop
+  if(!risk||risk.clear||selected.won||selected.survives||work>16)return selected
+  const best=edges.filter(a=>a.stop?.clear&&a.stop.uid===risk.uid&&a.stop.cost<=risk.cost&&a.base&&a.n>a.lost)
+    .sort((a,b)=>b.rank-a.rank)[0]
+  if(!best)return selected
+  const horizon=Math.ceil(Math.min(24,risk.seconds+2)*H)
+  function held(edge){
+    const g=JSON.parse(edge.base)
+    b.visits++
+    for(let t=0;t<horizon&&g.phase==='battle';t+=H){
+      const enemy=g.units.find(u=>u.uid===risk.uid)
+      if(!enemy||enemy.hp<=0||enemy.side==='p')return true
+      advance(g,Math.min(H,horizon-t))
+    }
+    return g.winner==='p'||!g.winner&&!g.units.some(u=>u.uid===risk.uid&&u.hp>0&&u.side==='z')
+  }
+  return held(best)&&!held(selected)?best:selected
+}
 export function solve(g,b,o,actions){
   const side=b.side,enemy=others(side)
   const crit=critical(g,o)
@@ -256,6 +278,7 @@ export function solve(g,b,o,actions){
   }
   let selected=(race&&active.length&&active[0].rank<500000&&safetyCheck(edges,b,race,work))||active[0]
   if(!selected)return potential.cmd
+  if(side==='p'&&selected.stop)selected=verifyStop(edges,selected,b,work)
   if(!urgent&&side==='z'&&selected.file&&work<12)
     selected=resolveFile(g,o,b,selected,edges,deck,continuation,evaluate)
   b.pass=!selected.cmd

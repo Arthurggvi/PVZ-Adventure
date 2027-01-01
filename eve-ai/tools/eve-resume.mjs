@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import {relocates} from '../shared/chess.js'
 import {roll,sideOrder,summary} from './eve-lab.mjs'
+import {stream} from '../solo/random.js'
 
 const seats=['p','z']
 // Keep the original policy stream untouched through BP. Continue from a
@@ -83,7 +84,8 @@ export function collect(p,seed,flip,observe,z=p){
 // Resume exactly once from the point after thinking and before payment.
 // Changing an order does not undo the time or policy RNG consumed by think.
 // Actual candidate generation must use perception(), never memory.g.
-export function resume(mark,replace,limit=29500){
+export function resume(mark,replace,limit=29500,{future=0,boundary}={}){
+  assert(Number.isSafeInteger(future)&&future>=0)
   const {entries,tapes,seed,flip,index,side}=mark,e=entries.p
   const archive=structuredClone(mark.memory),{g}=archive
   const bots={p:restore('p',tapes,archive),z:restore('z',tapes,archive)}
@@ -134,8 +136,19 @@ export function resume(mark,replace,limit=29500){
       if(cmd.kind==='play')bot.lastSpend=g.tick
       moves.push([s,...op])
     }
+    // Both orders at the cursor are committed before drawing the new future.
+    // Existing clocks, pending casts, projectiles and memories are preserved.
+    // Apply the same new environmental and policy streams in both arms.
+    if(first&&future){
+      const key=['branch',seed,flip,mark.tick,mark.index,future].join('/')
+      const draw=stream(key+'/field')
+      g.seed=Math.floor(draw()*4294967296)
+      g.rng=Math.floor(draw()*4294967296)||1
+      for(const s of seats)bots[s].roll=stream(key+'/'+s)
+    }
     first=false
     e.advance(g,1)
+    if(boundary&&g.phase==='battle')boundary(g,g.tick-mark.tick)
   }
   return {moves,err,w:g.winner,reason:g.reason,end:g.tick,visits:[bots.p.visits,bots.z.visits],
     stats:seats.map(s=>summary(g,s)),uses:seats.map(s=>g[s].stat.byCard)}

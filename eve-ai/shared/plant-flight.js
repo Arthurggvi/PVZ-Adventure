@@ -1,14 +1,17 @@
 import {coversLane,nearestLane,laneGap,centerLane} from './lanes.js'
 import {CARDS, COLS, ROWS, TICK_RATE as HZ} from './cards.js'
-import {attackable, byId, cap, crackIce, emit, iceShell, slow, target, wound, zone} from './field.js'
+import {attackable, byId, cap, crackIce, emit, iceShell, job, slow, target, wound} from './field.js'
 import {cancelBounce} from './spring.js'
 import {cannon} from './chess.js'
 import {roll} from './plant-placement.js'
 import {hostile, ignite, umbrellaBlock} from './plant-effects.js'
 import {alignment,focusFor,locked,stars,troop} from './aim.js'
 import {origin} from './promotion-damage.js'
-import {arcJump,deflect,landing,markHit,matrix,onHit,pierce,powerFor,prepareShot,starExtras,starVolley,thunder} from './promotion-flight.js'
+import {arcJump,deflect,landing,markHit,matrix,onHit,pierce,powerFor,prepareShot,starExtras,starVolley,steerMeteors,thunder} from './promotion-flight.js'
 import {reflect,resin} from './promotion-status.js'
+import {cornRain} from './promotion-corn.js'
+import {seedHulls} from './promotion-hulls.js'
+import {startFume,fumeHit} from './promotion-fume.js'
 
 // 1.3 的格心间距。横纵速度必须分别换算；用扫过的整段检测 20 Hz 下高速弹体。
 const W=80,H=100
@@ -71,11 +74,11 @@ function velocity(a,angle,speed){
   a.dx=Math.cos(angle)*speed/(W*HZ)
   a.dy=Math.sin(angle)*speed/(H*HZ)
 }
-function shot(g,u,key,y,speed=300,dir=1,offset=.2) {
+function shot(g,u,key,y,speed=300,dir=1,offset=.2,pending=false) {
   if(y<0||y>=ROWS)return
   const a={key,side:'p',x:u.x+offset*dir,y,dx:dir*speed/(W*HZ),dy:0,damage:CARDS[u.key].damage,
     source:u.uid,owner:origin(u),t:g.tick,fresh:true}
-  g.shots.push(a)
+  if(!pending)g.shots.push(a)
   return a
 }
 
@@ -85,20 +88,30 @@ export function fire(g,u,index=0,row=u.y,dir=1,locks=null,focus=focusFor(g,u),op
   switch(k){
     case 'puff':case 'scaredy':case 'fume':{
       const a=shot(g,u,k,row,k==='fume'?450:300)
-      if(k==='fume'){a.through=[];a.origin=u.x;a.stop=a.x+350/W;emit(g,'fume',u.x,row,{key:k})}
+      if(k==='fume'){
+        a.through=[];a.origin=u.x
+        if(u.level>=2)startFume(g,u,a)
+        else{a.stop=a.x+350/W;emit(g,'fume',u.x,row,{key:k})}
+      }
       if(k==='puff')a.stop=a.x+250/W
       break
     }
-    case 'star':
-      if(u.level)starVolley(g,u)
+    case 'star':{
+      const rays=u.level>=2?stars.map((_,i)=>starDirection(g,u,i,locks?.[i])):null
       for(let i=0;i<stars.length;i++){
-        const [x,y]=stars[i],angle=starDirection(g,u,i,locks?.[i])
+        const [x,y]=stars[i],angle=rays?rays[i]:starDirection(g,u,i,locks?.[i])
         const a=shot(g,u,k,row,300,1,x/W)
         a.y+=y/H
         velocity(a,angle,300)
-        if(u.level)starExtras(g,u,a,angle)
+        if(rays){
+          a.volley=3*i
+          const j=(i+1)%stars.length
+          starExtras(g,u,a,angle,rays[j],stars[j][0]-x,stars[j][1]-y)
+        }
       }
+      if(u.level)starVolley(g,u)
       break
+    }
     case 'cactus':{
       const a=shot(g,u,k,row)
       a.high=!!u.high;a.through=[]
@@ -113,7 +126,7 @@ export function fire(g,u,index=0,row=u.y,dir=1,locks=null,focus=focusFor(g,u),op
         for(let i=0;i<n;i++){
           const a=shot(g,u,k,row,400,dir,.35)
           a.damage=Math.round(a.damage*[1,.85,.75][n-1])
-          velocity(a,(dir===1?0:Math.PI)+(i-(n-1)/2)*.14,400)
+          velocity(a,(dir===1?0:Math.PI)+(n>1?(2*i/(n-1)-1)*Math.PI/12:0),400)
         }
       }else shot(g,u,k,row,400,dir,.35)
       break
@@ -144,10 +157,15 @@ export function fire(g,u,index=0,row=u.y,dir=1,locks=null,focus=focusFor(g,u),op
     case 'pomegranate':{
       // 原生六个发射挂点、扇角和距离上限。沿射线计算真实接触，邻行不会固定吃到溅射。
       const [mx,my,x,y]=seeds[index]
-      const a=shot(g,u,k,row,760,1,mx/W)
+      const pod=options.pod||0,a=shot(g,u,k,row,760,1,mx/W,!!pod)
       a.y+=(my+60)/H
-      velocity(a,Math.atan2(y*H/W,x),760)
+      const turn=pod?(((pod-1)%3-1)*6+3)*Math.PI/180:0
+      velocity(a,Math.atan2(y*H/W,x)+turn,760)
       a.stop=u.x+2.5
+      if(pod){
+        if(focus)a.focus=focus
+        prepareShot(g,u,a,index,options)
+      }
       break
     }
     case 'dandelion':{
@@ -172,10 +190,16 @@ export function fire(g,u,index=0,row=u.y,dir=1,locks=null,focus=focusFor(g,u),op
     if(focus)a.focus=focus
     if(u.level)prepareShot(g,u,a,index,options)
   }
+  // Plant057Magicshroom rolls repeat eligibility only after an actual throw.
+  // Wait for the native attack to finish before starting a double-rate cycle.
+  if(k==='magic'&&u.level===4&&roll(g,u,2)){
+    u.magicChain=true
+    u.cd=Math.max(g.tick+1,u.end||0)
+  }
 }
 
 // 公共抛物入口还供僵尸的篮球和雪球使用。偏离锁定线的走棋不能把旧弹带入新格。
-export function lob(g,side,key,x,y,to,damage,time,originY=y,focus,source){
+export function lob(g,side,key,x,y,to,damage,time,originY=y,focus,source,delay=0){
   const tx=to?.x??COLS
   // 原生 BulletMovementParabola 的后半程三次加速，原时长的 21/26 即落地。
   // 外部传入的显式 time 已是实际落点帧数，不能重复换算。
@@ -199,7 +223,8 @@ export function lob(g,side,key,x,y,to,damage,time,originY=y,focus,source){
     if(focus)a.focus=focus
   }
   if(time===undefined)a.nativeArc=raw
-  g.shots.push(a)
+  if(delay)job(g,'promotionFlight',delay,{type:'toss',shot:a})
+  else g.shots.push(a)
   return a
 }
 export function arcProgress(t,total){
@@ -212,6 +237,7 @@ export function arcProgress(t,total){
 // 篮球和雪球给的是实际落地帧；还原缓动前的时长，不能再次缩短命中时间。
 export const arcClock=a=>a.nativeArc??a.arc*26/21
 function thrown(g,a){
+  if(a.raid)return cornRain(g,a)
   const t=g.tick-a.t
   let v=byId(g,a.aim)
   if(v){
@@ -219,19 +245,26 @@ function thrown(g,a){
     // 目标在发射后传送、被魅惑或脱离受击层，继续走到上一个有效落点。
     const moved=v.blink&&v.blink-8>a.t
     const dx=Math.abs(v.x-a.tx)
-    if(!eligible||moved||(a.tracked||0)+dx>=2.5){
+    const escaped=a.cornFlight?Math.abs(v.x-a.ix)>2.5:moved||(a.tracked||0)+dx>=2.5
+    if(!eligible||escaped){
       a.missed=true
+      if(a.cornFlight){a.tx=a.ix;a.y=a.iy}
     }else if(!a.missed){
       a.tracked=(a.tracked||0)+dx
       a.tx=v.x
       a.y=nearestLane(v,a.y)
-        if(a.lift||v.air)a.lift=v.air?v.altitude||0:0
-        if(v.key==='loom')a.floor=centerLane(v)
+      if(a.lift||v.air)a.lift=v.air?v.altitude||0:0
+      if(v.key==='loom')a.floor=centerLane(v)
     }
     if(a.missed)v=null
   }
-  const q=arcProgress(t,arcClock(a)),r=1-q
-  a.x=t>=a.arc?a.tx:r*r*r*a.ax+1.5*r*r*q*(a.ax+(a.ix??a.tx))+q*q*(3-2*q)*a.tx
+  if(a.cornFlight){
+    if(!v){a.tx=a.ix;a.y=a.iy}
+    a.x=a.ax+(a.tx-a.ax)*cap((t/HZ-a.delay)/a.cornFlight,0,1)
+  }else{
+    const q=arcProgress(t,arcClock(a)),r=1-q
+    a.x=t>=a.arc?a.tx:r*r*r*a.ax+1.5*r*r*q*(a.ax+(a.ix??a.tx))+q*q*(3-2*q)*a.tx
+  }
   if(t<a.arc)return true
   if(a.side==='z'&&a.key==='ball'&&umbrellaBlock(g,a.tx,a.y))return false
   if(a.side==='p'&&a.key!=='sap'){
@@ -239,7 +272,15 @@ function thrown(g,a){
     if(onlyUnits&&v?.key==='grave')v=null
     // 落点碰撞只看附近受击体，中途换路、补兵或新立的远处墓碑不能吸走旧抛弹。
     if(!v){
-      v=g.units.find(z=>coversLane(z,a.y)&&Math.abs(z.x-a.tx)<.48&&foe(g,z,'air')&&!(onlyUnits&&z.key==='grave'))
+      if(a.cornFlight){
+        // 常规转职粒弹、黄油只在原落点格补找最近的受击者。
+        let best=Infinity
+        for(const z of g.units){
+          if(!coversLane(z,a.y)||Math.round(z.x)!==Math.round(a.tx)||!foe(g,z,'air')||onlyUnits&&z.key==='grave')continue
+          const d=Math.abs(z.x-a.tx)
+          if(d<best){v=z;best=d}
+        }
+      }else v=g.units.find(z=>coversLane(z,a.y)&&Math.abs(z.x-a.tx)<.48&&foe(g,z,'air')&&!(onlyUnits&&z.key==='grave'))
       if(v){
         a.x=v.x
         if(troop(v))locked(g,a,true)
@@ -253,16 +294,6 @@ function thrown(g,a){
 const resistsFire=v=>v.key==='icecar'||v.key==='catapult'||v.armor>0&&(v.key==='door'||v.key==='ladder')
 // 蒲公英普通种子的碰撞矩形 27×40、中心偏移 (1.5,30)，发射点在脚线以上 79。
 // 受击胶囊数据按 圆心偏移 x/y，半径，横/纵轴半长 排列，单位为像素。
-const regularSeedHull=[0,-50,20,0,30]
-const rocketSeedHull=[-9,-72,23,0,20]
-const seedHulls={
-  basic:regularSeedHull,cone:regularSeedHull,bucket:regularSeedHull,paper:regularSeedHull,
-  door:regularSeedHull,football:regularSeedHull,explorer:regularSeedHull,sledmate:regularSeedHull,
-  ladder:regularSeedHull,jack:regularSeedHull,yeti:regularSeedHull,
-  rocket:rocketSeedHull,rocketimp:rocketSeedHull,
-  frostimp:[0,-38,18,0,20],hunter:[-8,-50,20,0,30],giant:[0,-75,30,0,45],
-  icecar:[20,-50,50,25,0],bobsled:[40,-50,50,50,0]
-}
 function seedLift(t){
   const age=Math.min(2,t/HZ)
   return 10*age*(1-age/4)
@@ -295,7 +326,7 @@ function seedInCell(v,x){
   const [offset,,radius,wide]=hull
   return Math.abs((v.x-x)*W+offset)<=W/2+radius+wide
 }
-function splash(g,a,direct){
+function splash(g,a,direct,hits){
   const flat=plainSeed(a)
   const k=a.key,fire=k==='fire',pepper=k==='pepperpult',seed=k==='dandelion'
   const group=[]
@@ -316,8 +347,9 @@ function splash(g,a,direct){
     :pepper?20:seed?a.damage:k==='melon'&&a.owner?.level>=2?Math.round(a.damage*.55):cap(Math.floor(574/group.length),1,26)
   for(const v of group){
     if((fire||pepper)&&shell(v)){crackIce(g,v,3000);continue}
-    const dealt=wound(g,v,damage,'p','pierce',a.owner??a.source)
-    onHit(g,a,v,damage,dealt,true)
+    const receipt=hits||fire?{target:v.uid,hits,fireSplash:fire}:undefined
+    const dealt=wound(g,v,damage,'p','pierce',a.owner??a.source,false,receipt)
+    if(dealt)onHit(g,a,struck(g,v,receipt),damage,dealt,true,receipt)
     if(k==='winter')slow(g,v,3*HZ)
     if(fire||pepper)ignite(v)
   }
@@ -330,29 +362,39 @@ function butter(g,v){
   v.butterUntil=Math.max(v.butterUntil||0,g.tick+4*HZ)
   v.stun=Math.max(v.stun||0,v.butterUntil)
 }
-function impact(g,a,v){
+const struck=(g,v,receipt)=>receipt?.recipient&&receipt.recipient!==v.uid
+  ?g.units.find(q=>q.uid===receipt.recipient)||v:v
+
+function impact(g,a,v,receipt){
   const k=a.key
   let dealt=0
   const resistant=k==='fire'&&v&&resistsFire(v)
   if(k==='sap'){
     const x=Math.round(a.x)
-    if(x>=0&&x<COLS){
-      if(a.owner?.level)resin(g,x,a.y,a.owner,7*HZ)
-      else zone(g,'sap',x,a.y,7*HZ)
-    }
-  }else if(v&&!a.cob&&!(k==='kernel'&&!a.loki&&a.owner?.level>=2&&troop(v))){
+    if(x>=0&&x<COLS)resin(g,x,a.y,a.owner,7*HZ)
+  }else if(v&&!a.cob){
     const blocked=v.armor>0&&CARDS[v.key].screen
     const fire=k==='fire'&&!resistant||k==='pepperpult'
     if(k==='snowball')iceShell(g,v)
     else if(fire&&shell(v))crackIce(g,v,3000)
     else{
-      const mode=k==='electric'||k==='cabbage'||k==='kernel'||k==='butter'||a.dx<0&&k!=='seeker'?'under'
+      const black=(a.cabbage&8)&&troop(v)
+      const mode=black?'pierce':k==='electric'||k==='cabbage'||k==='kernel'||k==='butter'||a.dx<0&&k!=='seeker'?'under'
         :k==='fume'||k==='melon'||k==='winter'||k==='apple'||k==='pepperpult'?'pierce':'direct'
       // 触控版经典气球被高射尖刺直接扎破。都市气球保留冒险版的多次耐久。
-      const power=k==='cactus'&&a.high&&v.air&&v.key==='balloon'?v.armor:powerFor(g,a,v,a.damage)
-      if(a.owner?.level)markHit(a,v)
-      const damage=dealt=wound(g,v,power,a.side,mode,a.owner??a.source)
-      if(a.owner?.level||a.torch)onHit(g,a,v,power,damage)
+      const power=black?600:k==='cactus'&&a.high&&v.air&&v.key==='balloon'?v.armor:powerFor(g,a,v,a.damage)
+      const mark=a.owner?.level&&markHit(a,v)
+      if(a.side==='p'&&a.owner?.level&&(g.tierAuras||a.gem||black||mark||a.variant==='shock')){
+        receipt??={target:v.uid}
+        receipt.hadShield=!!blocked
+        if(mark)receipt.mark=mark
+        if(g.tierAuras)receipt.hits=new Set(k==='fume'?a.received:undefined)
+        if(black)receipt.bossCap=300
+      }
+      const damage=dealt=wound(g,v,power,a.side,mode,a.owner??a.source,false,receipt)
+      if(k==='fume'&&a.owner?.key==='fume'&&a.owner.level>=2){
+        if(damage)fumeHit(g,a,struck(g,v,receipt))
+      }else if(a.owner?.level||a.torch)onHit(g,a,struck(g,v,receipt),power,damage,false,receipt)
       if(damage&&v.hp>0&&v.side==='z'){
         if(k==='snow'&&!blocked||k==='winter')slow(g,v,3*HZ)
         if(k==='butter')butter(g,v)
@@ -361,7 +403,7 @@ function impact(g,a,v){
       }
     }
   }
-  if(a.arc&&(a.owner?.level||a.cob))landing(g,a,v)
+  if(a.arc&&(a.owner?.level||a.cob))landing(g,a,v,receipt)
   if(k==='ball'&&v&&a.side==='z'&&a.owner?.level>=3){
     const amount=a.owner.level===4?3600:1800
     for(let i=0,n=g.units.length;i<n;i++){
@@ -371,8 +413,30 @@ function impact(g,a,v){
     }
     emit(g,'splat',a.x,a.y,{key:'cherry',side:'z'})
   }
-  if(k==='fire'&&!resistant||k==='pepperpult'||k==='dandelion'||k==='melon'||k==='winter')splash(g,a,v)
+  // 1.3 淬火沿用原火豆演员，但关闭火炬豆的普通溅射，四转才用 25% 专属溅射。
+  if(k==='fire'&&!resistant&&!a.tempered||k==='pepperpult'||k==='dandelion'||k==='melon'||k==='winter')splash(g,a,v,receipt?.hits)
   const event={key:k,uid:v?.uid||0}
+  if(a.owner?.level)event.level=a.owner.level
+  if(a.radial)event.radial=a.radial
+  if(k==='cactus'){event.high=!!a.high;event.extra=!!a.extra}
+  if(k==='boom'){event.backward=!!a.backward;event.spiral=!!a.spiral}
+  if(k==='melon'&&a.owner?.level===4)event.kratos=true
+  if(a.cabbage)event.cabbage=a.cabbage
+  if(a.gem)event.gem=a.gem
+  if(a.variant)event.variant=a.variant
+  if(a.hue!=null)event.hue=a.hue
+  if(a.galaxySeed!=null)event.galaxySeed=a.galaxySeed
+  if(a.suit)event.suit=a.suit
+  if(a.mutation)event.mutation=a.mutation
+  if(a.cornFlight){
+    event.corn=true
+    event.poison=k==='kernel'&&a.owner.level>=3
+    event.volley=a.volley
+  }
+  if(k==='star'&&a.owner?.key==='star'&&a.owner.level&&!a.loki){
+    event.star=true
+    event.variant=a.variant||'gold'
+  }
   if(a.arc){
     event.landing=v?.key||a.victim||(a.tx===COLS?'target':'cell')
     if(a.floor!=null)event.floor=a.floor
@@ -393,6 +457,7 @@ function spark(g,a){
   }
   const onlyUnits=locked(g,a,moving.length>0)
   if(onlyUnits)for(let i=other.length-1;i>=0;i--)if(other[i].key==='grave')other.splice(i,1)
+  const chain=a.owner?.level>=2?{visited:new Set(),hits:new Set(),starts:[]}:null
   let i=0
   for(;i<2;i++){
     const list=moving.length?moving:other
@@ -401,12 +466,20 @@ function spark(g,a){
     list[index]=list.at(-1);list.pop()
     emit(g,'bolt',a.x,a.y,{ax:v.x,ay:v.y,key:'electric'})
     const amount=a.heated?28:20
-    const dealt=wound(g,v,amount,'p','under',a.owner??a.source)
+    const receipt=chain?{target:v.uid,hits:chain.hits}:undefined
+    const dealt=wound(g,v,amount,'p','under',a.owner??a.source,false,receipt)
     if(a.owner?.level){
-      onHit(g,a,v,amount,dealt)
-      arcJump(g,a,v,amount)
+      onHit(g,a,struck(g,v,receipt),amount,dealt)
+      if(chain){
+        chain.visited.add(v.uid)
+        if(dealt){
+          chain.visited.add(receipt.recipient)
+          chain.starts.push({x:v.x,y:nearestLane(v,a.y)})
+        }
+      }
     }
   }
+  if(chain)for(const point of chain.starts)arcJump(g,a,point,a.heated?28:20,chain)
   // 旗靶作为本行最末的设施候选。墓碑完整时、两名额已用尽时均不能越过。
   if(!onlyUnits&&i<2&&g.targets[a.y]>0&&COLS-a.x<=2&&!blockedFlag(g,a.y)){
     emit(g,'bolt',a.x,a.y,{ax:COLS,ay:a.y,key:'electric'})
@@ -439,8 +512,33 @@ function guide(g,a){
       velocity(a,a.angle,a.speed)
     }
   }else if(a.key==='dandelion'){
+    const speed=100-70*Math.min(1,(g.tick-a.t+1)/(HZ*10))
+    if(a.seekSeed){
+      let v=a.aim&&byId(g,a.aim)
+      if(!v||!troop(v)||!foe(g,v,'jump')){
+        if(a.aim||!(a.retry>g.tick)){
+          let best=Infinity
+          v=null
+          for(const q of g.units){
+            if(q.x<a.x||laneGap(q,a.sourceLane)>1||!troop(q)||!foe(g,q,'jump'))continue
+            const distance=pitch(q.x-a.x,laneGap(q,a.y))
+            if(distance<best){best=distance;v=q}
+          }
+          a.aim=v?.uid||0
+          a.retry=g.tick+Math.ceil(.15*HZ)
+        }
+      }
+      if(v){
+        a.lane=nearestLane(v,a.y)
+        const dx=v.x-a.x,dy=a.lane-a.y
+        const fraction=Math.min(1,speed/(HZ*Math.sqrt(pitch(dx,dy))||1))
+        a.dx=dx*fraction;a.dy=dy*fraction
+        return
+      }
+      a.lane=cap(Math.round(a.y),0,ROWS-1)
+    }
     const gap=a.lane-a.y
-    a.dx=(100-70*Math.min(1,(g.tick-a.t+1)/(HZ*10)))/(W*HZ)
+    a.dx=speed/(W*HZ)
     a.dy=Math.sign(gap)*Math.min(Math.abs(gap),Math.sqrt(140*Math.abs(gap)*H)/(H*HZ),1/HZ)
   }else if(a.key==='boom'){
     const rate=.1+.9*Math.min(1,Math.abs(a.turn-a.x)*W/75)
@@ -519,7 +617,8 @@ const passesStone=(g,a)=>!!a.through&&locked(g,a)
 function sweep(g,a,x,y,toX,toY,torches){
   const seed=plainSeed(a)
   const k=a.key,dx=toX-x,dy=toY-y
-  const mode=k==='electric'||k==='citron'||k==='seeker'||a.high||a.guided?'air':k==='boom'||k==='dandelion'?'jump':'ground'
+  const mode=k==='electric'||k==='citron'||k==='seeker'||a.high||a.guided||a.sky?'air'
+    :k==='boom'||k==='dandelion'||a.radial==='quills'?'jump':'ground'
   let min=0
   for(;;){
     let nearest=Infinity,hit,torch
@@ -537,8 +636,9 @@ function sweep(g,a,x,y,toX,toY,torches){
       if((!hull&&laneGap(v,y)>Math.abs(dy)+.45)||!foe(g,v,mode)||a.through?.includes(v.uid))continue
       if(k==='boom'&&v.key==='grave'&&v.uid!==a.grave)continue
       if(k==='fume'&&v.key==='grave'&&(a.stone||!(a.owner?.level>=2)&&v.x-a.origin>3))continue
-      if(a.skip===v.uid||a.ignore?.includes(v.uid)||k==='dandelion'&&a.aim&&v.uid!==a.aim)continue
-      if(a.high&&!v.air||k==='dandelion'&&!coversLane(v,a.lane))continue
+      if(a.skip===v.uid||a.ignore?.includes(v.uid))continue
+      if((a.variant==='red'||a.radial)&&v.key==='grave')continue
+      if(a.high&&!v.air||k==='dandelion'&&!a.seekSeed&&!coversLane(v,a.lane))continue
       const t=hull?seedContact(g,a,v,hull,x,y,dx,dy)
         :v.key==='loom'?entry(x,y,dx,dy,v.x-8/W,centerLane(v),71/W,.71):entry(x,y,dx,dy,v.x,v.y,k==='electric'?35/W:.29,.44)
       if(t>=min&&t<nearest){
@@ -560,6 +660,9 @@ function sweep(g,a,x,y,toX,toY,torches){
       a.damage=Math.round((next?100:250)*(a.heated?1.4:1))
       impact(g,a,hit)
       if(!next)return false
+    }else if(a.radial==='quills'){
+      impact(g,a,hit)
+      return false
     }else if(k==='cactus'){
       const slot=a.through.length,stop=stopsSpike(hit)
       const raw=stop?spikes.slice(slot).reduce((n,d)=>n+d,0):spikes[slot]
@@ -570,13 +673,14 @@ function sweep(g,a,x,y,toX,toY,torches){
       a.damage=Math.round(spikes[slot+1]*(a.heated?1.4:1))
     }else{
       if(k==='fume'&&hit.key==='grave')a.stone=true
-      const dealt=impact(g,a,hit)
+      const pool=k==='citron'&&a.owner?.level?{capacity:true,target:hit.uid}:undefined
+      const dealt=impact(g,a,hit,pool)
       if(!a.through)return false
       a.through.push(hit.uid)
       if(a.mirrorPea){
         if(a.through.length>=3)return false
         a.damage=Math.round(a.mirrorPea*(1-a.through.length*.25))
-      }else if(a.owner?.level&&!pierce(g,a,hit,dealt))return false
+      }else if(a.owner?.level&&!pierce(g,a,hit,dealt,pool))return false
     }
   }
 }
@@ -613,6 +717,14 @@ function fly(g,a,torches){
   guide(g,a)
   let x=a.x,y=a.y
   let nx=x+a.dx,ny=y+a.dy
+  if(a.range!=null){
+    const d=Math.hypot(a.dx*W,a.dy*H)
+    if(a.range<d){
+      nx=x+a.dx*a.range/d
+      ny=y+a.dy*a.range/d
+    }
+    a.range-=d
+  }
   // 第一段包含枪口到真实出生点，不能越过已经在咬射手的敌人。
   // 1.3 电球自 x + 36 的 30 px 探针开始，身后的植物中心不参与扫掠。
   if(a.fresh&&a.dx>0&&!a.dy&&k!=='seeker'&&k!=='electric'&&!plainSeed(a)){
@@ -625,8 +737,26 @@ function fly(g,a,torches){
     if(a.backward&&a.dx<0)nx=Math.max(nx,a.turn)
   }
   if(a.stop)nx=a.dx<0?Math.max(nx,a.stop):Math.min(nx,a.stop)
+  let bounceX=false,bounceY=false
+  if(k==='magic'&&a.returns){
+    const tx=nx>=COLS-.14&&a.dx>0?(COLS-.14-x)/a.dx:nx<=-.5&&a.dx<0?(-.5-x)/a.dx:Infinity
+    const ty=ny>=ROWS-.54&&a.dy>0?(ROWS-.54-y)/a.dy:ny<=-.46&&a.dy<0?(-.46-y)/a.dy:Infinity
+    const f=Math.max(0,Math.min(tx,ty))
+    if(f<=1){
+      nx=x+a.dx*f;ny=y+a.dy*f
+      bounceX=tx<=ty;bounceY=ty<=tx
+    }
+  }
   if(!sweep(g,a,x,y,nx,ny,torches))return false
+  if(a.range<=0)return false
   a.x=nx;a.y=ny
+  if(a.orbit)return true
+  if(bounceX||bounceY){
+    a.returns=false;a.divided=false;a.through=[]
+    if(bounceX)a.dx=-a.dx
+    if(bounceY)a.dy=-a.dy
+    return true
+  }
   if(k==='citron'&&a.owner?.level>=2)thunder(g,a)
   if(k==='electric'&&g.tick>=a.sparkAt)spark(g,a)
   if(a.stop&&(a.dx<0?a.x<=a.stop:a.x>=a.stop))return false
@@ -648,6 +778,9 @@ function fly(g,a,torches){
       return a.x<COLS+.5
     }
     if(a.backward){
+      if(a.through.length&&a.turn===-.5&&(a.through.length>=3||!g.units.some(v=>
+        coversLane(v,a.y)&&v.x<a.x&&v.key!=='grave'&&!a.through.includes(v.uid)&&foe(g,v,'jump'))))
+        a.turn=Math.max(-.5,a.x-75/W)
       if(a.x<=a.turn+.001){a.dx=-a.dx;a.through=[]}
       return true
     }
@@ -662,11 +795,8 @@ function fly(g,a,torches){
     }
     return true
   }
-  if(k==='magic'&&a.returns&&(a.x>=COLS-.14&&a.dx>0||a.x<=-.5&&a.dx<0)){
-    a.returns=false;a.divided=false;a.dx=-a.dx;a.dy=-a.dy;a.through=[]
-    return true
-  }
   if(a.x>=COLS-.14&&a.dx>0){
+    if(a.variant==='red'||a.radial)return false
     if(passesStone(g,a))return false
     // 限距弹和高射针不打靶。电球对每个受击体单独结算一次穿透接触。
     const row=Math.round(a.y)
@@ -680,6 +810,7 @@ function fly(g,a,torches){
 }
 const blockedFlag=(g,row)=>g.units.some(v=>v.key==='grave'&&v.y===row&&v.hp>0)
 export function projectileTurn(g){
+  if(g.meteorUntil>g.tick)steerMeteors(g)
   if(!g.shots.length)return
   let keep=0,torches
   for(const u of g.units)if(u.key==='torch'&&u.hp>0&&!(u.stun>g.tick||u.travel>g.tick||u.iceShell>0||u.disarmUntil>g.tick||u.ladderMute))

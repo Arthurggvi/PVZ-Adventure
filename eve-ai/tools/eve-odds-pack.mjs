@@ -20,7 +20,9 @@ if(isMainThread){
   assert.equal(config.rules,RULE_VERSION)
   const join=args.includes('--choices'),test=args.includes('--test')
   const src=createHash('sha256')
-  for(const id of ['../evaluation/observe.js','../evaluation/input.js','eve-odds-pack.mjs'])src.update(fs.readFileSync(new URL(id,import.meta.url)))
+  for(const id of ['../solo/public-view.js','../solo/equity-input.js','../solo/formation.js','../solo/scouting.js',
+    '../solo/board.js','../solo/features.js','../solo/lanes.js','../solo/window.js','../solo/finance.js',
+    '../solo/harvest.js','../solo/perception.js','eve-odds-pack.mjs'])src.update(fs.readFileSync(new URL(id,import.meta.url),'utf8').replaceAll('\r\n','\n'))
   const meta={schema:src.digest('hex'),rules:config.rules,source:config.ai,tag,join,test,width,scale,shared,local,rows:5}
   const cfg=path.join(dir,'meta.json')
   if(fs.existsSync(cfg))assert.deepEqual(read(cfg),meta)

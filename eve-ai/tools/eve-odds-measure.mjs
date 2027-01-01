@@ -22,7 +22,7 @@ if(isMainThread){
     for(const f of m.files)if(f.split==='train')blocked.add(f.seed)
  }
  const fingerprint=createHash('sha256').update(JSON.stringify(net))
- for(const f of ['eve-odds-measure.mjs','../evaluation/input.js','../evaluation/search.js','../evaluation/observe.js'])fingerprint.update(fs.readFileSync(new URL(f,import.meta.url)))
+ for(const f of ['eve-odds-measure.mjs','../solo/equity-input.js','../evaluation/search.js','../solo/equity.js','../solo/public-view.js','../solo/field-infer.js'])fingerprint.update(fs.readFileSync(new URL(f,import.meta.url)))
  const meta={out,study,split,period:+period,tags,rules:net.meta.rules,digest:fingerprint.digest('hex')}
  for(const tag of tags){
    const cfg=read(path.join(safe(tag),'manifest.json'))

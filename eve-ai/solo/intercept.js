@@ -219,6 +219,10 @@ export function rankStops(g,o,list){
       continue
     }
     for(const {a,strength,cost} of options){
+      // A short reply tree may assume a second purchase on a naked file.
+      // Preserve the actual budget and deadline for a single-order proof.
+      if(r.open&&!r.guard&&!r.wallAhead&&m.asset<0&&Number.isFinite(m.open))
+        a.stop={uid:m.v.uid,cost,clear:strength===1,seconds:m.open}
       if(strength===1)a.score+=priority*(stake*1.9+Math.min(stake,Math.max(0,stake+best-cost)))
       else if(cost>=best||m.flame||!r.guard)a.score-=priority*stake*1.45
     }

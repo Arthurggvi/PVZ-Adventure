@@ -78,7 +78,7 @@ export function tierDefense(g,u,n){
   }
   if(g.tierAuras&&u.type==='z'&&u.key!=='grave'){
     for(const v of supports(g).military){
-      if(v.side!==u.side||!alive(g,v))continue
+      if(v.side!==u.side||!alive(g,v)||v.silenceEnd)continue
       if(v.key==='flag'){block+=ruleOf(v).block;continue}
       if((v.key!=='bucket'&&v.key!=='catapult')||!near(v,u))continue
       const a=ruleOf(v)

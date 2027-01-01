@@ -22,7 +22,8 @@ export function prey(g,u,reach,back=.26,skip=null,low=false){
     if(q.side===u.side||q.y!==u.y||!attackable(g,q))continue
     if(!low&&(q.key==='spike'||q.key==='rock'))continue
     if(q.key==='iceberg'&&!q.shell&&(vehicle(u)||u.key==='explorer'&&u.charge))continue
-    if(q.key==='star'&&q.level&&!vehicle(u)&&!giant(u.key))continue
+    // 1.3 蛰伏保留碾压接触，巨人的主动索敌同样看不见该株。
+    if(q.key==='star'&&q.level&&!vehicle(u)&&u.key!=='fusion')continue
     if(skip&&skip(q))continue
     const delta=(q.x-u.x)*dir
     if(delta>reach||delta< -back)continue
