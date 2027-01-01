@@ -132,7 +132,7 @@ export function forecast(g,s,seconds,b,sources){
   guard=Math.max(guard,ash)
   const double=pair(fire,follow)
   const beam=available(g,s,ROOK)||available(g,s,BISHOP)
-  const cut=available(g,s,KNIGHT)||available(g,s,QUEEN)
+  const cut=available(g,s,KNIGHT)||available(g,s,QUEEN)||available(g,s,BISHOP)
   const tendencyOf=keys=>b?Math.max(0,...keys.map(id=>single(id)*tendency(g,s,{kind:'play',id},b)))/48:0
   const counters=Object.create(null)
   function rebut(id){

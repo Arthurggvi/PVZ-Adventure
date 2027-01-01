@@ -197,7 +197,7 @@ for(const s of ['p','z']){
   assert.equal(spotError(g,'p','pea',6,0),'')
   assert.ok(act(g,'p',{kind:'capital',y:1}))
   g.p.sealed={at:0,end:100,cores:[{x:6,y:0}]}
-  assert.ok(spotError(g,'p','pea',6,0))
+  assert.equal(spotError(g,'p','pea',6,0),'') // 老存档的封格已失效
   const u=summoned(g,'bucket',7,1),armor=u.armor,base=u.hp-armor
   u.hp=armor+100
   for(let i=1;i<=7;i++){

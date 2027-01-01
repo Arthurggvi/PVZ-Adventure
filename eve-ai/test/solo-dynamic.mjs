@@ -382,12 +382,13 @@ test('zero cash still permits a skill in the pressure branch',()=>{
  const g=board([],0)
  g.z.money=0;g.z.ability=g.p.ability=0
  Object.assign(g.star,{face:[ROOK,BISHOP,KING],wave:1,tier:1,next:760})
- for(const [key,x] of [['football',3.5],['bucket',4.5],['cone',5]]){
-    const v=summoned(g,key,x,3);initZombie(g,v,x,3,{});v.born=g.tick
+ const source=summoned(g,'sun',0,1)
+ for(const [key,x] of [['football',3],['bucket',4],['cone',5]]){
+    const v=summoned(g,key,x,5-x);initZombie(g,v,x,5-x,{});v.born=g.tick
  }
  const old=JSON.stringify(g)
  const cmd=continuation(perception(g,'p'),'p',{},true,true)
- assert.equal(cmd?.kind,'skill')
+ assert.deepEqual(cmd,{kind:'skill',sign:BISHOP,wave:1,uid:source.uid,x:2,y:3})
  assert.equal(JSON.stringify(g),old)
  assert.equal(act(g,'p',cmd),'')
 })

@@ -3,7 +3,7 @@
 import {CARDS as C,TICK_RATE as HZ,START_FUNDS,FRONT,ROWS,GOAL,BASE} from '../shared/cards.js'
 import {RADIO} from '../shared/haze-stance.js'
 import {priceError} from '../shared/battle.js'
-import {available,PAWN,ROOK,BISHOP,KING,inVerdict} from '../shared/chess.js'
+import {available,PAWN,ROOK,BISHOP,KING,KNIGHT,bishopHits,knightRing} from '../shared/chess.js'
 import {front,price} from '../shared/tarot.js'
 import {roomLeft} from '../shared/field.js'
 import {banners,planFor} from '../shared/waves.js'
@@ -111,6 +111,12 @@ export function fullFront(g,o,list){
     if(!r||r.mobs.length>=wave||r.cart!==0&&r.mobs.length>=ROWS)list.splice(i,1)
   }
 }
+function controls(g,c,units){
+  if(c.sign===KNIGHT)return units.some(u=>knightRing(c.x,c.y,u.x,u.y))
+  if(c.sign!==BISHOP)return false
+  const a=g.units.find(u=>u.uid===c.uid)
+  return a&&units.some(u=>bishopHits(a.x,a.y,c.x,c.y,u.x,u.y))
+}
 export function siege(g,o,b,list){
   if(b.side!=='z'||b.level!==3)return
   if(pressureLane(g,o,b,list))return
@@ -147,7 +153,7 @@ export function siege(g,o,b,list){
     if(c.kind==='skill'){
       if(c.sign===KING&&!row.mobs.some(u=>u.x<FRONT))m.score=Math.min(m.score,START_FUNDS+force)
       if(c.sign===ROOK&&g.units.some(u=>u.uid===c.uid&&u.y===y))m.score+=force*2
-      if(c.sign===BISHOP)m.score+=force*sat(row.guns.length/2)
+      if(c.sign===BISHOP&&controls(g,c,row.guns))m.score+=force*sat(row.guns.length/2)
     }
     if(c.kind!=='play')continue
     if(banners(k)){
@@ -234,7 +240,7 @@ function pressureLane(g,o,b,list){
     if(c.kind==='skill'){
       if(c.follow||c.sign===PAWN)continue
       if((c.sign===ROOK||c.sign===KING)&&g.units.some(u=>u.uid===c.uid&&u.y===y))m.score+=2*force
-      else if(c.sign===BISHOP&&c.cores.some(core=>r.p.some(u=>inVerdict(core.x,core.y,u.x,u.y))))m.score+=2*force
+      else if(controls(g,c,r.p))m.score+=2*force
       else if(c.y===y&&c.x<FRONT)m.score+=3*force
       continue
     }

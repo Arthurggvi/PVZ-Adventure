@@ -2,7 +2,7 @@ import {immune} from './promotion-damage.js'
 import {hardTime,disarmActions} from './promotion-control.js'
 import {front} from './tarot.js'
 import {units as book,seconds} from './promotion-book.js'
-import { CARDS, COLS, ROWS, FRONT, TICK_RATE as HZ, others } from './cards.js'
+import { CARDS, COLS, ROWS, FRONT, TICK_RATE as HZ } from './cards.js'
 import { coversLane, spanArea } from './lanes.js'
 import { cancelBounce } from './spring.js'
 import { byId, attackable, wound, emit, summoned } from './field.js'
@@ -11,7 +11,7 @@ import { byId, attackable, wound, emit, summoned } from './field.js'
 export const ROOK=0,BISHOP=1,KNIGHT=2,QUEEN=3,KING=4,PAWN=5
 export const TALENTS=[
   {name:'贯城炮',wind:24,value:[900,1200,1500]},
-  {name:'双色审判',wind:18,value:[8,10,12]},
+  {name:'折光审判',wind:18,value:[8,10,12]},
   {name:'双将',wind:18,value:[90,150,210]},
   {name:'镜中换位',wind:18,value:[6,8,10]},
   {name:'王车易位',wind:4,value:[240,330,420]},
@@ -21,11 +21,11 @@ export const TALENTS=[
 export const FIRST_STAR=60*HZ, STAR_INTERVAL=45*HZ, FINAL_INTERVAL=STAR_INTERVAL
 export const STAR_RAMP=120*HZ
 export const fieldStar=(start)=>({wave:0,tier:1,face:[],next:start+FIRST_STAR})
-export const relocates=sign=>sign===KNIGHT||sign===QUEEN
+export const relocates=sign=>sign===BISHOP||sign===KNIGHT||sign===QUEEN
 export const power=(sign,tier)=>TALENTS[sign].value[tier-1]
 export function explain(sign,tier) {
   const a=power(sign,tier)
-  return ['贯穿 · 共享 '+a,'双色定身 '+a+' 秒 · 封格 '+(tier+2)+' 秒','护盾 '+a+' · 缴械 '+(1.5+.5*tier)+' 秒 · 双将追击','留影 '+a+' 秒 · 可换回','同路易位 · 十字净化 · 护盾 '+a,'点手牌升变 · 8 / 16 / 32 / 64 秒'][sign]
+  return ['贯穿 · 共享 '+a,'斜移折射 · 定身 '+a+' 秒','震晕 1 秒 · 护盾 '+a+' · 缴械 '+(1.5+.5*tier)+' 秒 · 双将追击','留影 '+a+' 秒 · 可换回','同路易位 · 十字净化 · 护盾 '+a,'点手牌升变 · 8 / 16 / 32 / 64 秒'][sign]
 }
 const sides=['p','z']
 export const starsFor=(g,side)=>g[side]?.stars||g.star
@@ -93,19 +93,20 @@ function spatialError(g,side,u,sign,x,y) {
   const a=square(u),b=u.y,dx=Math.abs(a-x),dy=Math.abs(b-y),dist=Math.max(dx,dy)
   if(!dist)return '请选择落点'
   if(side==='p'&&(x>=front(g,side,y,u.key)||frozenCell(g,x,y)||g.zones.some(a=>a.kind==='crater'&&a.x===x&&a.y===y&&a.end>g.tick)))return '不能移到这里'
-  if(sealed(g,side,x,y))return '主教封格'
   const grave=u.key==='grave'
   if(grave&&x<FRONT)return '墓碑不能越线'
-  if(side==='z'&&!grave&&(x<2||a-x>2))return '无法越过此线'
+  if(side==='z'&&!grave&&(x<2||sign!==BISHOP&&a-x>2))return '无法越过此线'
   if(sign===KNIGHT){
     if(dx*dy!==2)return '请选择亮格'
+  }else if(sign===BISHOP){
+    if(dx!==dy)return '请沿斜线移动'
   }else if(dist>3||(dx&&dy&&dx!==dy))return '请选择亮格'
   const sx=Math.sign(x-a),sy=Math.sign(y-b)
   for(const v of g.units){
     if(v.hp<=0||u.uid===v.uid||v.key==='bungee')continue
     const vx=square(v)
     if(vx===x&&coversLane(v,y))return '落点被占'
-    if(sign===QUEEN)for(let i=1;i<dist;i++)
+    if(sign===QUEEN||sign===BISHOP)for(let i=1;i<dist;i++)
       if(a+sx*i===vx&&coversLane(v,b+sy*i))return '棋路被挡'
   }
   return ''
@@ -119,7 +120,7 @@ export function movesFor(g,side,u,sign=starsFor(g,side).face[1]){
 }
 export function skillArea(sign,x,y,px,py) {
   const dx=Math.abs(x-px),dy=Math.abs(y-py)
-  if(sign===BISHOP)return dy>0&&Math.abs(dx-dy)<=.57
+  if(sign===KNIGHT)return knightRing(x,y,px,py)
   if(sign===KING)return (dx<.5&&dy<=2)||(dy===0&&dx<=2.45)
   return false
 }
@@ -130,13 +131,29 @@ const mark=v=>({x:Math.max(0,Math.min(COLS-1,square(v))),y:v.y})
 // invulnerability and the promotion control ledger still apply.
 export function canBind(g,v,at=g.tick){
   return !['grave','barrier','loom','fusion'].includes(v.key)&&!v.prism&&
-    !(v.inv>at||v.chariotUntil>at||v.climbing>at||v.guardUntilCC>at)&&!immune(g,v)
+    !(v.inv>at||v.chariotUntil>at||v.climbing>at||v.guardUntilCC>at)&&(v.hardLeft==null||v.hardLeft+1e-6>=1)&&!immune(g,v)
 }
-export const inVerdict=(cx,cy,x,y)=>Math.abs(x-cx)===Math.abs(y-cy)
-export function sealed(g,s,x,y){
-  const a=g[s]?.sealed
-  return !!a&&a.end>g.tick&&a.cores.some(c=>c.x===x&&c.y===y)
+// The file comes from the departure square, including walking units
+// between columns. Keep moving horizontally, reflect vertically once.
+const fileOf=x=>Math.max(0,Math.min(COLS-1,Math.round(x)))
+export function bishopRay(ax,ay,x,y){
+  const origin=Math.round(ax),dx=Math.sign(x-origin),dy=Math.sign(ay-y)
+  const ray=[]
+  if(!cell(origin,ay)||!cell(x,y)||!dx||!dy||Math.abs(x-origin)!==Math.abs(ay-y))return ray
+  for(let a=x+dx,b=y+dy;cell(a,b);a+=dx,b+=dy)ray.push({x:a,y:b})
+  return ray
 }
+// The continuously moving target occupies one square. A cast can hit
+// several units in that square but never both diagonals or the return ray.
+export function bishopHits(ax,ay,x,y,px,py){
+  const origin=Math.round(ax),step=(py-y)*Math.sign(ay-y)
+  return step>0&&cell(x,y)&&cell(origin,ay)&&x!==origin&&Math.abs(x-origin)===Math.abs(y-ay)&&
+    py>=0&&py<ROWS&&fileOf(px)===x+step*Math.sign(x-origin)
+}
+export function knightRing(x,y,px,py){
+  return Math.max(Math.abs(fileOf(px)-x),Math.abs(py-y))===1
+}
+
 function effect(g,kind,side,duration,data){
   const list=g.prism??=[]
   list.push({kind,side,at:g.tick,until:g.tick+duration,...data})
@@ -157,7 +174,7 @@ export function canSwap(g,side,a,b){
   for(const v of [a,b]){
     const k=CARDS[v.key]
     if(k.fixed||k.economy||k.producer||v.push||v.key==='fusion'||v.key==='loom'||v.travel>g.tick||
-       (side==='p'?v.x>=front(g,side,v.y,v.key):v.x<2)||sealed(g,side,square(v),v.y))return false
+       (side==='p'?v.x>=front(g,side,v.y,v.key):v.x<2))return false
   }
   return true
 }
@@ -177,12 +194,7 @@ export function startCast(g,side,cmd){
     emit(g,'cast',0,0,{side,sign,key,lv})
     return ''
   }
-  if(sign===BISHOP){
-    if(!Array.isArray(cmd.cores)||cmd.cores.length!==2||cmd.cores.some(c=>!c||!cell(c.x,c.y)))return '选一明一暗两格'
-    const cores=cmd.cores.map(({x,y})=>({x,y})).sort((a,b)=>((a.x+a.y)&1)-((b.x+b.y)&1))
-    if(((cores[0].x+cores[0].y+cores[1].x+cores[1].y)&1)!==1)return '选一明一暗两格'
-    p.cast={sign,cores,tier,wave,start:t,end,x:cores[0].x,y:cores[0].y}
-  }else{
+  {
     const u=byId(g,uid)
     if(!mobile(g,u,side,sign)||u.travel>t)return '请选择己方单位'
     const ax=u.x,ay=u.y,x=relocates(sign)?cmd.x:ax,y=relocates(sign)?cmd.y:ay
@@ -201,13 +213,12 @@ export function startCast(g,side,cmd){
   }
   consume(g,side,sign)
   const {x,y}=p.cast
-  emit(g,'cast',x,y,{side,sign,...(sign===BISHOP?{}:{uid})})
+  emit(g,'cast',x,y,{side,sign,uid})
   return ''
 }
 function check(g,side){
   const c=g[side].cast
   if(!c||g.tick<c.end)return
-  if(c.sign===BISHOP)return {side,c,valid:true}
   const u=byId(g,c.uid)
   const valid=mobile(g,u,side,c.sign)&&u.y===c.ay&&Math.abs(c.ax-u.x)<.05&&
     (!relocates(c.sign)||!spatialError(g,side,u,c.sign,c.x,c.y))
@@ -254,7 +265,7 @@ function resolveFollow(g,s,cmd){
   }else{
     const b=byId(g,f.echo)
     if(!b||b.side!==s||!b.echo||b.expires<=t)return '镜像已消散'
-    if(!mobile(g,a,s,QUEEN)||[a,b].some(v=>v.travel>t||v.warpUntil>t||v.air||v.burrow||v.jump||v.stone||v.slide||v.laneShift?.until>t||v.x<0||v.x>COLS-0.5||sealed(g,s,square(v),v.y)))return '暂时无法换回'
+    if(!mobile(g,a,s,QUEEN)||[a,b].some(v=>v.travel>t||v.warpUntil>t||v.air||v.burrow||v.jump||v.stone||v.slide||v.laneShift?.until>t||v.x<0||v.x>COLS-0.5))return '暂时无法换回'
     effect(g,'swap',s,22,{a:point(a),b:point(b),pair:[a.uid,b.uid]})
     exchange(a,b)
     emit(g,'chess',a.x,a.y,{side:s,sign:QUEEN,follow:k})
@@ -263,25 +274,35 @@ function resolveFollow(g,s,cmd){
   return ''
 }
 
-function verdict(g,s,c){
-  const {cores,tier}=c,t=g.tick,duration=power(BISHOP,tier)*HZ,bound=[]
+function restrain(g,s,accept,duration){
+  const t=g.tick,bound=[],spots=[]
   let end=t
-  // The centres and diagonals use one pass, including stacked enemies.
-  // No wound(), on-hit trigger, armour loss or damage credit.
   for(const v of g.units){
-    if(v.side===s||!attackable(g,v,'air')||!canBind(g,v))continue
-    const x=mark(v).x
-    if(!cores.some(a=>inVerdict(a.x,a.y,x,v.y)))continue
+    if(v.side===s||!accept(v)||!attackable(g,v,'air')||!canBind(g,v))continue
     const span=hardTime(g,v,duration)
     if(!span)continue
     v.stun=Math.max(v.stun||0,t+span)
-    bound.push(v.uid)
-    end=Math.max(end,t+span)
+    bound.push(v.uid);spots.push(point(v))
+    end=Math.max(end,v.stun)
     emit(g,'smite',v.x,v.y,{side:s})
   }
-  effect(g,'verdict',s,22,{spots:cores.map(point)})
-  g[others(s)].sealed={at:t,end:t+(tier+2)*HZ,cores}
-  if(bound.length)g[s].holdMarks={at:t,end,targets:bound}
+  if(bound.length){
+    const previous=g[s].holdMarks
+    if(previous&&previous.end>t){
+      for(const id of previous.targets){
+        const u=byId(g,id)
+        if(u?.stun>t&&!bound.includes(id)){bound.push(id);end=Math.max(end,u.stun)}
+      }
+    }
+    g[s].holdMarks={at:t,end,targets:bound}
+  }
+  return spots
+}
+function verdict(g,s,c){
+  const {ax,ay,x,y,tier}=c
+  const ray=bishopRay(ax,ay,x,y)
+  const spots=restrain(g,s,v=>bishopHits(ax,ay,x,y,v.x,v.y),power(BISHOP,tier)*HZ)
+  effect(g,'verdict',s,22,{a:[ax,ay],b:[x,y],ray:ray.map(point),spots})
 }
 function lance(g,s,c,u){
   const way=s==='p'?1:-1,spots=[]
@@ -305,7 +326,8 @@ function leap(g,s,c,u){
     Math.abs((mark(v).x-x)*(v.y-y))===2&&attackable(g,v,'air')&&!immune(g,v))
   const targets=list.map(v=>v.uid)
   for(const v of list)disarmActions(g,v,end)
-  effect(g,'hooves',s,22,{a:[ax,ay],b:point(u),spots:list.map(point)})
+  const stunned=restrain(g,s,v=>knightRing(x,y,v.x,v.y),HZ)
+  effect(g,'hooves',s,22,{a:[ax,ay],b:point(u),spots:list.map(point),stunned})
   if(list.length)g[s].bindMarks={at:t,end,targets}
   if(list.length>=2)g[s].strike={at:t,end:t+3*HZ,targets,uid:u.uid,tier}
 }
@@ -326,28 +348,34 @@ function guard(g,s,c,u){
   }
   effect(g,'aegis',s,29,action)
 }
-function release(g,{side:s,c,u,valid}){
+// Both sides commit to their destination before either impact queries the
+// board. This also lets a tied knight jump out of a ray (or into one).
+function land(g,entry){
+  const {u,c,valid}=entry
+  if(!valid||!relocates(c.sign))return
+  if(c.sign===QUEEN)entry.decoy=echo(g,u,c.tier)
+  cancelBounce(u)
+  u.x=c.x;u.y=c.y;u.blink=g.tick+8
+}
+function release(g,{side:s,c,u,valid,decoy}){
   const p=g[s]
   p.cast=null
   const {x,y,ax,ay,sign,tier}=c,t=g.tick
   if(!valid){emit(g,'denied',x,y,{side:s,sign});return}
   if(relocates(sign)){
-    const b=sign===QUEEN&&echo(g,u,tier)
-    cancelBounce(u)
-    u.x=x;u.y=y;u.blink=t+8
-    if(sign===KNIGHT)leap(g,s,c,u)
+    if(sign===BISHOP)verdict(g,s,c)
+    else if(sign===KNIGHT)leap(g,s,c,u)
     else{
       effect(g,'bloom',s,22,{a:[ax,ay],b:point(u)})
-      if(b)p.return={at:t,end:b.expires,uid:u.uid,echo:b.uid}
+      if(decoy)p.return={at:t,end:decoy.expires,uid:u.uid,echo:decoy.uid}
     }
   }else if(sign===ROOK)lance(g,s,c,u)
-  else if(sign===BISHOP)verdict(g,s,c)
   else if(sign===KING)guard(g,s,c,u)
   p.stat.steps++
   emit(g,'chess',x,y,{side:s,sign,ax,ay,tier,key:u?.key})
 }
-const priority=k=>k===KING?0:relocates(k)?1:k===BISHOP?3:2
-const timed=['strike','return','sealed','holdMarks','bindMarks']
+const priority=k=>k===KING?0:k===BISHOP?3:relocates(k)?1:2
+const timed=['strike','return','holdMarks','bindMarks']
 export function useStar(g){
   if(g.prism?.length&&g.prism.some(e=>e.until<=g.tick))g.prism=g.prism.filter(e=>e.until>g.tick)
   for(const s of sides){
@@ -367,6 +395,7 @@ export function useStar(g){
     emit(g,'contest',a.c.x,a.c.y)
   }else if(a||b){
     const batch=[a,b].filter(Boolean).sort((v,w)=>priority(v.c.sign)-priority(w.c.sign))
+    for(const data of batch)land(g,data)
     for(const data of batch)release(g,data)
   }
 }

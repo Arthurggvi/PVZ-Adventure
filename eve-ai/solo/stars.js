@@ -1,12 +1,15 @@
 import {CARDS as C,others,COLS,ROWS,TICK_RATE as HZ} from '../shared/cards.js'
 import {attackable,byId} from '../shared/field.js'
 import {coversLane} from '../shared/lanes.js'
-import {promotionContext,promotionValue} from './promotion-value.js'
+import {veteran} from './veteran.js'
+import {promotionContext,promotionValue,recurring} from './promotion-value.js'
 import {hardTime} from '../shared/promotion-control.js'
-import {inVerdict,canBind,TALENTS,starsFor,skillArea,power,available,mobile,movesFor,canSwap,sealed,ROOK,KNIGHT,QUEEN,BISHOP,KING,PAWN} from '../shared/chess.js'
+import {bishopRay,knightRing,canBind,TALENTS,starsFor,skillArea,power,available,mobile,movesFor,canSwap,ROOK,KNIGHT,QUEEN,BISHOP,KING,PAWN} from '../shared/chess.js'
 import {life,pace,fire} from './board.js'
 import {clamp,sum} from './random.js'
 import {leapSet} from './timing.js'
+import {impactCell,incomingHold} from './interpose.js'
+import {immune} from '../shared/promotion-damage.js'
 
 function worth(g,s,o,u){
   const d=C[u.key],r=o.rows[u.y]
@@ -24,57 +27,67 @@ function worth(g,s,o,u){
   }
   return v
 }
-function bishop(g,s,o,candidates,enemies,star,advanced){
-  const duration=power(BISHOP,star.tier)*HZ,wind=TALENTS[BISHOP].wind,impact=g.tick+wind
-  const victims=[],future={tick:impact}
+// Score each projected victim once, then look up only the destinations
+// returned by the referee. The bishop reflects at landing. A knight's
+// eight neighbours are independent of its L-shaped follow-up targets.
+function controlGrid(g,s,o,enemies,star,sign,advanced){
+  const knight=sign===KNIGHT,wind=TALENTS[sign].wind,impact=g.tick+wind
+  const duration=knight?HZ:power(sign,star.tier)*HZ
+  const effect=new Float64Array(COLS*ROWS),future={tick:impact}
+  const forks=knight&&advanced?new Uint16Array(effect.length):null
+  const cut=forks&&new Float64Array(effect.length)
   for(const u of enemies){
+    const {x,y}=impactCell(g,u,advanced?impact:g.tick)
+    // Disarm and follow-up use their own rules, even against a unit
+    // with no stun budget. A producer may initiate the fork as well.
+    if(forks&&!C[u.key].economy&&!immune(g,u)){
+      const strike=worth(g,s,o,u)*Math.min(1,(300+150*star.tier)/life(g,u))
+      for(let dx=-2;dx<=2;dx++){
+        const i=x+dx
+        if(!dx||i<0||i>=COLS)continue
+        const dy=3-Math.abs(dx)
+        for(let j=y-dy;j<=y+dy;j+=2*dy){
+          if(j<0||j>=ROWS)continue
+          const cell=j*COLS+i
+          forks[cell]++
+          cut[cell]=Math.max(cut[cell],strike)
+        }
+      }
+    }
     if(!canBind(g,u,impact)||u.asleep&&!u.waking)continue
-    // Predict the extra time gained after existing control expires. Query
-    // the promotion ledger on a copy, never on the real combatant.
     const ticks=hardTime(future,{...u},duration)
     const extra=ticks-Math.max(0,(u.stun||0)-impact)
     if(extra<=0)continue
-    const moving=u.side==='z'&&!(u.travel>g.tick||u.chew||u.hold>g.tick)
-    const dt=Math.min(wind,Math.max(0,impact-(u.stun||g.tick)))/HZ
-    const dx=moving?pace(g,u)*dt:0
-    const r=o.rows[u.y],d=C[u.key]
+    const r=o.rows[y],d=C[u.key]
     let weight=worth(g,s,o,u)
     if(s==='p'){
       if(r.open&&r.eta<ticks/HZ+6)weight+=62
       if(!r.open&&!r.fire&&!r.p.length)weight*=.46
     }else{
-      // A held wall is still a wall. A held gun or producer loses cycles.
       if(d.wall&&!d.line&&!d.producer)weight*=.09
       else if(d.line&&r.fire&&r.flag&&r.finish<ticks/HZ+3)weight+=64
       else if(d.producer&&!d.line)weight*=.68
     }
-    const score=weight*Math.min(1,extra/(10*HZ))
-    if(score>3)victims.push({u,x:clamp(Math.round(u.x-dx),0,COLS-1),score})
+    const threat=g[u.side].cast
+    if(threat?.uid===u.uid&&threat.end>impact&&threat.sign!==KING)weight+=103
+    if(knight){
+      // A short stun is most valuable immediately before contact or a cast.
+      const score=weight*(extra/HZ)*(u.uid===threat?.uid&&threat.end>impact ? .84 : .24)
+      for(let j=Math.max(0,y-1);j<=Math.min(ROWS-1,y+1);j++)
+        for(let i=Math.max(0,x-1);i<=Math.min(COLS-1,x+1);i++)
+          if(knightRing(i,j,x,y))effect[j*COLS+i]+=score
+    }else effect[y*COLS+x]+=weight*Math.min(1,extra/(10*HZ))
   }
-  if(!victims.length)return
-  const colors=[[],[]]
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const hits=[]
-    let solo=0
-    for(let j=0;j<victims.length;j++){
-      const {u,x:xx,score}=victims[j]
-      if(advanced?!inVerdict(x,y,xx,u.y):xx!==x||u.y!==y)continue
-      hits.push([j,score]);solo+=score
-    }
-    colors[(x+y)&1].push({x,y,hits,solo})
+  if(forks)for(let cell=0;cell<forks.length;cell++){
+    const n=forks[cell]
+    if(n)effect[cell]+=n*9+(n>=2?cut[cell]:0)
   }
-  const marks=Array(victims.length).fill(0)
-  let best=-1,cores=null
-  for(const a of colors[0]){
-    for(const [i,v] of a.hits)marks[i]=v
-    for(const b of colors[1]){
-      let net=a.solo
-      for(const [i,v] of b.hits)net+=Math.max(0,v-marks[i])
-      if(net>best){best=net;cores=[{x:a.x,y:a.y},{x:b.x,y:b.y}]}
-    }
-    for(const [i] of a.hits)marks[i]=0
+  return (u,x,y)=>{
+    if(knight)return effect[y*COLS+x]
+    let hit=0
+    for(const q of bishopRay(Math.round(u.x),u.y,x,y))hit+=effect[q.y*COLS+q.x]
+    return hit>0?hit*.93+21:0
   }
-  if(best>0)candidates(best*.93+21,{sign:BISHOP,cores})
 }
 function choices(g,s,o,b,submit){
   const team=g[s],star=starsFor(g,s),plant=s==='p',advanced=b.level>1
@@ -94,7 +107,7 @@ function choices(g,s,o,b,submit){
     const {uid,echo,at}=team.return,a=byId(g,uid),v=byId(g,echo)
     if(a&&v&&v.side===s&&v.echo&&v.expires>g.tick&&mobile(g,a,s,QUEEN)&&
       [a,v].every(q=>!(q.travel>g.tick||q.warpUntil>g.tick||q.air||q.burrow||q.jump||q.stone||q.slide||q.laneShift?.until>g.tick||
-        q.x<0||q.x>COLS-.5||sealed(g,s,Math.round(q.x),q.y)))){
+        q.x<0||q.x>COLS-.5))){
       const here=o.rows[a.y],there=o.rows[v.y]
       if(plant&&there.flag&&!here.flag&&fire(g,a)||!plant&&there.open&&!here.open&&v.x<4)
         submit(122,{kind:'skill',follow:'return',at})
@@ -102,14 +115,15 @@ function choices(g,s,o,b,submit){
   }
   for(const sign of star.face){
     if(!available(g,s,sign))continue
-    if(sign===BISHOP){
-      if(enemies.length)bishop(g,s,o,add,enemies,star,advanced)
-      continue
-    }
+    const control=(sign===BISHOP||sign===KNIGHT)&&enemies.length?
+      controlGrid(g,s,o,enemies,star,sign,advanced):null
     if(sign===PAWN){
       const promotion=promotionContext(g,s,o)
       for(const key of team.deck){
-        const expected=promotionValue(g,s,o,promotion,key)
+        // Only an exclusive choice trades away the other powers in this wave.
+        const dividend=!multiple&&b.level===3&&!b.plan?.train?
+          (s==='p'?recurring(g,s,o,promotion,key):veteran(g,o,promotion,key)):0
+        const expected=promotionValue(g,s,o,promotion,key)+dividend
         if(expected>0)add(expected,{sign,key})
       }
       continue
@@ -146,7 +160,7 @@ function choices(g,s,o,b,submit){
           if(plant?row.first<a.x+1.8:row.fire>0)net+=row.open?35:21
           const q=g[others(s)].cast
           if(q?.sign===ROOK&&q.y===a.y)net+=49
-          if(q?.sign===BISHOP&&q.cores.some(c=>inVerdict(c.x,c.y,Math.round(a.x),a.y)))
+          if(q&&incomingHold(g,q,a))
             net+=q.end<g.tick+TALENTS[KING].wind?93:-41
         }
         // Before the enemy plays the first area attack, preserve the option
@@ -162,42 +176,47 @@ function choices(g,s,o,b,submit){
              !plant&&r.open&&pace(g,u)>.36&&u.x>v.x+1.5)add(net+72,{sign,uid,partner:v.uid})
         }
       }else{
-        if(b.level===3&&d.economy){
-          // Existing farm pieces can still block. Do not assume a queen
-          // leaves an income-producing echo (the common rule expressly skips it).
+        if(d.economy||d.producer){
+          // Moving a producer never grants another income stream. Preserve
+          // a critical farm unless its destination actually covers something.
           for(const {x,y} of movesFor(g,s,u,sign)){
-            if(y===u.y)continue
-            const row=o.rows[y]
-            if(plant){
-              if(!row.open||!row.lead||r.open&&r.lead||row.eta<1||row.eta>11||
-                  row.lead.air||row.first<x+.54+pace(g,row.lead)*.9||row.lead.charge||row.trap)continue
-              add(162+Math.min(34,life(g,u)/15)-row.eta*5,{sign,uid,x,y})
-            }else if(row.flag&&row.fire>0&&row.finish<10&&row.finish>1&&
-              (!r.flag||r.finish>row.finish+8)&&!u.dukeGrave){
-              const delay=life(g,u)/row.fire
-              add((g.p.stat.broken>=2?204:83)+Math.min(57,delay*3)-row.finish*4,{sign,uid,x,y})
+            const hit=control?.(u,x,y)||0
+            let rescue=0
+            if(b.level>=3&&y!==u.y){
+              const row=o.rows[y]
+              if(plant){
+                if(row.open&&row.lead&&!(r.open&&r.lead)&&row.eta>=1&&row.eta<=11&&
+                    !row.lead.air&&row.first>=x+.54+pace(g,row.lead)*.9&&!row.lead.charge&&!row.trap)
+                  rescue=162+Math.min(34,life(g,u)/15)-row.eta*5
+              }else if(row.flag&&row.fire>0&&row.finish<10&&row.finish>1&&
+                (!r.flag||r.finish>row.finish+8)&&!u.dukeGrave){
+                const delay=life(g,u)/row.fire
+                rescue=(g.p.stat.broken>=2?204:83)+Math.min(57,delay*3)-row.finish*4
+              }
             }
+            if(hit||rescue)add(hit+rescue,{sign,uid,x,y})
           }
           continue
         }
-        if(d.economy||u.key==='barrier'||d.producer||d.wall&&!r.danger&&!plant)continue
+        if(u.key==='barrier'||d.wall&&!r.danger&&!plant)continue
         for(const {x,y} of movesFor(g,s,u,sign)){
           // A public aerial landing mark is already visible before the
           // flyer itself appears. Do not put the queen through that square.
           if(plant&&g.events.some(e=>{
             if(e.kind!=='mark'||e.key!=='flyer'||e.t+26<=g.tick)return false
             if(e.x===x&&e.y===y)return true
-            if(sign!==QUEEN)return false
+            if(sign===KNIGHT)return false
             const dx=x-u.x,dy=y-u.y,tx=e.x-u.x,ty=e.y-u.y
             return dx*ty===dy*tx&&dx*tx+dy*ty>0&&tx*tx+ty*ty<dx*dx+dy*dy
           }))continue
           const row=o.rows[y],echo=sign===QUEEN
+          const hit=control?.(u,x,y)||0
           let merit=0
           if(plant){
             const pass=b.level===3&&d.line&&row.flag&&x>=row.first+1.5&&
               !row.graves.length&&!row.mobs.some(v=>v.x>=x-.65)&&u.key!=='magic'&&
               (row.cart===1||g.p.stat.broken>=2&&row.eta>row.flag/Math.max(1,fire(g,u))+2)
-            if(x>=row.first-.35&&!pass)continue
+            if(x>=row.first-.35&&!pass&&!hit)continue
             if(d.line){
               merit=(row.flag?37:0)+clamp((r.load-row.load)/16,-27,35)+
                 (row.flag&&!r.flag?36:0)+Math.min(57,row.danger*13)-(r.open&&r.danger>1?68:0)
@@ -221,14 +240,7 @@ function choices(g,s,o,b,submit){
             if(vulnerable(u)&&r.cart===1&&row.cart===1&&gain<1.5)merit-=15
             if(b.level===3)merit+=leapSet(g,u,x,y)
           }else continue
-          if(!echo&&advanced){
-            let n=0,cut=0
-            for(const v of enemies)if(!C[v.key].economy&&Math.abs((Math.round(v.x)-x)*(v.y-y))===2){
-              n++;cut=Math.max(cut,worth(g,s,o,v)*Math.min(1,(300+150*star.tier)/life(g,v)))
-            }
-            merit+=n*9+(n>=2?cut:0)
-          }
-          add(merit,{sign,uid,x,y})
+          add(merit+hit,{sign,uid,x,y})
         }
       }
     }

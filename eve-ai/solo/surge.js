@@ -2,7 +2,7 @@ import {CARDS as C,BASE,ROWS,TICK_RATE as H,GOAL,SUDDEN} from '../shared/cards.j
 import {price,SUN_DISCOUNT} from '../shared/tarot.js'
 import {byId,attackable} from '../shared/field.js'
 import {doorway} from '../shared/mowers.js'
-import {available,starsFor,power,skillPrice,starGap,TALENTS,KNIGHT,QUEEN,KING,movesFor,canSwap} from '../shared/chess.js'
+import {available,starsFor,power,skillPrice,starGap,TALENTS,BISHOP,KNIGHT,QUEEN,KING,relocates,movesFor,canSwap} from '../shared/chess.js'
 import {runner} from './open-pressure.js'
 import {scout} from './scouting.js'
 import {clamp} from './random.js'
@@ -116,10 +116,10 @@ function advanceScore(g,o,cmd,star){
 function enterDoor(g,o,list){
   if(g.z.strike||!o.holes||g.z.cast||!list.length||g.p.stat.broken>=GOAL-1&&o.finish<7)return
   const star=starsFor(g,'z')
-  if(!available(g,'z',KNIGHT)&&!available(g,'z',QUEEN))return
+  if(!available(g,'z',KNIGHT)&&!available(g,'z',QUEEN)&&!available(g,'z',BISHOP))return
   for(const q of list){
     const {cmd}=q
-    if(cmd.kind!=='skill'||cmd.follow||cmd.sign!==KNIGHT&&cmd.sign!==QUEEN)continue
+    if(cmd.kind!=='skill'||cmd.follow||!relocates(cmd.sign))continue
     q.score+=stake*advanceScore(g,o,cmd,star)
   }
 }
@@ -170,7 +170,7 @@ function doubleLeap(g,o,b,list){
 }
 
 // A second move is a fresh referee action. Do not assume the projected
-// landing survived a block, seal, shove, enemy cast or new deal.
+// landing survived a block, shove, enemy cast or new deal.
 function continueLeap(g,o,b,list){
   const v=b.vault
   if(!v)return

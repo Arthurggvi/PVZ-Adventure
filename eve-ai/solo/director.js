@@ -1,6 +1,6 @@
 import {CARDS as C,others,START_FUNDS,TICK_RATE,SUDDEN} from '../shared/cards.js'
 import {price} from '../shared/tarot.js'
-import {ROOK,BISHOP,KING,PAWN,QUEEN,KNIGHT} from '../shared/chess.js'
+import {KING,PAWN,relocates} from '../shared/chess.js'
 import {tendency} from './adapt.js'
 import {forecast} from './finance.js'
 import {closing} from './race.js'
@@ -33,7 +33,7 @@ export function arrange(g,s,o,b,list,isReply=false){
     if(cmd.kind==='skill'){
       if(cmd.sign===PAWN&&o.threat<8&&plant)a.score-=78
       if(cmd.sign===KING&&(g[others(s)].cast||o.threat<8))a.score+=70
-      if(!plant&&r&&r.open&&[KNIGHT,QUEEN].includes(cmd.sign)&&cmd.x<=3)a.score+=109
+      if(!plant&&r&&r.open&&relocates(cmd.sign)&&cmd.x<=3)a.score+=109
       if(!plant&&cmd.sign===KING&&foe.ash>.58&&!g.p.cast&&!o.rows.some(r=>r.open&&r.eta<6))
         a.score-=90
       continue

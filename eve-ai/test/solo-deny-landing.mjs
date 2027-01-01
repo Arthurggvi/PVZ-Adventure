@@ -5,7 +5,7 @@ import {setupField} from '../shared/battle.js'
 import {summoned} from '../shared/field.js'
 import {initZombie} from '../shared/zombie-placement.js'
 import {TICK_RATE as H} from '../shared/cards.js'
-import {ROOK,KNIGHT,QUEEN,KING} from '../shared/chess.js'
+import {ROOK,KNIGHT,QUEEN,KING,BISHOP} from '../shared/chess.js'
 import {player,decision} from '../solo/player.js'
 import {inspect} from '../solo/board.js'
 import {perception} from '../solo/perception.js'
@@ -66,8 +66,8 @@ test('wait for a visible knight and the normal decision timer, then spend one fr
   assert(!g.z.strike)
 })
 
-test('a queen moving beyond the front still needs a free diagonal through the lawn',()=>{
-  const {g,block}=scene(QUEEN)
+for(const sign of [QUEEN,BISHOP])test('obstruct the diagonal beyond the front, sign '+sign,()=>{
+  const {g,block}=scene(sign)
   advance(g,1)
   const cmd=block()
   assert.deepEqual(cmd,{kind:'play',id:'sunshroom',x:5,y:2})
@@ -89,13 +89,13 @@ test('keep skills, follow-ups, paid moves, removals and an existing block',()=>{
   assert.equal(block(),null)
 })
 
-test('respect the hand, cooldown, public seal and end of the cast',()=>{
+test('respect the hand, cooldown, frozen lawn and end of the cast',()=>{
   const {g,block}=scene()
   advance(g,1)
   g.p.cd.sunshroom=g.tick+1
   assert.equal(block(),null)
   advance(g,1)
-  g.p.sealed={end:g.tick+1,cores:[{x:4,y:1}]}
+  g.zones.push({kind:'ice',x:4,y:1,end:g.tick+1})
   assert.equal(block(),null)
   advance(g,1)
   g.p.deck=['sun']

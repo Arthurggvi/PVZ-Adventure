@@ -20,7 +20,7 @@ function phase(g,s){
 const code=cmd=>cmd.kind==='skill'?'s'+cmd.sign:cmd.id
 const followWindow=100 // five seconds at the shared logic rate
 const gap=(g,h)=>h?.lastId&&g.tick>=h.when&&g.tick-h.when<=followWindow
-const file=cmd=>cmd.y??cmd.cores?.[0]?.y
+const file=cmd=>cmd.y
 function relative(h,y){
   return y==null||h?.y==null?'':y===h.y?'same':Math.abs(y-h.y)===1?'near':'far'
 }

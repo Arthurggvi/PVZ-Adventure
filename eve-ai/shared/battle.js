@@ -8,7 +8,7 @@ import { initTarot, front, price, strengthened, tarotPaid, tarotCommand, tarotTi
 import { promotedCooldown, tickPromotions } from './promotions.js'
 import { shellDeath } from './promotion-damage.js'
 import { OPENING_LANES } from './touch.js'
-import { cell, fieldStar, startCast, useStar, promotions, frozenCell, sealed } from './chess.js'
+import { cell, fieldStar, startCast, useStar, promotions, frozenCell } from './chess.js'
 import { age, emit, summoned, vanish, plantAt, graveAt } from './field.js'
 import { plantTurn, projectileTurn, spell, plantSpotError, plantPriceError, afterPlant } from './plants.js'
 import { zombieTurn, trick, zombieFieldTick } from './zombies.js'
@@ -54,7 +54,6 @@ export function priceError(g,side,key) {
 }
 export function spotError(g,side,key,x,y) {
   if(!cell(x,y)||CARDS[key]?.side!==side)return '请点棋盘内'
-  if(sealed(g,side,x,y))return '主教封锁中'
   if(g.units.length>116)return '场上已满'
   const match=side==='p'?plantSpotError(g,key,x,y):zombieSpotError(g,key,x,y)
   if(match===null)return ''

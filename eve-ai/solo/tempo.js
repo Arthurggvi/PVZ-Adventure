@@ -3,7 +3,7 @@
 // arrivals, not the match's hidden drop or crop clocks.
 import {CARDS as C,TICK_RATE as HZ} from '../shared/cards.js'
 import {front,price} from '../shared/tarot.js'
-import {available,KNIGHT,QUEEN} from '../shared/chess.js'
+import {available,KNIGHT,QUEEN,BISHOP} from '../shared/chess.js'
 import {funds} from './finance.js'
 import {sum} from './random.js'
 
@@ -49,7 +49,7 @@ export function counterPush(g,o,b,list){
   const quiet=(g.tick-q.last)/HZ,stuck=(g.tick-q.lastBreak)/HZ
   if(quiet<9&&stuck<37)return
   if(a.tarot==='sun'&&a.money<50||o.graves<3&&!o.holes&&stuck<40)return
-  const support=available(g,'z',KNIGHT)||available(g,'z',QUEEN)
+  const support=available(g,'z',KNIGHT)||available(g,'z',QUEEN)||available(g,'z',BISHOP)
   const horizon=Math.min(9,Math.max(0,o.finish-3))
   const budget=funds(g,'z',horizon)
   let best=null

@@ -78,8 +78,8 @@ function shortlist(list,n,stressed){
 function urgentWeight(o,s,c,g){
   const row=o.rows[c.y],p=s==='p'
   if(c.kind==='skill'){
-    if(c.sign===ROOK||c.sign===BISHOP||c.follow==='strike')return 48
     if(!p&&row?.open&&c.x<=3)return 130
+    if(c.sign===ROOK||c.sign===BISHOP||c.follow==='strike')return 48
     if(c.sign===PAWN)return -118
   }
   if(c.kind==='repair')return 250

@@ -1,9 +1,10 @@
-import {CARDS as C,BASE,START_FUNDS,GOAL,COLS,ROWS,TICK_RATE as HZ} from '../shared/cards.js'
-import {available,starsFor,power,TALENTS,ROOK,BISHOP,KNIGHT,KING,PAWN,relocates,canBind,inVerdict,mobile} from '../shared/chess.js'
+import {CARDS as C,BASE,START_FUNDS,GOAL,TICK_RATE as HZ} from '../shared/cards.js'
+import {available,starsFor,power,TALENTS,ROOK,BISHOP,KNIGHT,KING,PAWN,relocates,canBind,bishopHits,mobile,movesFor} from '../shared/chess.js'
 import {byId,attackable} from '../shared/field.js'
 import {fire,life,pace,bypass,crush,contactTrap} from './board.js'
 import {stock} from './features.js'
 import {sum} from './random.js'
+import {incomingHold,impactCell} from './interpose.js'
 
 const cycle=C[BASE.p].cd
 const wind=k=>TALENTS[k].wind
@@ -15,7 +16,7 @@ function waitForGuard(g,o,cast){
     g.p.stat.broken>=GOAL-1&&o.finish<cycle)return false
   if(g.z.tarot!=='star'||!cast&&g.tick-g.z.ability>4*HZ||starsFor(g,'p').next-g.tick<2*HZ)return false
   if(!o.plants.some(v=>!(v.travel>g.tick)&&mobile(g,v,'p',KING)))return false
-  return cast?cast.sign===BISHOP&&cast.end>=g.tick+wind(KING):available(g,'z',BISHOP)
+  return cast?cast.end>=g.tick+wind(KING)&&o.plants.some(v=>incomingHold(g,cast,v)):available(g,'z',BISHOP)
 }
 
 // The engine checks mobility again at release. A tie allows movement
@@ -23,7 +24,7 @@ function waitForGuard(g,o,cast){
 function screened(g,cast,c){
   if((c.sign!==ROOK&&!relocates(c.sign))||g.tick+wind(c.sign)<=cast.end)return false
   const u=byId(g,c.uid)
-  return u&&canBind(g,u,cast.end)&&cast.cores.some(v=>inVerdict(v.x,v.y,Math.round(u.x),u.y))
+  return u&&incomingHold(g,cast,u)
 }
 
 function priority(list,c,score){
@@ -53,27 +54,34 @@ function landing(g,o,list,c){
     const left=power(ROOK,tier)-life(g,u)-(c.sign===KNIGHT?power(KNIGHT,c.tier):0)
     let gun
     for(const v of front){
-      if(v.travel>g.tick||!mobile(g,v,'p',ROOK)||v.x>predicted(ROOK)+.34)continue
+      if(v.travel>g.tick||!mobile(g,v,'p',ROOK)||v.x>predicted(ROOK)+.34||incomingHold(g,c,v)&&c.end<g.tick+wind(ROOK))continue
       const cover=sum(r.z,w=>w!==u&&w.x>=v.x-.34&&w.x<=c.x?life(g,w):0)
       if(cover<=left&&(!gun||fire(g,v)<fire(g,gun)))gun=v
     }
     if(gun)return priority(list,{kind:'skill',sign:ROOK,wave,uid:gun.uid},score)
   }
   if(!speed||!available(g,'p',BISHOP)||!canBind(g,u,g.tick+wind(BISHOP)))return false
-  // Movement resolves first. Only one colour must track the landing.
-  // Among its diagonals retain as much of the other coverage as possible.
-  const x=Math.round(predicted(BISHOP)),y=c.y
-  const cores=list.find(a=>a.cmd.sign===BISHOP)?.cmd.cores.slice()||[{x:0,y:0},{x:1,y:0}]
-  const k=cores.findIndex(p=>((p.x+p.y+x+y)&1)===0)
-  if(!inVerdict(cores[k].x,cores[k].y,x,y)){
-    let best=-1
-    for(let j=0;j<ROWS;j++)for(const i of [x-Math.abs(y-j),x+Math.abs(y-j)]){
-      if(i<0||i>=COLS)continue
-      const value=sum(o.horde,v=>v!==u&&canBind(g,v)&&inVerdict(i,j,Math.round(v.x),v.y)?stock(g,v):0)
-      if(value>best){cores[k]={x:i,y:j};best=value}
+  // Intercept a committed landing from a legal diagonal. The public
+  // destination can differ from the target's position during the cast.
+  const at=g.tick+wind(BISHOP)
+  if(at<c.end)return false
+  const px=predicted(BISHOP),py=c.y
+  let best=-Infinity,order
+  for(const source of o.plants){
+    if(source.travel>g.tick||c.end<at&&incomingHold(g,c,source))continue
+    for(const {x,y} of movesFor(g,'p',source,BISHOP)){
+      const ray=(a,b)=>bishopHits(source.x,source.y,x,y,a,b)
+      if(!ray(px,py))continue
+      const bonus=sum(o.horde,v=>{
+        if(v===u||!canBind(g,v,at)||!attackable(g,v,'air'))return 0
+        const p=impactCell(g,v,at)
+        return ray(p.x,p.y)?stock(g,v):0
+      })
+      const bid=bonus-fire(g,source)*Number(o.rows[source.y].finish<cycle)
+      if(bid>best){best=bid;order={kind:'skill',sign:BISHOP,wave,uid:source.uid,x,y}}
     }
   }
-  return priority(list,{kind:'skill',sign:BISHOP,wave,cores},score)
+  return !!order&&priority(list,order,score)
 }
 
 // A cannon clears bodies, never the objective itself. Only change a
@@ -117,14 +125,14 @@ function strike(g,o,list){
 export function castPlan(g,o,list){
   if(g.p.cast||!g.p.strike&&g.p.ability>g.tick)return
   const c=g.z.cast,wait=waitForGuard(g,o,c)
-  if(wait||c?.sign===BISHOP)for(let j=list.length-1;j>=0;j--){
+  if(wait||c?.sign===BISHOP||c?.sign===KNIGHT)for(let j=list.length-1;j>=0;j--){
     const cmd=list[j].cmd
     if(cmd.kind!=='skill'||cmd.follow||cmd.sign===PAWN&&g.p.tarot==='star')continue
     if(wait||screened(g,c,cmd))list.splice(j,1)
   }
   let changed
   if(g.p.strike)changed=strike(g,o,list)
-  else if(c&&relocates(c.sign))changed=landing(g,o,list,c)
+  else if(!wait&&c&&relocates(c.sign))changed=landing(g,o,list,c)
   else changed=finish(g,o,list)
   if(changed)list.sort((a,b)=>b.score-a.score)
 }

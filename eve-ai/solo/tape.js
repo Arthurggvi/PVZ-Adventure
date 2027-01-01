@@ -8,7 +8,7 @@ import {AI_VERSION} from './version.js'
 export const maxTicks=30000,maxActions=1300
 const actions=['tarot','ban','pick','play','dig','capital','repair','skill','strike','return']
 export function pack(t,cmd){
-  const {kind,id,x,y,uid,at,wave,sign,partner,key,cores,tx,ty}=cmd
+  const {kind,id,x,y,uid,at,wave,sign,partner,key,tx,ty}=cmd
   const k=actions.indexOf(cmd.follow||kind)
   switch(k){
     case 0:case 1:case 2:return [t,k,id]
@@ -16,9 +16,8 @@ export function pack(t,cmd){
     case 4:return [t,k,x,y]
     case 5:case 6:return [t,k,y]
     case 7:
-      if(sign===BISHOP)return [t,k,wave,sign,cores[0].x,cores[0].y,cores[1].x,cores[1].y]
       if(sign===PAWN)return [t,k,wave,sign,key]
-      if(sign===KNIGHT||sign===QUEEN)return [t,k,wave,sign,uid,x,y]
+      if(sign===BISHOP||sign===KNIGHT||sign===QUEEN)return [t,k,wave,sign,uid,x,y]
       if(sign===KING)return [t,k,wave,sign,uid,partner??uid]
       return [t,k,wave,sign,uid]
     case 8:return [t,k,at,uid]
@@ -38,7 +37,7 @@ export function unpackRoom(row,g){
 export function unpack(row){return decode(row,maxTicks)}
 function decode(row,limit){
   if(!Array.isArray(row)||row.length>8||row.length<3)return
-  const [t,k,a,b,c,d,e,f]=row
+  const [t,k,a,b,c,d,e]=row
   if(!within(t,limit)||!within(k,9))return
   const kind=actions[k]
   if(k===0?TAROTS.includes(a):k===1||k===2?card(a):false)return {kind,id:a}
@@ -50,12 +49,11 @@ function decode(row,limit){
   if((k===5||k===6)&&cell(0,a))return {kind,y:a}
   if(k===7&&within(a,Math.ceil(maxTicks/200))&&within(b,5)){
     const skill={kind,wave:a,sign:b}
-    if(b===BISHOP&&cell(c,d)&&cell(e,f))return {...skill,cores:[{x:c,y:d},{x:e,y:f}]}
     if(b===PAWN&&card(c))return {...skill,key:c}
     if(!within(c,100000))return
     if(b===ROOK)return {...skill,uid:c}
     if(b===KING&&within(d,100000))return {...skill,uid:c,partner:d}
-    if((b===KNIGHT||b===QUEEN)&&cell(d,e))return {...skill,uid:c,x:d,y:e}
+    if((b===BISHOP||b===KNIGHT||b===QUEEN)&&row.length===7&&cell(d,e))return {...skill,uid:c,x:d,y:e}
   }
   if(k===8&&within(a,t)&&within(b,100000))return {kind:'skill',follow:'strike',at:a,uid:b}
   if(k===9&&within(a,t))return {kind:'skill',follow:'return',at:a}

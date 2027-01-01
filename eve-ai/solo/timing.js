@@ -1,5 +1,5 @@
 import {CARDS as C,others,TICK_RATE as HZ} from '../shared/cards.js'
-import {movesFor,relocates,TALENTS,available,mobile,canSwap,skillArea,starsFor,ROOK,BISHOP,KING,KNIGHT,QUEEN} from '../shared/chess.js'
+import {movesFor,relocates,TALENTS,available,mobile,canSwap,skillArea,starsFor,skillPrice,canBind,bishopHits,knightRing,ROOK,BISHOP,KING,KNIGHT,QUEEN} from '../shared/chess.js'
 import {byId,attackable} from '../shared/field.js'
 import {act,advance} from '../shared/match.js'
 import {priceError} from '../shared/battle.js'
@@ -9,7 +9,7 @@ import {coversLane,laneGap} from '../shared/lanes.js'
 import {front,price} from '../shared/tarot.js'
 import {samplePosition} from './perception.js'
 import {stock} from './features.js'
-import {canScreen,screens} from './interpose.js'
+import {canScreen,screens,impactCell,castHits} from './interpose.js'
 import {pace,life} from './board.js'
 import {sum,clamp} from './random.js'
 
@@ -20,7 +20,7 @@ const charges=new Set(['box','squashAim','squashHit'])
 // skill or card and is subject to its own windup, stun and landing-space checks.
 export function alarm(g,s){
   const t=g.tick,cast=g[others(s)].cast
-  if(cast&&(cast.sign===ROOK||cast.sign===BISHOP)&&cast.end>t)return cast.end
+  if(cast&&(cast.sign===ROOK||cast.sign===BISHOP||cast.sign===KNIGHT)&&cast.end>t)return cast.end
   if(s==='z')for(const a of g.units){
     if(a.side==='p'&&a.hp>0&&!a.asleep&&bombs.has(a.key)&&a.cd>t&&a.cd-t<=20)return a.cd
   }
@@ -38,7 +38,7 @@ export function alarm(g,s){
 // one tick after the restraint. A tie resolves in the opposite order.
 export function afterVerdict(g,side,end){
   const c=g[others(side)].cast
-  return c?.sign===BISHOP&&c.end===end&&end>g.tick&&end-g.tick<TALENTS[KING].wind&&available(g,side,KING)
+  return (c?.sign===BISHOP||c?.sign===KNIGHT)&&c.end===end&&end>g.tick&&end-g.tick<TALENTS[KING].wind&&available(g,side,KING)
 }
 // The rook and pepper are row-local. During a mass summon project only
 // that row, adjacent splash, cross-lane machines, and active aura sources.
@@ -84,14 +84,27 @@ export function counter(g,b,end){
       for(const v of pieces)if(!harm(v)&&canSwap(g,side,a,v))submit(KING,a,{partner:v.uid})
     }
   }
-  if(dt>=18&&g===wide){
-    for(const sign of [KNIGHT,QUEEN])if(available(g,side,sign)){
-      for(const u of targets)for(const {x,y} of movesFor(g,side,u,sign))submit(sign,u,{x,y})
-    }
-    if(side==='p'&&available(g,side,BISHOP)){
-      for(const u of g.units)if(u.side==='z'&&u.bomb){
-        const x=clamp(Math.round(u.x),0,8),y=u.y
-        cmds.push({kind:'skill',wave,sign:BISHOP,cores:[{x,y},{x:x===8?7:x+1,y}]})
+  if(g===wide){
+    // Evacuate the threatened unit, or interrupt the attacker from
+    // another file. A bishop must have its own live, unobstructed path.
+    const cast=wide[others(side)].cast
+    const source=cast?.end===end&&byId(g,cast.uid)
+    for(const sign of [KNIGHT,QUEEN,BISHOP]){
+      const wind=TALENTS[sign].wind
+      if(wind>dt||!available(g,side,sign))continue
+      const movers=sign===QUEEN?targets:pieces
+      const threats=sign===QUEEN?[]:g.units.filter(v=>
+        v.side!==side&&(v.bomb||v===source&&wind<dt)&&canBind(g,v,g.tick+wind)&&attackable(g,v,'air')
+      ).map(v=>impactCell(g,v,g.tick+wind))
+      for(const u of movers){
+        const escape=targets.includes(u)
+        if(!escape&&!threats.length)continue
+        for(const {x,y} of movesFor(g,side,u,sign)){
+          const interrupt=threats.some(v=>sign===KNIGHT?knightRing(x,y,v.x,v.y):
+            bishopHits(u.x,u.y,x,y,v.x,v.y))
+          if(!interrupt&&(!escape||castHits(cast,x,y)))continue
+          submit(sign,u,{x,y})
+        }
       }
     }
   }
@@ -119,7 +132,7 @@ export function counter(g,b,end){
       if(c.follow)return 200
       if(c.kind==='play')return C[c.id].wall?141:63
       const u=byId(g,c.uid)
-      if(c.sign===BISHOP||c.sign===ROOK)return 78
+      if(c.sign===ROOK)return 78
       if(!u)return 0
       if(c.sign!==KING||c.partner)return stock(g,u)
       return sum(targets,v=>skillArea(KING,u.x,u.y,v.x,v.y)?stock(g,v):0)
@@ -135,7 +148,7 @@ export function counter(g,b,end){
     b.visits++
     // A defender that survives has value after the hit. Charge the rest
     // against the same safety score as a free chess response.
-    const paid=cmd.kind==='play'?price(g,side,cmd.id):0
+    const paid=cmd.kind==='play'?price(g,side,cmd.id):cmd.follow?0:skillPrice(g[side])
     const gain=safety(q)-floor-paid*(cmd.kind==='play'&&C[cmd.id].wall ? .49 : .8)
     if(gain>best){best=gain;saved=cmd}
   }
@@ -257,7 +270,7 @@ function approach(g,o,list){
 export function combo(g,b,o,list){
   if(b.side!=='z')return
   approach(g,o,list)
-  const moves=list.filter(({cmd:c})=>c.kind==='skill'&&(c.sign===KNIGHT||c.sign===QUEEN)&&c.uid&&
+  const moves=list.filter(({cmd:c})=>c.kind==='skill'&&(relocates(c.sign))&&c.uid&&
     ['explorer','jack','parcel'].includes(byId(g,c.uid)?.key)&&leapSet(g,byId(g,c.uid),c.x,c.y)>0).slice(0,g.units.length>22?1:4)
   if(!moves.length)return
   const root=samplePosition(g,'z',313+g.tick),baseline=JSON.parse(root)
@@ -278,8 +291,8 @@ export function combo(g,b,o,list){
   }
 }
 
-// The engine checks paths twice. A currently clear square (or queen's
-// intermediate square) might be occupied when the piece actually arrives.
+// The engine checks paths twice. An intermediate or landing square
+// might be occupied when a piece actually arrives.
 // Compare on an isolated clock; a denial cannot silently consume the wave.
 export function landing(g,b,actions,selected){
   const mobile=c=>c?.kind==='skill'&&!c.follow&&relocates(c.sign)

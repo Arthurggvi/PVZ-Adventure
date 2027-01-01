@@ -2,18 +2,18 @@ import {CARDS} from '../shared/cards.js'
 import {priceError} from '../shared/battle.js'
 import {price} from '../shared/tarot.js'
 import {byId} from '../shared/field.js'
-import {relocates, QUEEN} from '../shared/chess.js'
+import {relocates, KNIGHT} from '../shared/chess.js'
 import {spotError} from './placement.js'
 import {critical} from './rollout.js'
 
 // A relocation is validated again on arrival. Use a spare free plant on
-// the announced square, or on an intervening square for a queen.
+// the announced square, or on an intervening square for a queen or bishop.
 export function denyLanding(g,b,o,planned){
   const c=g.z.cast
   if(!c||!relocates(c.sign)||c.start>=g.tick||c.end<=g.tick||b.screenedMove===c.end||
      planned&&planned.kind!=='play')return planned
   const dx=c.x-Math.round(c.ax),dy=c.y-c.ay
-  const steps=c.sign===QUEEN?Math.max(Math.abs(dx),Math.abs(dy)):1
+  const steps=c.sign===KNIGHT?1:Math.max(Math.abs(dx),Math.abs(dy))
   for(let j=0;j<steps;j++){
     const x=c.x-j*Math.sign(dx),y=c.y-j*Math.sign(dy)
     if(planned&&planned.x===x&&planned.y===y){

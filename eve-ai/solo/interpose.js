@@ -1,11 +1,36 @@
 // A cast is public during its wind-up. Compare a paid screen with a ward or
 // evacuation, including cases in which our own piece is already committed.
 import {CARDS as C,TICK_RATE as HZ,COLS,others} from '../shared/cards.js'
-import {available,starsFor,skillArea,power,inVerdict,TALENTS,ROOK,BISHOP,KING} from '../shared/chess.js'
+import {available,starsFor,skillArea,power,bishopHits,knightRing,canBind,relocates,TALENTS,ROOK,BISHOP,KNIGHT,KING} from '../shared/chess.js'
 import {price} from '../shared/tarot.js'
 import {priceError} from '../shared/battle.js'
 import {spotError} from './placement.js'
 import {stock} from './features.js'
+
+import {pace} from './board.js'
+
+// Project visible motion only. A committed relocation lands before the
+// next judgement if its wind-up is shorter. Recheck in the real simulator.
+export function impactCell(g,u,at){
+  const c=g[u.side].cast
+  const moved=c?.uid===u.uid&&relocates(c.sign)&&c.end<=at
+  const x=moved?c.x:u.x,y=moved?c.y:u.y
+  const start=Math.max(g.tick,u.stun||0,u.travel||0,u.hold||0,moved?c.end:0)
+  const dt=u.side==='z'&&!u.chew?Math.max(0,at-start)/HZ:0
+  const px=x-(dt?pace(g,u)*dt:0)
+  return {x:Math.max(0,Math.min(COLS-1,Math.round(px))),y}
+}
+export function castHits(c,px,py){
+  if(!c)return false
+  const x=Math.max(0,Math.min(COLS-1,Math.round(px)))
+  return c.sign===KNIGHT?knightRing(c.x,c.y,x,py):
+    c.sign===BISHOP&&bishopHits(Math.round(c.ax),c.ay,c.x,c.y,x,py)
+}
+export function incomingHold(g,c,u){
+  if(!c||c.end<=g.tick||!canBind(g,u,c.end))return false
+  const p=impactCell(g,u,c.end)
+  return castHits(c,p.x,p.y)
+}
 
 // Ordinary damage shields do not block pure crowd control. Only a
 // promoted, immune Pumpkin can pre-empt the bishop's restraint.
@@ -17,12 +42,12 @@ export function cleanseWindow(g,s,o,list){
   if(!list.length||!available(g,s,KING))return
   const mine=s==='p'?o.plants:o.horde,foe=others(s),other=g[foe],t=g.tick
   const cast=other.cast,wind=TALENTS[KING].wind
-  const incoming=cast?.sign===BISHOP&&cast.end>t
+  const incoming=(cast?.sign===BISHOP||cast?.sign===KNIGHT)&&cast.end>t
   const fresh=other.tarot==='star'&&available(g,foe,BISHOP)&&t-other.ability<4*HZ
   const remedy=other.holdMarks?.end>t
   if(!incoming&&!fresh&&!remedy)return
   const danger=s==='p'?o.threat<6:g.p.stat.broken>=2&&o.finish<6
-  const hit=incoming?mine.filter(u=>cast.cores.some(c=>inVerdict(c.x,c.y,Math.round(u.x),u.y))):[]
+  const hit=incoming?mine.filter(u=>incomingHold(g,cast,u)):[]
   const bound=remedy?mine.filter(u=>u.stun>t+wind+8):[]
   for(const a of list){
     const c=a.cmd
@@ -34,7 +59,7 @@ export function cleanseWindow(g,s,o,list){
     for(const v of bound)if(range(v))value+=stock(g,v)*Math.min(1,(v.stun-t-wind)/(6*HZ))
     if(incoming&&cast.end<t+wind)for(const v of hit)if(range(v))value+=stock(g,v)
     if(value>0)a.score+=Math.min(414,1.8*value)
-    else if(!danger&&(fresh||incoming&&cast.end>=t+wind)&&!bound.length)a.score=0
+    else if(!danger&&(fresh||hit.length&&cast.end>=t+wind)&&!bound.length)a.score=0
   }
 }
 const clampWard=(hp,tier)=>Math.min(1,power(KING,tier)/Math.max(hp,1))
@@ -108,7 +133,7 @@ export function preserve(g,o,list,sheet){
     // A blanket "hold all 100+ plays" before the deal lost the first burst.
     if(!danger||!cost||d.wall||!d.line&&!d.producer)continue
     const cast=g.z.cast
-    if(cast.sign===BISHOP&&cast.cores.some(v=>inVerdict(v.x,v.y,c.x,c.y)))a.score=0
+    if(cast.sign===BISHOP&&castHits(cast,c.x,c.y))a.score=0
     if(cast.sign===ROOK&&cast.y===c.y&&cast.x>=c.x-.34){
       let damage=power(ROOK,cast.tier)
       for(const v of r.p)if(v.x>c.x&&v.x<=cast.x+.34)

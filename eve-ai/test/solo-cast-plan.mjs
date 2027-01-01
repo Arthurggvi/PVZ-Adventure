@@ -4,7 +4,7 @@ import {createMatch,act,advance} from '../shared/match.js'
 import {setupField} from '../shared/battle.js'
 import {byId,summoned} from '../shared/field.js'
 import {initZombie} from '../shared/zombie-placement.js'
-import {TALENTS,ROOK,BISHOP,KNIGHT,QUEEN,KING,PAWN,inVerdict} from '../shared/chess.js'
+import {TALENTS,ROOK,BISHOP,KNIGHT,QUEEN,KING,PAWN,bishopHits} from '../shared/chess.js'
 import {TICK_RATE as H} from '../shared/cards.js'
 import {decision,player} from '../solo/player.js'
 import {inspect} from '../solo/board.js'
@@ -32,8 +32,8 @@ test('use an unmarked launcher for a cannon that clears the grave',()=>{
  // finishing window on an already damaged late-game flag.
  g.targets[1]=200
  const gun=p('repeat',0,1),helper=p('sun',1,1),stone=z('grave',6,1)
- const cores=[{x:0,y:1},{x:5,y:3}]
- go('z',skill(BISHOP,{cores}))
+ const caster=z('basic',6,1)
+ go('z',skill(BISHOP,{uid:caster.uid,x:3,y:4}))
  advance(g)
  const bad=structuredClone(g)
  const list=[{score:300,cmd:skill(ROOK,{uid:gun.uid})},{score:160,cmd:skill(ROOK,{uid:helper.uid})}]
@@ -53,12 +53,12 @@ for(const sign of [ROOK,BISHOP])test('guard the declared knight landing with '+T
  const {g,p,z,b,go}=zone([sign,QUEEN,PAWN],true)
  g.carts[1]=0
  const u=z('explorer',3.8,2)
- if(sign===ROOK)p('sun',0,1)
+ const guard=p('sun',0,1)
  go('z',skill(KNIGHT,{uid:u.uid,x:2,y:1}))
  const bad=structuredClone(g)
  const q=decision(g,b)
  assert.equal(q?.sign,sign)
- if(sign===BISHOP)assert(q.cores.some(k=>inVerdict(k.x,k.y,2,1)))
+ if(sign===BISHOP)assert(bishopHits(guard.x,guard.y,q.x,q.y,2,1))
  go('p',q)
  advance(g,16*H);advance(bad,16*H)
  assert.equal(bad.winner,'z')
@@ -68,11 +68,11 @@ for(const sign of [ROOK,BISHOP])test('guard the declared knight landing with '+T
 
 test('keep the king until the tick after a hostile multi-cast restraint',()=>{
  const {g,p,z,b,go}=zone([BISHOP,KNIGHT,KING],true)
- const a=p('melon',2,1),v=p('three',2,2)
- p('sun',2,3);z('basic',5,3);z('basic',6,4);z('basic',4,2)
+ const a=p('melon',2,1),v=p('three',3,2),pivot=p('sun',2,2)
+ const caster=z('basic',6,1)
  const first=decision(g,b)
  assert.equal(first,null)
- go('z',skill(BISHOP,{cores:[{x:2,y:1},{x:2,y:2}]}))
+ go('z',skill(BISHOP,{uid:caster.uid,x:4,y:3}))
  advance(g)
  for(let i=1;i<15;i++){
    const q=decision(g,b)
@@ -83,7 +83,7 @@ test('keep the king until the tick after a hostile multi-cast restraint',()=>{
  assert.equal(q?.sign,KING)
  go('p',q)
  advance(g,3)
- assert(a.stun>g.tick&&v.stun>g.tick)
+ assert(a.stun>g.tick&&v.stun>g.tick&&!(pivot.stun>g.tick))
  advance(g)
  assert(!a.stun&&!v.stun)
 })
@@ -151,9 +151,9 @@ test('clear a grave being moved onto the winning file',()=>{
 
 // Movement resolves before a tied verdict. Keep a successful escape.
 test('keep a tied knight escape',()=>{
- const {g,p,go}=zone([ROOK,KNIGHT,PAWN],true)
+ const {g,p,z,go}=zone([ROOK,KNIGHT,PAWN],true)
  const unit=p('corn',0,1)
- go('z',skill(BISHOP,{cores:[{x:0,y:1},{x:6,y:2}]}))
+ go('z',skill(BISHOP,{uid:z('basic',6,1).uid,x:3,y:4}))
  const escape=skill(KNIGHT,{uid:unit.uid,x:2,y:2})
  const list=[{score:90,cmd:escape}]
  castPlan(g,inspect(g),list)
@@ -170,7 +170,7 @@ test('use only the public position and preserve ordinary card bids',()=>{
  const {g,p,z,go}=zone([ROOK,QUEEN,PAWN],true)
  const source=p('sun',0,1)
  z('grave',7,1)
- go('z',skill(BISHOP,{cores:[{x:0,y:1},{x:6,y:2}]}))
+ go('z',skill(BISHOP,{uid:z('basic',6,1).uid,x:3,y:4}))
  const play={score:50,cmd:{kind:'play',id:'sun',x:1,y:2}}
  g.p.money=100
  g.p.deck.push('sun')
@@ -197,26 +197,26 @@ test('use only the public position and preserve ordinary card bids',()=>{
 test('reply now when the door cannot wait',()=>{
  const {g,p,z}=zone([BISHOP,KNIGHT,KING],true)
  g.carts[2]=0
- p('sun',0,0)
+ const caster=p('sun',3,3)
  z('sledmate',.65,2)
- const cmd=skill(BISHOP,{cores:[{x:1,y:2},{x:6,y:2}]})
+ const cmd=skill(BISHOP,{uid:caster.uid,x:2,y:2})
  const list=[{score:130,cmd}]
  castPlan(g,inspect(g),list)
  assert.deepEqual(list,[{score:130,cmd}])
 })
 
-test('keep the unneeded colour when correcting a bishop for a landing',()=>{
- const {g,z,go}=zone([BISHOP,QUEEN,PAWN],true)
+test('reroute the bishop to bind a declared landing',()=>{
+ const {g,z,p,go}=zone([BISHOP,QUEEN,PAWN],true)
  g.carts[1]=0
  const u=z('explorer',3.8,2)
+ const source=p('sun',0,1)
  go('z',skill(KNIGHT,{uid:u.uid,x:2,y:1}))
- const even={x:0,y:0},odd={x:1,y:4}
- const list=[{score:100,cmd:skill(BISHOP,{cores:[even,odd]})}]
+ const list=[{score:100,cmd:skill(BISHOP,{uid:source.uid,x:2,y:3})}]
  castPlan(g,inspect(g),list)
- const [kept,aim]=list[0].cmd.cores
- assert.deepEqual(kept,even)
- assert(inVerdict(aim.x,aim.y,2,1))
- go('p',list[0].cmd)
+ const c=list[0].cmd
+ assert.equal(c.uid,source.uid)
+ assert(bishopHits(source.x,source.y,c.x,c.y,2,1))
+ go('p',c)
  advance(g,TALENTS[BISHOP].wind)
  assert(u.stun>g.tick)
 })
@@ -234,9 +234,9 @@ test('require enough cannon damage for a declared landing',()=>{
 
 test('release the guard once the opposing restraint has been spent',()=>{
  const {g,p,z}=zone([BISHOP,KNIGHT,KING],true)
- p('repeat',0,1)
+ const caster=p('repeat',0,1)
  z('basic',5,2)
- const cmd=skill(BISHOP,{cores:[{x:5,y:2},{x:2,y:2}]})
+ const cmd=skill(BISHOP,{uid:caster.uid,x:2,y:3})
  g.z.usedSigns=1<<BISHOP
  const list=[{score:140,cmd}]
  castPlan(g,inspect(g),list)

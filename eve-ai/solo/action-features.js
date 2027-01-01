@@ -1,6 +1,6 @@
 // Inputs for the pairwise move ranker. Use price(), not the catalogue price,
 // and the public approximation of pressure, not the next private event.
-import {skillArea,KING,PAWN,KNIGHT,ROOK,BISHOP,QUEEN} from '../shared/chess.js'
+import {skillArea,skillPrice,bishopHits,knightRing,canBind,TALENTS,KING,PAWN,KNIGHT,ROOK,BISHOP,QUEEN} from '../shared/chess.js'
 const norm=x=>Math.max(0,Math.min(1,x))
 export const axes=[
  'wait','skill','weapon','block','burst','farm','cost','left','recharge','body','affordableReply',
@@ -14,7 +14,7 @@ export function describe(e,g,s,o,c){
  const p=s==='p',a=g[s],foe=g[e.others(s)],d=e.CARDS[c?.id]
  const ability=c?.kind==='skill',u=ability&&c.uid?g.units.find(v=>v.uid===c.uid):null
  const r=o.rows[c?.y??u?.y]
- const price=d?e.price(g,s,c.id):0
+ const price=d?e.price(g,s,c.id):ability&&!c.follow?skillPrice(a):0
  const danger=norm(1-(p?o.threat:o.finish)/20),win=norm(1-(p?o.finish:o.threat)/20)
  const ready=d?norm((foe.money+25)/(d.cost+50)):0
  const early=norm(1-o.age/60)
@@ -42,6 +42,19 @@ export function describe(e,g,s,o,c){
    count++;pressure+=exposed
    wounds+=exposed*norm(1-v.hp/Math.max(1,e.CARDS[v.key].hp))
    critical+=norm(1-(p?q.eta:q.finish)/12)
+ }
+ // Keep the learned feature width. Area control values the opposing
+ // units in the actual footprint, measured from this specific caster.
+ if(u&&(skill(BISHOP)||skill(KNIGHT))){
+   const at=g.tick+TALENTS[c.sign].wind
+   for(const v of g.units){
+     if(v.hp<=0||v.born>at||v.side===s||!canBind(g,v,at))continue
+     if(!(c.sign===BISHOP?bishopHits(u.x,u.y,c.x,c.y,v.x,v.y):knightRing(c.x,c.y,v.x,v.y)))continue
+     const q=o.rows[v.y],exposed=norm(p?q.danger:q.fire/25)
+     count++;pressure+=exposed
+     wounds+=exposed*norm(1-v.hp/Math.max(1,e.CARDS[v.key].hp))
+     critical+=norm(1-(p?q.eta:q.finish)/12)
+   }
  }
  const active=u?norm(1-u.hp/Math.max(1,e.CARDS[u.key].hp)):0
  return [Number(!c),Number(!!ability),attack,hold,burst,Number(!!d?.producer||!!d?.economy),

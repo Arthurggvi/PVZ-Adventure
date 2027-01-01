@@ -10,6 +10,7 @@ import {promotedAwake} from '../shared/promotions.js'
 import {fire,life,pace,crush,leaps,intercept} from './board.js'
 import {forecast} from './finance.js'
 import {clamp} from './random.js'
+import {incomingHold} from './interpose.js'
 
 const sweep=new Set(['freeze','thyme','seeker','blover'])
 const clear=new Set(['pepper','cherry','bite','squash','doom','hypno'])
@@ -39,9 +40,15 @@ function skillImpact(g,s,c,r,deadline){
   const k=c.sign
   if(c.follow==='strike')return byId(g,c.uid)?.y===r.y
   if(c.follow||k===PAWN||TALENTS[k].wind>Math.max(2,HZ*deadline))return false
-  if(k===BISHOP)return c.cores.some(v=>Math.abs(v.y-r.y)<=1)
+  if(k===BISHOP||k===KNIGHT){
+    const a=byId(g,c.uid)
+    if(!a)return false
+    if(s==='z'&&c.y===r.y&&r.open||s==='p'&&c.y===r.y&&r.flag&&C[a.key].line)return true
+    const cast={...c,ax:a.x,ay:a.y,end:g.tick+TALENTS[k].wind}
+    return (s==='p'?r.mobs:r.guns).some(v=>incomingHold(g,cast,v))
+  }
   if(k===ROOK||k===KING)return byId(g,c.uid)?.y===r.y
-  return (k===QUEEN||k===KNIGHT)&&c.y===r.y
+  return k===QUEEN&&c.y===r.y
 }
 // Rank direct answers before material. At high pressure, the width limit
 // applies after this pass, not before. A cheap block can outrank a big clear.

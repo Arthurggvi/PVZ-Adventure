@@ -22,7 +22,8 @@ function attack(from,target,key,block){
   g.z.ability=g.p.ability=g.tick
   g.z.tarot='star'
   if(!g.z.deck.includes(key))g.z.deck[g.z.deck.length-1]=key
-  g.z.stars={face:[ROOK,KNIGHT,PAWN,BISHOP,QUEEN],wave:1,tier:3,at:g.tick,next:g.tick+22.5*H}
+  // Omit the bishop here: it can complete this diagonal in a single move.
+  g.z.stars={face:[ROOK,KNIGHT,PAWN,KING,QUEEN],wave:1,tier:3,at:g.tick,next:g.tick+22.5*H}
   g.carts[target]=0
   g.z.stat.broken=1
   const runner=summoned(g,key,6,from)

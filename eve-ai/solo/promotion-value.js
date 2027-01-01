@@ -1,7 +1,9 @@
 // Evaluate the next rank, not an archetype's permanent priority.
 // One table contains controlled lane deltas. Economy, deployment windows,
 // awakenings and off-file support are evaluated from the public position.
-import {CARDS as C,BASE,START_FUNDS,TICK_RATE as HZ,ROWS,others} from '../shared/cards.js'
+import {STAR_INTERVAL} from '../shared/chess.js'
+import {guards} from '../shared/pace.js'
+import {CARDS as C,BASE,SUDDEN,START_FUNDS,TICK_RATE as HZ,ROWS,others} from '../shared/cards.js'
 import {units,seconds} from '../shared/promotion-book.js'
 import {stat,promotedAwake} from '../shared/promotions.js'
 import {cooldown as recharge} from '../shared/battle.js'
@@ -66,6 +68,40 @@ export function promotionContext(g,s,o){
   const gross=Math.max(0,(funds(g,s,normal).mean-team.money)/normal)
   const window=clamp(normal*2+Math.min(30,danger*.5),C[BASE[s]].cd,normal*3.5)
   return {p,team,opponents,production,openings,risk,danger,gross,window,rate}
+}
+// Value only future deployments. Levelling a farm never changes another
+// farm already on the board. The first rank saves money at placement;
+// a production bonus must survive long enough to be collected. Discount
+// distant deployments, and stop adding new ones at overtime.
+export function recurring(g,s,o,ctx,key){
+  if(s!=='p'||key!==BASE.p||g.sudden)return 0
+  const {team,rate}=ctx,lv=team.levels[key]||0
+  if(lv>=2||!g.guard)return 0
+  const cd=Math.max(1,C[key].cd)
+  const wait=Math.max(seconds[lv],((team.cd[key]||0)-g.tick)/HZ)
+  const left=(g.start+SUDDEN-g.tick)/HZ-wait
+  const horizon=STAR_INTERVAL/HZ
+  if(left<=0||o.finish<4&&g.p.stat.broken>=2)return 0
+  const safe=guards(g,s)>0?1:sat((ctx.danger-wait)/horizon)
+  const uses=team.stat.byCard[key]||0
+  const flow=sat((uses+1)/(1+o.age/cd))
+  const need=sat((ROWS*2-ctx.production)/ROWS)
+  const repeat=flow*(.65+.35*need)
+  // Integrate a diminishing return over the remaining deployments.
+  // Ignore crops that would land after the first attacker arrives.
+  const span=4*horizon,casts=repeat*span*(-Math.expm1(-left/span))/cd
+  const base=C[key].cost,step=purchase(g,s,key,lv+1)
+  const current=Math.max(0,price(g,s,key)-step.fee)
+  let gain=current
+  if(lv){
+    const cycle=mean(CROP_NEXT)/rate,first=mean(CROP_FIRST)/rate
+    const turns=o.rows.reduce((total,r)=>{
+      const time=Math.min(r.eta,left*.5+cd)
+      return total+sat(time/first)+sat((time-first)/cycle)
+    },0)/ROWS
+    gain+=base/2*statistic(key,lv,'sun_value')*turns
+  }
+  return safe*casts*gain
 }
 export function promotionValue(g,s,o,ctx,key){
   const {p,team,opponents,production,openings,risk,danger,gross,window,rate}=ctx

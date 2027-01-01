@@ -317,11 +317,11 @@ console.log('PASS five-sign Star: final King on an independent wave counters pep
   assert(!byId(none,farm.uid)&&!byId(none,gun.uid))
 }
 {
-  const {g,p,brain}=zone([BISHOP,KNIGHT,PAWN])
+  const {g,p,z,brain}=zone([BISHOP,KNIGHT,PAWN])
   const v=p('melon',2,1)
   g.p.ability=g.star.next;g.p.chosen=PAWN
   g.p.money=100;g.p.deck.push('pumpkin');g.p.cd.pumpkin=0
-  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,cores:[{x:2,y:1},{x:2,y:2}]})
+  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,uid:z('basic',6,1).uid,x:4,y:3})
   const none=copy(g)
   assert.equal(canScreen(none,'p'),false)
   g.p.levels.pumpkin=3
@@ -340,16 +340,17 @@ import {inspect} from '../solo/board.js'
 import {cleanseWindow} from '../solo/interpose.js'
 import {firstPurchase} from '../solo/investment.js'
 {
-  const {g,p}=zone([BISHOP,KNIGHT,KING])
+  const {g,p,z}=zone([BISHOP,KNIGHT,KING])
   const v=p('melon',2,1)
-  const w=p('sun',2,2)
-  const cmd={kind:'skill',uid:v.uid,sign:KING,wave:1}
+  const w=p('sun',3,2)
+  const pivot=p('sun',2,2)
+  const cmd={kind:'skill',uid:pivot.uid,sign:KING,wave:1}
   const rank=()=>{
     const a={score:172,cmd}
     cleanseWindow(g,'p',inspect(g),[a])
     return a.score
   }
-  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,cores:[{x:2,y:1},{x:2,y:2}]})
+  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,uid:z('basic',6,1).uid,x:4,y:3})
   assert.equal(rank(),0)
   advance(g,14)
   assert.equal(rank(),0,'ward resolves before binding on ties')
@@ -382,14 +383,17 @@ import {firstPurchase} from '../solo/investment.js'
 console.log('PASS timed cleanse and affordable first purchase without overriding a defence')
 
 {
-  const {g,p,brain}=zone([BISHOP,KING,PAWN])
-  const a=p('melon',2,1),v=p('three',2,2)
+  const {g,p,z,brain}=zone([BISHOP,KING,PAWN])
+  const a=p('melon',2,1),v=p('three',3,2)
+  p('sun',2,2)
   const bot=brain('p')
   // Normal tactical deliberation is not due for another two seconds.
   bot.at=g.tick+40
-  const cast={kind:'skill',sign:BISHOP,wave:1,cores:[{x:2,y:1},{x:2,y:2}]}
+  const cast={kind:'skill',sign:BISHOP,wave:1,uid:z('basic',6,1).uid,x:4,y:3}
   play(g,'z',cast)
-  for(let i=0;i<15;i++){
+  // One tick after the tell a simultaneous contest is no longer possible.
+  advance(g,1)
+  for(let i=1;i<15;i++){
     assert.ok(!decision(g,bot),'premature response to judgement at '+i)
     advance(g,1)
   }
@@ -406,12 +410,12 @@ console.log('PASS second alert times King after Bishop even between plans')
 
 import {harvestCS,windowCS,sampleDelay,watchCrops} from '../solo/cadence.js'
 {
-  const {g,p}=zone([BISHOP,KING,PAWN])
+  const {g,p,z}=zone([BISHOP,KING,PAWN])
   const a=p('sun',2,1)
   a.cd=g.tick+210
   a.cropAt=g.tick
   a.cropCount=1
-  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,cores:[{x:2,y:1},{x:2,y:2}]})
+  play(g,'z',{kind:'skill',sign:BISHOP,wave:1,uid:z('basic',6,1).uid,x:4,y:3})
   advance(g,17)
   const clock=windowCS(g,a)
   const sampled=sampleDelay(g,a,93)
