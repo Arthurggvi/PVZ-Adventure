@@ -78,7 +78,7 @@ export function* matrixGames(packs,partition,models,stride=1){
 function take(games,i){
   return games.map(g=>({...g,x:g.x.map(v=>({age:v.age,raw:v.values[i],forward:v.values[i],urgent:false}))}))
 }
-export function fitStatic(tag){
+export function fitStatic(tag,finalize=v=>v){
   const net=get(tag,'ensemble')
   const games=take([...matrixGames(net.meta.sources,'calibration',[net])],0)
   assert(games.length&&games.some(g=>g.y)&&games.some(g=>!g.y),'too few calibration games')
@@ -89,7 +89,7 @@ export function fitStatic(tag){
   coef[6]=Math.max(.01-coef[4],coef[6])
   const calibration=[...coef,0,0]
   const scores=metrics(games,calibration)
-  const result={...net,calibration}
+  const result=finalize({...net,calibration})
   record(path.join(safe(tag),'calibrated-static.json'),{scores,calibration})
   record(path.join(safe(tag),'position.json'),result)
   fs.writeFileSync(path.join(safe(tag),'position.js'),positionFile(result))

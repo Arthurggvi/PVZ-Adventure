@@ -9,6 +9,7 @@ import {spawn} from 'node:child_process'
 import {record,safe} from './eve-lab.mjs'
 import {snapshot,replica,immutable,hash,read} from './eve-snapshot.mjs'
 import {fitStatic,compareStatic,readModel} from './eve-metrics.mjs'
+import {calibrationHands,withOpening} from './eve-opening-fit.mjs'
 import {generate} from './eve-population.mjs'
 import {play} from './eve-arena.mjs'
 import {RULE_VERSION} from '../shared/version.js'
@@ -101,7 +102,10 @@ export async function descendant({tag,parent,sources,profile,epochs,seed,cpu=fal
   positive(seed);positive(epochs)
   await command(python,['tools/eve-learn.py',tag,...sources,'--parent='+parent,
     '--seed='+seed,'--epochs='+epochs,'--profile='+profile,...cpu?['--cpu']:[]])
-  const fit=fitStatic(tag)
+  // Re-fit the hand prior only on the calibration partition. Tiny runs and
+  // compact packs keep the parent coefficients instead of losing BP search.
+  const prior=readModel(parent).policy?.opening
+  const fit=fitStatic(tag,net=>prior?withOpening(net,calibrationHands(sources,net),prior):net)
   const weights=readModel(tag)
   const cfg=await snapshot(tag,weights)
   console.log('candidate',tag,'from',parent,'calibration games',fit.games,'revision',cfg.ai)
@@ -139,7 +143,7 @@ export async function runMatrix(input){
   const max=o.first+o.train+(!dev.length?o.development:0)+o.pairs*o.generations+o.refill*(o.generations-1)
   for(const k of used)assert(k<o.first||k>=max,'overlapping experiment range')
   const code=['matrix.mjs','metrics.mjs','population.mjs','arena.mjs','snapshot.mjs','learn.py',
-    'lab.mjs','odds-pack.mjs','odds-calibrate.mjs','audit.mjs','resume.mjs'].map(k=>
+    'lab.mjs','opening-fit.mjs','odds-pack.mjs','odds-calibrate.mjs','audit.mjs','resume.mjs'].map(k=>
       hash(fs.readFileSync(path.join(directory,'tools/eve-'+k),'utf8').replaceAll('\r\n','\n')))
   const settings={...o}
   // CPU scheduling is not an input to the policy.

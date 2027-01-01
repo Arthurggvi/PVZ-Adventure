@@ -4,7 +4,8 @@ import {slots,others,PICKS} from '../shared/cards.js'
 import {act} from '../shared/match.js'
 import {guideDraft} from './mentor.js'
 import {opening} from './opening.js'
-import {deckValue} from './value.js'
+import {deckValue,policy,equity} from './value.js'
+import {openingTrust} from './opening-board.js'
 import {handQuality} from './composition.js'
 import {tendency} from './adapt.js'
 import {clamp} from './random.js'
@@ -102,6 +103,7 @@ function bound(node,sign,roll){
 export function* buildDraft(g,b){
   const root=b.side,sign=root==='p'?1:-1
   const work=new Map()
+  const value=b.plan?.train||g.spar?.bot===root?null:openingTrust(policy.opening,equity,root)
   const tree={n:0,total:0,edges:menu(g,root,b,7,work)}
   if(tree.edges.length===1)return tree.edges[0].id
   const entropy=-tree.edges.reduce((t,a)=>t+a.p*Math.log(Math.max(a.p,1e-9)),0)/Math.log(tree.edges.length)
@@ -120,8 +122,8 @@ export function* buildDraft(g,b){
       node=edge
       if(!edge.n)leaf=true
     }
-    const v=sign*(clamp(deckValue(a.p,a.z),-6,6)*.62+handQuality(a,'p')-handQuality(a,'z')+rankHands(a,b))+
-      (path[1].coverage||0)
+    const prior=clamp(deckValue(a.p,a.z),-6,6)*.62+handQuality(a,'p')-handQuality(a,'z')+rankHands(a,b)
+    const v=sign*(value?value(a,prior):prior)+(path[1].coverage||0)
     for(const n of path){n.n++;n.total+=v;n.squares=(n.squares||0)+v*v}
     if(i%3===2&&i+1<budget)yield
   }
