@@ -1,6 +1,6 @@
 // Contextual categorical policy. A human victory contributes at most one vote
 // per context/action, so a long match cannot flood a small evidence pool.
-import {CARDS as C,others} from '../shared/cards.js'
+import {CARDS as C,others,TARGET_HP} from '../shared/cards.js'
 import {scout} from './scouting.js'
 import {clamp} from './random.js'
 
@@ -28,7 +28,7 @@ function location(g,cmd){
   if(cmd.y==null)return ''
   if(!g.carts[cmd.y])return 'hole'
   if(!g.targets[cmd.y])return 'gone'
-  if(g.targets[cmd.y]<200)return 'hit'
+  if(g.targets[cmd.y]<TARGET_HP)return 'hit'
   return cmd.y===2?'middle':cmd.y%2?'inside':'wing'
 }
 export function observe(g,side,cmd,h){

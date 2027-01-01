@@ -213,7 +213,7 @@ for(const s of ['p','z']){
   const g=field('strength','strength','pea','bucket')
   assert.equal(price(g,'p','pea'),2*CARDS.pea.cost)
   assert.equal(price(g,'p','sun'),CARDS.sun.cost)
-  assert.equal(cooldown(g,'pea'),CARDS.pea.cd*Hz/2)
+  assert.equal(cooldown(g,'pea'),Math.ceil(CARDS.pea.cd*Hz*1.75/2))
   assert.equal(g.z.cd.bucket,CARDS.bucket.initial*Hz/2)
   const p=summoned(g,'pea',0,2),z=summoned(g,'bucket',5,2)
   assert.equal(z.hp,CARDS.bucket.armor+2*CARDS.bucket.body)
@@ -243,6 +243,7 @@ for(const s of ['p','z']){
 }
 {
   const g=field('justice','justice')
+  g.guard.z=0 // Now the lost target needs Justice rather than automatic relief.
   for(const s of ['p','z'])for(const k of g[s].deck)g[s].cd[k]=10*Hz
   g.tick=1
   summoned(g,'basic',-.5,2)
@@ -274,8 +275,8 @@ for(const s of ['p','z']){
   advance(g,1)
   const personal=starsFor(g,'p')
   assert.notEqual(personal,g.star)
-  assert.equal(personal.next-g.tick,24*Hz)
-  assert.equal(g.star.next-g.tick,30*Hz)
+  assert.equal(personal.next-g.tick,45*Hz)
+  assert.equal(g.star.next-g.tick,45*Hz)
   assert.equal(starsFor(g,'z'),g.star)
   assert.deepEqual(personal.face.slice(0,3),g.star.face)
   assert.equal(new Set(personal.face).size,5)
@@ -284,14 +285,16 @@ for(const s of ['p','z']){
   accept(g,'p',{kind:'skill',sign:PAWN,wave:personal.wave,key:'pea'})
   assert.equal(g.p.training.until,g.tick+8*Hz)
   assert.equal(available(g,'p',PAWN),false)
-  assert.equal(available(g,'p',BISHOP),true)
-  assert.equal(available(g,'p',KNIGHT),true)
+  assert.equal(available(g,'p',BISHOP),false)
   advance(g,8*Hz)
   assert.equal(g.p.levels.pea,1)
-  g.tick=240*Hz
+  advance(g,Hz)
+  assert.equal(available(g,'p',BISHOP),true)
+  assert.equal(available(g,'p',KNIGHT),true)
+  g.tick=g.start+480*Hz
   useStar(g)
-  assert.equal(personal.next-g.tick,15*Hz)
-  assert.equal(g.star.next-g.tick,30*Hz)
+  assert.equal(personal.next-g.tick,22.5*Hz)
+  assert.equal(g.star.next-g.tick,45*Hz)
 }
 {
   // A projectile already in flight keeps its original Strength after a dig.

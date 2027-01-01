@@ -132,7 +132,11 @@ export function decision(g,b){
   }
   if(g.tick<b.at)return null
   const cmd=think(g,b)
-  if(cmd?.kind==='skill'&&relocates(cmd.sign)&&!cmd.follow)b.leap={x:cmd.x,y:cmd.y,until:g.tick+19}
+  if(cmd?.kind==='skill'&&relocates(cmd.sign)&&!cmd.follow){
+    b.leap={x:cmd.x,y:cmd.y,until:g.tick+19}
+    if(b.side==='z')b.vault=b.vaults?.find(q=>q.cmd===cmd)||null
+  }
+  b.vaults=null
   b.at=g.tick+(battle?Math.floor([0,22,9,5][b.level]+b.roll()*[0,15,7,3][b.level]):10)
   return cmd
 }

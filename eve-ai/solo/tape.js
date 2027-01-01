@@ -28,10 +28,18 @@ export function pack(t,cmd){
 }
 const within=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
 const card=k=>typeof k==='string'&&Object.hasOwn(C,k)
-export function unpack(row){
+// Solo counts the whole session. A room's timed draft precedes its battle
+// allowance. Use only the engine's actual start, never a supplied end marker.
+// Absolute timestamps (including strike/return origins) remain untouched.
+export const roomTickLimit=g=>within(g?.start,maxTicks)?maxTicks+g.start:-1
+export function unpackRoom(row,g){
+  if(row?.[0]===g?.tick)return decode(row,roomTickLimit(g))
+}
+export function unpack(row){return decode(row,maxTicks)}
+function decode(row,limit){
   if(!Array.isArray(row)||row.length>8||row.length<3)return
   const [t,k,a,b,c,d,e,f]=row
-  if(!within(t,maxTicks)||!within(k,9))return
+  if(!within(t,limit)||!within(k,9))return
   const kind=actions[k]
   if(k===0?TAROTS.includes(a):k===1||k===2?card(a):false)return {kind,id:a}
   if(k===3&&card(a)&&cell(b,c)){

@@ -1,4 +1,5 @@
 import { hazeJob, hazeTick } from './haze.js'
+import {counterfire} from './guard.js'
 import { carts } from './mowers.js'
 import {beginFinish,photoFinish} from './finish.js'
 import {accelerate,boost} from './overtime.js'
@@ -115,6 +116,7 @@ export function step(g){
   const change=accelerate(g,elapsed)
   if(change)emit(g,change,(COLS-1)/2,(ROWS-1)/2,{speed:boost(g)})
   beginFinish(g)
+  counterfire(g)
   tarotTick(g)
   skyAndExpiry(g)
   useStar(g)

@@ -13,7 +13,7 @@ const key='neonpaper',barrier=50
 function fit(g){
   // Keep cash free for interventions when the tarot offers neither credit nor rebates.
   if(g.z.tarot!=='sun'&&g.z.tarot!=='death')return 0
-  if(g.p.tarot!=='sun'||g.spar&&g.spar.style!=='auto'||RULE_VERSION!=='36209b881b5c1215')return 0
+  if(g.p.tarot!=='sun'||g.spar&&g.spar.style!=='auto'||RULE_VERSION!=='945275bb1c71e277')return 0
   let dps=0,shooters=0
   for(const k of g.p.deck){
     const d=C[k]
@@ -75,7 +75,7 @@ export function paperTurn(g,o,cmd){
 // In a Death opening, a paid Squash can leave time to reach one exposed gun.
 // Recheck the visible cooldown and the actual file on each normal order.
 function afterSquash(g,o,cmd){
-  if(g.sudden||g.spar||g.p.tarot!=='sun'||RULE_VERSION!=='36209b881b5c1215')return cmd
+  if(g.sudden||g.spar||g.p.tarot!=='sun'||RULE_VERSION!=='945275bb1c71e277')return cmd
   if(!g.z.deck.includes(key)||!g.p.stat.byCard.squash||C[cmd.id].economy)return cmd
   const window=(g.p.cd.squash-g.tick)/H
   if(!(window>=C.pea.cd))return cmd
@@ -135,7 +135,7 @@ function answer(g,id){
 }
 export function counterDraft(g,moves){
  if(g.draftAction!=='pick'||g.p.deck.length!==slots(g,'p')-1||!g.z.deck.includes(key)||!moves.length||
-    g.spar?.bot==='p'&&g.spar.style!=='auto'||g.p.tarot==='tower'||RULE_VERSION!=='36209b881b5c1215')return
+    g.spar?.bot==='p'&&g.spar.style!=='auto'||g.p.tarot==='tower'||RULE_VERSION!=='945275bb1c71e277')return
  if(g.p.deck.some(k=>answer(g,k)||C[k].damage>barrier))return
  const capped=g.p.deck.filter(k=>C[k].damage>0&&C[k].damage<=barrier&&(!C[k].mushroom||g.p.deck.includes('coffee')))
  if(capped.length<2)return

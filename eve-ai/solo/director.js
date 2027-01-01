@@ -1,4 +1,4 @@
-import {CARDS as C,others,START_FUNDS,TICK_RATE} from '../shared/cards.js'
+import {CARDS as C,others,START_FUNDS,TICK_RATE,SUDDEN} from '../shared/cards.js'
 import {price} from '../shared/tarot.js'
 import {ROOK,BISHOP,KING,PAWN,QUEEN,KNIGHT} from '../shared/chess.js'
 import {tendency} from './adapt.js'
@@ -69,7 +69,7 @@ export function arrange(g,s,o,b,list,isReply=false){
         if(exposed)a.score+=53
         if(built.length>=3&&!exposed&&!r.mobs.length)a.score-=45
       }
-      if(k==='bloom'&&o.age<260&&!urgent)a.score+=72
+      if(k==='bloom'&&o.age<SUDDEN/TICK_RATE-100&&!urgent)a.score+=72
       if(v.burst&&k!=='blover'&&!d.mushroom&&d.cd>=45&&!urgent&&!open&&r.mobs.length<=1&&r.eta>5&&!r.lead?.air){
         // A 60 second answer should not be spent on an isolated mover that
         // the mower or the existing battery will stop before it earns value.
@@ -166,7 +166,7 @@ function reserveGrowth(g,o,list,closing,intent){
     const {id,x,y,kind}=q.cmd
     if(kind!=='play')continue
     const r=o.rows[y],cost=cash(g,'p',id)
-    if(id==='bloom'&&o.age<260&&safe){q.score+=130;continue}
+    if(id==='bloom'&&o.age<SUDDEN/TICK_RATE-100&&safe){q.score+=130;continue}
     if(wake&&id==='coffee'&&C[r.cells[x]?.key]?.line){q.score+=121;continue}
     if(!safe||!cost)continue
     if(wake&&p.money-cost<cash(g,'p','coffee')&&p.cd.coffee<=g.tick+20){q.score=0;continue}

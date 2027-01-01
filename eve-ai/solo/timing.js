@@ -178,6 +178,14 @@ export function secondWave(g,b,o,list){
     }
   }
 }
+// The centre rocket and its splash are different attacks (fireworks in
+// shared/zombie-skills.js). The extra direct hit matters only against a
+// blocker the adjacent blast would leave alive. Use observable durability.
+function centreValue(g,key,target){
+  if(key!=='parcel'||!target)return 0
+  const hp=life(g,target)
+  return Math.min(1,Math.max(0,hp-1800)/Math.max(1,C.nut.hp-1800))*stock(g,target)
+}
 export function leapSet(g,u,x,y){
   const flame=u.key==='explorer'&&u.charge,box=(u.key==='jack'||u.key==='parcel')&&!u.lost
   if(!box&&!flame)return 0
@@ -187,7 +195,7 @@ export function leapSet(g,u,x,y){
   const dx=x-target.x,eta=.9+(dx-.46)/Math.max(.12,pace(g,u))+(box?1.1:0)
   if(eta>6)return 0
   const cone=box?g.units.filter(v=>v.side==='p'&&Math.abs(v.y-y)<=1&&Math.abs(v.x-target.x-.46)<1.3):[target]
-  const mass=sum(cone,v=>stock(g,v))
+  const mass=sum(cone,v=>stock(g,v))+centreValue(g,u.key,target)
   const breach=!g.carts[y]?33:0
   return Math.min(188,54+mass*.55+breach+(dx<1.2?29:0)-eta*7)
 }
@@ -209,7 +217,7 @@ function approach(g,o,list){
       if(row.cart<0||x<launch-.5||r.reach>launch||row.cells[landing])continue
       const eta=wait+Math.max(0,x-launch-.48)/speed
       if(eta+.1>=time||eta>15||r.fire*(eta+.5)>body*.74)continue
-      let material=stock(g,target)
+      let material=stock(g,target)+centreValue(g,key,target)
       if(key!=='explorer')for(const q of o.plants){
         if(q!==target&&Math.abs(target.y-q.y)<=1&&Math.abs(target.x+.46-q.x)<=1.26)material+=stock(g,q)*.74
       }

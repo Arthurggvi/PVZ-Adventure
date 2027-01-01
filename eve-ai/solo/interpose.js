@@ -18,7 +18,7 @@ export function cleanseWindow(g,s,o,list){
   const mine=s==='p'?o.plants:o.horde,foe=others(s),other=g[foe],t=g.tick
   const cast=other.cast,wind=TALENTS[KING].wind
   const incoming=cast?.sign===BISHOP&&cast.end>t
-  const fresh=other.tarot==='star'&&available(g,foe,BISHOP)&&t-starsFor(g,foe).at<4*HZ
+  const fresh=other.tarot==='star'&&available(g,foe,BISHOP)&&t-other.ability<4*HZ
   const remedy=other.holdMarks?.end>t
   if(!incoming&&!fresh&&!remedy)return
   const danger=s==='p'?o.threat<6:g.p.stat.broken>=2&&o.finish<6
@@ -79,7 +79,7 @@ export function preserve(g,o,list,sheet){
   const future=until>=0&&until<=5
   const rook=future||g.z.cast?.sign===ROOK||available(g,'z',ROOK)
   if(!rook&&!danger)return
-  if(!future&&!danger&&now-enemy.at>HZ*5)return
+  if(!future&&!danger&&now-g.z.ability>HZ*5)return
   const guard=available(g,'p',KING)
   const brace=g.p.deck.filter(k=>C[k].wall&&g.p.cd[k]<=now+HZ*Math.max(0,future?until:0))
   const ready=brace.length?Math.min(...brace.map(k=>price(g,'p',k))):0

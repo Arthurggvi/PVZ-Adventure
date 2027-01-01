@@ -70,7 +70,7 @@ for(const [side,key] of [['p','repeat'],['z','bobsled'],['z','bucket'],['z','ice
    g[others(side)].cast={}
    assert(!go())
    g[others(side)].cast=null
-   hand.cd[key]=g.tick+100*H
+   hand.cd[key]=g.tick+2*STAR_INTERVAL
    assert(!go())
    hand.cd[key]=g.tick
    book.face=[]

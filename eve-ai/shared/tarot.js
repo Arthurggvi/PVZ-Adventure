@@ -1,3 +1,4 @@
+import {heavyDiscount,spendHeavy} from './pace.js'
 import {CARDS, PICKS, FRONT, ROWS, COLS, TARGET_HP, TICK_RATE as Hz} from './cards.js'
 import {roll} from './zombie-placement.js'
 import {promotedPrice} from './promotions.js'
@@ -32,8 +33,8 @@ export function publicGame(g,side){
   return out
 }
 export const strengthened=(g,side,key)=>g[side]?.tarot==='strength'&&key===g[side].deck[1]
-export function price(g,side,key){
-  const s=g[side],cost=promotedPrice(g,side,key)
+export function price(g,side,key,at=g.tick){
+  const s=g[side],cost=Math.max(0,promotedPrice(g,side,key)-heavyDiscount(g,side,CARDS[key],at))
   if(s.tarot==='sun')return Math.max(0,cost-(s.discounts?.[key]||0))
   if(s.tarot==='tower'&&s.half?.includes(key))return Math.ceil(cost/2)
   return strengthened(g,side,key)?cost*2:cost
@@ -66,6 +67,7 @@ export function initTarot(g,side){
   }
 }
 export function tarotPaid(g,side,key){
+  spendHeavy(g,side,CARDS[key])
   const team=g[side]
   if(team.tarot==='sun'){
     for(const k of team.deck)team.discounts[k]=k===key?0:(team.discounts[k]||0)+SUN_DISCOUNT

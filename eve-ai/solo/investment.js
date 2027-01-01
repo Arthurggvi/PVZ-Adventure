@@ -2,6 +2,7 @@
 // become affordable before the estimated loss of the lane. Tactical skills,
 // lethal lines, farm investment and immediate saves always remain candidates.
 import {BASE,CARDS as C,START_FUNDS,TICK_RATE as HZ} from '../shared/cards.js'
+import {isHeavy} from '../shared/pace.js'
 import {price,SUN_DISCOUNT} from '../shared/tarot.js'
 import {funds} from './finance.js'
 import {timedAnswer} from './economy.js'
@@ -97,17 +98,41 @@ export function affordableAt(at,cash,cost,cd,horizon){
   }
   return hi
 }
+// Price a shared heavy discount on its exact public boundaries. Spending
+// on another heavy card starts a fresh clock. A predicted guard income is
+// never added while an attack still has time to be intercepted.
+export function reserveWindow(g,s,key,at,cd,limit,reserve=0){
+  const now=g.tick
+  const need=t=>price(g,s,key,now+Math.floor(t*HZ))+reserve
+  if(!g.guard||!isHeavy(C[key])||need(limit)===need(cd)){
+    return affordableAt(at,g[s].money,need(cd),cd,limit)
+  }
+  if(cd>limit)return Infinity
+  if(at(cd).mean>=need(cd))return cd
+  if(at(limit).mean<need(limit))return Infinity
+  let lo=Math.ceil(cd*HZ),hi=Math.floor(limit*HZ)
+  while(lo<hi){
+    const mid=(lo+hi)>>1
+    if(at(mid/HZ).mean>=price(g,s,key,now+mid)+reserve)hi=mid
+    else lo=mid+1
+  }
+  return lo/HZ
+}
 // Compare two cash paths on exactly the same payout curve. A filler the AI
 // can afford now may delay a real attack, but only up to the next safe
 // receipt. For a Sun hand this play can also make the intended play cheaper.
 export function postponement(g,s,plan,id,sheet){
   const a=g[s],cost=price(g,s,id),cut=a.tarot==='sun'?SUN_DISCOUNT:0
   const wait=g.spar?.bot===s?(g.spar.delay||0)/HZ:0
+  const after=g.guard&&isHeavy(C[id])&&isHeavy(C[plan.k])?
+     {...g,[s]:{...g[s],heavyAt:g.tick}}:g
   const target=plan.cost-Math.min(cut,price(g,s,plan.k))+cost
   const lower=Math.max(plan.dt,wait)
-  if(target<=a.money)return lower-plan.dt
+  if(after===g&&target<=a.money)return lower-plan.dt
   const at=sheet.at
-  const next=affordableAt(at,a.money,target,lower,plan.limit)
+  const next=g.guard&&isHeavy(C[plan.k])?
+    reserveWindow(after,s,plan.k,at,lower,plan.limit,(plan.reserve||0)+cost-Math.min(cut,price(after,s,plan.k))):
+    affordableAt(at,a.money,target,lower,plan.limit)
   return next-plan.dt
 }
 
@@ -134,7 +159,8 @@ export function investment(g,s,o,b,actions,foe,sheet,intent){
   const emergency=plant?o.threat<8||o.danger>=4.5:g.p.stat.broken>=2&&o.finish<11
   const opening=plant?o.rows.some(r=>r.guns.length):o.graves>=3
   const canBank=!emergency&&(style!=='rush'||o.age>=47)&&clock>8&&opening&&(rate>=3||g.sudden)
-  const horizon=Math.max(0,Math.min(clock-3,g.sudden?5:14+(intent?.bank||0)*10+(style==='guard'?6:0)))
+  const extra=canBank&&o.age>=60?Math.min(12,Math.max(0,(clock-12)*.45)):0
+  const horizon=Math.max(0,Math.min(clock-3,sheet?.horizon??40,g.sudden?5:14+(intent?.bank||0)*10+(style==='guard'?6:0)+extra))
   const sun=team.tarot==='sun'
   const cards=team.deck.filter(k=>premium(k)&&(team.cd[k]||0)<=g.tick+horizon*HZ)
   let plan=null
@@ -146,18 +172,18 @@ export function investment(g,s,o,b,actions,foe,sheet,intent){
       const cd=Math.max(0,((team.cd[k]||0)-g.tick)/HZ,((team.nextPlay||0)-g.tick)/HZ)
       let reserve=plant&&scout[k].line&&foe.surge<=1.2?0:protectedCash
       if(reserve&&sheet&&canBank){
-        const when=affordableAt(sheet.at,team.money,cost,cd,horizon)
+        const when=reserveWindow(g,s,k,sheet.at,cd,horizon)
         if(!Number.isFinite(when))continue
         reserve=insurance(g,s,clock,sheet,when,reserve)
       }
-      const debt=Math.max(0,cost+reserve-team.money)
+      const debt=Math.max(0,(sheet?price(g,s,k,g.tick+Math.floor(horizon*HZ)):cost)+reserve-team.money)
       if(debt>growth||!canBank&&cd>0)continue
-      const dt=sheet?affordableAt(sheet.at,team.money,cost+reserve,cd,horizon):Math.max(cd,debt?horizon*debt/growth:0)
+      const dt=sheet?reserveWindow(g,s,k,sheet.at,cd,horizon,reserve):Math.max(cd,debt?horizon*debt/growth:0)
       if(!Number.isFinite(dt))continue
       if(!dt&&!actions.some(a=>a.cmd.id===k&&a.cmd.kind==='play'))continue
-      let v=opportunity(g,s,o,k,foe)-dt*1.72
+      let v=opportunity(g,s,o,k,foe)-dt*1.72*(20/(20+extra))
       if(style==='guard')v+=Math.min(20,10*cost/START_FUNDS)
-      if(v>(plan?.v??34))plan={k,cost:cost+reserve,v,dt,limit:horizon}
+      if(v>(plan?.v??34))plan={k,cost:price(g,s,k,g.tick+Math.floor(dt*HZ))+reserve,reserve,v,dt,limit:horizon}
     }
   }
   const cover=plant?o.threat<12:g.p.stat.broken>=2&&o.finish<14

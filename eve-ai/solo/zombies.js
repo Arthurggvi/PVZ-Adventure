@@ -1,4 +1,4 @@
-import {CARDS as C,FRONT} from '../shared/cards.js'
+import {CARDS as C,FRONT,TICK_RATE,SUDDEN} from '../shared/cards.js'
 import {front as batteryTarget} from '../shared/haze-stance.js'
 import {funded} from './siege.js'
 import {front,price} from '../shared/tarot.js'
@@ -53,7 +53,7 @@ export function zombies(g,o,b,put){
   const early=age<33,high=b.level===3,advanced=b.level>1
   const crisis=g.p.stat.broken>=2,broken=o.holes,blitz=deck.some(k=>scout[k].mobile&&scout[k].tempo>.4)
   const moving=high&&!b.plan?.train&&funded(g)&&o.horde.some(u=>u.haze?.battery)?rows.map(r=>frontCount(g,r)):null
-  const grow=Math.max(4,Math.min(10,age>240?5:early?5:8))
+  const grow=Math.max(4,Math.min(10,age>SUDDEN/TICK_RATE-120?5:early?5:8))
   const weapon=deck.some(k=>scout[k].mobile&&scout[k].setup<=C.grave.cost)
   const ownWave=tarot==='death'&&deck.some(mass)
   const danger=rows.some(r=>r.finish<9)
@@ -70,7 +70,7 @@ export function zombies(g,o,b,put){
         if(r.graves.length>=3||r.p.some(u=>u.key==='gravebuster')&&r.graves.length>=2)continue
         if(!flag&&graves>=5&&tarot!=='sun')continue
         const invest=graves<3?115:graves<4?96:graves<grow?77:graves<grow+2?50:32
-        let sc=invest+(flag?8:-10)-r.graves.length*6-(age>318?76:0)
+        let sc=invest+(flag?8:-10)-r.graves.length*6-(age>SUDDEN/TICK_RATE-42?76:0)
         if(flag&&power){
           sc+=Math.min(65,pressure*31)+(rescue?52:0)+(critical?82:0)
           if(r.load>760&&r.graves.length>=1)sc-=20

@@ -110,6 +110,7 @@ test('keep a terminal wait for either side',()=>{
   const {g,block,spawn}=scene()
   advance(g,1)
   g.p.stat.broken=2
+  g.targets[0]=200
   g.shots.push({side:'p',damage:200,y:0})
   assert(critical(g,inspect(g)).p)
   assert.equal(block(),null)

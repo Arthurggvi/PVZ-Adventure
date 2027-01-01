@@ -4,6 +4,7 @@ import {CARDS,ROWS} from './cards.js'
 import {emit,wound} from './field.js'
 import {CS} from './drops.js'
 import {entryTime} from './finish.js'
+import {spendGuard} from './pace.js'
 import {justiceLost} from './tarot.js'
 const edge={loom:-100,pole:-100,neonpole:-100,giant:-100,neongiant:-100,atlas:-100,
   football:-125,allstar:-125,icecar:-125,catapult:-125,
@@ -38,12 +39,32 @@ function fire(g,v){
   emit(g,'cart',-.8,y)
   wound(g,v,1000000,'p','mower')
 }
+// 先正常破车，再越过门线才消耗一枚后备。整队同帧进屋只触发一次。
+// 若首辆车仍在行驶，延续同一次扫荡，避免多车重叠或吞掉前车的命中。
+function intercept(g,v){
+  const y=v.y
+  let r=g.rollers?.[y]
+  if(!r?.reinforced){
+    if(!spendGuard(g,'p'))return false
+    if(!r){
+      g.carts[y]=-g.tick
+      g.rollers??={}
+      r=g.rollers[y]={px:-21,chomp:25}
+      emit(g,'cart',-.8,y)
+    }
+    r.reinforced=true
+    emit(g,'relief',-.8,y,{side:'p'})
+  }
+  wound(g,v,1000000,'p','mower')
+  return true
+}
 export function carts(g){
   let entered=false
   for(const v of g.units){
     if(v.x>1.25||!canEnter(g,v))continue
     if(g.carts[v.y]===1&&overlaps(v,-21))fire(g,v)
     else if(toLeft(v.x)<=doorway(v.key)){
+      if(intercept(g,v))continue
       entered=true
       entryTime(g.finishCheck,v,(doorway(v.key)-15)/80)
     }
@@ -64,7 +85,8 @@ export function carts(g){
       r.px+=r.chomp>0?1+2.33*((r.chomp-25)/25)**2:3.33
     }
     if(r.px>800){
-      g.carts[y]=0
+      g.carts[y]=r.reinforced?1:0
+      if(r.reinforced)g.z.stat.broken=Math.max(0,g.z.stat.broken-1)
       delete g.rollers[y]
     }
   }

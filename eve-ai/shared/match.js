@@ -1,5 +1,6 @@
 // 同一套固定步进同时在房间、浏览器和离线平衡模拟中运行。所有时间均为整数帧。
 import {BASE, TICK_RATE, others, TARGET_HP, ROWS, HAND_SIZE, slots} from './cards.js'
+import {reserves} from './pace.js'
 import {setupField, play, step, result} from './battle.js'
 import {BANS_PER_ROUND, banCount, banRound, banError, pickError, recommend, recommendBan} from './draft.js'
 import {dealTarot} from './tarot.js'
@@ -30,6 +31,7 @@ export function createMatch(seed=1,{fixed=false,legacyDraft=false,tarot=true,pri
     drops:[], dropId:0, units:[], shots:[], zones:[], jobs:[], events:[], uid:0, eid:0,
     targets:Array(ROWS).fill(TARGET_HP), carts:Array(ROWS).fill(1), sudden:false
   }
+  if(!fixed&&!legacyDraft)g.guard=reserves()
   if(tarot&&!fixed&&!legacyDraft){
     g.phase='tarot';g.turn='';g.until=TAROT_SECONDS*TICK_RATE
     dealTarot(g,privateSeed??raw)

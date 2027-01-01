@@ -73,6 +73,9 @@ function defendLoom(budget,n,shots){
     advance(g,i+1<n?g.p.cd.mine-g.tick:17*HZ+1)
     assert.ok(mine.armed)
   }
+  // Measure deployment at full price after both sides have just spent
+  // their heavy discounts. The standard timers and guards stay active.
+  g.p.heavyAt=g.z.heavyAt=g.tick
   const start=g.tick,u=buy(g,'loom')
   buy(g,'squash',3)
   if(shots.includes('seeker')){

@@ -13,8 +13,7 @@ const wind=k=>TALENTS[k].wind
 function waitForGuard(g,o,cast){
   if(!available(g,'p',KING)||g.p.strike||o.threat<cycle*.7||
     g.p.stat.broken>=GOAL-1&&o.finish<cycle)return false
-  const foe=starsFor(g,'z')
-  if(g.z.tarot!=='star'||g.tick-foe.at>4*HZ||starsFor(g,'p').next-g.tick<2*HZ)return false
+  if(g.z.tarot!=='star'||!cast&&g.tick-g.z.ability>4*HZ||starsFor(g,'p').next-g.tick<2*HZ)return false
   if(!o.plants.some(v=>!(v.travel>g.tick)&&mobile(g,v,'p',KING)))return false
   return cast?cast.sign===BISHOP&&cast.end>=g.tick+wind(KING):available(g,'z',BISHOP)
 }

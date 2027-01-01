@@ -1,3 +1,4 @@
+import {rally} from './guard.js'
 import { CARDS, ROWS, COLS, TICK_RATE as Hz } from './cards.js'
 import { initPromotion, maxHp, bodyMax, deathHP as threshold } from './promotions.js'
 import { tarotBorn, tarotDamage, tarotDefeat, justiceLost } from './tarot.js'
@@ -439,6 +440,16 @@ export function target(g,y,amount,source,fraction=1){
   g.targets[y]-=dmg
   g.p.stat.damage+=dmg
   if(g.targets[y]===0){
+    if(rally(g,y)){
+      justiceLost(g,'z')
+      // 这批命中打掉了后备。破门同帧裁判只累计新靶受到的伤害。
+      const finish=g.finishCheck
+      if(finish){
+        finish.targets[y]=g.targets[y]
+        finish.hits=finish.hits.filter(v=>v.y!==y)
+      }
+      return
+    }
     g.p.stat.broken++
     justiceLost(g,'z')
     emit(g,'break',COLS,y)

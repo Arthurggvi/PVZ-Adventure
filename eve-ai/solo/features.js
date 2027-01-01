@@ -1,4 +1,4 @@
-import {CARDS as C, PICKS} from '../shared/cards.js'
+import {CARDS as C, PICKS,TARGET_HP,SUDDEN,TICK_RATE} from '../shared/cards.js'
 import {starsFor} from '../shared/chess.js'
 import {price,TAROTS} from '../shared/tarot.js'
 import {life,pace,fire} from './board.js'
@@ -39,7 +39,7 @@ export function fields(g,o,payouts=revenue(g,o)){
   const x=[],f=v=>x.push(Math.min(2,Math.max(-2,v)))
   const goal=o.rows.filter(a=>a.flag),clear=goal.filter(a=>a.fire&&a.load<240)
   const {rows}=o
-  f(o.age/170);f(g.p.stat.broken*.5);f(o.holes*.5);f(sum(rows,r=>200-r.flag)/500)
+  f(o.age/(SUDDEN/TICK_RATE/2));f(g.p.stat.broken*.5);f(o.holes*.5);f(sum(rows,r=>200*(1-r.flag/TARGET_HP))/500)
   f((60-Math.min(o.threat,60))/40);f((50-Math.min(o.finish,50))/35)
   f(o.threat<8?1:0);f(o.finish<9?1:0);f(g.p.stat.broken>=2?1:0)
   f(clear.length/2);f(sum(goal,r=>r.fire)/80);f(sum(rows,r=>r.fire)/120)

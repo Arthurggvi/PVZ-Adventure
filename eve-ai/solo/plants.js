@@ -1,7 +1,7 @@
 import {iceEligible} from '../shared/touch-plants.js'
 import {beanCapacity} from '../shared/sun-bean.js'
 import {crossfire} from './crossfire.js'
-import {CARDS as C,COLS,TICK_RATE as HZ} from '../shared/cards.js'
+import {CARDS as C,COLS,TICK_RATE as HZ,SUDDEN,TARGET_HP} from '../shared/cards.js'
 import {pushAllowance} from '../shared/promotion-control.js'
 import {front,price,SUN_DISCOUNT} from '../shared/tarot.js'
 import {promotedAwake} from '../shared/promotions.js'
@@ -16,7 +16,7 @@ const mobile=u=>u.key!=='grave'&&u.key!=='barrier'&&!u.dropping&&!u.retreat&&!u.
 const sweep=['doom','freeze','cherry','pepper','thyme','seeker','blover']
 function priority(g,r){
   if(!r.flag)return -15
-  return clamp(34-r.load/19-r.fire*.9+(200-r.flag)*.065,-10,38)+(g.p.stat.broken>=2?10:0)
+  return clamp(34-r.load/19-r.fire*.9+(200*(1-r.flag/TARGET_HP))*.065,-10,38)+(g.p.stat.broken>=2?10:0)
 }
 // Wind starts on logic frame 9. Hovering rocket imps can also be ejected.
 // pushAllowance spends the promoted zombie's resistance, so query a copy.
@@ -105,7 +105,7 @@ export function plants(g,o,b,put){
         const r=rows[v.y]
         if(a.mushroom&&v.asleep&&(!coffee||!nowBean||cost+bean>money))continue
         let score=79+(r.flag?16:0)+Math.min(40,r.danger*22)
-        if(id==='twin')score=age<260&&farms<=7&&r.first>3?84:22
+        if(id==='twin')score=age<SUDDEN/HZ-100&&farms<=7&&r.first>3?84:22
         if(id==='rock')score=51+r.mobs.length*28
         if(id==='gloom'&&v.x<2)score-=15
         if(id==='gatling'&&r.torch>v.x)score+=29
@@ -123,7 +123,7 @@ export function plants(g,o,b,put){
       const group=rows.filter(a=>Math.abs(a.y-y)<=1)
       const highValue=lead&&(C[lead.key].cost>=100||lead.hp>=750||lead.key==='paper'&&lead.lost)
       if(id==='sun'||id==='bloom'){
-        if(!safe||age>333||id==='sun'&&farms>=grow+1&&tarot!=='sun')continue
+        if(!safe||age>SUDDEN/HZ-27||id==='sun'&&farms>=grow+1&&tarot!=='sun')continue
         const firstFarm=farms<4
         let sc=id==='bloom'?115:farms<3?124:firstFarm?100:farms<grow?75:tarot==='sun'?62:31
         if(attack===0&&age>4&&!firstFarm)sc-=22
@@ -132,7 +132,7 @@ export function plants(g,o,b,put){
         sc-=r.farms*5+(lead?13:0)
         if(!flag)sc+=4
         if(high){
-          if(id==='bloom')sc=age<290?194:125
+          if(id==='bloom')sc=age<SUDDEN/HZ-70?194:125
           else if(farms<grow){
             const q=b.plan?.farm??1
             sc=(farms<5?142:farms<7?114:84)+q*7-r.farms*9-(lead?32:0)-Math.max(0,r.p.length-2)*14

@@ -2,7 +2,7 @@ import {CARDS as C,BASE,ROWS,TICK_RATE as H,GOAL,SUDDEN} from '../shared/cards.j
 import {price,SUN_DISCOUNT} from '../shared/tarot.js'
 import {byId,attackable} from '../shared/field.js'
 import {doorway} from '../shared/mowers.js'
-import {available,starsFor,power,TALENTS,KNIGHT,QUEEN,KING,movesFor,canSwap} from '../shared/chess.js'
+import {available,starsFor,power,skillPrice,starGap,TALENTS,KNIGHT,QUEEN,KING,movesFor,canSwap} from '../shared/chess.js'
 import {runner} from './open-pressure.js'
 import {scout} from './scouting.js'
 import {clamp} from './random.js'
@@ -124,32 +124,74 @@ function enterDoor(g,o,list){
   }
 }
 
-// Two legal relocations can carry a fresh body through two separate files.
-// Both pieces must be present and unused this wave. Reevaluate the landing
-// normally after the enemy has had a chance to seal, fill or freeze a cell.
-function doubleLeap(g,o,list){
+// Project the walk between two separate casts. A lane is only viable
+// if the second piece can land from a square the unit will actually reach.
+function doubleLeap(g,o,b,list){
+  b.vaults=null
   if(!o.holes||g.z.tarot!=='star'||!available(g,'z',KNIGHT)||!available(g,'z',QUEEN)||
       g.z.strike||o.threat<7||g.p.stat.broken>=GOAL-1&&o.finish<9)return
-  const star=starsFor(g,'z')
-  if(star.next-g.tick<H*1.5)return
-  const plans=list.filter(({cmd:c})=>c.kind==='skill'&&(c.sign===KNIGHT||c.sign===QUEEN)&&c.x>=3&&c.x<=5)
-  for(const a of plans){
-    const {x,y,uid,sign}=a.cmd,u=byId(g,uid)
-    if(!u||u.x<x+.65||pace(g,u)<.13||u.reverse||u.retreat||u.echo||u.bomb)continue
-    if(o.rows[u.y].open&&o.rows[u.y].lead===u&&o.rows[u.y].eta<=14)continue
-    const follow=sign===KNIGHT?QUEEN:KNIGHT
-    const start={...u,x,y}
-    let best=0
-    for(const target of movesFor(g,'z',start,follow)){
-      const r=o.rows[target.y]
-      if(!r.open||target.x>=x||target.x>3||o.rows[y].open&&y===target.y&&r.eta<=11)continue
-      const dt=(target.x+(15-doorway(u.key))/80)/pace(g,u)+(TALENTS[sign].wind+TALENTS[follow].wind+5)/H
-      const quality=advanceScore(g,o,{...target,uid},star)
-      if(dt>2.7*cycle||quality<=1)continue
-      const value=quality+.35*sat((u.x-target.x)/4)+.25*sat((r.eta-dt)/10)-.45*sat((dt-cycle)/cycle)
-      best=Math.max(best,value)
+  const star=starsFor(g,'z'),gap=starGap(star),window=star.next-g.tick
+  if(window<=gap)return
+  const next=skillPrice({...g.z,usedSigns:(g.z.usedSigns||0)|(1<<KNIGHT)})
+  if(funds(g,'z',gap/H).mean<skillPrice(g.z)+next)return
+  const routes=[]
+  for(const a of list){
+    const {x,y,uid,sign}=a.cmd
+    if(a.cmd.kind!=='skill'||(sign!==KNIGHT&&sign!==QUEEN)||x<3||x>5||o.rows[y].open)continue
+    const u=byId(g,uid)
+    if(!u||u.x<x+.65||u.reverse||u.retreat||u.echo||u.bomb)continue
+    const speed=pace(g,u)
+    if(speed<.13||o.rows[u.y].open&&o.rows[u.y].lead===u&&o.rows[u.y].eta<=14)continue
+    const follow=sign===KNIGHT?QUEEN:KNIGHT,wind=TALENTS[sign].wind
+    const from=x-(gap-wind)/H*speed
+    let best=null
+    for(let cell=Math.round(from);cell>=3;cell--){
+      const wait=Math.max(gap,wind+Math.ceil((x-cell-.45)/speed*H))
+      if(wait>=window||wait-gap>H*cycle)break
+      const mid=o.rows[y]
+      if(mid.p.some(v=>v.x<x&&v.x>cell-.6)||mid.fire*(wait-wind)/H>life(g,u))break
+      const start={...u,x:cell,y}
+      for(const target of movesFor(g,'z',start,follow)){
+        const r=o.rows[target.y]
+        if(!r.open||target.x>=cell||target.x>3)continue
+        const dt=(target.x+(15-doorway(u.key))/80)/speed+(wait+TALENTS[follow].wind)/H
+        const quality=advanceScore(g,o,{...target,uid},star)
+        if(dt>3.3*cycle||quality<=1)continue
+        const value=quality-.8*(target.x-2)+.32*sat((r.eta-dt)/cycle)-.75*sat((dt-cycle)/cycle)
+        if(value>(best?.value??1.4))best={value,target,cell,wait}
+      }
     }
-    if(best>2)a.score+=stake*Math.min(6,best*1.48)
+    if(!best)continue
+    a.score+=stake*Math.min(7,best.value*1.5)
+    routes.push({cmd:a.cmd,uid,wave:star.wave,follow,fee:next,via:y,end:best.target,cell:best.cell,
+      until:Math.min(star.next,g.tick+best.wait+2*H)})
+  }
+  b.vaults=routes
+}
+
+// A second move is a fresh referee action. Do not assume the projected
+// landing survived a block, seal, shove, enemy cast or new deal.
+function continueLeap(g,o,b,list){
+  const v=b.vault
+  if(!v)return
+  const s=g.z,t=g.tick,star=starsFor(g,'z'),u=byId(g,v.uid)
+  if(!u||u.hp<=0||s.strike||star.wave!==v.wave||t>=v.until||!o.rows[v.end.y].open||
+    !s.cast&&u.y!==v.via||s.usedSigns&(1<<v.follow)||g.p.stat.broken>=GOAL-1&&o.finish<8){
+    b.vault=null
+    return
+  }
+  if(!s.cast&&s.ability<=t&&Math.round(u.x)<=v.cell){
+    const n=list.find(a=>a.cmd.kind==='skill'&&a.cmd.uid===u.uid&&a.cmd.sign===v.follow&&a.cmd.x===v.end.x&&a.cmd.y===v.end.y)
+    if(n&&advanceScore(g,o,n.cmd,star)>1){
+      n.score+=stake*6
+      return
+    }
+    if(n||s.money>=v.fee)b.vault=null
+    return
+  }
+  for(let i=list.length-1;i>=0;i--){
+    const c=list[i].cmd
+    if(c.kind==='skill'&&!c.follow||c.kind==='play'&&price(g,'z',c.id)>s.money-v.fee)list.splice(i,1)
   }
 }
 
@@ -193,6 +235,7 @@ export function surge(g,o,b,list){
   splitMarch(g,o,b,list)
   coverIncome(g,o,list)
   enterDoor(g,o,list)
-  doubleLeap(g,o,list)
+  doubleLeap(g,o,b,list)
+  continueLeap(g,o,b,list)
   guardSwap(g,o,list)
 }

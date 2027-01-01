@@ -1,9 +1,12 @@
 // 决胜只调补给和出牌节奏。攻击、移速、动画、技能施法和升变仍用原来的 20 Hz。
-import {CARDS, SUDDEN, TICK_RATE as HZ} from './cards.js'
+import {openingRate} from './pace.js'
+import {CARDS, START_FUNDS, SUDDEN, TICK_RATE as HZ} from './cards.js'
 export const STEP_TICKS=30*HZ, MAX_TIER=8
 export const boost=g=>g.sudden?1+(g.overtime||0)/4:1
 export const supplySpeed=g=>g.sudden?3*boost(g):1
-export const handSpeed=(g,d)=>g.sudden?d.suddenDivisor*boost(g):1
+// 决胜的三倍首轮加速留给重型阵容。低费牌仍逐档提速，保留可反应的间隙。
+export const firstHaste=d=>d.cost<=START_FUNDS?Math.min(d.suddenDivisor,1.5):d.suddenDivisor
+export const handSpeed=(g,d)=>g.sudden?firstHaste(d)*boost(g):openingRate(g,d)
 export const boostedFarm=k=>k==='grave'||k==='sun'||k==='sunshroom'||k==='twin'
 const shrink=(until,now,ratio)=>until>now?now+Math.ceil((until-now)*ratio):until
 
@@ -21,7 +24,7 @@ export function accelerate(g,elapsed){
   for(const m of [g.p,g.z]){
     for(const k of m.deck){
       if(!(m.cd[k]>now))continue
-      const scale=ratio/(first?CARDS[k].suddenDivisor:1)
+      const scale=ratio/(first?firstHaste(CARDS[k]):1)
       m.cd[k]=shrink(m.cd[k],now,scale)
       if(m.cycle?.[k]>0)m.cycle[k]=Math.ceil(m.cycle[k]*scale)
     }

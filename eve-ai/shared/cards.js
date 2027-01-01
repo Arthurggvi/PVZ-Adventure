@@ -23,8 +23,8 @@ export const HAND_SIZE=7, START_FUNDS=100
 // 已经在选牌的旧快照仍按六槽结算。
 export const slots=(g,side)=>(g.handSize??6)+(g[side]?.tarot==='world'?3:0)
 export const TICK_RATE = 20, ROWS=5, COLS=9, FRONT=6
-export const SUDDEN = 360*TICK_RATE
-export const GOAL=3, TARGET_HP=200
+export const SUDDEN = 540*TICK_RATE
+export const GOAL=3, TARGET_HP=1750
 
 // 车毁后的炮手和翻车后的雪橇队恢复步行判定。
 export const vehicle=u=>!!CARDS[u.key].vehicle&&!(u.key==='punch'&&!u.embedded||u.key==='bobsled'&&!u.armor)

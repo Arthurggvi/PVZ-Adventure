@@ -11,6 +11,7 @@ import {clamp} from './random.js'
 import {explore} from './frontier.js'
 import {rankHands} from './line-value.js'
 import {commitments} from './commitments.js'
+import {endgame} from './endgame.js'
 import {solar,disrupt} from './solar.js'
 import {respond} from './response.js'
 import {paperDraft,counterDraft} from './paper.js'
@@ -69,10 +70,11 @@ function menu(g,s,b,n,work){
   if(root&&s==='p'&&g.p.tarot!=='sun')respond(g,s,moves,g.z.tarot==='star'&&g.p.tarot==='star'?pressureWeights:responseWeights)
   if(root&&ban)disrupt(g,s,moves)
   if(root&&!ban)solar(g,s,moves)
-  if(root&&!ban)explore(g,s,moves,n)
   if(root&&s==='z'&&!ban)paperDraft(g,moves)
-  if(root)liquidity(g,s,moves)
+  if(root&&(ban||g[s].deck.length<=slots(g,s)-3))liquidity(g,s,moves)
+  if(root&&!ban)explore(g,s,moves,n)
   if(root&&s==='p'&&!ban)counterDraft(g,moves)
+  if(root&&!ban)endgame(g,s,moves)
   moves.length=Math.min(n,moves.length)
   const temp=ban?26:21
   let total=0

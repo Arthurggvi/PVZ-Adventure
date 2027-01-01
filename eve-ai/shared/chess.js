@@ -17,7 +17,9 @@ export const TALENTS=[
   {name:'王车易位',wind:4,value:[240,330,420]},
   {name:'升变',wind:0,value:[1,1,1]}
 ]
-export const FIRST_STAR=60*HZ, STAR_INTERVAL=30*HZ, FINAL_INTERVAL=16*HZ
+// 先等一分钟，此后每 45 秒发一轮。决胜补给提速独立于棋技。
+export const FIRST_STAR=60*HZ, STAR_INTERVAL=45*HZ, FINAL_INTERVAL=STAR_INTERVAL
+export const STAR_RAMP=120*HZ
 export const fieldStar=(start)=>({wave:0,tier:1,face:[],next:start+FIRST_STAR})
 export const relocates=sign=>sign===KNIGHT||sign===QUEEN
 export const power=(sign,tier)=>TALENTS[sign].value[tier-1]
@@ -29,7 +31,9 @@ const sides=['p','z']
 export const starsFor=(g,side)=>g[side]?.stars||g.star
 function roll(g,b,owner){
   const n=++b.wave
-  b.tier=n>=6?3:n>=3?2:1
+  // 等级按战斗时间同步。星星多发的轮次不提前解锁三级主教。
+  const round=1+Math.floor((g.tick-g.start-FIRST_STAR)/STAR_INTERVAL)
+  b.tier=round>=6?3:round>=3?2:1
   let x=(g.seed^Math.imul(n,0x9e3779b1))>>>0
   x=Math.imul(x^(x>>>16),0x7feb352d)
   x=Math.imul(x^(x>>>15),0x846ca68b)
@@ -45,8 +49,8 @@ function roll(g,b,owner){
     for(let i=0;i<3;i++)if(i!==omit)next.push(next[i]^1)
   }
   b.face=next;b.at=g.tick
-  const haste=owner?1+Math.min(4,Math.floor((g.tick-g.start)/(60*HZ)))/4:1
-  b.next=g.tick+Math.min(g.sudden?FINAL_INTERVAL:STAR_INTERVAL,Math.ceil(STAR_INTERVAL/haste))
+  const haste=owner?1+Math.min(4,Math.floor((g.tick-g.start)/STAR_RAMP))/4:1
+  b.next=g.tick+Math.ceil(STAR_INTERVAL/haste)
   for(const s of sides){
     if(owner?s!==owner:g[s].stars)continue
     const p=g[s]
@@ -69,9 +73,19 @@ export function mobile(g,u,side,sign=KNIGHT) {
   }
   return true
 }
+// 五枚棋子同轮各用一次。第一枚免费，额外棋技消耗本方资源。
+// 回程和追击从 startCast 的 follow 分支进入，不占新棋子。
+export const STAR_FEES=Object.freeze([0,25,50,75,100])
+export function skillPrice(s){
+  if(s.tarot!=='star'||!s.usedSigns)return 0
+  let used=0
+  for(let bits=s.usedSigns;bits;bits&=bits-1)used++
+  return STAR_FEES[used]||0
+}
+export const starGap=b=>Math.ceil((b.next-(b.at??b.next-STAR_INTERVAL))/STAR_FEES.length)
 export function available(g,side,sign){
   const s=g[side]
-  return !!s&&g.phase==='battle'&&!s.cast&&starsFor(g,side).face.includes(sign)&&s.ability<=g.tick&&
+  return !!s&&g.phase==='battle'&&!s.cast&&starsFor(g,side).face.includes(sign)&&s.ability<=g.tick&&s.money>=skillPrice(s)&&
     !(sign===PAWN&&s.training)&&!(s.usedSigns&(1<<sign))&&(s.tarot==='star'||s.chosen<0)
 }
 function spatialError(g,side,u,sign,x,y) {
@@ -130,9 +144,12 @@ function effect(g,kind,side,duration,data){
 }
 function consume(g,s,sign){
   const p=g[s],star=starsFor(g,s)
+  const cost=skillPrice(p)
+  if(cost){p.money-=cost;p.stat.spent+=cost}
   p.usedSigns=(p.usedSigns||0)|(1<<sign)
   p.chosen=sign
-  p.ability=p.tarot==='star'&&star.face.some(k=>!(p.usedSigns&(1<<k)))?g.tick:star.next
+  const more=p.tarot==='star'&&star.face.some(k=>!(p.usedSigns&(1<<k)))
+  p.ability=more?Math.min(star.next,g.tick+starGap(star)):star.next
 }
 export function canSwap(g,side,a,b){
   if(!mobile(g,a,side,KING)||!mobile(g,b,side,KING)||a.y!==b.y)return false

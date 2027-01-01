@@ -99,7 +99,7 @@ export function composition(g,actor,full){
   const foe=other.deck,space=slots(g,s)-hand.length
   const us=modelFor(s,hand),them=modelFor(others(s),foe)
   const style=styles(g,s),speed=speedOf(g,s),table=purchasing(g,s)
-  const ceiling=full?curve(g,s,hand,foe,style,75):0
+  const ceiling=full?curve(g,s,hand,foe,style,!ban&&space<=2?150:75):0
   const missing=Object.create(null),answers=Object.create(null)
   for(const k of hand)for(const dep of scout[k]?.partner||[]){
     if(!hand.includes(dep))missing[dep]=(missing[dep]||0)+bit(C[k].cost>0||C[k].producer)

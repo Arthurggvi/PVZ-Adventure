@@ -18,11 +18,11 @@ function attack(from,target,key,block){
   g.start=g.tick=100
   setupField(g)
   g.units=[]
-  g.z.money=g.p.money=0
-  g.z.ability=g.p.ability=0
+  g.z.money=25;g.p.money=0
+  g.z.ability=g.p.ability=g.tick
   g.z.tarot='star'
   if(!g.z.deck.includes(key))g.z.deck[g.z.deck.length-1]=key
-  g.z.stars={face:[ROOK,KNIGHT,PAWN,BISHOP,QUEEN],wave:1,tier:1,next:g.tick+24*H}
+  g.z.stars={face:[ROOK,KNIGHT,PAWN,BISHOP,QUEEN],wave:1,tier:3,at:g.tick,next:g.tick+22.5*H}
   g.carts[target]=0
   g.z.stat.broken=1
   const runner=summoned(g,key,6,from)
@@ -32,12 +32,12 @@ function attack(from,target,key,block){
   if(block)summoned(g,'pea',2,(target+1)%5)
   const bot={...player('z',3,'z90-13598888'),at:0,turn:'battle'}
   const actions=[]
-  const deadline=g.tick+H*20
+  const deadline=g.tick+H*32
   while(g.phase==='battle'&&g.tick<deadline){
     const c=decision(g,bot)
     if(c){
       assert.equal(act(g,'z',c),'')
-      if([KNIGHT,QUEEN].includes(c.sign))actions.push({...c,t:g.tick})
+      if(c.wave===1&&[KNIGHT,QUEEN].includes(c.sign))actions.push({...c,t:g.tick})
     }
     advance(g,1)
   }
@@ -45,7 +45,7 @@ function attack(from,target,key,block){
   assert.equal(actions.length,2,JSON.stringify(actions))
   assert(first.uid===runner.uid&&second.uid===runner.uid)
   assert.notEqual(first.sign,second.sign)
-  assert(second.t>=first.t+TALENTS[first.sign].wind)
+  assert(second.t>=first.t+4.5*H && second.t<g.start+22.5*H)
   assert.deepEqual([second.x,second.y],[2,target])
   if(wall)assert(byId(g,wall.uid))
   assert.equal(g.winner,'z')
@@ -163,5 +163,7 @@ for(const first of [0,4]){
   assert(safe>risk)
   g.p.stat.broken=2
   g.targets[1]=g.targets[2]=0
+  assert(evaluate()[1]>evaluate()[0])
+  g.targets[0]=200 // A true finish within 16 s, not just two missing flags.
   assert.deepEqual(evaluate(),[100,100])
 }

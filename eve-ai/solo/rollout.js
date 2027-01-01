@@ -1,10 +1,11 @@
+import {guards} from '../shared/pace.js'
 import {resolveFile} from './file-choice.js'
 import {screenFiles} from './open-pressure.js'
 import {guideRollout} from './mentor.js'
 import {samplePosition} from './perception.js'
 import {deadlines,focus,finalists} from './race.js'
 import {advance,act} from '../shared/match.js'
-import {others,CARDS as C,GOAL} from '../shared/cards.js'
+import {others,CARDS as C,GOAL,TARGET_HP} from '../shared/cards.js'
 import {attackable} from '../shared/field.js'
 import {price} from '../shared/tarot.js'
 import {ROOK,BISHOP,KNIGHT,QUEEN,PAWN} from '../shared/chess.js'
@@ -24,7 +25,9 @@ export function evaluate(g,side,deck,from){
   if(g.phase==='over')return (g.winner===side?1:-1)*(resultScale-(g.tick-from))
   const o=inspect(g)
   const {p,z}=g
-  let v=p.stat.broken*265-o.holes*121
+  // Drawing a reserve still makes progress even when the back line resets.
+  // Once overtime has started the surviving reserves have left the field.
+  let v=p.stat.broken*265-o.holes*121+200*(guards(g,'p')-guards(g,'z'))
   v+=(Math.min(330,p.money)-Math.min(330,z.money))*.39
   v+=(stocks(g,o.plants)-stocks(g,o.horde))*.46
   // The policy search has to see beyond the immediate spending dip. Count
@@ -34,7 +37,7 @@ export function evaluate(g,side,deck,from){
   const crops=a=>a.gross*.31+a.incoming*.14
   v+=crops(payouts.p)-crops(payouts.z)
   v+=sum(o.rows,r=>{
-    const goal=r.flag?(.29*(200-r.flag)+Math.min(51,r.fire*1.17)+
+    const goal=r.flag?(.29*(200*(1-r.flag/TARGET_HP))+Math.min(51,r.fire*1.17)+
       38*r.pressure+clamp(17-r.finish,0,14)*(p.stat.broken>=2?12:5)):0
     let threat=r.cart<0?0:Math.min(r.danger,8)*17
     if(r.open&&r.lead){

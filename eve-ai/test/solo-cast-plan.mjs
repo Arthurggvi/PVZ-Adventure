@@ -13,7 +13,7 @@ import {castPlan} from '../solo/cast-plan.js'
 function zone(face=[ROOK,KNIGHT,KING],multi=false){
  const g=createMatch('window',{fixed:true})
  g.phase='battle';g.start=g.tick=100;setupField(g)
- advance(g,60*H);g.units=[];g.p.money=0;g.z.money=0;g.z.ability=g.p.ability=0
+ advance(g,60*H);g.units=[];g.p.money=0;g.z.money=0;g.z.ability=g.p.ability=g.tick
  Object.assign(g.star,{face,wave:1,tier:1,at:g.tick,next:g.tick+30*H})
  if(multi){
   g.z.tarot='star'
@@ -28,6 +28,9 @@ function zone(face=[ROOK,KNIGHT,KING],multi=false){
 const skill=(sign,more)=>({kind:'skill',sign,wave:1,...more})
 test('use an unmarked launcher for a cannon that clears the grave',()=>{
  const {g,z,p,b,go}=zone([ROOK,QUEEN,PAWN],true)
+ // The shot used to threaten a full 200 HP flag. Preserve its actual
+ // finishing window on an already damaged late-game flag.
+ g.targets[1]=200
  const gun=p('repeat',0,1),helper=p('sun',1,1),stone=z('grave',6,1)
  const cores=[{x:0,y:1},{x:5,y:3}]
  go('z',skill(BISHOP,{cores}))
