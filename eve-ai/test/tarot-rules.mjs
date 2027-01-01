@@ -6,7 +6,7 @@ import {CARDS, slots, TARGET_HP, TICK_RATE as Hz} from '../shared/cards.js'
 import {setupField, cooldown, priceError, spotError} from '../shared/battle.js'
 import {carts} from '../shared/mowers.js'
 import {summoned, wound, target, vanish} from '../shared/field.js'
-import {TAROTS, price, publicGame, tarotTick, tarotPaid} from '../shared/tarot.js'
+import {TAROTS, JUSTICE_SECONDS, price, publicGame, tarotTick, tarotPaid} from '../shared/tarot.js'
 import {starsFor, useStar, available, BISHOP, PAWN, KNIGHT} from '../shared/chess.js'
 import {fire, projectileTurn} from '../shared/plant-flight.js'
 
@@ -243,13 +243,40 @@ for(const s of ['p','z']){
 }
 {
   const g=field('justice','justice')
+  g.tick=40
+  for(const s of ['p','z']){
+    const a=g[s]
+    a.cd[a.deck[0]]=0
+    a.cd[a.deck[1]]=g.tick+4*Hz
+    a.cd[a.deck[2]]=g.tick+12*Hz
+    a.cd[a.deck[3]]=g.tick+40*Hz
+  }
+  const ready=[g.p.ability,g.z.ability]
+  target(g,3,TARGET_HP)
+  assert.equal(g.targets[3],TARGET_HP)
+  assert.equal(g.z.proc.n,-12)
+  assert.equal(g.p.cd[g.p.deck[3]],g.tick+40*Hz)
+  target(g,2,TARGET_HP)
+  for(const y of [1,3])summoned(g,'basic',-.5,y)
+  carts(g)
+  for(const s of ['p','z']){
+    const a=g[s]
+    assert.equal(a.proc.n,-24)
+    assert.deepEqual(a.deck.slice(0,4).map(k=>a.cd[k]-g.tick),[0,0,0,16*Hz])
+  }
+  assert.deepEqual([g.p.ability,g.z.ability],ready)
+}
+{
+  const g=field('justice','justice')
   g.guard.z=0 // Now the lost target needs Justice rather than automatic relief.
-  for(const s of ['p','z'])for(const k of g[s].deck)g[s].cd[k]=10*Hz
+  assert.equal(JUSTICE_SECONDS,12)
+  for(const s of ['p','z'])for(const k of g[s].deck)g[s].cd[k]=16*Hz
   g.tick=1
   summoned(g,'basic',-.5,2)
   carts(g)
   target(g,1,TARGET_HP)
   for(const s of ['p','z'])assert.ok(Object.values(g[s].cd).every(t=>t===4*Hz))
+  for(const s of ['p','z'])assert.deepEqual(g[s].proc,{at:g.tick,n:-12})
   assert.ok(act(g,'p',{kind:'repair',y:2}))
   g.carts[2]=0;delete g.rollers[2]
   g.tick=60*Hz;tarotTick(g)

@@ -6,6 +6,7 @@ import {emit} from './field.js'
 
 export const TAROTS=Object.freeze(['sun','death','emperor','chariot','strength','tower','justice','star','world'])
 export const SUN_DISCOUNT=4
+export const JUSTICE_SECONDS=12
 const sides=['p','z']
 const lifePeriod=30*Hz, repairPeriod=60*Hz
 const elapsed=g=>Math.max(0,g.tick-g.start)
@@ -142,7 +143,10 @@ export function tarotBorn(g,u){
   else if(g[u.side].tarot==='emperor')scaleLife(u,stages(g))
 }
 export function justiceLost(g,side){
-  if(g[side].tarot==='justice'){reduce(g,g[side],6);proc(g,g[side],-6)}
+  const team=g[side]
+  if(team.tarot!=='justice')return
+  reduce(g,team,JUSTICE_SECONDS)
+  proc(g,team,-JUSTICE_SECONDS)
 }
 export function tarotTick(g){
   const t=elapsed(g)
