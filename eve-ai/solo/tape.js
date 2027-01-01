@@ -12,7 +12,7 @@ export function pack(t,cmd){
   const k=actions.indexOf(cmd.follow||kind)
   switch(k){
     case 0:case 1:case 2:return [t,k,id]
-    case 3:return tx==null?[t,k,id,x,y]:[t,k,id,x,y,tx,ty]
+    case 3:return tx==null?[t,k,id,x,y]:id==='parcel'?[t,k,id,x,y,tx]:[t,k,id,x,y,tx,ty]
     case 4:return [t,k,x,y]
     case 5:case 6:return [t,k,y]
     case 7:
@@ -43,6 +43,7 @@ function decode(row,limit){
   if(k===0?TAROTS.includes(a):k===1||k===2?card(a):false)return {kind,id:a}
   if(k===3&&card(a)&&cell(b,c)){
     if(row.length===5)return {kind,id:a,x:b,y:c}
+    if(a==='parcel'&&(row.length===6||row.length===7&&e==null)&&cell(d,c))return {kind,id:a,x:b,y:c,tx:d}
     if(a==='flyer'&&row.length===7&&cell(d,e))return {kind,id:a,x:b,y:c,tx:d,ty:e}
   }
   if(k===4&&cell(a,b))return {kind,x:a,y:b}

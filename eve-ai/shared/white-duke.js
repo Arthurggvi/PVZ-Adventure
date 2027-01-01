@@ -2,6 +2,7 @@ import { CARDS, COLS, FRONT, ROWS, TICK_RATE as HZ } from './cards.js'
 import { byId, emit, graveAt, plantAt, roomLeft, summoned } from './field.js'
 import { roll } from './zombie-placement.js'
 import { bodyMax } from './promotions.js'
+import {keepsake,resumeLife} from './revival.js'
 
 // WhiteDukeConfig / WhiteDukeGraveService。联机没有旗帜波次，入场与主动复生
 // 共享近 20 秒的实付记录。每次只消费一个原始 uid，怀表也无法再取同一具尸体。
@@ -11,7 +12,7 @@ export function recordFallen(g,v){
   if(!v.paidTroop||v.echo||v.reinforced||v.side!=='z'||v.type!=='z')return
   if(!g.z.deck.includes('whiteDuke')&&g.z.tarot!=='tower'&&!g.dukeActive)return
   const last=g.casualties??=[]
-  last.push({uid:v.line||v.uid,key:v.key,t:g.tick,level:v.level||0})
+  last.push({uid:v.line||v.uid,key:v.key,t:g.tick,level:v.level||0,...keepsake(g,v)})
   trim(g)
 }
 function trim(g){
@@ -46,12 +47,12 @@ function fury(g,v,duration){
 // TombStone.spawn_from_grave(..., 0.5)：本体与两类防具分别向上取半，
 // 保持满血基准、原等阶和原始掉件阈值。出土减速只影响位移，不减慢攻击。
 function revive(g,stone,entry,phase){
-  const v=summoned(g,entry.key,stone.x,stone.y,0,entry.level)
+  const v=summoned(g,entry.key,stone.x,stone.y,0,entry.level,false,entry.uid)
   if(!v)return false
   const armor=Math.ceil((v.armor||0)/2)
   if(v.armor)v.armor=armor
   v.hp=Math.ceil(bodyMax(v)/2)+armor
-  v.line=entry.uid
+  resumeLife(v,entry)
   v.reinforced=v.whiteFire=true
   v.graveSlow=g.tick+4*HZ
   v.emerging=stone.outletUntil=g.tick+HZ

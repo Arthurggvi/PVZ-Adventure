@@ -1,6 +1,6 @@
 import {rally} from './guard.js'
 import { CARDS, ROWS, COLS, TICK_RATE as Hz } from './cards.js'
-import { initPromotion, maxHp, bodyMax, deathHP as threshold } from './promotions.js'
+import { initPromotion, maxHp, bodyMax, deathHP as threshold, supports } from './promotions.js'
 import { tarotBorn, tarotDamage, tarotDefeat, justiceLost } from './tarot.js'
 import { loseTierGear, tierDeath, tierDefense, gearReduction } from './promotion-zombie.js'
 import { aura, immune, suppressed, origin, promotionPower, protect, promotionKill, shellDeath, suffered, sapEcho } from './promotion-damage.js'
@@ -10,13 +10,18 @@ import { deathEffects, spreadFire, triggerFire, bowling } from './promotion-stat
 import { crushedAsh } from './plant-effects.js'
 import {infusionHit} from './promotion-fume.js'
 import { prepareZombie } from './zombie-placement.js'
+import { assaultBorn, refundBasic, replaceGear, statueCrack } from './path-assault.js'
+import { releaseIce } from './path-assault-ice.js'
+import { bladeResponse, chargePaper, queueEncore } from './path-city.js'
 import { laneGap } from './lanes.js'
 import { loomHit,LOOM_ASH } from './loom.js'
 import { hasSpring, loseSpring } from './spring.js'
 import { hazeDeath } from './haze.js'
+import { hazeArmorKill, hazeRank } from './path-haze.js'
 import { rememberDeath } from './zombie-clock.js'
 import { phaseCrossed } from './bosses.js'
-import { beanHit,settleBean } from './sun-bean.js'
+import { beanHit,beanLoss,settleBean } from './sun-bean.js'
+import { guardNeighbors } from './path-plants.js'
 import { recordFallen } from './white-duke.js'
 import { livingStandard, retireGeneral } from './black-general.js'
 
@@ -43,20 +48,22 @@ export function pose(g,u,name,duration) {
 // 旗令承诺的名额提前保留。行军任务出队后正好释放自己的一个位置。
 export function roomLeft(g){
   let slots=130-g.units.length
-  for(const action of g.jobs)if(action.kind==='march')slots--
+  for(const action of g.jobs)if(action.kind==='march'||action.kind==='encore')slots--
   return slots
 }
-export function summoned(g,id,x,y,delay=0,level=0,echo=false) {
-  if(y<0||y>=ROWS||g.units.length>=110&&roomLeft(g)<=0||!CARDS[id])return null
+export function summoned(g,id,x,y,delay=0,level=0,echo=false,line=0) {
+  if(y<0||y>=ROWS||g.units.length+g.jobs.length>=130&&roomLeft(g)<=0||!CARDS[id])return null
   const d=CARDS[id],t=Math.max(g.start,g.tick)+delay
   const u={uid:++g.uid,key:id,x,y,hp:d.hp,type:d.side,side:d.side,born:t,cd:t+9}
+  if(line)u.line=line
   if(d.armor)u.armor=d.armor
   if(d.economy)u.cd=t+7*Hz
-  if(u.type==='z')prepareZombie(g,u)
+  if(u.type==='z')prepareZombie(g,u,echo?0:level)
   if(echo){u.echo=true;if(level)u.level=level}
   else{
     if(level)initPromotion(g,u,level)
     tarotBorn(g,u)
+    if(u.type==='z'&&u.level&&!line)assaultBorn(g,u)
   }
   g.units.push(u)
   return u
@@ -94,6 +101,7 @@ export function vanish(g,u,kind='fade') {
 export function iceShell(g,v){
   if(!v||v.type!=='p'||v.hp<=0||v.iceShell>0||v.suppressed?.iceShell>0||v.inv>g.tick||v.chariotUntil>g.tick||immune(g,v))return false
   v.iceShell=3000
+  if(v.hunterIce)delete v.hunterIce
   cleanse(g,v)
   if(v.iceShell)emit(g,'frost',v.x,v.y,{uid:v.uid,key:v.key})
   return true
@@ -102,7 +110,10 @@ export function crackIce(g,v,amount){
   if(!v||!v.iceShell||v.hp<=0||!(amount>0))return 0
   const n=Math.min(v.iceShell,amount)
   v.iceShell-=n
-  if(!v.iceShell)emit(g,'thaw',v.x,v.y,{uid:v.uid,key:v.key})
+  if(!v.iceShell){
+    if(v.hunterIce)delete v.hunterIce
+    emit(g,'thaw',v.x,v.y,{uid:v.uid,key:v.key})
+  }
   return n
 }
 export function popBalloon(g,u){
@@ -110,7 +121,8 @@ export function popBalloon(g,u){
   if(u.key==='balloon')u.popLift=u.altitude||0
   u.hp-=u.armor||0;u.armor=0;u.air=false;u.lost=true;u.altitude=0
   if(u.key==='neonballoon'){
-    u.jump={start:g.tick,end:g.tick+17,ax:u.x,tx:u.x+(u.side==='p'?3:-3),glide:true}
+    const tiles=u.level>=3&&!u.echo&&!u.silenceEnd?4:3
+    u.jump={start:g.tick,end:g.tick+17,ax:u.x,tx:u.x+(u.side==='p'?tiles:-tiles),glide:true}
     pose(g,u,'glide',17)
   }else{
     u.hold=g.tick+32
@@ -125,20 +137,24 @@ function breakItem(g,v){
   const id=v.key,t=g.tick
   if(v.air){popBalloon(g,v);return}
   if(v.stone){
+    const owner=v.stone
     delete v.stone;delete v.slide
     v.hold=t+6
     pose(g,v,'fall',6)
     emit(g,'thaw',v.x,v.y,{key:v.key,uid:v.uid})
+    if(v.level&&!v.echo&&!v.silenceEnd)releaseIce(g,v,owner)
     return
   }
+  if(v.level&&replaceGear(g,v))return
   v.lost=true
   if(v.level)loseTierGear(g,v)
   if(id==='neonpaper'||id==='paper'){
     // The one-second gasp is outside the 2x post-break branch. Its
     // transition blends into the unarmored walk over the final .1 s.
-    v.hold=t+18
-    if(id==='neonpaper'){v.inv=t+60;v.rushAt=t+60}
-    pose(g,v,'gasp',18)
+    const charge=id==='neonpaper'&&v.level&&!v.echo&&!v.silenceEnd
+    if(id==='neonpaper'){v.inv=charge?Math.max(v.inv||0,t+60):t+60;v.rushAt=t+60}
+    if(charge)chargePaper(g,v)
+    else{v.hold=t+18;pose(g,v,'gasp',18)}
     emit(g,'paper',v.x,v.y,{uid:v.uid})
     return
   }
@@ -170,7 +186,7 @@ export function disarm(g,u){
 function reactions(g,v,damage,before){
   const k=v.key,t=g.tick
   if(v.echo)return
-  if(k==='neonpole'&&!v.spent&&!v.jump&&v.hp<=maxHp(v)/2&&v.hp>threshold(v)){
+  if(k==='neonpole'&&(!v.level||v.silenceEnd)&&!v.spent&&!v.jump&&v.hp<=maxHp(v)/2&&v.hp>threshold(v)){
     // 1.3 urban_pole.gd 在失血信号内脱手，飞行后独立于投掷者。
     v.spent=true
     const dx=(v.side==='z'?-1:1)*680/80/Hz
@@ -186,14 +202,14 @@ function reactions(g,v,damage,before){
     }
   }
   if(v.hp<=0)return
-  if(k==='bull'&&before>v.armor){
+  if(k==='bull'&&(!v.level||v.silenceEnd)&&before>v.armor){
     const step=(maxHp(v)-bodyMax(v))/4
     v.knives=(v.knives||0)+Math.ceil(before/step)-Math.ceil(v.armor/step)
   }
   if(k==='restorer'&&!v.spent&&v.hp*2<bodyMax(v)){
     v.spent=true
     const clock=summoned(g,'standingclock',v.x-29/80,v.y)
-    if(clock){clock.ring=v.ring;clock.maker=v.uid}
+    if(clock){clock.ring=v.ring;clock.maker=v.uid;if(v.level)clock.bellRank=v.level}
     pose(g,v,'place',15)
     emit(g,'place',v.x,v.y,{uid:v.uid,key:'standingclock'})
   }
@@ -202,13 +218,16 @@ export function defeat(g,v,side,kind,source,direct=true){
   // Retain the last health values on the effect so the renderer can finish the
   // appropriate death pose after the simulation has removed the actor.
   const body=v.hp-(v.armor||0)
-  if(v.beanLeft&&kind!=='mower'&&!v.bomb&&body>threshold(v))settleBean(g,v)
+  if(v.beanLeft&&kind!=='mower'&&!v.bomb&&body>threshold(v))settleBean(g,v,true)
   v.hp=0
+  if(v.key==='guardnut'&&v.level===4)guardNeighbors(g,v,0,true)
   if(v.key==='blackGeneral')retireGeneral(g,v)
   if(v.uid===g.standardId)delete g.standardId
   if(v.paidTroop)recordFallen(g,v)
   if(CARDS[v.key]?.haze&&!v.echo)hazeDeath(g,v,kind)
   const k=v.key,noBody=kind==='devour'||kind==='mower'
+  if(v.basicRefund)refundBasic(g,v)
+  if(v.encore)queueEncore(g,v)
   if(k==='statue'&&!noBody&&!v.echo&&v.side==='z'){
     // A stone shell is a replacement request, not a casualty. The new
     // body becomes targetable on the next tick, outside the current hit.
@@ -219,6 +238,7 @@ export function defeat(g,v,side,kind,source,direct=true){
   }
   if(side&&side!==v.side&&!v.echo){
     g[side].stat.kills++
+    if(side==='z'&&source?.key==='hazeArmor')hazeArmorKill(g,source)
     if(!v.spread){
       tarotDefeat(g,v,side,source)
       promotionKill(g,v,side,source)
@@ -233,7 +253,7 @@ export function defeat(g,v,side,kind,source,direct=true){
   const flat=kind==='bossCharge'&&v.type==='p'&&direct
   emit(g,fade?'fade':'die',v.x,v.y,{key:k,side:v.side,uid:v.uid,...(flat?{flat:true}:{}),...(fade?{}:{body,armor:v.armor||0,...(v.haze&&(kind==='ash'||kind==='blast')?{blast:true}:{})})})
   if(v.echo||v.side!=='z'||v.type!=='z'||noBody)return
-  rememberDeath(g,v)
+  if(!v.encore)rememberDeath(g,v)
   if(k==='fusion'){
     for(const dy of [-1,1]){
       const child=summoned(g,'basic',v.x,v.y+dy,4,v.level)
@@ -243,6 +263,7 @@ export function defeat(g,v,side,kind,source,direct=true){
   if(k==='paparazzo')job(g,'lastflash',8,{x:v.x,y:v.y})
   if(k==='mushroom'||v.spored){
     const spore=summoned(g,'fungus',v.x,v.y,5)
+    if(spore&&k==='mushroom'&&v.level&&!v.silenceEnd){spore.mist=v.level;spore.cd=spore.born}
     if(spore&&v.reinforced)spore.reinforced=true
     if(spore&&k!=='mushroom'){spore.hp=2000;spore.weak=true}
   }
@@ -263,9 +284,18 @@ function mitigate(g,v,n){
     // 活着的旗手提供一次全军光环。相同光环只取一次，处决走独立路径。
     if(g.hazeGuardUntil>g.tick&&g.units.some(u=>u.key==='hazeFlag'&&u.side==='z'&&u.hp>0&&u.born<=g.tick&&u.guardUntil>g.tick))n=Math.max(0,n-30)
     let reduction=1
+    if(v.key==='hazeFlame'&&!v.line&&hazeRank(v)&&g.tick<v.born+5*Hz)reduction*=.5
     if(g.units.some(u=>u.key==='clockdoor'&&u.side==='z'&&u.y===v.y&&u.hp>0&&
       u.armor>0&&u.x<v.x&&u.born<=g.tick))reduction*=.01
     if(v.key==='clockbucket'&&v.armor>0)reduction*=.30
+    if(g.hasPromotions){
+      let rank=0
+      for(const u of supports(g).clocks){
+        if(u!==v&&u.level>rank&&u.side==='z'&&u.hp>0&&u.born<=g.tick&&!(u.travel>g.tick||u.silenceEnd>g.tick)&&
+          Math.abs(u.y-v.y)<=1&&Math.abs(Math.round(u.x)-Math.round(v.x))<=1)rank=u.level
+      }
+      if(rank)reduction*=[1,.9,.8,.6,.4][rank]
+    }
     if(v.jump?.glide)reduction*=.2
     if(reduction!==1)n=Math.round(n*reduction)
   }
@@ -296,20 +326,6 @@ function sacrifice(g,v,side,source){
   emit(g,'wake',v.x,v.y,{key:'plantern',uid:v.uid,ax:lamp.x,ay:lamp.y})
   return true
 }
-// AdventureWallnutPromotionEffects._on_hp_damage / _grant_neighbors.
-// Keep unspent loss on the individual plant. A layer of armor never farms more armor.
-function guardNeighbors(g,u,loss) {
-  const total=(u.guardLoss||0)+loss
-  u.guardLoss=total%100
-  const armor=Math.floor(total/100)*20
-  if(armor<=0)return
-  for(const v of g.units){
-    if(v===u||v.type!=='p'||v.side!==u.side||v.hp<=0||v.born>g.tick||v.travel>g.tick||
-      v.y!==u.y||Math.abs(v.x-u.x)>2||v.echo||v.guardHp>=300)continue
-    v.guardHp=Math.min(300,(v.guardHp||0)+armor)
-    v.guardAt=g.tick
-  }
-}
 // A1 is headgear, A2 a screen held in front. Real bypasses A2 only.
 // Penetration hits A2 and the target beneath it independently.
 export function wound(g,v,amount,side,kind='direct',source,redirected=false,receipt){
@@ -323,8 +339,10 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
   // 都市报纸的破报保护只挡常规火力。整次灰烬伤害贯穿报纸和本体，
   // 包括破报前摇中再次命中的情况；致死时不触发推队友的破报事件。
   const paperAsh=v.key==='neonpaper'&&side==='p'&&(kind==='ash'||kind==='blast')
+  if(kind!=='mower'&&v.jump?.glide&&v.key==='neonballoon'&&v.level>=3&&!v.echo&&!v.silenceEnd)return 0
   if(kind!=='mower'&&(v.chariotUntil>t||v.inv>t&&!paperAsh))return 0
   if(kind==='blast'&&source?.hypnoBlast&&source.side==='p'&&CARDS[v.key].boss)amount=300
+  if(kind==='crush'&&v.key==='rock'&&v.level>=2&&!v.echo&&amount===50)amount=25
   const bodyLoss=kind==='garlicPoison'
   if(!redirected&&!bodyLoss&&kind!=='sapEcho'&&kind!=='mower')
     amount=promotionPower(g,side,source,tarotDamage(g,side,source,amount))
@@ -359,7 +377,8 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
     if(receipt.mark==='skadi')v.skadi=owner
     else if(receipt.mark==='cactusMark')v.cactusMark=owner
   }
-  if(!execute&&v.iceShell>0){
+  if(!execute&&v.iceShell>0&&side==='z'&&v.hunterIce)amount*=v.hunterIce
+  else if(!execute&&v.iceShell>0){
     const n=crackIce(g,v,amount)
     if(side==='p'||n===amount)return n
     amount-=n
@@ -374,7 +393,7 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
   if(receipt?.capacity)receipt.resolved=dmg
   if(v.key==='tall'&&(kind==='crush'||kind==='bossCharge'))v.crushAt=t
   if(!execute&&!transferShell&&v.type==='p'&&dmg>=v.hp+(v.shell||0)+(v.guardHp||0)&&sacrifice(g,v,side,source))return 0
-  if(kind==='devour'&&v.beanLeft)settleBean(g,v)
+  if(kind==='devour'&&v.beanLeft)settleBean(g,v,true)
   const before=v.armor||0,body=v.hp-before
   if(receipt)receipt.hadShield=!!(before&&CARDS[v.key].screen)
   let absorbed=0
@@ -392,7 +411,8 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
     const n=Math.min(v.guardHp,dmg)
     v.guardHp-=n;dmg-=n;absorbed+=n
   }
-  if(v.beanLeft&&kind!=='devour')beanHit(g,v,dmg,kind)
+  const guardPaid=absorbed
+  if(v.beanLeft&&!v.beanLevel&&kind!=='devour')beanHit(g,v,dmg,kind)
   if(before>0&&kind!=='bypass'&&!snapExecute&&!bodyLoss){
     const a2=CARDS[v.key].screen
     if(!(a2&&kind==='under')){
@@ -402,22 +422,33 @@ export function wound(g,v,amount,side,kind='direct',source,redirected=false,rece
       if(!(a2&&kind==='pierce'))dmg=kind==='bowling'||hit<before?0:Math.max(0,dmg-Math.round(hit/mod))
       v.armor-=hit;v.hp-=hit
       if(!v.armor&&!execute&&v.key!=='digger'&&!(paperAsh&&body-dmg<=threshold(v)))breakItem(g,v)
+      // 同次命中的余量继续消耗刚补上的雪甲或头盔。只有原甲耗完、确实换甲时才重入。
+      if(hit===before&&!execute&&v.level&&(v.key==='rocket'||v.key==='frostimp')){
+        while(dmg>0&&v.armor>0){
+          const paid=Math.min(v.armor,dmg)
+          v.armor-=paid;v.hp-=paid;absorbed+=paid;dmg-=paid
+          if(!v.armor)breakItem(g,v)
+        }
+      }
       if(v.inv>t&&!execute&&!paperAsh)dmg=0
     }
   }
-  if(v.key==='neonbackup'&&!v.recovered&&!execute&&dmg>=body){
+  if(v.key==='neonbackup'&&!v.encore&&!v.recovered&&!execute&&dmg>=body){
     v.recovered=true;v.inv=v.downUntil=t+100
     v.hold=t+100
     pose(g,v,'recovery',100)
     dmg=Math.max(0,body-1)
   }
   const loss=Math.min(body,dmg),taken=absorbed+loss
+  if(v.beanLeft&&v.beanLevel)beanLoss(g,v,body,loss,absorbed-guardPaid,kind)
   if(receipt?.capacity)receipt.unspent=Math.max(0,dmg-loss)
   if(taken>0&&(v.ghostFire||v.explosiveFire)&&(kind==='burn'||receipt?.fireSplash))
     triggerFire(g,v,source)
   if(v.sunInfusion&&v.side==='z'&&taken>0)infusionHit(g,v,taken)
   if(receipt&&taken>0)receipt.recipient=v.uid
   v.hp-=loss
+  if(v.level&&v.key==='statue'&&loss&&!execute)statueCrack(g,v)
+  if(v.level&&v.key==='bull'&&before>v.armor&&!execute)bladeResponse(g,v,before)
   if(v.key==='guardnut'&&loss>0&&side==='z'&&!v.echo&&!execute)guardNeighbors(g,v,loss)
   if(!execute&&v.level&&taken>0){
     if(v.key==='football'||v.key==='icecar'||v.key==='yeti')v.tierHits=(v.tierHits||0)+1

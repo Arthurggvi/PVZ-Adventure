@@ -2,6 +2,7 @@ import {heavyDiscount,spendHeavy} from './pace.js'
 import {CARDS, PICKS, FRONT, ROWS, COLS, TARGET_HP, TICK_RATE as Hz} from './cards.js'
 import {roll} from './zombie-placement.js'
 import {promotedPrice} from './promotions.js'
+import {stockCut} from './career-time.js'
 import {emit} from './field.js'
 
 export const TAROTS=Object.freeze(['sun','death','emperor','chariot','strength','tower','justice','star','world'])
@@ -36,10 +37,10 @@ export function publicGame(g,side){
 }
 export const strengthened=(g,side,key)=>g[side]?.tarot==='strength'&&key===g[side].deck[1]
 export function price(g,side,key,at=g.tick){
-  const s=g[side],cost=Math.max(0,promotedPrice(g,side,key)-heavyDiscount(g,side,CARDS[key],at))
-  if(s.tarot==='sun')return Math.max(0,cost-(s.discounts?.[key]||0))
-  if(s.tarot==='tower'&&s.half?.includes(key))return Math.ceil(cost/2)
-  return strengthened(g,side,key)?cost*2:cost
+  const s=g[side],cost=Math.max(0,promotedPrice(g,side,key,at)-heavyDiscount(g,side,CARDS[key],at))
+  const pay=s.tarot==='sun'?cost-(s.discounts?.[key]||0):
+    s.tarot==='tower'&&s.half?.includes(key)?Math.ceil(cost/2):strengthened(g,side,key)?cost*2:cost
+  return Math.max(0,pay-(s.hazeCredit?.[key]||0))
 }
 export function front(g,side,y,key){
   const s=g[side],card=CARDS[key]
@@ -71,6 +72,7 @@ export function initTarot(g,side){
 export function tarotPaid(g,side,key){
   spendHeavy(g,side,CARDS[key])
   const team=g[side]
+  if(team.hazeCredit?.[key])delete team.hazeCredit[key]
   if(team.tarot==='sun'){
     for(const k of team.deck)team.discounts[k]=k===key?0:(team.discounts[k]||0)+SUN_DISCOUNT
   }else if(team.tarot==='tower'&&!CARDS[key].economy){
@@ -101,6 +103,7 @@ function credit(team,n){
 }
 function reduce(g,team,seconds){
   for(const k of team.deck)team.cd[k]=Math.max(g.tick,(team.cd[k]||0)-Hz*seconds)
+  if(team.resupply)stockCut(g,team,Hz*seconds)
 }
 const sourceUnit=(g,src)=>typeof src==='object'?src:g.units.find(u=>u.uid===src)
 export function tarotDamage(g,side,source,amount){
@@ -111,7 +114,7 @@ export function tarotDamage(g,side,source,amount){
 export function tarotDefeat(g,v,side,source){
   if(!side||side===v.side||v.echo)return
   const lost=g[v.side],won=g[side]
-  if(lost.tarot==='death'&&!v.reinforced&&!v.dukeGrave&&!CARDS[v.key].fort){
+  if(lost.tarot==='death'&&!v.line&&!v.reinforced&&!v.dukeGrave&&!CARDS[v.key].fort){
     credit(lost,25);proc(g,lost,25)
     reduce(g,lost,1)
   }

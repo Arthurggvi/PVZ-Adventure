@@ -2,6 +2,7 @@ import {immune} from './promotion-damage.js'
 import {hardTime,disarmActions} from './promotion-control.js'
 import {front} from './tarot.js'
 import {units as book,seconds} from './promotion-book.js'
+import {careerPromoted} from './career-time.js'
 import { CARDS, COLS, ROWS, FRONT, TICK_RATE as HZ } from './cards.js'
 import { coversLane, spanArea } from './lanes.js'
 import { cancelBounce } from './spring.js'
@@ -407,6 +408,7 @@ export function promotions(g){
     if(!a||g.tick<a.until)continue
     const levels=p.levels??={}
     levels[a.key]=a.lv+1
+    if(s==='z')careerPromoted(g,a.key,a.lv+1)
     delete p.training
     emit(g,'promote',0,0,{side:s,sign:PAWN,key:a.key,lv:a.lv+1})
   }

@@ -50,7 +50,10 @@ function responseArea(g,s,end){
     s==='z'?g.units.find(u=>u.key==='pepper'&&!u.asleep&&u.cd===end&&!u.level)?.y:undefined
   if(row===undefined)return g
   const active=u=>coversLane(u,row)||u.laneShift||u.commander||
-    u.level&&['flag','catapult','bucket','sun','grave','umbrella','plantern'].includes(u.key)||
+    u.key==='hazeFlag'&&u.guardUntil>g.tick||
+    u.level&&['flag','catapult','bucket','sun','grave','umbrella','plantern','restorer','regulator'].includes(u.key)||
+    u.level&&u.key==='clockbucket'&&laneGap(u,row)===1||
+    u.level===4&&u.key==='gloom'&&laneGap(u,row)===2||
     u.side==='p'&&laneGap(u,row)===1&&['snap','three','apple','melon','winter','gloom','cherry','pepperpult'].includes(u.key)
   return {...g,units:g.units.filter(active),jobs:g.jobs.filter(a=>a.kind!=='march'||a.y===row),
     shots:g.shots.filter(a=>Math.abs(a.y-row)<=1)}

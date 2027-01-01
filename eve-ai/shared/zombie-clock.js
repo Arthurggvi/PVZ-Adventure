@@ -1,6 +1,7 @@
 import { CARDS, COLS, ROWS, TICK_RATE as Hz, vehicle } from './cards.js'
 import { cap, emit, job, pose, summoned, zone } from './field.js'
 import { sampleImp } from './imp-flight.js'
+import {keepsake,resumeLife} from './revival.js'
 import { roll } from './zombie-placement.js'
 
 // 对应 AttackComponentZombieNorm.attack_end。只关闭啃咬自己的动作，
@@ -28,7 +29,7 @@ export function endBite(g,u){
 function sample(g,u){
   const t=g.tick,armor=u.armor||0,lost=+!!u.lost
   const a=u.trail??=[]
-  while(a.length>1&&a[1][0]<=t-4*Hz)a.shift()
+  while(a.length>1&&a[1][0]<=t-5*Hz)a.shift()
   const last=a[a.length-1]
   if(last&&last[2]===u.y&&last[3]===u.hp&&last[4]===armor&&last[5]===lost){
     const n=t-last[0],dx=u.x-last[1]
@@ -60,23 +61,26 @@ export function rememberDeath(g,u){
   if(!u.trail?.length||u.side!=='z')return
   const queue=g.watchDead??=[]
   queue.push({key:u.key,level:u.level,t:g.tick,line:u.line||u.uid,x:u.x,y:u.y,trail:u.trail,
-    helmet:u.helmet||0,spent:!!u.spent,thrown:u.thrown||false,reinforced:u.reinforced,whiteFire:u.whiteFire})
+    helmet:u.helmet||0,spent:!!u.spent,thrown:u.thrown||false,reinforced:u.reinforced,whiteFire:u.whiteFire,...keepsake(g,u)})
 }
 function rewind(g,u){
-  const t=g.tick
+  const t=g.tick,rank=u.level||0,lookback=(rank>=3?5:3)*Hz
+  const inside=v=>Math.abs(Math.round(v.x)-Math.round(u.x))<=(rank>=3?2:1)&&Math.abs(v.y-u.y)<=(rank===4?2:1)
   for(const v of g.units){
-    if(!living(v)||!v.trail?.length||!near(v,u.x,u.y)||v.born>t)continue
-    restore(v,previous(v.trail,t-4*Hz))
+    if(!living(v)||!v.trail?.length||!inside(v)||v.born>t)continue
+    const point=previous(v.trail,t-4*Hz)
+    if(!rank||point[3]>v.hp)restore(v,point)
   }
   if(g.watchDead?.length){
     g.watchDead=g.watchDead.filter(a=>{
-      if(a.t<t-3*Hz)return false
-      if(a.line===(u.line||u.uid)||!near(a,u.x,u.y))return true
+      if(a.t<t-5*Hz)return false
+      if(a.t<t-lookback||a.line===(u.line||u.uid)||!inside(a)||u.watchLines?.includes(a.line))return true
       if(g.units.some(v=>v.hp>0&&(v.line||v.uid)===a.line))return false
-      const at=t-3*Hz,b=previous(a.trail,at)
-      const v=summoned(g,a.key,b[1]+Math.max(0,at-b[0])*b[6],b[2],0,a.level)
+      const at=t-lookback,b=previous(a.trail,at)
+      const v=summoned(g,a.key,b[1]+Math.max(0,at-b[0])*b[6],b[2],0,a.level,false,a.line)
       if(!v)return true
-      v.line=a.line;v.trail=a.trail;v.spent=a.spent;v.thrown=a.thrown
+      if(rank)(u.watchLines??=[]).push(a.line)
+      v.trail=a.trail;v.spent=a.spent;v.thrown=a.thrown
       if(a.reinforced)v.reinforced=true
       if(a.whiteFire)v.whiteFire=true
       if(g.casualties)g.casualties=g.casualties.filter(rec=>rec.uid!==a.line)
@@ -84,7 +88,7 @@ function rewind(g,u){
       restore(v,b)
       if(v.key==='digger'&&v.lost)v.burrow=false
       // A resurrected watch must never open a second window for the same burst.
-      if(v.key==='pocketwatch')v.spent=true
+      resumeLife(v,a)
       emit(g,'revive',v.x,v.y,{key:v.key,uid:v.uid,ax:a.x,ay:a.y})
       return false
     })
@@ -103,30 +107,86 @@ function cast(g,u){
     return
   }
 }
-export function dialImpact(g,a){
+// The destination is fixed on wind-up. After release the caster may die or
+// be controlled without recalling a projectile already crossing the board.
+function aimClocks(g,u){
+  const t=g.tick,active=[],targets=[]
   for(const v of g.units){
-    if(v.type==='p'&&v.hp>0&&v.born<=g.tick&&near(v,a.x,a.y))v.clockSlow=g.tick+60
+    if(v.type!=='p'||v.hp<=0||v.born>t||v.travel>t||v.asleep||v.ladderMute||v.spread)continue
+    if(v.iceShell||v.stun>t||v.clockStop>t||v.dazzle>t||v.disarmUntil>t)continue
+    active.push(v)
   }
-  emit(g,'glass',a.x,a.y)
+  if(!active.length)return
+  if(u.level===4)targets.push({x:Math.floor(COLS/2),y:Math.floor(ROWS/2)})
+  else for(let j=0;j<(u.level>=3?2:1);j++){
+    let best,score=-1
+    const weights=new Int32Array(COLS*ROWS)
+    for(const v of active){
+      const hit=targets.some(q=>near(v,q.x,q.y))
+      const x=cap(Math.round(v.x),0,COLS-1),y=cap(Math.round(v.y),0,ROWS-1)
+      for(let row=Math.max(0,y-1);row<=Math.min(ROWS-1,y+1);row++)
+        for(let col=Math.max(0,x-1);col<=Math.min(COLS-1,x+1);col++){
+          // Newly covered actors dominate tie-breaks. Prefer a centred hit.
+          weights[row*COLS+col]+=(hit?0:65536)+256+(col===x&&row===y?1:0)
+        }
+    }
+    for(let i=0;i<weights.length;i++){
+      if(weights[i]<=score||targets.some(p=>i===p.y*COLS+p.x))continue
+      score=weights[i];best={x:i%COLS,y:Math.floor(i/COLS)}
+    }
+    if(best&&score>0)targets.push(best)
+  }
+  if(!targets.length)return
+  u.dialCast={release:t+5,targets}
+  endBite(g,u);pose(g,u,'throw',15)
+  u.hold=Math.max(u.hold||0,t+5)
+}
+function releaseClocks(g,u){
+  const a=u.dialCast
+  if(!a)return
+  if(u.stun>g.tick||u.travel>g.tick||u.disarmUntil>g.tick||u.action!=='throw'){
+    delete u.dialCast;return
+  }
+  if(g.tick<a.release)return
+  delete u.dialCast
+  for(const {x,y} of a.targets){
+    job(g,'dial',10,{x,y,rank:u.level})
+    emit(g,'dial',x,y,{key:u.key,ax:u.x,ay:u.y,rank:u.level})
+  }
+}
+export function dialImpact(g,a){
+  const t=g.tick,world=a.rank===4,freeze=world?3*Hz:a.rank>=2?2*Hz:0,span=(world?2:3)*Hz
+  for(const v of g.units){
+    if(v.type!=='p'||v.hp<=0||v.born>t||!world&&!near(v,a.x,a.y))continue
+    if(freeze)v.clockStop=Math.max(v.clockStop||0,t+freeze)
+    const until=Math.max(t,v.clockStop||0)+span
+    if(!(v.clockSlow>=until)){
+      v.clockSlow=until
+      if(a.rank||v.dialSpan)v.dialSpan=span
+    }
+    if(freeze&&v.dialHeld!==t)plantClock(g,v)
+  }
+  emit(g,'glass',a.x,a.y,world?{world:true}:undefined)
 }
 
 function plantClock(g,u){
   const t=g.tick
   // 052 的零速通知清除还未发出的电球。冷却停在原进度，已离手的球独立飞行。
-  if(u.key==='electric'&&u.action==='atk'&&u.end>=t&&(u.iceShell>0||u.dazzle>t||u.stun>t)){
+  if(u.key==='electric'&&u.action==='atk'&&u.end>=t&&(u.iceShell>0||u.dazzle>t||u.stun>t||u.clockStop>t)){
     u.end=t-1
     for(let i=g.jobs.length-1;i>=0;i--){
       const a=g.jobs[i]
       if(a.kind==='plantShot'&&a.uid===u.uid)g.jobs.splice(i,1)
     }
   }
-  if(!u.iceShell&&!(u.dazzle>t)){
+  if(!u.iceShell&&!(u.dazzle>t||u.clockStop>t)){
     if(!(u.clockSlow>t))return
-    // crew.gd restores speed linearly from 10% to 100% over 60 ticks.
-    u.slowDebt=(u.slowDebt||0)+9*(u.clockSlow-t)
+    // Keep the same fractional debt across recovery windows of either length.
+    u.slowDebt=(u.slowDebt||0)+9*(u.clockSlow-t)*60/(u.dialSpan||60)
     if(u.slowDebt<600)return
     u.slowDebt-=600
   }
+  if(u.clockSlow>t)u.dialHeld=t
   if(u.cd>=t&&!(u.stun>t))u.cd++
   if(u.end>=t)u.end++
   if(u.hold>t)u.hold++
@@ -137,10 +197,11 @@ function plantClock(g,u){
 // Attack timers, walk distance and bite cadence use the same action rate.
 // Cold and resin occupy the same channel. STALL is separate and survives fire.
 // 个人移动减速与舞台动作时钟分离。钟声加快后者，冰缓不会延长已离手的抛物线。
-export const stageRate=(g,u)=>u.stun>g.tick||u.travel>g.tick?0:u.side==='z'&&g.chime>g.tick?2:1
+const chorus=(g,u)=>u.side!=='z'?1:g.quickChime>g.tick?3:g.chime>g.tick?2:1
+export const stageRate=(g,u)=>u.stun>g.tick||u.travel>g.tick?0:chorus(g,u)
 function personalRate(g,u){
   const t=g.tick,d=CARDS[u.key]
-  let rate=u.side==='z'&&g.chime>t?2:1
+  let rate=chorus(g,u)
   if(u.embedded||u.jump?.launch||u.jump?.imp||u.key==='punch'&&u.action==='dizzy'&&u.hold>t)return rate
   if(u.key==='catapult'&&u.hp<=d.bodyStages[2]*bodyMax(u)/d.body)rate*=.5
   if(u.key==='clockbucket'&&u.armor>0)rate*=1+(u.teeth||0)/10
@@ -182,28 +243,78 @@ function shiftTimers(g,u,rate){
   }
   for(const a of g.jobs)if(a.zombie&&a.uid===u.uid&&a.t>=t)a.t=Math.max(t,a.t+diff)
 }
+const invTicks=[0,10,16,26,40]
+const coilTicks=[100,100,80,60,50]
+function chime(g,u,rank,length){
+  const timer=rank===4?'quickChime':'chime'
+  g[timer]=Math.max(g[timer]||0,g.tick+length)
+  emit(g,'clock',u.x,u.y)
+}
+function entry(g,u){
+  const t=g.tick
+  u.clockStarted=true
+  switch(u.key){
+    case 'restorer':
+      u.protectAt=t+3*Hz
+      if(u.line)break
+      chime(g,u,u.level,(u.level===4?8:4)*Hz)
+      if(u.level>=3&&!u.spent){
+        const c=summoned(g,'standingclock',u.x-29/80,u.y)
+        if(!c)break
+        c.ring=u.ring;c.bellRank=u.level;c.maker=u.uid;u.spent=true
+        emit(g,'place',u.x,u.y,{uid:u.uid,key:c.key})
+      }
+      break
+    case 'mainspring':
+      if(u.line)break
+      u.coil=0;u.sprint=2*Hz
+      emit(g,'wind',u.x,u.y)
+      break
+    case 'pocketwatch':if(!u.line)u.ring=t;break
+    case 'regulator':if(!u.line)u.ring=t;break
+  }
+}
 function clock(g,u){
-  const t=g.tick,k=u.key
-  if(k==='clockbucket'&&u.armor>0){
-    u.teeth=Math.floor((t-(u.resetAt||u.born))/Hz)
-  }else if(k==='pocketwatch'&&!u.spent&&u.ring<=t&&!u.echo){
-    u.spent=true
+  const t=g.tick,k=u.key,rank=u.echo?0:u.level||u.bellRank||0
+  if(k==='clockbucket'){
+    if(u.armor>0)u.teeth=Math.floor((t-(u.resetAt||u.born))/Hz)
+    return
+  }
+  const first=rank&&!u.clockStarted
+  if(first)entry(g,u)
+  if(k==='pocketwatch'&&!u.spent&&u.ring<=t&&!u.echo){
     rewind(g,u)
+    if(!rank||t>=u.born+(rank===4?10:5)*Hz)u.spent=true
+    else u.ring+=rank>=2?Hz*2.5:5*Hz
   }else if(k==='mainspring'){
+    if(first&&!u.line)return
     const rate=u.stun>t?0:actionRate(g,u)/(u.sprint>0?5:1)
-    u.coil=(u.coil||0)+rate
+    // Accumulate charge in ticks of the current rank, including sprint time.
+    const length=coilTicks[rank]
+    u.coil=(u.coil||0)+rate*(rank===4&&g.z.springAt<=t?2:1)
     if(u.sprint>0)u.sprint=Math.max(0,u.sprint-rate)
-    if(u.coil>=100){
-      u.coil-=100;u.sprint=40-u.coil
+    if(u.coil>=length){
+      u.coil%=length;u.sprint=rank?2*Hz:2*Hz-u.coil
       emit(g,'wind',u.x,u.y)
     }
-  }else if((k==='restorer'||k==='standingclock'||k==='regulator')&&!u.spent&&!u.echo){
+  }else if(!u.echo){
+    if(k==='restorer'&&rank&&u.protectAt<=t){
+      const end=t+invTicks[rank]
+      for(const v of g.units)if(v.side==='z'&&v.hp>0&&v.born<=t&&!v.echo)v.inv=Math.max(v.inv||0,end)
+      u.protectAt=t+3*Hz
+      emit(g,'clock',u.x,u.y,{guard:true})
+    }
+    if(u.spent)return
+    if(u.dialCast)releaseClocks(g,u)
     if(u.stun>t||u.travel>t){u.ring++;return}
     if(t<u.ring)return
-    if(k==='regulator'){u.ring=t+100;cast(g,u)}
-    else{
-      u.ring=t+40;g.chime=t+30
-      emit(g,'clock',u.x,u.y)
+    if(k==='regulator'){
+      u.ring=t+5*Hz
+      if(rank)aimClocks(g,u)
+      else cast(g,u)
+    }else if(k==='restorer'||k==='standingclock'){
+      u.ring=t+2*Hz
+      chime(g,u,rank,rank>=2?2*Hz:1.5*Hz)
     }
   }
 }
@@ -237,7 +348,7 @@ function tracks(g){
 export function zombieFieldTick(g){
   const t=g.tick
   tracks(g)
-  if(g.watchDead?.length&&g.watchDead[0].t<t-60)g.watchDead=g.watchDead.filter(a=>a.t>=t-60)
+  if(g.watchDead?.length&&g.watchDead[0].t<t-5*Hz)g.watchDead=g.watchDead.filter(a=>a.t>=t-5*Hz)
   const track=g.z.deck?.includes('pocketwatch')||g.units.some(u=>u.key==='pocketwatch'&&!u.spent)
   for(let i=0,n=g.units.length;i<n;i++){
     const u=g.units[i]
@@ -251,6 +362,7 @@ export function zombieFieldTick(g){
   // of whether the carrier happened to be summoned before or after an ally.
   for(let i=0,n=g.units.length;i<n;i++){
     const u=g.units[i]
+    if(u.dialCast&&(u.disarmUntil>t||u.side!=='z'))delete u.dialCast
     if(u.type==='z'&&u.side==='z'&&u.hp>0&&u.born<=t&&u.ring!==undefined&&!(u.disarmUntil>t))clock(g,u)
     else if(u.key==='clockbucket'&&u.hp>0&&u.born<=t)clock(g,u)
   }

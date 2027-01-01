@@ -1,6 +1,6 @@
 // 非飞行技能。把目标锁定、原动作命中标记与脱手后的独立效果分开。
 import {coversLane,laneGap,nearestLane} from './lanes.js'
-import {CARDS, COLS, ROWS, TICK_RATE as HZ} from './cards.js'
+import {CARDS, COLS, ROWS, TICK_RATE as HZ, vehicle} from './cards.js'
 import {attackable, summoned, byId, crackIce, disarm, emit, canFreeze, freeze, job, pose, slow, target, vanish, wound, zone} from './field.js'
 import {cancelBounce,guardedMine,hasSpring} from './spring.js'
 import {hasTroops,hostile,nearHeat} from './aim.js'
@@ -11,7 +11,7 @@ import {origin} from './promotion-damage.js'
 import {drop} from './drops.js'
 import {hardTime,pushAllowance} from './promotion-control.js'
 import {restorePlants} from './promotion-tick.js'
-import {attackRate,burn,knock,statusJob} from './promotion-status.js'
+import {attackRate,burn,knock,statusJob,stun} from './promotion-status.js'
 
 export {hostile}
 export function ignite(v){
@@ -254,29 +254,81 @@ function near(g,u,reach,back,mode='ground',test=null){
 const rolling=v=>!fixed(v)&&!v.air&&!CARDS[v.key].hover
 const grounded=v=>!v.air&&!fixed(v)&&!CARDS[v.key].hover&&!guardedMine(v)
 const solid=v=>!fixed(v)
+function spikeHit(g,u,v,rank,count,proc,points){
+  if(v.steel||v.key==='punch'&&v.embedded){
+    if(v.key==='punch')disarm(g,v)
+    else wound(g,v,Math.max(v.hp,1800),'p','tire',u)
+    if(u.key==='rock')wound(g,u,50,'z','crush',v)
+    else vanish(g,u)
+    emit(g,'tire',v.x,v.y,{key:v.key})
+    return
+  }
+  const lost=proc&&rank>=3?Math.max(0,bodyMax(v)-v.hp+(v.armor||0)):0
+  const multiplier=rank?stat(u.key==='rock'?{key:'spike',level:rank}:u,'damage'):1
+  const damage=20*multiplier*(1+Math.min(5,count))+Math.floor(.05*lost)
+  if(points?.length<4)points.push([v.x,v.y])
+  const receipt=proc&&rank>=2?{target:v.uid}:null
+  wound(g,v,Math.round(damage),'p','under',u,false,receipt)
+  const recipient=receipt?.recipient&&byId(g,receipt.recipient)
+  if(recipient)knock(g,recipient,12/80)
+}
 function caltrop(g,u){
-  const points=u.level?[]:null
-  const count=u.level===4?g.units.filter(v=>coversLane(v,u.y)&&Math.abs(v.x-u.x)<=57.5/80&&hostile(g,v)&&rolling(v)).length:0
+  const rank=u.key==='rock'?u.baseLevel:u.level
+  const points=rank?[]:null
+  const count=rank===4?g.units.filter(v=>coversLane(v,u.y)&&Math.abs(v.x-u.x)<=57.5/80&&hostile(g,v)&&rolling(v)).length:0
   for(let i=0,n=g.units.length;i<n&&u.hp>0;i++){
     const v=g.units[i]
     if(!coversLane(v,u.y)||Math.abs(v.x-u.x)>57.5/80||!hostile(g,v)||!rolling(v))continue
-    if(v.steel||v.key==='punch'&&v.embedded){
-      if(v.key==='punch')disarm(g,v)
-      else wound(g,v,Math.max(v.hp,1800),'p','tire',u)
-      if(u.key==='rock')wound(g,u,50,'z','crush',v)
-      else vanish(g,u)
-      emit(g,'tire',v.x,v.y,{key:v.key})
-    }else{
-      const lost=Math.max(0,bodyMax(v)-v.hp+(v.armor||0))
-      const damage=20*stat(u,'damage')*(1+Math.min(5,count))+(u.level>=3?Math.floor(.05*lost):0)
-      if(points?.length<4)points.push([v.x,v.y])
-      const receipt=u.level?{target:v.uid}:null
-      wound(g,v,Math.round(damage),'p','under',u,false,receipt)
-      const recipient=receipt?.recipient&&byId(g,receipt.recipient)
-      if(u.level>=2&&recipient)knock(g,recipient,12/80)
-    }
+    spikeHit(g,u,v,rank,count,true,points)
   }
-  if(points?.length)emit(g,'spikePulse',u.x,u.y,{key:u.key,uid:u.uid,level:u.level,targets:points,count:Math.min(5,count)})
+  if(points?.length)emit(g,'spikePulse',u.x,u.y,{key:u.key,uid:u.uid,level:rank,targets:points,count:Math.min(5,count)})
+}
+// 在所有僵尸移动前读同一张接触面，避免植物与僵尸入场先后改变减速时长。
+// 只借用移动专用的半速通道，啃咬、读条和技能动画保持原速。
+export function rockBeds(g){
+  const t=g.tick
+  let live=false
+  for(let i=0,n=g.units.length;i<n;i++){
+    const u=g.units[i]
+    if(u.key!=='rock'||!u.level||u.echo||u.hp<=0)continue
+    live=true
+    if(u.born>t||u.iceShell>0||u.stun>t||u.travel>t||u.hold>t||u.ladderMute||u.disarmUntil>t)continue
+    const reach=57.5/80+(u.level>=3?1:0)
+    let targets
+    for(const v of g.units){
+      if(!coversLane(v,u.y)||Math.abs(v.x-u.x)>reach||!hostile(g,v)||!rolling(v)||v.jump)continue
+      ;(targets??=[]).push(v)
+    }
+    if(!targets){delete u.rockGuests;continue}
+    const guests=u.rockGuests??={}
+    const active=u.rockAt===t-1
+    const before=active?u.rockPhase:0
+    const rate=attackRate(g,u)*(u.chariotUntil>t?2:1)
+    const after=before+(active?Math.round(rate*100):0)
+    u.rockAt=t;u.rockPhase=after%(100*HZ)
+    const frequency=u.level===4?8:4,unit=100*HZ/frequency
+    // 一转保留 9、16 两个原动画标记。高转每秒四刺/八刺中只选两刺触发底座特效。
+    const pulse=u.level===1?(before<900&&after>=900||before<1600&&after>=1600)
+      :Math.floor(before/unit)<Math.floor(after/unit)
+    const proc=pulse&&(u.level===1||Math.floor(after/unit)%(frequency/2)===1)
+    if(!active||u.action!=='atk'||u.end<=t)pose(g,u,'atk',Math.ceil(HZ/rate))
+    const rank=u.baseLevel||0,count=rank===4?targets.length:0
+    let points
+    for(const v of targets){
+      if(u.hp<=0)break
+      let guest=guests[v.uid]
+      const entered=guest?.seen!==t-1
+      if(entered)guest=guests[v.uid]={entered:t}
+      guest.seen=t
+      if(!vehicle(v)&&v.key!=='loom')v.graveSlow=Math.max(v.graveSlow||0,t+1)
+      if(entered)spikeHit(g,u,v,rank,count,false,points??=[])
+      if(pulse&&u.hp>0&&v.hp>0)spikeHit(g,u,v,rank,count,proc,points??=[])
+      if(u.level===4&&t-guest.entered>=HZ&&!(v.rockBindUntil>t)&&stun(g,v,2*HZ))v.rockBindUntil=t+5*HZ
+    }
+    for(const id in guests)if(guests[id].seen!==t)delete guests[id]
+    if(points?.length)emit(g,'spikePulse',u.x,u.y,{key:u.key,uid:u.uid,level:u.level,targets:points,count:Math.min(5,count)})
+  }
+  if(!live)delete g.rockBeds
 }
 // 触控 Zombie::EatPlant：允许进入啃咬动作，但不能把已经起身的地雷或已发动的灰烬吃掉。
 export function biteProtected(g,v){
@@ -397,7 +449,7 @@ function returnWarp(g,list,level){
     v.x=COLS-.75-(v.stone?.75:0)
     v.stun=v.stall=v.slow=v.hold=v.butterUntil=0
     // AdventurePlantNegativeEffects.purge_for_time_warp 清临时负面，不移除永久蒜毒。
-    for(const k of ['burn','fearUntil','frozenUntil','deepCold','icePoints','beanLeft','beanCarry','disarmUntil','shift'])delete v[k]
+    for(const k of ['burn','fearUntil','frozenUntil','deepCold','icePoints','beanLeft','beanCarry','beanLevel','beanPaid','disarmUntil','shift'])delete v[k]
     v.hp=Math.max(v.hp,bodyMax(v)+(v.armor||0))
     let returning=v
     if(level===4){

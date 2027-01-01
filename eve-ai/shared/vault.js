@@ -33,7 +33,10 @@ function travel(g,u){
   return b
 }
 function vault(g,u,v,dir){
-  const tx=u.key==='coaster'||u.level>=2?u.x+2*dir:v.x+dir*24/80
+  const three=u.key==='coaster'&&u.level===4&&!u.silenceEnd&&!u.echo&&g.units.some(q=>
+    q.side!==u.side&&q.y===u.y&&q.key!=='spike'&&q.key!=='rock'&&!q.iceShell&&
+    Math.abs(q.x-(v.x+dir))<.01&&attackable(g,q))
+  const tx=three?u.x+3*dir:u.key==='coaster'||u.level>=2?u.x+2*dir:v.x+dir*24/80
   const duration=Math.ceil(16/tempo(u))
   phase(g,u,'jump')
   u.jump={start:g.tick,end:g.tick+duration,ax:u.x,tx,dir,elapsed:0,aim:v.uid,vault:true}
@@ -83,12 +86,20 @@ function airborne(g,u,rate){
   if(u.key==='coaster'){
     u.chain=Math.min(3,(u.chain||0)+1)
     u.grace=1.65*HZ
+    if(u.level&&!u.echo&&!u.silenceEnd){
+      const target=ahead(g,u,j.dir)
+      if(!target)travel(g,u)
+      else if(u.level>=2)vault(g,u,target,j.dir)
+      else phase(g,u,'windup')
+      return
+    }
     phase(g,u,'sway')
     emit(g,'skid',u.x,u.y,{key:u.key,uid:u.uid})
   }else if(ahead(g,u,j.dir))phase(g,u,'windup')
   else travel(g,u)
 }
 function pedal(g,u,b,dir,rate){
+  const level=!u.silenceEnd&&!u.echo?u.level:0
   // 连跳只影响压身和越障。失衡、平骑与连跳宽限均用未加速的动作秒。
   if(b.kind==='sway'){
     b.elapsed+=rate
@@ -105,13 +116,18 @@ function pedal(g,u,b,dir,rate){
     return
   }
   u.grace=Math.max(0,(u.grace||0)-rate)
-  if(u.grace<=0)u.chain=0
+  if(u.grace<=0&&!(level>=3))u.chain=0
   b.elapsed-=rate
   if(b.elapsed<=0){
     b.elapsed=(b.elapsed<=-rate?0:b.elapsed)+.075*HZ
-    if(ahead(g,u,dir)){phase(g,u,'windup');return}
+    const target=ahead(g,u,dir)
+    if(target){
+      if(level>=2)vault(g,u,target,dir)
+      else phase(g,u,'windup')
+      return
+    }
   }
-  u.x+=dir*CARDS.coaster.speed*rate/HZ
+  u.x+=dir*CARDS.coaster.speed*rate/HZ*(level>=3?tempo(u):1)
 }
 export function bounce(g,u,dir,rate){
   const b=u.bounce||travel(g,u)

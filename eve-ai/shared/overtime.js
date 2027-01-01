@@ -22,6 +22,11 @@ export function accelerate(g,elapsed){
   g.overtime=tier
   const ratio=old/boost(g)
   for(const m of [g.p,g.z]){
+    if(m.resupply?.interval){
+      const q=m.resupply,scale=ratio/(first?firstHaste(CARDS.basic):1)
+      q.next=shrink(q.next,now,scale)
+      q.interval=Math.ceil(q.interval*scale)
+    }
     for(const k of m.deck){
       if(!(m.cd[k]>now))continue
       const scale=ratio/(first?firstHaste(CARDS[k]):1)

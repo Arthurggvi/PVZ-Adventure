@@ -3,6 +3,7 @@
 import { CARDS,TICK_RATE as Hz } from './cards.js'
 import {handSpeed} from './overtime.js'
 import { units, scales } from './promotion-book.js'
+import { careerPrice, careerDelay } from './career-time.js'
 export { tickPromotions } from './promotion-tick.js'
 const table=Object.create(null)
 for(const [key,card] of Object.entries(units)){
@@ -26,14 +27,18 @@ for(const [key,card] of Object.entries(units)){
 export function stat(u,name,fallback=1){
   return (u.level&&table[u.key]?.[u.level]?.[name]!=null)?table[u.key][u.level][name]:fallback
 }
-export function promotedPrice(g,side,key){
+export function promotedPrice(g,side,key,at=g.tick){
   const team=g[side]
-  const cost=table[key]?.[team.levels?.[key]]?.sun_cost??CARDS[key].cost
+  const level=team.levels?.[key]
+  let cost=table[key]?.[level]?.sun_cost??CARDS[key].cost
+  if(level&&side==='z')cost=careerPrice(g,key,level,cost,at)
   return Math.max(0,cost-(team.rebate?.[key]||0))
 }
 export function promotedCooldown(g,key){
   const d=CARDS[key]
-  const cd=table[key]?.[g[d.side]?.levels?.[key]]?.cooldown??d.cd
+  const level=g[d.side]?.levels?.[key]
+  let cd=table[key]?.[level]?.cooldown??d.cd
+  if(level&&d.side==='z')cd=careerDelay(g,key,level,cd)
   return Math.ceil(cd*Hz/handSpeed(g,d))
 }
 export function promotedAwake(k,level){
@@ -51,13 +56,14 @@ const lookup=new WeakMap()
 export function supports(g){
   let ix=lookup.get(g)
   if(ix?.tick===g.tick&&ix.units===g.units&&ix.n===g.units.length&&ix.uid===g.uid)return ix
-  ix={tick:g.tick,units:g.units,n:g.units.length,uid:g.uid,economy:[],guards:[],military:[],umbrellas:[],buckets:[]}
+  ix={tick:g.tick,units:g.units,n:g.units.length,uid:g.uid,economy:[],guards:[],military:[],umbrellas:[],buckets:[],clocks:[]}
   for(const v of g.units){
     if(!v.level||v.echo||v.hp<=0)continue
     switch(v.key){
       case 'sun':case 'grave':if(v.level===4)ix.economy.push(v);break
       case 'bucket':if(v.level===4)ix.buckets.push(v);ix.military.push(v);break
       case 'flag':case 'catapult':ix.military.push(v);break
+      case 'clockbucket':ix.clocks.push(v);break
       case 'umbrella':ix.umbrellas.push(v);ix.guards.push(v);break
       case 'tall':case 'plantern':ix.guards.push(v);break
     }

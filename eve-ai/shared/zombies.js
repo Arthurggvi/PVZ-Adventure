@@ -11,6 +11,10 @@ import { bounce } from './vault.js'
 import { hasSpring } from './spring.js'
 import { actionRate, CITY_RAISE, endBite } from './zombie-clock.js'
 import { biteProtected, stepOnMine } from './plant-effects.js'
+import { endurianRetort } from './path-plants.js'
+import { bitePace, burnCell, finishThrust, splitOff, thrustStep, trailMist } from './path-assault.js'
+import { feedIce, pushTrain } from './path-assault-ice.js'
+import { refreshBalloon, startSpears } from './path-city.js'
 export { trick } from './zombie-skills.js'
 export { zombieFieldTick } from './zombie-clock.js'
 
@@ -18,6 +22,7 @@ import { ruleOf, bodyMax, deathHP } from './promotions.js'
 import { tierSpeed, tierBlast, biteAmount } from './promotion-zombie.js'
 function speed(u){
   const k=u.key,d=CARDS[k]
+  if(k==='neonpole'&&u.level>=2&&!u.silenceEnd&&!u.echo)return d.speed
   if(k==='pole'||k==='neonpole')return u.spent?STRIDE.poleSpent:d.speed
   if((k==='pogo'||k==='coaster')&&u.spent||k==='ladder'&&u.lost)return STRIDE.basic
   if(k==='allstar'&&!u.charge)return .16
@@ -25,20 +30,27 @@ function speed(u){
   if(k==='neonpaper'&&u.lost)return d.speed*2*2.6
   if(k==='mushroom')return .25*(.5+Math.min(1,u.hp/bodyMax(u))*1.5)
   if(k==='icecar')return d.speed*(.4+.6*cap((u.x-(COLS-1)/2)/(COLS/2),0,1))
-  if(k==='fusion')return u.crushes>=3?0:d.speed/2**(u.crushes||0)
+  if(k==='fusion')return u.level&&!u.silenceEnd&&!u.echo?d.speed:u.crushes>=3?0:d.speed/2**(u.crushes||0)
   if(k==='digger'&&!u.burrow)return STRIDE.miner
   if(d.air&&!u.air)return STRIDE.grounded
-  if(k==='mainspring'&&u.sprint>0)return STRIDE.ladder
+  if(k==='mainspring'&&u.sprint>0&&!u.level)return STRIDE.ladder
   return d.speed
 }
 function stride(g,u,rate,pace=speed(u)){
+  const start=u.x
   u.x+=direction(u)*pace*rate*tierSpeed(g,u)/Hz
+  if(u.key==='mushroom'&&u.level>=3)trailMist(g,u,start)
   if((u.side==='p'||u.reverse||u.retreat)&&u.x>COLS+.3){
     if(u.hypnoBlast)tierBlast(g,u,1000,COLS-1)
     vanish(g,u)
   }
 }
 function fly(g,u,rate){
+  if(u.gliderKick){
+    delete u.gliderKick
+    u.x+=direction(u)
+    return
+  }
   if(u.key==='balloon'){
     const v=prey(g,u,.46,.32)
     if(v?.key==='tall'){popBalloon(g,u);return}
@@ -64,7 +76,9 @@ function leap(g,u,v){
   if(distance)for(const p of g.units)if(p.side!==u.side&&p.key==='tall'&&p.hp>0&&p.y===u.y&&!p.ladder&&p.x>dest&&p.x<=u.x){
     jump(g,u,p.x+.38,58,{aim:p.uid,stop:true});return
   }
-  jump(g,u,stop?u.x-.09:dest,58,{aim:v.uid,stop})
+  const urban=u.key==='neonpole'&&u.level&&!u.silenceEnd&&!u.echo
+  jump(g,u,stop?u.x-.09:dest,urban&&u.level>=2?24:58,{aim:v.uid,stop})
+  if(urban&&!stop)startSpears(g,u,dest)
 }
 function landing(g,u,rate){
   const j=u.jump
@@ -75,8 +89,14 @@ function landing(g,u,rate){
   u.x=j.ax+(j.tx-j.ax)*f
   if(f<1)return
   delete u.jump
-  if(j.glide||j.rebound)return
+  if(j.glide){refreshBalloon(g,u);return}
+  if(j.rebound)return
   if(j.launch||j.ski){
+    if(j.ski&&u.level>=2&&!u.silenceEnd&&!u.echo){
+      if(u.level===4)u.skiDash=1
+      pose(g,u,'idle',0)
+      return
+    }
     if(j.launch)emit(g,'spill',u.x,u.y,{key:u.key,uid:u.uid,landed:true})
     const n=j.ski?6:18
     u.hold=g.tick+n
@@ -85,7 +105,9 @@ function landing(g,u,rate){
   }
   if(u.key==='neonpole'&&!u.echo&&!j.stop&&u.side==='z')summoned(g,'barrier',u.x+.85,u.y)
   if(u.key==='pole')u.vaults=(u.vaults||0)+1
-  if(j.stop||u.key==='pole'&&u.vaults>=(ruleOf(u)?.jumps||1)||u.key==='neonpole')u.spent=true
+  if(u.key==='neonpole'&&u.level&&!u.silenceEnd&&!u.echo)u.vaults=(u.vaults||0)+1
+  if(j.stop||u.key==='pole'&&u.vaults>=(ruleOf(u)?.jumps||1)||u.key==='neonpole'&&
+     !(u.level>=3&&!u.silenceEnd&&!u.echo&&u.vaults<2))u.spent=true
   if(j.stop){pose(g,u,'bonk',6);u.hold=g.tick+6}
 }
 function sideStep(g,u,fromCity=false){
@@ -125,6 +147,13 @@ function chew(g,u,v,rate){
     return
   }
   if(k==='explorer'&&u.charge&&v.type==='p'&&u.side==='z'){
+    if(u.level&&!u.echo&&!u.silenceEnd){
+      const second=u.level===4&&prey(g,u,2,.28,q=>q===v||q.type!=='p'||q.ladder||q.x>=v.x||v.x-q.x>1)
+      burnCell(g,u,v)
+      if(second&&second.hp>0)burnCell(g,u,second)
+      if(u.level>=3&&u.hp>0)stride(g,u,rate)
+      return
+    }
     wound(g,v,100000,u.side,'blast',u)
     emit(g,'burn',v.x,v.y,{key:k})
     return
@@ -134,11 +163,17 @@ function chew(g,u,v,rate){
     wind(g,u,'tackle',26,'tackle',4,{aim:v.uid})
     return
   }
+  const pace=bitePace(g,u)
   if(u.biting!==v.uid||u.action!=='atk'){
     u.biting=v.uid;u.bite=0;u.garlic=0
     if(u.bitePause!==undefined)delete u.bitePause
     pose(g,u,'atk',12)
-  }else u.end=t+12
+  }else{
+    u.end=t+12
+    // shiftTimers 已扣除个人时间差。只累加啃咬额外推进的原片帧，光环退去时不倒播。
+    if(pace!==1)u.bitePause=(u.bitePause||0)-rate*(pace-1)
+  }
+  rate*=pace
   if(v.key==='garlic'&&!v.shell&&!CARDS[k].heavy&&!v.iceShell){
     garlic(g,u,v,rate)
     if(v.hp<=0||u.action!=='atk')endBite(g,u)
@@ -152,7 +187,7 @@ function chew(g,u,v,rate){
     u.bite-=8
     if(biteProtected(g,v))continue
     if(v.key==='sunbean'&&!v.shell&&!v.iceShell&&!(v.inv>t||v.chariotUntil>t)){
-      swallowBean(u)
+      swallowBean(u,g,v)
       vanish(g,v)
       emit(g,'gulp',u.x,u.y,{key:v.key,uid:u.uid})
       endBite(g,u)
@@ -171,7 +206,12 @@ function chew(g,u,v,rate){
       return
     }
     const dps=CARDS[k].haze?149:k==='allstar'?150:k==='paper'&&u.lost?200:k==='neonpaper'&&u.lost?(u.rushAt<=t?520:200):100
+    const before=v.hp
     wound(g,v,biteAmount(g,u,v,Math.trunc(dps*8/60)),u.side,'direct',u)
+    if(v.key==='endurian'&&v.level&&v.hp<before){
+      endurianRetort(g,v,u)
+      if(u.hp<=0)return
+    }
     if(!(u.munch>t)){
       emit(g,'munch',v.x,v.y,{key:u.key,uid:u.uid})
       u.munch=t+10
@@ -205,6 +245,11 @@ function miner(g,u,rate){
   return true
 }
 function iceTrain(g,u){
+  if(u.level>=2&&!u.echo&&!u.silenceEnd&&u.side==='z'){
+    if(u.level>=3)feedIce(g,u)
+    if(u.level===4)return true
+    return pushTrain(g,u)
+  }
   if(u.hp<=445*bodyMax(u)/CARDS.caveman.body||u.side!=='z')return false
   let x=u.x
   const train=[]
@@ -227,20 +272,23 @@ function iceTrain(g,u){
 function block(g,u){
   const s=u.slide
   if(!s||g.tick<s.start)return
-  if(g.tick===s.start){
+  if(g.tick===s.start&&!s.free){
     const owner=byId(g,s.owner)
-    if(!owner||owner.hp<=445*bodyMax(owner)/CARDS.caveman.body||owner.disarmUntil>g.tick||owner.side!=='z'||owner.warpUntil>g.tick||owner.stun>g.tick){
+    if(!owner||!s.cells&&owner.hp<=445*bodyMax(owner)/CARDS.caveman.body||owner.disarmUntil>g.tick||owner.side!=='z'||owner.warpUntil>g.tick||owner.stun>g.tick){
       delete u.slide;return
     }
   }
   const f=cap((g.tick-s.start)/(s.end-s.start),0,1)
-  u.x=s.ax-f
+  u.x=s.ax-f*(s.cells||1)
   for(const v of g.units){
     if(v.type!=='p'||v.hp<=0||v.y!==u.y||Math.abs(v.x-u.x)>.49||v.iceShell>0)continue
     wound(g,v,100000,'z','crush',u)
     emit(g,'crush',v.x,v.y,{key:u.key})
   }
-  if(f>=1)delete u.slide
+  if(f>=1){
+    if(s.auto){s.start=g.tick;s.end=g.tick+14;s.ax=u.x}
+    else delete u.slide
+  }
 }
 function ski(g,u,rate){
   let obstacle
@@ -248,9 +296,14 @@ function ski(g,u,rate){
     if(v.y!==u.y||!(v.stone||v.type==='p'&&v.iceShell>0)||!attackable(g,v)||v.x>u.x||u.x-v.x>1)continue
     if(!obstacle||obstacle.x<v.x)obstacle=v
   }
+  const level=!u.silenceEnd&&!u.echo?u.level:0
+  if(!obstacle&&level&&!(u.skiDash>0)&&(u.skiUsed||0)<(level>=3?2:1)){
+    obstacle=prey(g,u,.46,.28,v=>v.type!=='p'||v.ladder||v.key==='iceberg'&&!v.shell&&!v.iceShell)
+    if(obstacle)u.skiUsed=(u.skiUsed||0)+1
+  }
   if(!obstacle)return false
   if(u.x-obstacle.x>.72){stride(g,u,rate,1/1.5);return true}
-  jump(g,u,u.x-2,44,{ski:true})
+  jump(g,u,u.x-2,level>=2?18:44,{ski:true})
   return true
 }
 function sled(g,u,rate){
@@ -288,12 +341,24 @@ function sled(g,u,rate){
   emit(g,'crash',u.x,u.y,{key:u.key})
 }
 function fuse(g,u,v,rate){
-  if(u.crushes>=3)return
+  const level=!u.echo&&!u.silenceEnd?u.level:0
+  if(!level&&u.crushes>=3)return
   if(!v){stride(g,u,rate);return}
+  if(level>=2&&u.crushReady>g.tick)return
   u.crushes=(u.crushes||0)+1
   wound(g,v,1000,u.side,'crush',u)
   emit(g,'crush',v.x,v.y,{key:u.key,uid:u.uid})
-  if(v.hp>0)jump(g,u,Math.min(COLS-.06,u.x+2),13,{rebound:true})
+  if(level===4)for(let i=0,n=g.units.length;i<n;i++){
+    const other=g.units[i]
+    if(other.side===u.side||Math.abs(other.y-u.y)!==1||Math.round(other.x)!==Math.round(v.x)||!attackable(g,other))continue
+    wound(g,other,1000,u.side,'crush',u)
+    emit(g,'crush',other.x,other.y,{key:u.key,uid:u.uid})
+  }
+  if(level>=3&&u.side==='z')splitOff(g,u)
+  if(v.hp>0){
+    if(level>=2)u.crushReady=g.tick+16
+    else jump(g,u,Math.min(COLS-.06,u.x+2),13,{rebound:true})
+  }
 }
 function rush(g,u){
   if(!u.rushAt||u.rushAt>g.tick||u.biting)return
@@ -408,6 +473,7 @@ export function zombieTurn(g,u){
   if(u.yuckEnd>t){stride(g,u,rate);return}
   if(k==='neonpaper'&&u.rushAt>t)return
   if(k==='neonpaper'&&!silenced)rush(g,u)
+  if(k==='caveman'&&silenced&&u.level===4&&!u.echo&&!u.silenceEnd&&u.side==='z')return
   if(k==='caveman'&&!silenced&&iceTrain(g,u))return
   if(k==='bobsled'){sled(g,u,rate);return}
   if(k==='ski'&&ski(g,u,rate))return
@@ -420,16 +486,41 @@ export function zombieTurn(g,u){
   const dismounted=k==='pogo'||k==='coaster'
   // 悬停者和不能被生菜冻住的冰原步兵绕过裸生菜。只过滤普通啃咬，保留猎人投冰和临时免冻者的动作。
   const passLettuce=u.hover||k==='hunter'||k==='ski'||k==='caveman'
-  const v=prey(g,u,canJump?.74:giant(k)?.7:dismounted?58/80:.46,dismounted?32/80:.28,
+  const torch=k==='explorer'&&u.charge&&u.level>=2&&!u.silenceEnd&&!u.echo&&u.side==='z'
+  const reach=torch?(u.level===4?2:1):canJump?.74:giant(k)?.7:dismounted?58/80:.46
+  // 三倍钟声可让一次推进跨过整格。复用啃咬的过滤器，在扫过的线段上截住第一个合法目标。
+  const thrust=u.thrust?thrustStep(u)*Math.min(u.thrust,rate):0
+  const v=prey(g,u,Math.max(reach,thrust),dismounted?32/80:.28,
     v=>v.ladder&&!d.heavy||passLettuce&&v.key==='iceberg'&&!v.asleep&&!v.shell&&!v.iceShell||
       u.hover&&v.key==='mine'&&(v.armed||v.rising||t>=v.cd)||
       dismounted&&(v.iceShell>0||v.key==='mine'&&u.x-v.x>38/80),giant(k))
+  if(v&&thrust>reach&&(v.x-u.x)*direction(u)>reach)u.x=v.x-direction(u)*reach
   if(silenced&&v){if(v.key==='mine')stepOnMine(g,v,u);return}
+  if(k==='parcel'&&u.level&&!u.echo&&!u.silenceEnd&&u.side==='z'&&u.center!=null&&!u.lost&&Math.round(u.x)>u.center){
+    if(v?.key==='mine'&&stepOnMine(g,v,u))return
+    endBite(g,u);stride(g,u,rate);return
+  }
+  if(u.thrust){
+    if(v||u.thrust<=0)finishThrust(g,u)
+    else{
+      const step=Math.min(u.thrust,rate)
+      u.x+=direction(u)*thrust
+      u.thrust-=step
+      if(u.thrust<=1e-8)finishThrust(g,u)
+      return
+    }
+  }
   if(k==='fusion'){fuse(g,u,v,rate);return}
   if(!v||u.laneShift?.until>t){
     endBite(g,u)
     if((k==='neondancer'||k==='neonbackup')&&!cityStep(g,u,rate))return
     if((k==='dancer'||k==='backup')&&!canDanceStep(g,u))return
+    if(u.skiDash>0){
+      const step=Math.min(u.skiDash,rate/9)
+      u.x+=direction(u)*step;u.skiDash-=step
+      if(u.skiDash<1e-8)delete u.skiDash
+      return
+    }
     stride(g,u,rate)
     return
   }

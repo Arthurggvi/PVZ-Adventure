@@ -4,9 +4,13 @@ export {registerHaze} from './haze-cards.js'
 export {hazeJob,hazeDeath} from './haze-impact.js'
 import {descent} from './airdrop.js'
 import {BASE} from './haze-cards.js'
-import {CARDS, COLS, FRONT, TICK_RATE as Hz} from './cards.js'
+import {CARDS, COLS, FRONT, ROWS, TICK_RATE as Hz} from './cards.js'
 import {cap, defeat, emit, pose, wound} from './field.js'
-import {LINE,RIFLE,MG,PACK,OFFICER,RADIO,ARMOR,FLAME,active,locked,frames,micros,
+import {maxHp} from './promotions.js'
+import {hazeRank} from './path-haze.js'
+import {charge,reinforce} from './path-haze-orders.js'
+import {plotSalvo} from './path-haze-radio.js'
+import {LINE,RIFLE,MG,PACK,OFFICER,RADIO,ARMOR,FLAME,active,locked,sweeping,frames,micros,
   smooth,cue,command,release,cover,contact,front,target,line,hit,burn} from './haze-stance.js'
 import {explode,queue,stepSites} from './haze-impact.js'
 
@@ -62,7 +66,13 @@ export function hazeMission(g,u,event,rank=0){
       u.x-=Math.max(0,71+35*h.style-80)/80
       h.corrections=3
       h.markX=cap(line(g,u.y)+2,5,FRONT);h.markY=u.y
-      command(g,u,'call',frames(3.72+1.12*rank))
+      const level=hazeRank(u)
+      if(level){
+        h.preset={x:h.markX,y:h.markY}
+        h.battery=true;h.corrections=0
+      }
+      if(level>=2)preparePair(g,u)
+      else command(g,u,'call',frames(3.72+1.12*rank))
     }
   }
 }
@@ -71,24 +81,45 @@ export function hazeMission(g,u,event,rank=0){
 // 战役时钟；单纯卧倒、空降、冲锋遇到硬控则暂停。逆时草不能留下幽灵火线。
 function interrupt(g,u){
   const h=u.haze
+  if(sweeping(u))return
   if(h.mode==='aim'||h.mode==='burst'||h.mode==='call'||h.mode==='burn')
     release(g,u,h.battery?0:4)
+}
+function enterRank(g,u){
+  const h=u.haze,level=hazeRank(u)
+  if(!level||h.entered)return
+  h.entered=true
+  if(h.job===FLAME&&level>=2)h.jetRows=1
+  if(h.job===RADIO)h.battery=true
+  if(!u.line&&level>=2&&(h.job===RADIO||h.job===RIFLE))h.wait=0
 }
 export function hazeTick(g){
   if(!g.haze)return
   for(const v of g.units){
     const h=v.haze
-    if(!h||v.hp<=0||h.mode==='walk')continue
+    if(!h||v.hp<=0)continue
     if(v.warpUntil>g.tick){
-      release(g,v,4)
+      if(h.mode!=='walk')release(g,v,4)
       continue
     }
     if(v.born>g.tick)continue
     if(v.side!=='z'){
-      release(g,v,5)
+      if(h.mode!=='walk')release(g,v,5)
       continue
     }
-    if(locked(g,v)){
+    if(v.level){
+      enterRank(g,v)
+      if(h.job===OFFICER)reinforce(g,v)
+      // The normal unit turn is skipped during stun, movement and disarm.
+      // Keep one clock for the whole promoted burst, including those frames.
+      if(sweeping(v)&&h.at<g.tick){
+        h.firedAt=g.tick
+        h.left--
+        burst(g,v,false)
+        continue
+      }
+    }
+    if(h.mode!=='walk'&&locked(g,v)){
       interrupt(g,v)
       if(h.mode!=='walk')v.end=g.tick+h.left
     }
@@ -115,50 +146,71 @@ function fire(g,u,aim,n,gun=0){
   emit(g,'hTrace',victim?victim.x:-1,u.y,{ax:u.x,ay:u.y,uid:u.uid,key:u.key,aim:victim?.uid||0,gun})
 }
 function aim(g,u){
-  const h=u.haze,age=(g.tick-g.haze.flare)/Hz
-  h.volleys++
+  const h=u.haze,age=(g.tick-g.haze.flare)/Hz,level=hazeRank(u)
   if(h.job===MG){
+    h.volleys++
     const white=smooth(0,.275,age)*(1-smooth(8.6,11.7,age))
-    command(g,u,'burst',frames(h.light&&h.volleys===1?4.62:white>.2?3.28:2.26))
+    const seconds=level?(level>=3?16:8):h.light&&h.volleys===1?4.62:white>.2?3.28:2.26
+    command(g,u,'burst',frames(seconds))
   }else{
-    fire(g,u,target(g,u),age>=0&&age<10?86:62)
-    release(g,u,h.light ? .658 : 4.3)
+    const v=target(g,u)
+    if(level&&!v){release(g,u,0);return}
+    h.volleys++
+    const base=age>=0&&age<10?86:62
+    const damage=level>=4?800:level===3?300:level===2||level===1&&h.volleys===1?180:base
+    fire(g,u,v,damage)
+    // 23 frames of aiming are part of the 109 / 40 frame firing interval.
+    release(g,u,level>=3?17/Hz:!level&&h.light ? .658 : 4.3)
     pose(g,u,'shoot',frames(.456))
   }
 }
 function burst(g,u,touch){
-  const h=u.haze
-  if(!h.left||touch){release(g,u,6.05);return !touch}
-  // 保留 .153s 的枪机余量，不能把每发都舍入成 3 或 4 帧。
+  const h=u.haze,level=hazeRank(u)
+  if(level===4){
+    if(!target(g,u)){release(g,u,0);return true}
+    if(!h.left){
+      // Continue the current clip and accumulator without a reload frame.
+      h.left=16*Hz;h.duration+=h.left;u.end=g.tick+h.left
+    }
+  }
+  if(!h.left||!level&&touch){release(g,u,6.05);return !touch}
+  // Retain the fractional interval, consuming misses without banking shots.
   h.burst-=micros()
   if(h.burst<=0){
-    fire(g,u,target(g,u),13)
-    h.burst+=153000
+    const v=target(g,u)
+    if(v||!level)fire(g,u,v,13)
+    h.burst+=level>=2?51000:level?76500:153000
   }
   return true
 }
-function charge(g,u){
-  const war=g.haze
-  if(g.tick-war.whistle<10.5*Hz)return
-  war.whistle=g.tick
-  cue(g,u,'whistle')
-  for(const v of g.units){
-    if(!active(g,v)||v.side!=='z'||locked(g,v))continue
-    const h=v.haze
-    if(h.injured||h.job!==LINE&&h.job!==RIFLE&&h.job!==PACK)continue
-    if(h.mode==='rush'||h.mode==='drop'||h.spent&&h.mode!=='down')continue
-    h.volleys=3
-    command(g,v,'rush',frames(h.job===PACK?5.25:5.29))
-  }
-}
 // 单卡的火力请求与旗帜任务独立。沿用普通电台的引导和连续校射的报点、爆炸、误伤。
-const batteryFront=(g,u)=>front(g,u.y,FRONT-1,2)
+const batteryFront=(g,u)=>front(g,u.y,hazeRank(u)?FRONT:FRONT-1,2)
 function preparePair(g,u){
   command(g,u,'call',frames(3.9))
   cue(g,u,'radio')
 }
+function firePromotedBattery(g,u){
+  const h=u.haze
+  if(!h.targets?.length){
+    const p=h.preset||batteryFront(g,u)
+    if(!p)return release(g,u,0)
+    h.targets=plotSalvo(g,u,p)
+    delete h.preset
+  }
+  const aim=h.targets.shift()
+  if(!aim)return release(g,u,0)
+  queue(g,u,aim.x,aim.y,true)
+  h.corrections=h.targets.length
+  if(h.corrections)command(g,u,'call',frames(1.593))
+  else{
+    delete h.targets
+    if(batteryFront(g,u))preparePair(g,u)
+    else release(g,u,0)
+  }
+}
 function fireBattery(g,u){
   const h=u.haze
+  if(hazeRank(u))return firePromotedBattery(g,u)
   if(h.corrections){
     // 第二发在首发时已经标定，移走目标、补种或跳棋不会带走准星。
     queue(g,u,h.markX,h.markY,true)
@@ -198,14 +250,23 @@ function call(g,u){
   }
 }
 function sprint(g,u,rate){
-  const h=u.haze,v=target(g,u),bite=contact(g,u)
-  // 若此时正在啃地雷，枪线会越过它。不能拿地雷的接触状态隔格撞击后排。
-  const touched=v&&(v===bite||(u.x-v.x)*80<57)
-  if(h.armed&&(touched||!h.left||u.x*80< -53)){
+  const h=u.haze,level=hazeRank(u),v=target(g,u),bite=contact(g,u)
+  // Passing the obstacle just hit must not expend the second charge on
+  // the same shield or the same surviving plant.
+  const touched=v&&v.uid!==h.lastPack&&(v===bite||(u.x-v.x)*80<57)
+  if(h.armed&&(touched||!h.explosions&&(!h.left||u.x*80< -53))){
     const x=cap(Math.round(touched?v.x:u.x),0,COLS-1)
     h.armed=false
-    defeat(g,u,null,'blast')
+    if(!level){
+      defeat(g,u,null,'blast')
+      explode(g,x,u.y,'pack',u)
+      return true
+    }
+    h.explosions=(h.explosions||0)+1
+    h.lastPack=touched?v.uid:0
+    if(h.explosions===1)u.hp=Math.ceil(maxHp(u)/2)
     explode(g,x,u.y,'pack',u)
+    if(u.hp>0)command(g,u,'rush',frames(5.25))
     return true
   }
   if(touched&&!h.spent){
@@ -216,7 +277,7 @@ function sprint(g,u,rate){
     return true
   }
   if(!h.left){cover(g,u,frames(.92));return true}
-  if(bite)return false
+  if(bite&&bite.uid!==h.lastPack)return false
   u.biting=0
   u.x-=BASE*(h.job===PACK?3.6:3.12)*rate/Hz
   return true
@@ -225,12 +286,17 @@ function sprint(g,u,rate){
 // operations._drive。装甲车不啃咬。压住坚果时仍可开枪；履带只会卷入
 // 处于冲锋后卧倒或伤残匍匐的本队步兵。射击与近身碾压各有自己的时钟。
 function drive(g,u,rate){
-  const h=u.haze,v=target(g,u),press=v&&(u.x-v.x)*80<73
+  const h=u.haze,level=hazeRank(u),v=target(g,u),press=v&&(u.x-v.x)*80<73
   const foot=u.x+59/80
   if(h.contact>0)h.contact--
-  if(press&&!h.contact){
-    wound(g,v,2800,'z','crush',u)
+  if(press&&(level?!(h.tracks?.[v.uid]>g.tick):!h.contact)){
     h.contact=frames(.861)
+    if(level){
+      const tracks=h.tracks??={}
+      for(const id in tracks)if(tracks[id]<=g.tick)delete tracks[id]
+      tracks[v.uid]=g.tick+h.contact
+    }
+    wound(g,v,2800,'z','crush',u)
     emit(g,'hCrush',v.x,v.y,{uid:u.uid,key:u.key})
   }
   for(const w of g.units){
@@ -248,32 +314,46 @@ function drive(g,u,rate){
       h.burst-=micros()
       if(h.burst<=0){
         h.burst+=97000+Math.round(52000*h.style)
-        fire(g,u,v,14,h.volleys++%2)
+        if(level>=2){
+          h.volleys++
+          fire(g,u,target(g,u),14,0)
+          if(u.hp>0)fire(g,u,target(g,u),14,1)
+        }else fire(g,u,v,14,h.volleys++%2)
       }
     }
   }
-  u.x-=(press?BASE*.16:CARDS[u.key].speed)*rate/Hz
+  u.x-=(press&&!level?BASE*.16:CARDS[u.key].speed)*rate/Hz
 }
 function projector(g,u,rate){
-  const h=u.haze,aim=target(g,u),gap=aim?(u.x-aim.x)*80:Infinity
+  const h=u.haze,level=hazeRank(u),wide=level>=2,full=level>=3
+  const top=wide?Math.max(0,u.y-1):u.y,bottom=wide?Math.min(ROWS-1,u.y+1):u.y
+  let gap=Infinity
+  for(let row=top;row<=bottom;row++){
+    const aim=front(g,row,u.x+15/80)
+    if(aim)gap=Math.min(gap,(u.x-aim.x)*80)
+  }
+  const found=full?gap<=400:gap<318
   if(h.mode==='walk'){
-    if(gap>=318||h.wait>0)return false
+    if(!found||h.wait>0)return false
     command(g,u,'burn',frames(3.38))
     h.burst=541000
     cue(g,u,'ignite')
     return true
   }
-  if(!h.left){release(g,u,1.89);return true}
-  h.reach=264*smooth(.489,1.063,(h.duration-h.left)/Hz)
+  if(!h.left){
+    if(level<4||!found){release(g,u,level===4?0:1.89);return true}
+    // Extend in place. Keep the muzzle, damage pulse and movement clocks.
+    h.left=frames(3.38);h.duration+=h.left;u.end=g.tick+h.left
+  }
+  h.reach=(full?356:264)*smooth(.489,1.063,(h.duration-h.left)/Hz)
   h.burst-=micros()
   if(h.burst<=0&&h.reach>0){
     h.burst+=242000
-    // 枪口只朝前，按格逐层衰减。一个格子只会击中最外层一次。
     const right=Math.min(COLS-1,Math.floor(u.x+.4/80))
     const left=Math.max(0,Math.ceil(u.x-(h.reach+44)/80))
-    for(let x=right;x>=left&&u.hp>0;x--){
-      const v=front(g,u.y,x,x)
-      if(v)burn(g,v,Math.round(92-63*smooth(67,294,(u.x-x)*80)),u)
+    for(let row=top;row<=bottom;row++)for(let x=right;x>=left&&u.hp>0;x--){
+      const v=front(g,row,x,x)
+      if(v)burn(g,v,full?92:Math.round(92-63*smooth(67,294,(u.x-x)*80)),u)
     }
   }
   u.x-=BASE*(gap<63 ? .1 : 1.124)*rate/Hz
@@ -282,7 +362,9 @@ function projector(g,u,rate){
 
 function walk(g,u){
   const h=u.haze
-  if(h.wait||h.job===LINE||h.job===OFFICER&&h.volleys)return false
+  const level=hazeRank(u),gun=h.job===MG||h.job===RIFLE
+  if(h.job===LINE||h.job===OFFICER&&h.volleys||h.job===PACK&&h.explosions)return false
+  if(h.wait)return !!(level&&gun&&h.volleys&&(level===4||h.volleys<3)&&target(g,u)&&contact(g,u))
   if(h.battery){
     if(!batteryFront(g,u))return false
     u.biting=0;u.bite=0
@@ -290,7 +372,7 @@ function walk(g,u){
     return true
   }
   // 爆破手贴到工事后也能点火。不要让通用啃咬把冲锋入口永久挡住。
-  if((h.job===MG||h.job===RIFLE)&&h.volleys>=3||h.job!==PACK&&contact(g,u))return false
+  if(gun&&level!==4&&h.volleys>=3||h.job!==PACK&&!(gun&&level)&&contact(g,u))return false
   if(h.job===PACK){
     command(g,u,'rush',frames(5.25))
     cue(g,u,'charge')
@@ -298,8 +380,8 @@ function walk(g,u){
     command(g,u,'call',frames(2))
   }else if(h.job===RADIO&&g.tick-g.haze.salvo>10*Hz){
     preparePair(g,u)
-  }else if((h.job===RIFLE||h.job===MG)&&target(g,u)){
-    command(g,u,'aim',frames(h.job===MG?1.57:1.12))
+  }else if(gun&&target(g,u)){
+    command(g,u,'aim',frames(h.job===MG?1.57:!u.line&&level>=2&&!h.volleys ? .5 : 1.12))
     cue(g,u,'bolt')
   }else return false
   u.biting=0
@@ -311,6 +393,11 @@ export function hazeTurn(g,u,rate){
   if(!u.haze)prepareHaze(g,u)
   const h=u.haze
   if(!h||u.side!=='z'||u.retreat||u.reverse||u.yuckEnd>g.tick)return false
+  if(u.level){
+    enterRank(g,u)
+    if(h.job===OFFICER)reinforce(g,u)
+    if(h.firedAt===g.tick)return true
+  }
   if(h.injured){
     if(contact(g,u))return false
     if(u.action!=='crawl'||u.end<=g.tick)pose(g,u,'crawl',Hz)
@@ -338,15 +425,17 @@ export function hazeTurn(g,u,rate){
   if(h.mode==='walk')return walk(g,u)
   if(h.mode==='rush')return sprint(g,u,rate)
   if(h.mode==='call'&&h.battery){
-    if(!h.corrections&&!batteryFront(g,u)){release(g,u,0);return false}
+    if(!h.corrections&&!h.preset&&!batteryFront(g,u)){release(g,u,0);return false}
     if(!h.left)fireBattery(g,u)
     return true
   }
   const touch=contact(g,u)
+  const aiming=h.mode==='aim'&&hazeRank(u)
+  if(aiming&&!target(g,u)){release(g,u,0);return false}
   if(h.mode==='burst')return burst(g,u,touch)
   if(!h.left){
     if(h.mode==='aim')aim(g,u)
     else if(h.mode==='call')call(g,u)
   }
-  return !touch
+  return !!aiming||!touch
 }

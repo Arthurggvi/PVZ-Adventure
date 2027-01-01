@@ -9,10 +9,10 @@ import { tickStatus,burn } from './promotion-status.js'
 
 // Rewind stores only plant state transitions, for the five seconds that can
 // actually be restored. The running time of a timer is reconstructed on cast.
-const timelineKeys=['x','y','hp','guardHp','guardLoss','shell','shellMax','shellLevel','shellBorn','iceShell',
-  'ladder','ladderMute','ladderHp','asleep','grown','degrade','shaded','armed','rising','prime','cropBonus',
+const timelineKeys=['x','y','hp','guardHp','guardLoss','shell','shellMax','shellLevel','shellBorn','iceShell','hunterIce',
+  'ladder','ladderMute','ladderHp','asleep','grown','degrade','shaded','armed','rising','prime','cropBonus','cropCount','cropOffset','cropHalf','secondCrop','cropAt','dialSpan',
   'metalGift','iron','ironAt','lastHit','garlicLoss','garlicPaid','suppressed']
-const timers=['stun','slow','inv','sanctuary','clockSlow','dazzle','waking','disarmUntil','coffeeEnd','chew','growAt','digestEnd']
+const timers=['stun','slow','inv','sanctuary','clockStop','clockSlow','dazzle','waking','disarmUntil','coffeeEnd','chew','growAt','digestEnd']
 const tracked=[...timelineKeys,...timers]
 const suppressedKeys=[...timers,'iceShell','ladderMute']
 function sample(g){
@@ -66,6 +66,8 @@ export function restorePlants(g,source){
       v.suppressed={...v.suppressed}
       for(const k of timers)if(v.suppressed[k]>t)v.suppressed[k]+=elapsed
     }
+    if(v.key==='rock'&&v.level)g.rockBeds=true
+    if(v.cropAt!=null)v.cropAt+=elapsed
     if(v.shellBorn!=null)v.shellBorn+=elapsed
     if(v.ironAt!=null)v.ironAt+=elapsed
     if(v.lastHit!=null)v.lastHit+=elapsed

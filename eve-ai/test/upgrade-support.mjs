@@ -42,11 +42,15 @@ function resolve(g,to){
 }
 const copy=g=>JSON.parse(JSON.stringify(g))
 
-test('没有四转路线的八张牌与独立守护坚果不接受升变',()=>{
-  for(const key of ['twin','gloom','rock','bloom','pokra','iceberg','sunbean','endurian','guardnut']){
+test('十一张补全路线的植物逐转部署，生命与卡牌冷却按当前转数结算',()=>{
+  for(const key of ['twin','gloom','winter','gatling','rock','bloom','pokra','iceberg','sunbean','endurian','guardnut']){
     const g=board()
-    assert.equal(units[key].steps.length,0,key)
-    assert.equal(spawn(g,key,4).level,undefined,key)
+    assert.equal(units[key].steps.length,4,key)
+    for(let n=1;n<=4;n++){
+      const u=spawn(g,key,n)
+      assert.equal(u.level,n,key)
+      if(key==='gloom')assert.equal(u.maxHp,[0,600,1200,1800,3300][n])
+    }
   }
 })
 

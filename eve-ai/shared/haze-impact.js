@@ -3,9 +3,10 @@
 import {CARDS,COLS, FRONT, ROWS, TICK_RATE as Hz} from './cards.js'
 import {attackable, cap, emit, job, wound} from './field.js'
 import {origin} from './promotion-damage.js'
+import {hazeRank,lineSupply} from './path-haze.js'
 import {deathHP,bodyMax} from './promotions.js'
 import {umbrellaBlock} from './plant-effects.js'
-import {LINE,RIFLE,MG,OFFICER,ARMOR,FLAME,active,locked,distance,frames,cue,cover,release,burn,line}
+import {LINE,RIFLE,MG,PACK,OFFICER,ARMOR,FLAME,active,locked,distance,frames,cue,cover,release,burn,line}
   from './haze-stance.js'
 
 const POWER={field:[740,93],pack:[870,68],fuel:[206,71],air:[1680,178],airFire:[460,86]}
@@ -34,6 +35,7 @@ const warned=(g,x,y)=>g.zones.some(a=>a.kind==='hWarn'&&a.x===x&&a.y===y&&a.end>
 function reserved(g,x,y){
   return warned(g,x,y)||g.units.some(v=>{
     const h=v.haze
+    if(h?.targets)return v.hp>0&&v.side==='z'&&h.targets.some(a=>a.x===x&&a.y===y)
     return h?.corrections>0&&h.markY===y&&v.hp>0&&v.side==='z'&&x<=h.markX&&x>h.markX-h.corrections
   })
 }
@@ -56,9 +58,9 @@ function brace(g,a){
       cover(g,v,a.end-g.tick+frames(.38))
   }
 }
-function shock(g,x,y,radius,seconds){
+function shock(g,x,y,radius,seconds,skip){
   for(const v of g.units){
-    if(!ready(g,v)||v.side!=='z'||locked(g,v))continue
+    if(v.uid===skip||!ready(g,v)||v.side!=='z'||locked(g,v))continue
     const h=v.haze
     if(h.injured||h.job===ARMOR)continue
     const d=distance(v,x,y)
@@ -88,8 +90,9 @@ function site(g,x,y,round,owner){
     return
   }
   // 不覆盖毁灭菇的长坑，重复命中原炮坑也不续期。左三列保留重建区。
-  const end=g.tick+frames(5.25)
-  if(x<3||sites>=5||crater&&crater.end>=end)return
+  const level=owner?.key==='hazeRadio'?hazeRank(owner):0
+  const end=g.tick+frames(level===1?15:level>1?(level-1)*30:5.25)
+  if(x<3||sites>=5||crater&&(level||crater.end>=end))return
   if(crater){crater.haze=crater.end=end}
   else g.zones.push({kind:'crater',x,y,end,haze:end})
 }
@@ -109,14 +112,16 @@ export function explode(g,x,y,round,owner){
   const air=round==='air'||round==='airFire'
   if(air&&umbrellaBlock(g,x,y))return
   const [main,fringe]=POWER[round],shell=air||round==='field'
-  emit(g,'hBoom',x,y,{round})
+  const pack=round==='pack',large=pack&&hazeRank(owner)>=2
+  emit(g,'hBoom',x,y,large?{round,large:true}:{round})
   // 十字五格内所有占格植物都受击，含平时被枪口越过的地雷和地刺。
   for(let i=0,n=g.units.length;i<n;i++){
     const v=g.units[i]
     if(!onCell(g,v))continue
-    const d=Math.abs(v.x-x)+Math.abs(v.y-y)
+    const dx=Math.abs(v.x-x),dy=Math.abs(v.y-y)
+    const d=large?Math.max(dx,dy):dx+dy
     if(d>1)continue
-    let amount=d===0?main:fringe
+    let amount=d===0?main:large?435:fringe
     if(round==='pack'&&d===0){
       // 破障只穿一层。残壳不会向宿主溢伤，棋子盾、冰壳、路灯花仍正常结算。
       if(v.shell>0)amount=v.shell
@@ -126,7 +131,7 @@ export function explode(g,x,y,round,owner){
   }
   for(let i=0,n=g.units.length;i<n;i++){
     const v=g.units[i]
-    if(!ready(g,v))continue
+    if(!ready(g,v)||pack&&v.uid===owner?.uid)continue
     const h=v.haze,d=distance(v,x,y)
     // 误伤只查询本战役受训士兵，双方都算。普通僵尸不会凭空转成军队成员。
     if(d<(air?104:81))wound(g,v,air?(d<65?207:87):112,null,'blast')
@@ -136,12 +141,19 @@ export function explode(g,x,y,round,owner){
       release(g,v,0);h.injured=true
     }
   }
-  shock(g,x,y,shell?184:119,1.98)
+  shock(g,x,y,shell?184:119,1.98,pack?owner?.uid:undefined)
   if(round!=='pack')site(g,x,y,round,owner)
 }
 export function hazeDeath(g,v,kind){
   const h=v.haze
-  if(!h||v.side!=='z'||v.echo||kind==='hazeRoll')return
+  if(!h||v.side!=='z'||v.echo)return
+  if(h.job===LINE)lineSupply(g,v)
+  if(h.job===PACK&&hazeRank(v)===4&&!h.fuse&&!v.line){
+    // Resolve through the existing queue to avoid recursive chain explosions.
+    h.fuse=true
+    job(g,'hazePackDeath',1,{x:cap(Math.round(v.x),0,COLS-1),y:v.y,owner:origin(v)})
+  }
+  if(kind==='hazeRoll')return
   if(h.mode==='drop')emit(g,'hSignal',v.x,v.y,{key:v.key,uid:v.uid,cue:'fold',left:h.left,duration:h.duration,style:h.style})
   if(h.job===OFFICER&&h.mode==='call'){
     cue(g,v,'shock')
@@ -163,6 +175,7 @@ export function hazeJob(g,a){
   }
   else if(a.kind==='hazeShell')explode(g,a.x,a.y,a.round||'field',a.owner)
   else if(a.kind==='hazeFuel')explode(g,a.x,a.y,'fuel',a.owner)
+  else if(a.kind==='hazePackDeath')explode(g,a.x,a.y,'pack',a.owner)
   else return false
   return true
 }

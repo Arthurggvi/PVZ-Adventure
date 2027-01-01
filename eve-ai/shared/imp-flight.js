@@ -18,6 +18,14 @@ export function frontThrow(x,random){
   return {ax,tx,height:88,arc:.5*gravity*seconds*seconds,delay:Math.round(seconds*HZ)}
 }
 
+// ImpThrowPlanner._plans 的近距离分支共用原版重力、出手高度。改落点不复制一个新飞行模型。
+export function aimedThrow(x,target,base){
+  const tx=Math.max(0,Math.min(target,x))
+  if(base)return {...base,ax:Math.max(tx,base.ax),tx}
+  const seconds=Math.sqrt(2*88/500)
+  return {ax:Math.max(tx,x-133/80),tx,height:88,arc:250*seconds*seconds,delay:Math.round(seconds*HZ)}
+}
+
 // carnival/bandwagon.gd 的炮口坐标、punch.gd::_plan。炮手炸膛时有自己独立的弹道。
 export function circusThrow(x,target,misfire=false){
   const ax=x+(misfire?36:-54)/80,tx=target+(misfire?49/80:0)

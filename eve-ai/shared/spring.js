@@ -6,7 +6,7 @@ export function cancelBounce(u){
   if(!u.bounce&&!u.jump?.vault)return
   delete u.bounce
   if(u.jump?.vault)delete u.jump
-  u.chain=0
+  if(u.key!=='coaster'||!u.level||u.level<3||u.echo||u.silenceEnd)u.chain=0
   u.grace=0
   u.end=0
 }

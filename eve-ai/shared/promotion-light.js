@@ -66,7 +66,7 @@ export function absorbBlast(g,lamp,side,source,recipient){
 
 // 1.3 负面抑制既保留旧状态也接受新状态。冰壳耐久和梯子封印不走倒计时。
 // 断光时只恢复尚未到期的部分。高坚果与南瓜头的免疫则直接清除。
-const timers=['dazzle','stun','clockSlow','disarmUntil','slow']
+const timers=['dazzle','stun','clockStop','clockSlow','disarmUntil','slow']
 export const immunePlant=v=>v.type==='p'&&(v.key==='tall'&&v.level===4||v.key==='pumpkin'&&v.level>=3||v.shellLevel>=3&&v.shell>0)
 export function cleanse(g,u){
   if(!u.suppressed&&!(u.dazzle>g.tick||u.stun>g.tick||u.clockSlow>g.tick||u.disarmUntil>g.tick||u.slow>g.tick||u.iceShell>0||u.ladderMute))return

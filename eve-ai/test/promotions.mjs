@@ -34,7 +34,10 @@ function play(g,key,level=0,x=3,y=2){
 test('Adventure cards use the approved rank book and only supported routes promote',()=>{
   assert.deepEqual(seconds,[10,20,40,80])
   assert.equal(Object.keys(units).length,117+readyTouchPlants.length)
-  for(const key of readyTouchPlants)assert.equal(units[key].mode,'none',key)
+  for(const key of readyTouchPlants)assert.equal(units[key].mode,'career',key)
+  assert.equal(Object.values(units).filter(v=>v.career).length,52)
+  assert(Object.values(units).every(u=>u.steps.length===4&&u.steps.every(s=>s.special)))
+  for(const k of Object.keys(CARDS))if(CARDS[k].boss)assert(!units[k])
   assert.equal(Object.values(units).filter(v=>v.mode==='special').length,20)
   assert.equal(Object.values(units).filter(v=>v.mode==='book').length,47)
   for(const [key,q] of Object.entries(units)){
@@ -48,7 +51,7 @@ test('Adventure cards use the approved rank book and only supported routes promo
       const step=q.steps[n-1]
       if(q.z&&key!=='statue'){
         const s=step.stats
-        const armor=s.gear&&u.helmet?s.gear[u.helmet-1]:s.hits||s.armor
+        const armor=key==='frostimp'?s.body:s.gear&&u.helmet?s.gear[u.helmet-1]:s.hits||s.armor
         assert.equal(u.hp,s.body+armor,key)
         assert.equal(u.deathHP,s.death,key)
         if(!step.special)assert.equal(step.desc,'无等阶技能')
@@ -119,7 +122,7 @@ test('gear effects fire at drop, scaling honors fixed shells and summoned childr
   assert.equal(paper.guardHp,500);assert.equal(wound(g,paper,900,'p'),0)
   assert.equal(biteAmount(g,paper,friend,100),5000)
   const s=spawn(g,'statue',4,7)
-  assert.equal(s.hp,3000)
+  assert.equal(s.hp,6000)
   wound(g,s,4000,'p')
   assert.ok(g.units.some(v=>v.key==='basic'&&v.level===4&&v.hp===2700))
   const lead=spawn(g,'caveman',3,8)
@@ -128,7 +131,8 @@ test('gear effects fire at drop, scaling honors fixed shells and summoned childr
   assert.equal(cargo.length,3)
   assert.ok(cargo.every(v=>v.armor===3000&&bodyMax(v)===1350))
   const imp=spawn(g,'frostimp',3)
-  assert.equal(imp.hp,370*scales[3].hp)
+  assert.equal(imp.hp,370*scales[3].hp*2)
+  assert.equal(imp.armor,370*scales[3].hp)
 })
 test('special zombie abilities trigger without recursion',()=>{
   const g=board(),bomb=spawn(g,'imp',4),victim=spawn(g,'nut')

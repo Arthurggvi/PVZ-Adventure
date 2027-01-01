@@ -3,12 +3,13 @@
 import {coversLane,laneGap} from './lanes.js'
 import {CARDS, COLS, ROWS, TICK_RATE as HZ, vehicle} from './cards.js'
 import {byId, crackIce, emit, job, pose, vanish, wound} from './field.js'
-import {startIce,finishIce,endurian} from './touch-plants.js'
+import {startIce,finishIce,endurian,iceEligible} from './touch-plants.js'
+import {frostPlots} from './path-plants-ice.js'
 import {mature, produce, roll, wake} from './plant-placement.js'
-import {breathe, discharge, hostile, special, specialJob} from './plant-effects.js'
+import {breathe, discharge, hostile, rockBeds, special, specialJob} from './plant-effects.js'
 import {fire, foe, lob, starAim} from './plant-flight.js'
 import {byPokra,focusFor,inFan,inMist,locked,nearHeat,troop} from './aim.js'
-import {attackRate} from './promotion-status.js'
+import {attackRate,knock} from './promotion-status.js'
 import {launchLob, extraShots, extraAim, laser, laserClock, chargeBonus, chargeDuration, launchSeeds} from './promotion-volley.js'
 import {attackJob} from './promotion-flight.js'
 import {raidTarget} from './promotion-corn.js'
@@ -27,6 +28,8 @@ const clocks={
   pepperpult:[40,9],sap:[54,14],apple:[32,16]
 }
 const high=[8,4]
+const gatlingBurst=[null,[22,7,8,10,11,13,14,16,17],[22,3,4,6,7,8,10,11,12,14,15,16,17]]
+const doubleMist=[45,14,17,20,23,25,28,31,34]
 const jitter={reed:3,boom:3,electric:2,snap:3,pepperpult:3,sap:3,apple:5}
 const lobbing=new Set(['cabbage','corn','melon','winter','pepperpult','sap','apple'])
 const lockFirst=new Set(['pepperpult','sap','apple'])
@@ -101,7 +104,7 @@ function onGuard(g,u){
 
 // 苹果三路共用一次索敌结果。任何一路有僵尸，其他空路不单独装弹打靶。
 function aimLobs(g,u,onlyUnits){
-  const k=u.key,aim=[],spread=k==='apple'||k==='melon'&&u.level?1:0
+  const k=u.key,aim=[],spread=k==='apple'||k==='melon'&&u.level||k==='winter'&&u.level>=3?1:0
   for(let row=u.y-spread;row<=u.y+spread;row++){
     if(!lanes(row))continue
     const v=front(g,u,row,k==='sap'?'ground':'air',Infinity,onlyUnits)
@@ -116,7 +119,7 @@ function aimLobs(g,u,onlyUnits){
 }
 function throwFruit(g,u,a){
   const k=u.key,mode=k==='sap'?'ground':'air'
-  if(k==='melon'&&u.level){
+  if(k==='melon'&&u.level||k==='winter'&&u.level>=3){
     // MelonVolley.build 的本行、上、下次序。跨行受击体只能被直接锁定一次，
     // 余行仍向主目标同列发射。每枚瓜保留自己的溅射和已提交的释放时刻。
     const only=a.focus===true,used=new Set()
@@ -130,7 +133,7 @@ function throwFruit(g,u,a){
     for(let i=0;i<rows.length;i++){
       const row=rows[i]
       const v=pattern[i]||(!only&&hasFlag(g,row)?null:{x:anchor})
-      launchLob(g,u,k,row,v,CARDS.melon.damage,a.focus,lob,i)
+      launchLob(g,u,k,row,v,CARDS[k].damage,a.focus,lob,i)
     }
     return
   }
@@ -229,7 +232,7 @@ function begin(g,u,a){
     const wait=Math.ceil(roll(g,u,period*5/3+1)/5/rate)
     if(wait){u.cd=g.tick+wait;return}
   }
-  const times=a.high?high:clocks[k]
+  const times=a.high?high:k==='gatling'&&u.level?gatlingBurst[u.level]:k==='gloom'&&u.level?doubleMist:clocks[k]
   if(k==='corn')u.butter=u.level!==4&&roll(g,u,4)===0&&(!(u.level>=2)||a.aim[0]?.row===u.y&&!!a.aim[0]?.uid)
   if(k==='magic'){u.face=a.dir||1;delete u.magicChain}
   if(a.cursor!==undefined&&!(k==='dandelion'&&u.level))u.cursor=a.cursor
@@ -253,6 +256,28 @@ function begin(g,u,a){
   }
 }
 
+// 用整数相位累计每帧的发射份额。20 Hz 的裁判不能把 12/s 四舍五入成每两帧一发。
+// 只在真实接敌帧推进，停止射击后不积攒欠发弹；本体沿原攻击动画循环。
+function continuous(g,u,aim){
+  const gun=u.key==='gatling',frequency=gun?12:8
+  const rate=attackRate(g,u)*(u.chariotUntil>g.tick?2:1)
+  const amount=Math.round(frequency*rate*100)
+  let phase=(u.cadence??Math.max(0,HZ*100-amount))+amount
+  if(u.action!=='atk'||u.end<=g.tick)pose(g,u,'atk',Math.ceil(clocks[u.key][0]/rate))
+  while(phase>=HZ*100){
+    phase-=HZ*100
+    if(gun){
+      fire(g,u,0,u.y,1,null,null,{barrel:u.level===4?-1:0})
+      if(u.level===4)fire(g,u,1,u.y,1,null,null,{barrel:1})
+      emit(g,'shot',u.x,u.y,{key:u.key,uid:u.uid,row:u.y,dir:1,i:0})
+    }else{
+      aim.x=u.x;aim.y=u.y
+      release(g,u,aim)
+    }
+  }
+  u.cadence=phase
+}
+
 const combo=[
   [18,36,8],[16,48,8,18],[14,56,8,18,30],[12,70,8,18,30,40],[10,43,18]
 ]
@@ -263,15 +288,23 @@ function pokra(g,u){
   u.combo=stage
   u.nextCombo=(stage+1)%5
   pose(g,u,'atk',length)
-  const jab=stage!==4,focus=focusFor(g,{key:u.key,x:u.x,y:u.y,uid:u.uid,jab})
-  for(const mark of marks)arm(g,u,Math.ceil(mark*length/frames),{jab,focus})
-  u.cd=g.tick+length+(stage===4?3*HZ:0)
+  const jab=stage!==4,focus=focusFor(g,{key:u.key,x:u.x,y:u.y,uid:u.uid,jab,level:u.level})
+  for(const mark of marks){
+    const tick=Math.ceil(mark*length/frames)
+    arm(g,u,tick,{jab,focus,finish:stage===3&&u.level===4&&mark===marks[marks.length-1]})
+    if(!jab&&u.level>=2)arm(g,u,tick+2,{jab:false,focus,index:1})
+  }
+  u.cd=g.tick+length+(stage===4&&!u.level?3*HZ:0)
 }
-function jab(g,u,onlyUnits){
+function jab(g,u,onlyUnits,finish){
   for(let i=0,n=g.units.length;i<n;i++){
     const v=g.units[i]
     if(!byPokra(u,v)||!foe(g,v)||onlyUnits&&v.key==='grave')continue
-    if(wound(g,v,CARDS.pokra.damage,'p','direct',u)&&v.side==='z'&&v.key!=='loom')v.stall=Math.max(v.stall||0,g.tick+2*HZ)
+    const receipt=finish&&g.tierAuras?{target:v.uid}:undefined
+    if(wound(g,v,CARDS.pokra.damage,'p','direct',u,false,receipt)&&v.side==='z'&&v.key!=='loom'){
+      v.stall=Math.max(v.stall||0,g.tick+2*HZ)
+      if(finish)knock(g,receipt?.recipient?byId(g,receipt.recipient)||v:v,1)
+    }
   }
 }
 
@@ -297,10 +330,14 @@ function seeker(g,u){
   emit(g,'shot',u.x,u.y,{key:u.key,uid:u.uid,i})
 }
 
+export function plantFields(g){
+  if(g.frostPlots)frostPlots(g,iceEligible)
+  if(g.rockBeds)rockBeds(g)
+}
 export function plantTurn(g,u){
   if(u.asleep||u.iceShell>0||u.hp<=0)return
   const d=CARDS[u.key]
-  if(u.key==='sunbean')return
+  if(u.key==='sunbean'||u.key==='rock'&&u.level&&!u.echo)return
   if(d.producer){if(!d.economy)produce(g,u);return}
   if(u.ladderMute||u.disarmUntil>g.tick)return
   if(u.key==='iceberg'){startIce(g,u);return}
@@ -314,9 +351,11 @@ export function plantTurn(g,u){
   const aim=choose(g,u,focus===true)
   if(aim){
     if(focus)aim.focus=focus
-    begin(g,u,aim)
+    if(u.key==='gatling'&&u.level>=3||u.key==='gloom'&&u.level===4)continuous(g,u,aim)
+    else begin(g,u,aim)
   }
   else{
+    if(u.cadence!=null)delete u.cadence
     if(u.hotBlood)u.hotBlood=0
     if(u.fumeStacks)u.fumeStacks=0
     if(recheck.has(u.key))u.cd=g.tick+3
@@ -338,12 +377,22 @@ function release(g,u,a){
   else if(k==='three'){
     for(let row=u.y-1;row<=u.y+1;row++)fire(g,u,0,row,1,null,a.focus)
   }else if(k==='gloom'){
+    const hits=u.level&&g.tierAuras?new Set():undefined
     for(let i=0,n=g.units.length;i<n;i++){
       const v=g.units[i]
-      if(inMist(u,v)&&foe(g,v)&&!(onlyUnits&&v.key==='grave'))wound(g,v,CARDS.gloom.damage,'p','pierce',u)
+      if(!inMist(u,v)||!foe(g,v)||onlyUnits&&v.key==='grave')continue
+      const receipt=hits?{hits,target:v.uid}:undefined
+      if(wound(g,v,CARDS.gloom.damage,'p','pierce',u,false,receipt)&&u.level>=3){
+        // 每轮八脉冲，各 0.1 格，未命中不可补推。
+        const q=receipt?.recipient?byId(g,receipt.recipient):v
+        if(q)knock(g,q,.1,1)
+      }
     }
     emit(g,'fume',u.x,u.y,{key:k,uid:u.uid})
-  }else if(a.jab)jab(g,u,onlyUnits)
+  }else if(a.jab)jab(g,u,onlyUnits,a.finish)
+  else if(k==='pokra'&&u.level===4){
+    for(let row=u.y-1;row<=u.y+1;row++)fire(g,u,a.index,row,1,null,a.focus)
+  }
   else fire(g,u,a.index,a.row,a.dir,a.locks,a.focus,a)
   emit(g,'shot',u.x,u.y,{key:k,uid:u.uid,i:a.index||0,row:a.row??u.y,dir:a.dir||1})
 }

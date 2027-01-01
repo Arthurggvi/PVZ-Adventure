@@ -9,6 +9,7 @@ import {stat,promotedAwake} from '../shared/promotions.js'
 import {cooldown as recharge} from '../shared/battle.js'
 import {funds} from './finance.js'
 import {price} from '../shared/tarot.js'
+import {promotionPreview} from '../shared/career-time.js'
 import {RULE_VERSION} from '../shared/version.js'
 import {incomeRate,CROP_FIRST,CROP_NEXT,AUTO} from '../shared/drops.js'
 import {boost} from '../shared/overtime.js'
@@ -48,10 +49,10 @@ export function matchupGain(k,lv,opponents){
   }
   return value/weight
 }
-function purchase(g,s,key,next){
-  const seat=g[s]
-  const preview={...g,[s]:{...seat,levels:{...seat.levels,[key]:next}}}
-  return {fee:price(preview,s,key),cooldown:recharge(preview,key)/HZ}
+function purchase(g,s,key){
+  const {before,after}=promotionPreview(g,s,key)
+  return {fee:price(after,s,key),cooldown:recharge(after,key)/HZ,
+    oldFee:price(before,s,key),oldCooldown:recharge(before,key)/HZ}
 }
 function statistic(key,lv,k){
   return stat({key,level:lv+1},k)/Math.max(.01,stat({key,level:lv},k))-1
@@ -90,8 +91,8 @@ export function recurring(g,s,o,ctx,key){
   // Integrate a diminishing return over the remaining deployments.
   // Ignore crops that would land after the first attacker arrives.
   const span=4*horizon,casts=repeat*span*(-Math.expm1(-left/span))/cd
-  const base=C[key].cost,step=purchase(g,s,key,lv+1)
-  const current=Math.max(0,price(g,s,key)-step.fee)
+  const base=C[key].cost,step=purchase(g,s,key)
+  const current=Math.max(0,step.oldFee-step.fee)
   let gain=current
   if(lv){
     const cycle=mean(CROP_NEXT)/rate,first=mean(CROP_FIRST)/rate
@@ -107,7 +108,7 @@ export function promotionValue(g,s,o,ctx,key){
   const {p,team,opponents,production,openings,risk,danger,gross,window,rate}=ctx
   const lv=team.levels[key]||0,d=C[key],v=scout[key],step=units[key]?.steps[lv]
   if(!step||!seconds[lv]||g.sudden&&(d.economy||d.producer))return 0
-  const {fee,cooldown}=purchase(g,s,key,lv+1)
+  const {fee,cooldown,oldFee,oldCooldown}=purchase(g,s,key)
   const remaining=(Math.max(team.cd[key]||0,team.nextPlay||0)-g.tick)/HZ
   const expense=fee+(d.mushroom&&!promotedAwake(key,lv+1)?C.coffee.cost:0)
   const funded=Math.max(0,(expense-team.money)/Math.max(1,gross))
@@ -118,8 +119,8 @@ export function promotionValue(g,s,o,ctx,key){
   const confidence=sat((uses+1.5)/(1+o.age/Math.max(1,d.cd)))
   const likely=expense>team.money&&funded>window?0:sat((casts+1)/3)*(.74+.26*confidence)
   const urgency=1/(1+seconds[lv]/Math.max(4,danger))
-  const currency=(price(g,s,key)-fee)/START_FUNDS
-  const haste=1-cooldown/Math.max(.05,recharge(g,key)/HZ)
+  const currency=(oldFee-fee)/START_FUNDS
+  const haste=1-cooldown/Math.max(.05,oldCooldown)
   const awake=d.mushroom&&promotedAwake(key,lv+1)&&!promotedAwake(key,lv)
   const direct=matchupGain(key,lv,opponents)
   let benefit=direct*4+currency*1.4+haste

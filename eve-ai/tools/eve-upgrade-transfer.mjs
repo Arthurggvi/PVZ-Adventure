@@ -8,13 +8,16 @@ import {safe,engine,load} from './eve-lab.mjs'
 import {stamp,hash} from './eve-snapshot.mjs'
 import {positionFile} from './eve-metrics.mjs'
 import {RULE_VERSION} from '../shared/version.js'
+import {units,seconds} from '../shared/promotion-book.js'
 import {CARDS,PICKS,HAND_SIZE,START_FUNDS,ROWS,GOAL} from '../shared/cards.js'
 import {scoreField} from '../solo/equity.js'
 
 const [tag]=process.argv.slice(2)
 const save=process.argv.includes('--save')
 const timing=RULE_VERSION==='0a120fde5cbae348'
-const expected=timing?'0a120fde5cbae348':'0decdf7c3c0704d3',source=timing?'0decdf7c3c0704d3':'db28ef89e52db486'
+const careerRules='cf729d1ee4e11776',careers=RULE_VERSION===careerRules
+const expected=careers?careerRules:timing?'0a120fde5cbae348':'0decdf7c3c0704d3'
+const source=careers?'0a120fde5cbae348':timing?'0decdf7c3c0704d3':'db28ef89e52db486'
 const read=f=>fs.readFileSync(f,'utf8').replaceAll('\r\n','\n')
 const old=await engine(tag)
 assert.equal(stamp('shared'),expected,'unreviewed rule changes')
@@ -26,6 +29,19 @@ if(timing){
   const previous=name=>read(path.join(safe(tag),'shared',name))
   assert.deepEqual(list.filter(name=>read('shared/'+name)!==previous(name)),['chess.js','promotion-book.js'])
   assert.equal(read('shared/promotion-book.js'),previous('promotion-book.js').replace('seconds = [8,16,32,64]','seconds = [10,20,40,80]'))
+}
+if(careers){
+  const previous=await load(tag,'shared/promotion-book.js')
+  assert.deepEqual(seconds,[10,20,40,80])
+  assert.deepEqual(seconds,previous.seconds)
+  assert.deepEqual(Object.keys(units),Object.keys(previous.units))
+  assert.equal(Object.keys(units).length,120)
+  assert.equal(Object.values(units).filter(v=>v.career).length,52)
+  for(const [id,v] of Object.entries(units)){
+    assert.equal(v.steps.length,4)
+    assert(!CARDS[id].boss)
+    if(!v.career)assert.deepEqual(v,previous.units[id],id)
+  }
 }
 assert.deepEqual(structuredClone(old.CARDS),structuredClone(CARDS))
 assert.deepEqual(PICKS,old.PICKS)
@@ -45,6 +61,25 @@ for(const name of ['screens','lanes','pressure','promotion-data','capacity','exp
   const key=name==='weights'?'version':name==='field-weights'?'active':'rules'
   if(['screens','lanes','pressure','promotion-data'].includes(name)){
     assert.equal(head[key],expected,'regenerate '+name)
+    if(careers){
+      if(name==='promotion-data'){
+        const revision=createHash('sha256').update(fs.readFileSync(new URL('eve-probe.mjs',import.meta.url)))
+          .update(fs.readFileSync(new URL('eve-promote.mjs',import.meta.url))).update(expected).digest('hex').slice(0,16)
+        assert.equal(head.revision,revision)
+        assert.equal(head.count,125400)
+        assert.deepEqual(Object.keys(head.p),PICKS.p.filter(k=>k!=='coffee'))
+        assert.deepEqual(Object.keys(head.z),PICKS.z)
+        for(const [side,foe] of [['p','z'],['z','p']])for(const row of Object.values(head[side])){
+          assert.equal(Buffer.from(row,'base64').length,4*Object.keys(head[foe]).length)
+        }
+      }else if(name==='pressure'){
+        assert.equal(head.levelCount,4*head.count)
+        assert.deepEqual(Object.keys(head.entries),Object.keys(head.levels))
+      }else if(name==='lanes'){
+        assert.deepEqual(Object.keys(head.matrix),PICKS.p)
+        assert.deepEqual(head.z,PICKS.z)
+      }else assert.equal(Object.keys(head.through).length,21)
+    }
     if(timing){
       const prev=read(path.join(parent,name+'.js'))
       const archived=JSON.parse(prev.slice(prev.indexOf('=',prev.indexOf('export const '))+1))
@@ -85,7 +120,7 @@ const net=structuredClone(previous)
 net.meta={...previous.meta,rules:expected,transferredFrom:source,
   transferredWeights:hash(JSON.stringify(previous.members)),priorGames:previous.meta.games,
   priorCalibrationGames:previous.draft?.games||0,currentGames:0}
-if(timing)net.meta.lineage=[...new Set([...(previous.meta.lineage||[]),previous.meta.transferredFrom,source].filter(Boolean))]
+if(timing||careers)net.meta.lineage=[...new Set([...(previous.meta.lineage||[]),previous.meta.transferredFrom,source].filter(Boolean))]
 scoreField(net)
 if(positionFile(net)!==read('solo/position.js')){
  const now=(await import('../solo/position.js')).position

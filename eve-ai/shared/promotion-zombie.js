@@ -2,7 +2,9 @@
 // hooks. All sub-units are born via summoned() to keep original entry animations.
 import { CARDS, TICK_RATE as Hz } from './cards.js'
 import { alive,around,near,supports,heal,ruleOf,tierOf } from './promotions.js'
-import { emit, summoned, wound, attackable, vanish } from './field.js'
+import { emit, summoned, wound, attackable, vanish, disarm } from './field.js'
+import { litRocket } from './path-assault.js'
+import { bladeResponse } from './path-city.js'
 export function grantGuard(g,v,n){
   if(n>0&&v.hp>0&&!v.echo){v.guardHp=(v.guardHp||0)+n;v.guardAt=g.tick}
 }
@@ -37,6 +39,16 @@ export function tierSpeed(g,u){
   if(u.graveSlow>g.tick)speed*=.5
   if(u.rankBoostEnd>g.tick)speed*=u.rankBoost
   if(u.sledBoost)speed*=u.sledBoost
+  if(u.rallyRun>g.tick)speed*=2
+  if(u.level&&!u.echo&&!u.silenceEnd){
+    switch(u.key){
+      case 'clockdoor':speed*=[1,1.1,1.2,1.4,1.7][u.level];break
+      case 'explorer':if(g.tick<u.born+(u.level>=3?6:3)*Hz)speed*=2;break
+      case 'rocket':if(litRocket(g,u))speed*=2;break
+      case 'parcel':if(u.level>=2)speed*=2;break
+      case 'neonballoon':if(u.level>=2&&u.air)speed*=2;break
+    }
+  }
   if(!r)return speed
   switch(u.key){
     case 'pole':return speed*(u.spent?r.after_speed:r.pole_speed)
@@ -127,6 +139,15 @@ export function tierDeath(g,u){
   }
 }
 export function tierZombieTick(g,u){
+  if(!u.echo&&!u.silenceEnd&&u.side==='z'){
+    if(u.key==='allstar'&&u.tackleReady<=g.tick){u.charge=1;delete u.tackleReady}
+    if(u.key==='rocketimp'&&u.level>=2&&u.thrust>0&&!(u.inv>g.tick))u.inv=g.tick+1
+    if(u.key==='neonpaper'&&u.level>=2&&u.armor>0&&g.tick-u.born>=3*Hz)disarm(g,u)
+    if(u.key==='bull'&&!u.firstKnives){
+      u.firstKnives=true
+      bladeResponse(g,u)
+    }
+  }
   const r=ruleOf(u)
   if(!r||u.echo)return
   const age=g.tick-u.born

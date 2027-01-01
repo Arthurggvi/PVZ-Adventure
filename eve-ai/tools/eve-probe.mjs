@@ -1,5 +1,6 @@
 // Matched public-rule lane trial for card and promotion measurements.
 import {price} from '../shared/tarot.js'
+import {careerPromoted} from '../shared/career-time.js'
 import assert from 'node:assert/strict'
 import {createMatch,act,advance} from '../shared/match.js'
 import {CARDS as C,FRONT,COLS,PICKS,TICK_RATE as HZ,TARGET_HP} from '../shared/cards.js'
@@ -14,7 +15,7 @@ export function trial(p,z,j,lp=0,lz=0){
   g.phase='battle';g.start=g.tick=1
   setupField(g)
   if(lp)g.p.levels[p]=lp
-  if(lz)g.z.levels[z]=lz
+  if(lz){g.z.levels[z]=lz;careerPromoted(g,z,lz)}
   function put(s,id,x){
     const a=g[s]
     if(!a.deck.includes(id))a.deck.push(id)

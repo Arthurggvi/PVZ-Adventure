@@ -1,4 +1,4 @@
-import {coversLane,nearestLane,laneGap,centerLane} from './lanes.js'
+import {coversLane,nearestLane,laneGap,centerLane,stopsPiercing} from './lanes.js'
 import {CARDS, COLS, ROWS, TICK_RATE as HZ} from './cards.js'
 import {attackable, byId, cap, crackIce, emit, iceShell, job, slow, target, wound} from './field.js'
 import {cancelBounce} from './spring.js'
@@ -12,6 +12,7 @@ import {reflect,resin} from './promotion-status.js'
 import {cornRain} from './promotion-corn.js'
 import {seedHulls} from './promotion-hulls.js'
 import {startFume,fumeHit} from './promotion-fume.js'
+import {mist,winterHit} from './path-plants-ice.js'
 
 // 1.3 的格心间距。横纵速度必须分别换算；用扫过的整段检测 20 Hz 下高速弹体。
 const W=80,H=100
@@ -185,10 +186,11 @@ export function fire(g,u,index=0,row=u.y,dir=1,locks=null,focus=focusFor(g,u),op
     default:
       shot(g,u,k==='snow'?'snow':'pea',row,300,dir)
   }
-  if(focus||u.level)for(let i=first;i<g.shots.length;i++){
+  if(focus||u.level||u.baseLevel)for(let i=first;i<g.shots.length;i++){
     const a=g.shots[i]
     if(focus)a.focus=focus
-    if(u.level)prepareShot(g,u,a,index,options)
+    if(options.barrel)a.barrel=options.barrel
+    if(u.level||u.baseLevel)prepareShot(g,u,a,index,options)
   }
   // Plant057Magicshroom rolls repeat eligibility only after an actual throw.
   // Wait for the native attack to finish before starting a double-rate cycle.
@@ -342,7 +344,7 @@ function splash(g,a,direct,hits){
     }
     group.push(v)
   }
-  if(!group.length)return
+  if(!group.length)return 26
   const damage=fire?Math.min(Math.floor(a.damage/6),Math.floor(a.damage/(3*group.length)))
     :pepper?20:seed?a.damage:k==='melon'&&a.owner?.level>=2?Math.round(a.damage*.55):cap(Math.floor(574/group.length),1,26)
   for(const v of group){
@@ -350,9 +352,13 @@ function splash(g,a,direct,hits){
     const receipt=hits||fire?{target:v.uid,hits,fireSplash:fire}:undefined
     const dealt=wound(g,v,damage,'p','pierce',a.owner??a.source,false,receipt)
     if(dealt)onHit(g,a,struck(g,v,receipt),damage,dealt,true,receipt)
-    if(k==='winter')slow(g,v,3*HZ)
+    if(k==='winter'){
+      if(dealt)winterHit(g,a,struck(g,v,receipt))
+      else if(!a.owner?.level)slow(g,v,3*HZ)
+    }
     if(fire||pepper)ignite(v)
   }
+  return damage
 }
 function butter(g,v){
   // 原作独立 4 秒控制，不经过冰冻抗性，不熄火把，不缩短已有控制。
@@ -375,7 +381,9 @@ function impact(g,a,v,receipt){
   }else if(v&&!a.cob){
     const blocked=v.armor>0&&CARDS[v.key].screen
     const fire=k==='fire'&&!resistant||k==='pepperpult'
-    if(k==='snowball')iceShell(g,v)
+    if(k==='snowball'){
+      if(iceShell(g,v)&&v.iceShell)v.hunterIce=a.hunterIce||0
+    }
     else if(fire&&shell(v))crackIce(g,v,3000)
     else{
       const black=(a.cabbage&8)&&troop(v)
@@ -384,7 +392,7 @@ function impact(g,a,v,receipt){
       // 触控版经典气球被高射尖刺直接扎破。都市气球保留冒险版的多次耐久。
       const power=black?600:k==='cactus'&&a.high&&v.air&&v.key==='balloon'?v.armor:powerFor(g,a,v,a.damage)
       const mark=a.owner?.level&&markHit(a,v)
-      if(a.side==='p'&&a.owner?.level&&(g.tierAuras||a.gem||black||mark||a.variant==='shock')){
+      if(a.side==='p'&&(a.owner?.level||a.owner?.ammo)&&(g.tierAuras||a.gem||black||mark||a.variant==='shock')){
         receipt??={target:v.uid}
         receipt.hadShield=!!blocked
         if(mark)receipt.mark=mark
@@ -394,11 +402,12 @@ function impact(g,a,v,receipt){
       const damage=dealt=wound(g,v,power,a.side,mode,a.owner??a.source,false,receipt)
       if(k==='fume'&&a.owner?.key==='fume'&&a.owner.level>=2){
         if(damage)fumeHit(g,a,struck(g,v,receipt))
-      }else if(a.owner?.level||a.torch)onHit(g,a,struck(g,v,receipt),power,damage,false,receipt)
+      }else if(a.owner?.level||a.owner?.ammo||a.torch)onHit(g,a,struck(g,v,receipt),power,damage,false,receipt)
       if(damage&&v.hp>0&&v.side==='z'){
-        if(k==='snow'&&!blocked||k==='winter')slow(g,v,3*HZ)
+        if(k==='snow'&&!blocked)slow(g,v,3*HZ)
+        if(k==='winter')winterHit(g,a,struck(g,v,receipt))
         if(k==='butter')butter(g,v)
-        if(k==='pokra'&&v.key!=='loom')v.stall=Math.max(v.stall||0,g.tick+3*HZ)
+        if(k==='pokra'&&!a.thorn&&v.key!=='loom')v.stall=Math.max(v.stall||0,g.tick+3*HZ)
         if(fire)ignite(v)
       }
     }
@@ -414,7 +423,10 @@ function impact(g,a,v,receipt){
     emit(g,'splat',a.x,a.y,{key:'cherry',side:'z'})
   }
   // 1.3 淬火沿用原火豆演员，但关闭火炬豆的普通溅射，四转才用 25% 专属溅射。
-  if(k==='fire'&&!resistant&&!a.tempered||k==='pepperpult'||k==='dandelion'||k==='melon'||k==='winter')splash(g,a,v,receipt?.hits)
+  if(k==='fire'&&!resistant&&!a.tempered||k==='pepperpult'||k==='dandelion'||k==='melon'||k==='winter'){
+    const damage=splash(g,a,v,receipt?.hits)
+    if(k==='winter'&&a.owner?.key==='winter'&&a.owner.level&&!a.loki)mist(g,a,damage)
+  }
   const event={key:k,uid:v?.uid||0}
   if(a.owner?.level)event.level=a.owner.level
   if(a.radial)event.radial=a.radial
@@ -653,13 +665,22 @@ function sweep(g,a,x,y,toX,toY,torches){
       heat(g,a,torch);continue
     }
     a.x=x+nearest*dx;a.y=y+nearest*dy
+    if(hit.key==='clockdoor'&&hit.level&&!hit.echo&&hit.armor>0&&hit.side==='z'&&
+      a.side==='p'&&a.dx>0&&!a.dy&&!a.through&&!a.arc&&!a.radial&&!a.reflected&&!a.aim&&a.damage>0){
+      // The contact frame is consumed. Change allegiance once and trace the
+      // returning segment next tick without running the shooter's procs again.
+      a.reflected=a.doorShot=true
+      a.source=hit.uid;a.owner=origin(hit);a.side='z';a.dx=-a.dx
+      emit(g,'block',a.x,a.y,{key:hit.key,uid:hit.uid})
+      return false
+    }
     if(troop(hit))locked(g,a,true)
     if(k==='seeker'){
       a.through.push(hit.uid)
       const next=a.through.length<3&&nextDart(g,a)
       a.damage=Math.round((next?100:250)*(a.heated?1.4:1))
       impact(g,a,hit)
-      if(!next)return false
+      if(!next||stopsPiercing(hit))return false
     }else if(a.radial==='quills'){
       impact(g,a,hit)
       return false
@@ -669,13 +690,13 @@ function sweep(g,a,x,y,toX,toY,torches){
       a.damage=Math.round(raw*(a.heated?1.4:1))
       impact(g,a,hit)
       a.through.push(hit.uid)
-      if(stop||a.through.length===spikes.length)return false
+      if(stop||stopsPiercing(hit)||a.through.length===spikes.length)return false
       a.damage=Math.round(spikes[slot+1]*(a.heated?1.4:1))
     }else{
       if(k==='fume'&&hit.key==='grave')a.stone=true
       const pool=k==='citron'&&a.owner?.level?{capacity:true,target:hit.uid}:undefined
       const dealt=impact(g,a,hit,pool)
-      if(!a.through)return false
+      if(!a.through||stopsPiercing(hit))return false
       a.through.push(hit.uid)
       if(a.mirrorPea){
         if(a.through.length>=3)return false
@@ -706,7 +727,24 @@ function carbon(g,a){
   a.x+=a.dx;a.travel+=length
   return a.travel*W<1300&&a.x> -1&&a.x<COLS+1
 }
+function returningSeed(g,a){
+  let near=Infinity,hit
+  for(const v of g.units){
+    if(v.side!=='p'||v.type!=='p'||!attackable(g,v))continue
+    const contact=entry(a.x,a.y,a.dx,0,v.x,v.y,.24,.33)
+    if(contact<near){hit=v;near=contact}
+  }
+  if(hit){
+    a.x+=a.dx*near
+    wound(g,hit,a.damage,'z','direct',a.owner)
+    emit(g,'splat',a.x,a.y,{key:a.key,uid:hit.uid})
+    return false
+  }
+  a.x+=a.dx
+  return a.x>=-.5
+}
 function fly(g,a,torches){
+  if(a.doorShot)return returningSeed(g,a)
   if(g.tierGuards||a.mirrorStar)reflect(g,a)
   if(a.key==='carbon')return carbon(g,a)
   if(a.key==='royal')return cannon(g,a)
@@ -747,7 +785,7 @@ function fly(g,a,torches){
       bounceX=tx<=ty;bounceY=ty<=tx
     }
   }
-  if(!sweep(g,a,x,y,nx,ny,torches))return false
+  if(!sweep(g,a,x,y,nx,ny,torches))return !!a.doorShot
   if(a.range<=0)return false
   a.x=nx;a.y=ny
   if(a.orbit)return true

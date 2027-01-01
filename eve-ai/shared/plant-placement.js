@@ -8,6 +8,8 @@ import {charm} from './promotion-status.js'
 import {grantGuard} from './promotion-zombie.js'
 import {payHealth} from './promotion-damage.js'
 import {chargeDuration} from './promotion-volley.js'
+import {guardNeighbors} from './path-plants.js'
+import {grantSun} from './sun-bean.js'
 
 // CoffeeBean_idle + crumble 触发点，再加宿主三段伸缩。见 plant_000_base.gd。
 const beanOpen=25,stretch=30
@@ -68,9 +70,10 @@ export function plantSpotError(g,key,x,y) {
 const basicShooter=new Set(['pea','repeat','gatling','snow','cactus','three','star','puff','scaredy','fume','gloom','cabbage','corn','melon','winter'])
 function start(g,u){
   const k=u.key,t=g.tick
+  if(k==='twin'&&u.cropSlot)return
   u.cd=t
   // 原生攻击组件在首次检测到目标时等待 0~1/3 周期。不会在无目标时暗中走完。
-  if(basicShooter.has(k))u.prime=true
+  if(basicShooter.has(k)&&!(k==='gatling'&&u.level>=3||k==='gloom'&&u.level===4))u.prime=true
   if(k==='mine'){u.armed=u.level>=2;u.cd=u.armed?t:t+15*HZ}
   if(k==='blover'){u.cd=t+9;u.expires=t+2*HZ;pose(g,u,'atk',16)}
   if(k==='gravebuster'){
@@ -111,6 +114,16 @@ function start(g,u){
 export function afterPlant(g,u,free=false) {
   if(u.echo)return
   const d=CARDS[u.key]
+  if(u.key==='bloom'&&u.level){
+    if(!free){
+      grantSun(g,u,[0,300,400,500,650][u.level])
+      emit(g,'bloom',u.x,u.y,{uid:u.uid,key:u.key,i:0})
+    }
+    vanish(g,u)
+    return
+  }
+  if(u.key==='guardnut'&&u.level)guardNeighbors(g,u)
+  if(u.key==='rock'&&u.level)g.rockBeds=true
   if(!free){
     const discounted=!!g.p.rebate?.[u.key]
     if(discounted)delete g.p.rebate[u.key]
@@ -169,6 +182,13 @@ export function afterPlant(g,u,free=false) {
   }
   if(d.requires){
     const base=plantAt(g,u.x,u.y)
+    if(base.level&&(u.key==='gatling'||u.key==='twin'||u.key==='rock'))u.baseLevel=base.level
+    if(u.key==='twin'&&(u.level||u.baseLevel)){
+      // 保留花头的生产随机流和本轮倒计时，部署收益不推进增产计数。
+      for(const field of ['cropSlot','cropAt','cropCount','cropOffset','cropBonus','cd'])
+        if(base[field]!=null)u[field]=base[field]
+      if(u.level&&!free)twinSun(g,u,twinCount(u.level),0,0)
+    }
     if(d.mushroom)u.asleep=!!base.asleep
     if(base.shell>0){
       u.shell=base.shell
@@ -218,8 +238,36 @@ export function mature(g,u){
   if(!u.asleep)pose(g,u,'grow',HZ)
   emit(g,'grow',u.x,u.y,{uid:u.uid,key:u.key})
 }
+const twinCount=level=>level===4?6:level>=2?4:2
+function twinSun(g,u,n,head,bonus,offset=0){
+  for(let i=0;i<n;i++){
+    const side=head||(i%2?1:-1)
+    drop(g,'p',25+(i?0:bonus),u.x+side*.2,u.y,u.uid,offset)
+  }
+}
+function twins(g,u){
+  const count=twinCount(u.level),split=u.level>=3
+  if(u.secondCrop&&g.tick>=Math.ceil((u.cropAt+u.cd)/2)){
+    twinSun(g,u,count/2,1,0)
+    delete u.secondCrop
+  }
+  if(g.tick<u.cd)return
+  const bonus=(u.baseLevel>=2?25:0)+(u.cropBonus||0)
+  twinSun(g,u,split?count/2:count,split?-1:0,bonus,-(u.cropOffset||0))
+  if(u.baseLevel>=3)u.cropBonus=Math.min(100,(u.cropBonus||0)+15)
+  let dt=productionDelay(g,u)
+  if(split){
+    // 交替向上、向下取整，避免 20 Hz 的半帧余量在长局中累积。
+    const ticks=dt+(u.cropHalf||0)
+    dt=Math.ceil(ticks/2)
+    u.cropHalf=ticks-2*dt
+    u.secondCrop=true
+  }
+  u.cd=g.tick+dt
+}
 export function produce(g,u) {
   if(u.echo)return
+  if(u.key==='twin'&&(u.level||u.baseLevel)){twins(g,u);return}
   const t=g.tick
   if(u.key==='bloom'){
     // 30 FPS 素材的第 20、29、38 帧在 20 Hz 下错开，起手另有 0.05 秒。

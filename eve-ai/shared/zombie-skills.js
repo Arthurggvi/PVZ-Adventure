@@ -1,4 +1,4 @@
-import { CARDS, COLS, ROWS, FRONT, vehicle } from './cards.js'
+import { CARDS, COLS, ROWS, FRONT, TICK_RATE as Hz, vehicle } from './cards.js'
 import { attackable, byId, cap, disarm, emit, job, pose, summoned, vanish, wound } from './field.js'
 import { lob, umbrellaBlock } from './plants.js'
 import { dialImpact, endBite } from './zombie-clock.js'
@@ -11,6 +11,9 @@ import { bodyMax,ruleOf,around } from './promotions.js'
 import { pushAllowance } from './promotion-control.js'
 import { tierBlast } from './promotion-zombie.js'
 import { immune,origin } from './promotion-damage.js'
+import { snowTargets } from './path-assault.js'
+import { encore, flashRegion, flyerStun, vaultSpear } from './path-city.js'
+import { armParcel, cannonRow, cannonVolley, parcelBurst, tossPack, weightImpact } from './path-city-throws.js'
 export const giant=k=>k==='giant'||k==='neongiant'||k==='atlas'
 export const direction=u=>u.side==='p'||u.reverse||u.retreat?1:-1
 export const movable=v=>v.type==='z'&&v.key!=='grave'&&!CARDS[v.key].fixed&&!v.dropping&&
@@ -102,15 +105,19 @@ function blast(g,u){
 }
 function fungus(g,u){
   if(u.cd>g.tick)return
-  u.cd=g.tick+60
+  const level=!u.echo&&!u.silenceEnd&&(u.mist||u.key==='mushroom'&&u.level)
+  // 边界放卡后第一轮结算在下一逻辑帧。后续周期仍从入场时刻起算。
+  const start=level&&u.cd===u.born&&g.tick===u.born+1?u.born:g.tick
+  u.cd=start+(level>=2?30:60)
+  const width=level===4?2:1
   for(let i=0,n=g.units.length;i<n;i++){
     const v=g.units[i]
-    if(v===u||!attackable(g,v,'all')||Math.abs(Math.round(v.x)-Math.round(u.x))>1||Math.abs(v.y-u.y)>1)continue
+    if(v===u||!attackable(g,v,'all')||Math.abs(Math.round(v.x)-Math.round(u.x))>width||Math.abs(v.y-u.y)>1)continue
     if(v.side==='p'){wound(g,v,100,'z','under',u);continue}
     const d=CARDS[v.key]
     if(d.fixed||v.key==='grave'||v.stone||v.dropping||v.downUntil>g.tick)continue
-    v.hp=Math.min(bodyMax(v)+(v.armor||0),v.hp+Math.ceil(bodyMax(v)*.05))
-    if(!u.echo&&!u.weak&&!v.echo&&v.key!=='mushroom')v.spored=true
+    v.hp=Math.min(bodyMax(v)+(v.armor||0),v.hp+Math.ceil(bodyMax(level?u:v)*.05))
+    if(!level&&!u.echo&&!u.weak&&!v.echo&&v.key!=='mushroom')v.spored=true
   }
   emit(g,'spores',u.x,u.y)
 }
@@ -144,6 +151,8 @@ function snatch(g,u){
     emit(g,'fling',dst.x,dst.y,{ax:v.x,ay:v.y,key:v.key,uid:v.uid,flyer})
     v.fling={at:g.tick,ax:v.x,ay:v.y}
     v.x=dst.x;v.y=dst.y;v.travel=g.tick+16
+    if(u.level&&!u.echo&&!u.silenceEnd)
+      job(g,'flyerStun',16,{aim:v.uid,x:v.x,y:v.y,level:u.level})
   }else{
     wound(g,v,100000,'z','devour',u)
     if(tier?.steal_blast&&v.hp<=0)tierBlast(g,u,tier.steal_blast)
@@ -153,36 +162,46 @@ function snatch(g,u){
 }
 function dance(g,u){
   const urban=u.key==='neondancer',t=g.tick
-  const group=g.units.filter(v=>v.boss===u.uid&&v.hp>0&&v.side===u.side)
+  // 怀表与白爵士会更换实例编号，原有成员和待复生名额仍属于同一支舞团。
+  const leader=urban&&u.level&&u.line||u.uid
+  const group=g.units.filter(v=>v.boss===leader&&v.hp>0&&v.side===u.side)
   // 都市舞王的管理器从首个响指开始走时。出土的伴舞各自启动新管理器。
   if(urban&&u.cityBeat==null)u.cityBeat=-.09
   const tier=ruleOf(u),replace=tier?.replacement_type&&!u.called
-  const interval=205*(tier?.repeat_summon_interval_multiplier||1)
+  const level=urban&&!u.echo&&!u.silenceEnd?u.level:0
+  const max=level>=3?8:4
+  const interval=level>=2?(level===4?3:5)*Hz:205*(tier?.repeat_summon_interval_multiplier||1)
   u.call=t+interval
-  if(group.length>=4&&!tier?.repeat_summon)return false
+  if(level===4)for(const a of g.jobs)if(a.kind==='encore'&&a.boss===leader)group.push(a)
+  if(group.length>=max&&!tier?.repeat_summon)return false
   let spawned=0
   const rows=[u.y,u.y-1,u.y+1].filter(y=>y>=0&&y<ROWS)
-  for(let i=urban?group.length:0;i<4;i++){
-    const [dx,dy]=[[0,-1],[0,1],[-1.25,0],[1.25,0]][i]
+  if(level===4)for(let y=0;y<ROWS;y++)if(!rows.includes(y))rows.push(y)
+  for(let i=urban?group.length:0;i<max;i++){
+    const [dx,dy]=urban?[0,0]:[[0,-1],[0,1],[-1.25,0],[1.25,0]][i]
     if(!urban&&!tier?.repeat_summon&&group.some(v=>v.offset===i))continue
-    const x=urban?u.x+direction(u)*(.55+.65*Math.floor(i/rows.length)):u.x+dx
-    const y=urban?rows[i%rows.length]:u.y+dy
+    const index=level===4&&u.called?spawned:i
+    const px=urban?u.x+direction(u)*(.55+.65*Math.floor(i/rows.length)):u.x+dx
+    const x=level?cap(px,0,COLS-.06):px
+    const y=urban?rows[index%rows.length]:u.y+dy
     if(x<0||x>=COLS)continue
-    const v=summoned(g,urban?'neonbackup':replace?'dancer':'backup',x,y,30,replace?3:u.level)
+    const delay=level===4&&u.called?30+Math.floor(spawned/ROWS)*5:30
+    const v=summoned(g,urban?'neonbackup':replace?'dancer':'backup',x,y,delay,replace?3:u.level)
     if(v&&u.reinforced)v.reinforced=true
     if(v&&replace){spawned++;continue}
     if(!v)continue
-    pose(g,v,'rise',30)
+    pose(g,v,'rise',delay)
+    if(level===4)v.encore=true
     if(!urban)v.call=t+40+interval
     else v.cityBeat=-.84
-    v.boss=u.uid;v.offset=i;v.side=u.side;spawned++
+    v.boss=leader;v.offset=i;v.side=u.side;spawned++
   }
   if(!spawned)return false
   if(urban)for(const v of g.units){
     if(v.hp>0&&v.type==='z'&&movable(v)&&!v.danceAt)v.danceAt=Math.max(t,v.born)+40
   }
   u.called=true
-  u.call=t+40+interval
+  u.call=t+interval+(level>=2?0:40)
   pose(g,u,'armraise',40);u.hold=t+40
   emit(g,'dance',u.x,u.y,{key:u.key,uid:u.uid})
   return true
@@ -191,15 +210,16 @@ function throwImp(g,u){
   const plan=frontThrow(u.x,()=>roll(g,65536)/65536)
   if(plan&&launch(g,u,plan))u.thrown=(Number(u.thrown)||0)+1
 }
-function launch(g,u,plan){
+function launch(g,u,plan,y=u.y){
   if(u.echo)return false
-  const {ax,tx:x,delay}=plan,y=u.y
+  const {ax,tx:x,delay}=plan
   // 抛出时即占位并继承寒冷。飞行、受击和落地使用同一个实例。
   const imp=summoned(g,'imp',ax,y,0,u.level)
   if(!imp)return false
   if(u.reinforced)imp.reinforced=true
   if(u.key==='atlas'||u.key==='punch')imp.penny=u.key
   imp.jump={...plan,start:g.tick,end:g.tick+delay,imp:true}
+  if(y!==u.y)imp.jump.ay=u.y
   if(u.slow>g.tick)imp.slow=u.slow
   pose(g,imp,'thrown',delay)
   job(g,'impLand',delay,{uid:imp.uid,x,y,source:u.key,owner:origin(u)})
@@ -216,10 +236,14 @@ function landImp(g,a){
   if(imp.penny)emit(g,'penny',x,y,{key:source,uid:imp.uid})
   // Zombie_imp_land is .416667 seconds at a 1.5x action clock. Once
   // grounded the imp takes hits normally but can't move or bite yet.
-  imp.landingUntil=imp.hold=g.tick+6
-  pose(g,imp,'land',6)
+  if(source==='neongiant'&&a.owner?.level===4)pose(g,imp,'idle',0)
+  else{
+    imp.landingUntil=imp.hold=g.tick+6
+    pose(g,imp,'land',6)
+  }
   if(a.chill>g.tick)imp.slow=a.chill
   if(source!=='atlas')return
+  if(a.owner?.level){weightImpact(g,a);return}
   for(const v of g.units){
     if(v.side!=='p'||!attackable(g,v))continue
     const dx=Math.abs(Math.round(x)-Math.round(v.x)),dy=Math.abs(v.y-y)
@@ -228,25 +252,25 @@ function landImp(g,a){
   emit(g,'smash',x,y,{key:'atlas'})
 }
 function cannon(g,u){
-  const t=g.tick
+  const t=g.tick,level=u.silenceEnd?0:u.level||0
   if(u.x>COLS-1){
-    const f=cap(1-(u.fireAt-t-CANNON_FIRST_LOAD)/27,0,1)
+    const f=cap(1-(u.fireAt-t-(u.level?30:CANNON_FIRST_LOAD))/27,0,1)
     u.x=(COLS-1)+((u.entryFrom??u.x)-COLS+1)*(1-f)**1.6
-    return
+    if(!level||u.x>COLS-1)return
   }
   if(u.lock===undefined&&u.fireAt<=t+30){
     const occupied=[...new Set(g.units.filter(v=>v.type==='p'&&v.y===u.y&&v.hp>0&&v.x>=1&&v.x<=5).map(v=>v.x))]
-    u.lock=occupied.length&&roll(g,100)<56?occupied[roll(g,occupied.length)]:1+roll(g,5)
+    u.lock=level>=3?cannonRow(g,u.y)[0]:occupied.length&&(level||roll(g,100)<56)?occupied[roll(g,occupied.length)]:1+roll(g,5)
     pose(g,u,'aim',30)
     emit(g,'focus',u.lock,u.y,{key:u.key})
   }
   if(t<u.fireAt||u.lock===undefined)return
   const x=u.lock,plan=circusThrow(u.x,x)
   // _salvo 在尝试生成小鬼前取消瞄准并重置倒计时。满场时跳过一发。
-  delete u.lock;u.fireAt=t+300
-  if(!launch(g,u,plan))return
+  delete u.lock;u.fireAt=t+(level===4?3*Hz:level>=2?5*Hz:300)
+  if(level>=3?!cannonVolley(g,u,launch,circusThrow):!launch(g,u,plan))return
   u.shots++
-  if(u.shots>=u.misfire){
+  if(level<2&&u.misfire&&u.shots>=u.misfire){
     const flight=circusThrow(u.x,x,true)
     u.jump={...flight,start:t,end:t+flight.delay,launch:true}
     disarm(g,u)
@@ -263,6 +287,7 @@ function hitHammer(g,a,u){
   if(urban&&(x<0||x>=COLS))return
   const tier=ruleOf(u)
   if(tier?.smash_blast)tierBlast(g,u,tier.smash_blast,x)
+  if(k==='atlas'&&u.level>=3&&!u.silenceEnd&&u.side==='z'&&!u.echo)tossPack(g,u,launch)
   if(tier?.imp_each_smash&&u.x>=3&&u.side==='z'&&!u.echo){
     const plan=frontThrow(u.x,()=>roll(g,65536)/65536)||
       {ax:u.x-.5,tx:Math.max(.5,u.x-2),height:88,arc:120,delay:15}
@@ -287,7 +312,9 @@ function hitHammer(g,a,u){
 }
 export function skill(g,u){
   const k=u.key,t=g.tick
+  const level=u.echo||u.silenceEnd?0:u.level||0
   if(k==='fungus'){fungus(g,u);return true}
+  if(k==='mushroom'&&level&&u.side==='z')fungus(g,u)
   if(u.dropping){snatch(g,u);return true}
   if(CARDS[k].fixed)return true
   // 1.3 AdventureZombieJackboxTier: elite / on_plant_contact.
@@ -296,15 +323,19 @@ export function skill(g,u){
     const blocker=prey(g,u,.46,.28,v=>v.ladder||v.travel>t)
     const tile=Math.round(u.x)
     let reached=false
-    if(k==='parcel'&&u.center!=null&&tile<=u.center){
+    if(k==='parcel'&&u.center!=null&&level){
+      if(tile>u.center)return false
+      reached=true
+    }else if(k==='parcel'&&u.center!=null&&tile<=u.center){
       reached=tile===u.center&&g.units.some(v=>v.side==='p'&&attackable(g,v,'all')&&
         Math.abs(Math.round(v.x)-tile)<=1&&Math.abs(v.y-u.y)<=1&&!(v.travel>t))
       if(!reached)delete u.center
     }
     if((blocker||reached)&&(k!=='parcel'||tile>=0&&tile<COLS)){
-      const duration=k==='jack'?22:20
+      const duration=k==='jack'?22:level>=2?5:20
       u.bomb=true
-      wind(g,u,'pop',duration,'box',duration)
+      if(k==='parcel'&&level>=3){endBite(g,u);armParcel(g,u,duration)}
+      else wind(g,u,'pop',duration,'box',duration)
       emit(g,'fuse',u.x,u.y,{key:k,uid:u.uid})
       return true
     }
@@ -331,6 +362,11 @@ export function skill(g,u){
     return !tier?.shoot_moving
   }
   if(k==='hunter'&&u.volley<=t){
+    if(level){
+      if(!snowTargets(g,u).length)return false
+      wind(g,u,'throw',38,'snowball',15)
+      return true
+    }
     const tr=prey(g,u,4)
     // HunterThrowTarget.nearest: don't throw past a frozen front. Keep unused throws.
     if(!tr||u.x-tr.x<=1.2||tr.iceShell>0)return false
@@ -343,6 +379,12 @@ export function skill(g,u){
     wind(g,u,'throw',19,'knife',11)
     return true
   }
+  if(k==='paparazzo'&&level){
+    if(u.focus>t||!flashRegion(g,u))return false
+    endBite(g,u)
+    pose(g,u,'flash',11);u.at=t-24;u.hold=t+11
+    return true
+  }
   if(k==='paparazzo'&&u.focus<=t+24){
     const x=cap(Math.ceil(u.x)-1,0,COLS-1)
     // 镜头内只有生产或墙时继续走，避免在空格上交掉完整 12 秒冷却。
@@ -353,9 +395,29 @@ export function skill(g,u){
     return true
   }
   if((k==='dancer'||k==='neondancer')&&t>=u.call&&!u.echo){
-    if(!u.entrance&&prey(g,u,.46)){u.call=t+1;return false}
+    if(!u.entrance&&!(k==='neondancer'&&level>=2)&&prey(g,u,.46)){u.call=t+1;return false}
     u.entrance=false
     return dance(g,u)
+  }
+  if(level&&(k==='neongiant'||k==='atlas')){
+    if(!u.firstToss&&!u.line){
+      // 进场直接从 1.3 的离手帧开始，保留投掷动作后 7 帧。入场投掷不消费血量阈值。
+      u.firstToss=true
+      if(tossPack(g,u,launch)){
+        pose(g,u,'throw',7);u.at=t-21;u.hold=t+7
+        return true
+      }
+    }
+    if(u.x<=0)return false
+    const urban=k==='neongiant'
+    if(u.x<=4&&!(urban&&level>=3))return false
+    const threshold=urban?u.hp<=bodyMax(u)*[.7,.4,.1][u.thrown||0]:!u.thrown&&u.hp*2<bodyMax(u)
+    const periodic=urban&&level>=3&&u.nextToss<=t+21
+    if(threshold||periodic){
+      wind(g,u,'throw',28,'throwimp',21,{extra:!threshold})
+      return true
+    }
+    return false
   }
   if(giant(k)&&!u.echo&&u.x>4){
     const ready=k==='neongiant'?u.hp<=bodyMax(u)*[.7,.4,.1][u.thrown||0]:!u.thrown&&u.hp*2<bodyMax(u)
@@ -377,6 +439,10 @@ function dart(g,u){
 import { arrive } from './waves.js'
 export function trick(g,a){
   switch(a.kind){
+    case 'flyerStun':flyerStun(g,a);return
+    case 'encore':encore(g,a);return
+    case 'weightBounce':weightImpact(g,a);return
+    case 'parcelBurst':parcelBurst(g,a);return
     case 'march': arrive(g,a);return
     case 'firework':fireworks(g,a);return
     case 'dial':dialImpact(g,a);return
@@ -384,19 +450,28 @@ export function trick(g,a){
     case 'lastflash':emit(g,'flash',a.x,a.y,{key:'paparazzo',last:true});return
     case 'dartHit':{
       const v=byId(g,a.aim)
-      if(v&&v.y===a.y&&Math.abs(v.x-a.x)<.6)wound(g,v,600,'z','direct',a.owner)
+      if(v&&v.y===a.y&&Math.abs(v.x-a.x)<.6)
+        for(let i=0;i<(a.count||1)&&v.hp>0;i++)wound(g,v,600,'z','direct',a.owner)
       return
     }
   }
   const u=byId(g,a.uid)
+  if(a.kind==='tackle'&&u?.level&&!u.echo&&!u.silenceEnd)u.tackleReady=g.tick+(6-u.level)*Hz
   if(!u||u.side!=='z'&&a.kind!=='smash'&&!(a.kind==='box'&&u.key==='jack')||u.born>g.tick||u.warpUntil>g.tick||u.stun>g.tick||u.disarmUntil>g.tick||u.travel>g.tick){
     if(u&&a.kind==='box')u.bomb=false
     return
   }
   switch(a.kind){
+    case 'vaultSpear':vaultSpear(g,u,a.x,a.y);break
     case 'knife':dart(g,u);break
     case 'box':u.bomb=false;if(!u.lost)blast(g,u);break
-    case 'throwimp':for(let i=0;i<(ruleOf(u)?.imp_per_throw||1);i++)throwImp(g,u);break
+    case 'throwimp':
+      if(u.level&&!u.echo&&!u.silenceEnd&&(u.key==='neongiant'||u.key==='atlas')){
+        const launched=tossPack(g,u,launch)
+        if(a.extra)u.nextToss+=5*Hz
+        else if(launched)u.thrown=(Number(u.thrown)||0)+1
+      }else for(let i=0;i<(ruleOf(u)?.imp_per_throw||1);i++)throwImp(g,u)
+      break
     case 'basket':{
       const v=byId(g,a.aim)
       const tier=ruleOf(u),spread=tier?.volley?1:0
@@ -410,6 +485,18 @@ export function trick(g,a){
       break
     }
     case 'snowball':{
+      if(u.level&&!u.echo&&!u.silenceEnd){
+        const targets=snowTargets(g,u)
+        for(const v of targets){
+          const a=lob(g,'z','snowball',u.x,u.y,v,0,14,u.y,undefined,u.uid)
+          a.hunterIce=u.level===4?6:u.level+1
+        }
+        if(targets.length){
+          u.firstSnow=true
+          if(u.level<4&&(u.burst=(u.burst||0)+1)>=3){u.volley=u.hold+120;u.burst=0}
+        }
+        break
+      }
       const v=prey(g,u,4)
       if(v&&u.x-v.x>1.2&&!(v.iceShell>0)){
         lob(g,'z','snowball',u.x,u.y,v,0,14,u.y,undefined,u.uid)

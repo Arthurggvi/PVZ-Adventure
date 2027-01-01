@@ -149,6 +149,12 @@ export function zombies(g,o,b,put){
         const aim=r.p.map(u=>[u.x,sum(r.p,q=>Math.abs(q.x-u.x)<1.5?C[q.key].cost+20:0)]).sort((a,b)=>b[1]-a[1])[0][0]
         put(sc+11,id,[aim],y)
       }
+      // A promoted statue can intercept in the attacking half. Include the
+      // first square beyond each gun, even if a wall is farther down that row.
+      if(id==='statue'&&g.z.levels?.statue&&advanced){
+        const files=new Set(r.guns.map(u=>Math.max(1,Math.floor(u.x)+1)))
+        for(const x of files)if(x<edge)put(sc,id,[x],y)
+      }
       const places=id==='hazeFlag'?(r.fire>30?[8,7,6]:[7,6,8]):xs
       put(sc,id,places,y)
     }

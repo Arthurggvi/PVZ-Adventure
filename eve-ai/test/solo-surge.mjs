@@ -12,7 +12,7 @@ import {surge} from '../solo/surge.js'
 import {inspect} from '../solo/board.js'
 import {perception} from '../solo/perception.js'
 
-function attack(from,target,key,block){
+function attack(from,target,key,block,training=false){
   const g=createMatch('z90-13598888',{fixed:true})
   g.phase='battle'
   g.start=g.tick=100
@@ -22,6 +22,10 @@ function attack(from,target,key,block){
   g.z.ability=g.p.ability=g.tick
   g.z.tarot='star'
   if(!g.z.deck.includes(key))g.z.deck[g.z.deck.length-1]=key
+  if(training){
+    g.z.levels.grave=3
+    g.z.training={key:'grave',lv:3,from:g.tick,until:g.tick+80*H}
+  }
   // Omit the bishop here: it can complete this diagonal in a single move.
   g.z.stars={face:[ROOK,KNIGHT,PAWN,KING,QUEEN],wave:1,tier:3,at:g.tick,next:g.tick+22.5*H}
   g.carts[target]=0
@@ -42,6 +46,19 @@ function attack(from,target,key,block){
     }
     advance(g,1)
   }
+  // A basic runner can wait on its own row, train the next copy and
+  // leap directly over the wall at the same lethal time (23.4 s).
+  // Keep the two-move assertion below for all other cases, including
+  // this same position when a different card is already in training.
+  if(!training&&key==='basic'&&block&&actions.length===1){
+    const c=actions[0]
+    assert.deepEqual([c.sign,c.uid,c.x,c.y],[KNIGHT,runner.uid,2,target])
+    assert.equal(g.z.levels.basic,1)
+    assert.ok(byId(g,wall.uid))
+    assert.equal(g.winner,'z')
+    assert.ok(g.tick-g.start<=23.4*H)
+    return (g.tick-g.start)/H
+  }
   const [first,second]=actions
   assert.equal(actions.length,2,JSON.stringify(actions))
   assert(first.uid===runner.uid&&second.uid===runner.uid)
@@ -59,6 +76,8 @@ for(const [from,to,key] of [[1,4,'hazeLine'],[0,1,'basic']]){
   }
 }
 
+assert.ok(attack(0,1,'basic',true,true)<=24)
+ 
 // Incoming money is estimated from visible drop ranges and crop history.
 // Reading any match generator or hidden crop clock fails this test immediately.
 {

@@ -6,6 +6,7 @@ import {coversLane} from './lanes.js'
 import {contactDepth,contactLeft} from './mowers.js'
 import {inFlight} from './spring.js'
 import {touchClips} from './touch-clips.js'
+import {burstLettuce} from './path-plants-ice.js'
 
 function grounded(g,v){
   return v.type==='z'&&v.side==='z'&&!v.air&&!v.hover&&!v.aboard&&!v.stone&&v.key!=='grave'&&v.key!=='barrier'&&
@@ -18,6 +19,7 @@ export function iceEligible(g,v){
 }
 export function startIce(g,u){
   if(u.lockOn||u.iceShell>0||u.hp<=0)return
+  if(u.level&&!u.echo)return burstLettuce(g,u,iceEligible)
   const left=40+u.x*80
   let victim,score=Infinity
   for(const v of g.units){
@@ -51,19 +53,24 @@ export function retract(g,u){
   u.cd=g.tick
   pose(g,u,'stop',stop)
 }
+// 反击只认接触带；三转向前延伸的一格只作用于定时刺击。
+export function thornContact(g,u,v,reach=0){
+  if(!coversLane(v,u.y)||!grounded(g,v))return -1
+  const left=40+80*u.x+(u.shell>0?0:10)
+  return contactDepth(v,left,left+60+reach*80)+(v.key==='ladder'?20:0)
+}
 export function endurian(g,u){
   if(u.ladder){retract(g,u);return}
-  const left=40+80*u.x+(u.shell>0?0:10)
+  const level=u.echo?0:u.level||0
   let primary,best=Infinity,targets
   const strike=u.spines&&g.tick>=u.cd
   for(const v of g.units){
-    if(!coversLane(v,u.y)||!grounded(g,v))continue
-    const gap=contactDepth(v,left,left+60)+(v.key==='ladder'?20:0)
+    const gap=thornContact(g,u,v,level>=3?1:0)
     if(gap<0)continue
     if(!strike){primary=v;break}
     const x=contactLeft(v)
     if(x<best){best=x;primary=v}
-    if(gap>0)(targets??=[]).push(v)
+    if(gap>0||level)(targets??=[]).push(v)
   }
   if(!primary){retract(g,u);return}
   if(!u.spines){
@@ -71,9 +78,9 @@ export function endurian(g,u){
     pose(g,u,'start',start)
     u.cd=g.tick+start
   }else if(strike){
-    u.cd=g.tick+HZ
-    pose(g,u,'atk',HZ)
-    for(const v of targets||[])wound(g,v,v===primary?15:5,'p','direct',u)
+    u.cd=g.tick+(level>=3?HZ/4:HZ)
+    if(!level||u.action!=='atk'||g.tick>=u.end)pose(g,u,'atk',HZ)
+    for(const v of targets||[])wound(g,v,level||v===primary?15:5,'p','direct',u)
     if(targets)emit(g,'thorn',u.x,u.y,{uid:u.uid,key:u.key})
   }
 }

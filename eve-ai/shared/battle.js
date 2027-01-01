@@ -6,11 +6,12 @@ import {accelerate,boost} from './overtime.js'
 import { CARDS, ROWS, COLS, START_FUNDS, GOAL, TICK_RATE as Hz } from './cards.js'
 import { initTarot, front, price, strengthened, tarotPaid, tarotCommand, tarotTick } from './tarot.js'
 import { promotedCooldown, tickPromotions } from './promotions.js'
+import { stockPaid,stockReady } from './career-time.js'
 import { shellDeath } from './promotion-damage.js'
 import { OPENING_LANES } from './touch.js'
 import { cell, fieldStar, startCast, useStar, promotions, frozenCell } from './chess.js'
 import { age, emit, summoned, vanish, plantAt, graveAt } from './field.js'
-import { plantTurn, projectileTurn, spell, plantSpotError, plantPriceError, afterPlant } from './plants.js'
+import { plantFields, plantTurn, projectileTurn, spell, plantSpotError, plantPriceError, afterPlant } from './plants.js'
 import { zombieTurn, trick, zombieFieldTick } from './zombies.js'
 import { zombieSpotError, initZombie } from './zombie-placement.js'
 import { harvest, initSky, plantFarm, skyAndExpiry } from './drops.js'
@@ -99,6 +100,10 @@ export function play(g,side,cmd) {
   const ticks=cooldown(g,id)
   ;(player.cycle??={})[id]=ticks
   player.cd[id]=t+ticks
+  if(id==='basic'&&u.level>=2){
+    if(cost>0)u.basicRefund=Math.min(25,cost)
+    if(u.level===4)stockPaid(g,ticks)
+  }
   const st=player.stat
   st.spent+=cost;st.plays++;st.byCard[id]=(st.byCard[id]||0)+1
   if(d.boss)enterBoss(g,u)
@@ -120,7 +125,9 @@ export function step(g){
   skyAndExpiry(g)
   useStar(g)
   promotions(g)
+  if(g.z.resupply)stockReady(g)
   tickPromotions(g)
+  if(g.frostPlots||g.rockBeds)plantFields(g)
   zombieFieldTick(g)
   hazeTick(g)
   standardWave(g)

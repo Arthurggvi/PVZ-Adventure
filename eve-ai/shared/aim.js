@@ -5,8 +5,8 @@ import {coversLane,laneGap,nearestLane} from './lanes.js'
 export const hostile=(g,v,mode='ground')=>v.side==='z'&&attackable(g,v,mode)&&(!inFlight(v)||mode==='air'||mode==='all'||mode==='jump')
 // 石像、座钟和菌体虽然固定，仍是僵尸。护栏、冰壳保留原有的物理阻挡。
 export const troop=v=>v.side==='z'&&v.key!=='grave'&&v.key!=='barrier'
-export const inMist=(u,v)=>laneGap(v,u.y)<=1&&Math.abs(v.x-u.x)<=1.49
-export const byPokra=(u,v)=>coversLane(v,u.y)&&v.x>=u.x-.25&&v.x<=u.x+2
+export const inMist=(u,v)=>laneGap(v,u.y)<=(u.level===4?2:1)&&Math.abs(v.x-u.x)<=(u.level>=2?2.49:1.49)
+export const byPokra=(u,v)=>laneGap(v,u.y)<=(u.level>=3?1:0)&&v.x>=u.x-.25&&v.x<=u.x+(u.level>=2?3:2)
 export const nearHeat=(u,v)=>laneGap(v,u.y)<=1&&v.x>u.x-.25&&v.x<u.x+(u.level?4.25:2.25)
 export function inFan(u,v){
   const dx=v.x-u.x,dy=laneGap(v,u.y)
@@ -42,7 +42,11 @@ function reaches(u,v){
       for(let i=0;i<stars.length;i++)if(Number.isFinite(alignment(i,x,y)))return true
       return false
     }
-    case 'pokra':if(u.jab)return byPokra(u,v);break
+    case 'pokra':
+      if(u.jab)return byPokra(u,v)
+      if(u.level===4)return v.x>=u.x-.25&&laneGap(v,u.y)<=1
+      break
+    case 'winter':if(u.level>=3)return v.x>=u.x-.25&&laneGap(v,u.y)<=1;break
     case 'fume':if(!(u.level>=2)&&v.x-u.x>350/80)return false;break
     case 'melon':if(u.level)return v.x>=u.x-.25&&laneGap(v,u.y)<=1;break
     case 'boom':if(u.level>=2)return coversLane(v,u.y);break

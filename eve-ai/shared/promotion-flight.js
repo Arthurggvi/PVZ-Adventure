@@ -114,7 +114,7 @@ export function starExtras(g,u,a,angle,next,dx,dy){
   blue.volley=a.volley+2
 }
 export function prepareShot(g,u,a,index,opts){
-  const level=u.level
+  const level=u.key==='gatling'?u.baseLevel:u.level
   if(!level)return
   const k=u.key
   switch(k){
@@ -128,8 +128,9 @@ export function prepareShot(g,u,a,index,opts){
         u.hotBlood=Math.min((u.hotBlood||0)+1,14)
       }
       break
-    case 'repeat':{
-      a.damage=Math.round(a.damage*stat(u,'damage')*(index>1?.8:1))
+    case 'gatling':case 'repeat':{
+      if(k==='repeat')a.damage=Math.round(a.damage*stat(u,'damage')*(index>1?.8:1))
+      else if(!u.level)a.owner.ammo=level
       const variant=roll(g,u,4)+1
       if(variant<=level)a.variant=['','frost','shock','morning','kaguya'][variant]
       if(a.variant==='morning'||a.variant==='kaguya')a.pulseSeed=u.pulseSeed
@@ -346,7 +347,7 @@ export function onHit(g,a,v,power,damage,splash=false,receipt){
   if(!damage||v.side!=='z')return
   torchHit(g,a,v,splash,receipt?.fireSplash)
   if(a.loki)return
-  if(!s?.level)return
+  if(!s?.level&&!s?.ammo)return
   if(s.key==='pepperpult'){pepperMark(g,v,s);return}
   if(s.key==='dandelion'&&s.level>=2){burn(g,v,s,3);return}
   if(splash)return
@@ -378,7 +379,7 @@ export function onHit(g,a,v,power,damage,splash=false,receipt){
         if(s.level>=3)struck.deepCold=true
       })
       break
-    case 'repeat':
+    case 'gatling':case 'repeat':
       if(a.variant==='frost'){slow(g,v,5*Hz);chill(g,v,s,1)}
       if(a.variant==='shock'){
         if(!receipt?.hadShield&&!vehicle(v))knock(g,v,.2)
